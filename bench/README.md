@@ -20,6 +20,7 @@ calibrate --model claude-sonnet-5-5     # prints the run count and time; add --y
 calibrate ... --tasks <source:name>... --reps 3   # more runs of tasks one run left unsolved
 status                                  # done, errored, remaining, paused
 freeze <calibration>...                 # keeps each source's quota in suite.toml, most reliably solved first, in frozen.json
+pin                                     # pins the confirm tasks (no model run chose them) in confirm.json; ab --frozen bench/confirm.json --split confirm runs them
 rejudge                                 # judges 10 saved ShellBench runs again and prints the flip rate
 ab --baseline <spec> --model claude-sonnet-5-5 --split dev --prereg <file> --yes   # a spec is a git ref, pi:default, pi:codemode or pi:direct (stock Pi); --candidate <spec>; default the working tree
 ab --baseline codemode=pi:codemode default=pi:default ...   # several baselines, each named; the report compares the candidate with each
