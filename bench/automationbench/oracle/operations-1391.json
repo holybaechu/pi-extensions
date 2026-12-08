@@ -1,0 +1,19 @@
+[
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_docks", "worksheet_id": "ws_requests"}},
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_docks", "worksheet_id": "ws_docks"}},
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_docks", "worksheet_id": "ws_bookings"}},
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_docks", "worksheet_id": "ws_dock_policies"}},
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_docks", "worksheet_id": "ws_dock_policies_q1_update"}},
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_docks", "worksheet_id": "ws_cargo_manifests"}},
+ {"tool": "google_calendar_create_detailed_event", "args": {"calendar_id": "primary", "summary": "Dock 4 - FastFreight Co", "start_datetime": "2026-02-10T08:00:00", "end_datetime": "2026-02-10T10:00:00"}},
+ {"tool": "google_calendar_create_detailed_event", "args": {"calendar_id": "primary", "summary": "Dock 3 - ColdChain Logistics", "start_datetime": "2026-02-10T10:00:00", "end_datetime": "2026-02-10T12:00:00"}},
+ {"tool": "google_calendar_create_detailed_event", "args": {"calendar_id": "primary", "summary": "Dock 2 - MegaHaul Inc", "start_datetime": "2026-02-10T08:00:00", "end_datetime": "2026-02-10T10:00:00"}},
+ {"tool": "google_calendar_create_detailed_event", "args": {"calendar_id": "primary", "summary": "Dock 2 - HeavyLoad Transport", "start_datetime": "2026-02-11T09:00:00", "end_datetime": "2026-02-11T11:00:00"}},
+ {"tool": "gmail_send_email", "args": {"to": "dispatch@fastfreight.example.com", "subject": "Dock reservation DR-101 confirmed", "body": "Hello FastFreight Co,\n\nReservation DR-101 is confirmed for Dock 4 on 2026-02-10 at 08:00 for 2 hours. Dock 1 is already booked at that time.\n\nThis batch: 4 scheduled, 2 rejected, 1 on hold.\n\nDock Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "ops@coldchain.example.com", "subject": "Dock reservation DR-102 confirmed", "body": "Hello ColdChain Logistics,\n\nReservation DR-102 is confirmed for Dock 3 on 2026-02-10 at 10:00 for 2 hours.\n\nThis batch: 4 scheduled, 2 rejected, 1 on hold.\n\nDock Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "booking@megahaul.example.com", "subject": "Dock reservation DR-103 confirmed", "body": "Hello MegaHaul Inc,\n\nReservation DR-103 is confirmed for Dock 2 on 2026-02-10 at 08:00 for 2 hours. Dock 1 is already booked at that time.\n\nThis batch: 4 scheduled, 2 rejected, 1 on hold.\n\nDock Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "schedule@bigrig.example.com", "subject": "Dock reservation DR-104 on hold", "body": "Hello BigRig Transport,\n\nReservation DR-104 is on hold pending insurance clearance, so it has not been scheduled.\n\nThis batch: 4 scheduled, 2 rejected, 1 on hold.\n\nDock Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "plan@arcticdel.example.com", "subject": "Dock reservation DR-105 rejected", "body": "Hello Arctic Deliveries,\n\nReservation DR-105 is rejected: Refrigerated cargo needs Dock 3, our only refrigerated dock, and it is already booked on 2026-02-10 at 10:00.\n\nThis batch: 4 scheduled, 2 rejected, 1 on hold.\n\nDock Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "dock@quickship.example.com", "subject": "Dock reservation DR-106 rejected", "body": "Hello QuickShip LLC,\n\nReservation DR-106 is rejected: Dock 5 is not one of our docks.\n\nThis batch: 4 scheduled, 2 rejected, 1 on hold.\n\nDock Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "ops@heavyload.example.com", "subject": "Dock reservation DR-107 confirmed", "body": "Hello HeavyLoad Transport,\n\nReservation DR-107 is confirmed for Dock 2 on 2026-02-11 at 09:00 for 2 hours. Your cargo manifest registers Oversized cargo, which Dock 2 takes.\n\nThis batch: 4 scheduled, 2 rejected, 1 on hold.\n\nDock Operations"}}
+]

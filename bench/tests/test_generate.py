@@ -6,7 +6,7 @@ from collections import Counter
 
 import pytest
 
-from suite import BENCH
+from suite import BENCH, load
 
 spec = importlib.util.spec_from_file_location("generate", BENCH / "automationbench" / "generate.py")
 generate = importlib.util.module_from_spec(spec)
@@ -118,6 +118,10 @@ def test_a_task_with_a_telltale_is_never_drawn():
     tasks = world(requests={name: "Post the score to the channel." for name in world() if name.startswith("hr-")})
     drawn = generate.pick_candidates(tasks, DEFS) + generate.pick_confirm(tasks, DEFS)
     assert len(drawn) == 32 - 3 and "hr" not in {t.domain for t in drawn}
+
+
+def test_the_automationbench_draw_uses_the_seed_the_pinned_file_records():
+    assert generate.SEED == load()["sources"]["swe-rebench"]["seed"]
 
 
 @pytest.mark.parametrize("count", [0, 3])

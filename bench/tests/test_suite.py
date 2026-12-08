@@ -12,6 +12,28 @@ def test_shellbench_confirms_on_every_candidate_and_terminal_bench_on_none():
     assert confirm("terminal-bench") == []
 
 
+def test_swe_rebench_confirm_tasks_are_the_seeded_walk_right_after_the_candidates():
+    config = load()
+    excluded = config["sources"]["swe-rebench"]["exclude"]
+    walk = [name for name in swe_rebench_order(config) if name not in excluded]
+    assert [task.name for task in confirm("swe-rebench", config)] == walk[24:32]
+
+
+def test_drawn_confirm_tasks_are_no_candidate_and_no_frozen_task():
+    frozen = {entry["task"] for entry in json.loads((BENCH / "frozen.json").read_text(encoding="utf-8"))["tasks"]}
+    for source in ("swe-rebench", "automationbench"):
+        names = [task.name for task in confirm(source)]
+        assert len(names) == len(set(names)) == 8
+        assert not set(names) & ({task.name for task in candidates(source)} | frozen)
+
+
+def test_the_pinned_confirm_file_holds_every_confirm_task_and_no_other():
+    pinned = json.loads((BENCH / "confirm.json").read_text(encoding="utf-8"))
+    assert [(entry["source"], entry["task"]) for entry in pinned["tasks"]] == [
+        (task.source, task.name) for source in SOURCES for task in confirm(source)]
+    assert {entry["split"] for entry in pinned["tasks"]} == {"confirm"}
+
+
 def test_swe_rebench_candidates_follow_the_seeded_rule():
     config = load()
     excluded = config["sources"]["swe-rebench"]["exclude"]

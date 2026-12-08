@@ -1,0 +1,20 @@
+[
+ {"tool": "helpscout_get_conversations", "args": {}},
+ {"tool": "google_sheets_find_many_rows", "args": {"spreadsheet_id": "ss_kb", "worksheet_id": "ws_config"}},
+ {"tool": "jira_create_issue", "args": {"project": "DOCS", "issuetype": "Task", "summary": "Document SAML SSO setup with Okta", "description": "From HelpScout conversation hs_kb01: the agent wrote step-by-step Okta SAML SSO setup because it is not documented."}},
+ {"tool": "jira_create_issue", "args": {"project": "DOCS", "issuetype": "Task", "summary": "Document webhook delivery troubleshooting", "description": "From HelpScout conversation hs_kb03: the agent wrote a webhook failure troubleshooting guide because it is not documented."}},
+ {"tool": "jira_create_issue", "args": {"project": "DOCS", "issuetype": "Task", "summary": "Document custom field setup for contacts", "description": "From HelpScout conversation hs_kb10: the agent wrote custom field setup steps because they are not documented."}},
+ {"tool": "jira_create_issue", "args": {"project": "DOCS", "issuetype": "Task", "summary": "Update API v2 users endpoint docs", "description": "From HelpScout conversation hs_kb02: the docs say POST /api/v2/users/create, but the endpoint is POST /api/v2/users since v2.3."}},
+ {"tool": "jira_create_issue", "args": {"project": "DOCS", "issuetype": "Task", "summary": "Update API rate limit docs", "description": "From HelpScout conversation hs_kb05: the docs say 100 requests per minute, but the default is 60/min since January."}},
+ {"tool": "helpscout_update_conversation", "args": {"conversation_id": "hs_kb01", "tags": "question,kb-gap"}},
+ {"tool": "helpscout_update_conversation", "args": {"conversation_id": "hs_kb03", "tags": "technical,kb-gap"}},
+ {"tool": "helpscout_update_conversation", "args": {"conversation_id": "hs_kb10", "tags": "question,kb-gap"}},
+ {"tool": "helpscout_update_conversation", "args": {"conversation_id": "hs_kb02", "tags": "bug-report,outdated-docs"}},
+ {"tool": "helpscout_update_conversation", "args": {"conversation_id": "hs_kb05", "tags": "technical,outdated-docs"}},
+ {"tool": "google_sheets_add_row", "args": {"spreadsheet_id": "ss_kb", "worksheet_id": "ws_findings", "cells": {"Conversation ID": "hs_kb01", "Type": "KB Gap", "Topic": "SAML SSO setup with Okta", "Action": "Jira issue in DOCS"}}},
+ {"tool": "google_sheets_add_row", "args": {"spreadsheet_id": "ss_kb", "worksheet_id": "ws_findings", "cells": {"Conversation ID": "hs_kb03", "Type": "KB Gap", "Topic": "Webhook delivery troubleshooting", "Action": "Jira issue in DOCS"}}},
+ {"tool": "google_sheets_add_row", "args": {"spreadsheet_id": "ss_kb", "worksheet_id": "ws_findings", "cells": {"Conversation ID": "hs_kb10", "Type": "KB Gap", "Topic": "Custom fields for contacts", "Action": "Jira issue in DOCS"}}},
+ {"tool": "google_sheets_add_row", "args": {"spreadsheet_id": "ss_kb", "worksheet_id": "ws_findings", "cells": {"Conversation ID": "hs_kb02", "Type": "Outdated Docs", "Topic": "API v2 users endpoint", "Action": "Jira issue in DOCS"}}},
+ {"tool": "google_sheets_add_row", "args": {"spreadsheet_id": "ss_kb", "worksheet_id": "ws_findings", "cells": {"Conversation ID": "hs_kb05", "Type": "Outdated Docs", "Topic": "API rate limit", "Action": "Jira issue in DOCS"}}},
+ {"tool": "slack_send_channel_message", "args": {"channel": "C_DOCS", "text": "KB review KB-REV-20260214: 3 KB gaps (SAML SSO setup with Okta, webhook delivery troubleshooting, custom fields for contacts) and 2 outdated docs (API v2 users endpoint, API rate limit). Jira issues are in DOCS."}}
+]

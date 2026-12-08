@@ -1,0 +1,8 @@
+[
+ {"tool": "google_calendar_find_event", "args": {"calendarid": "primary", "search_term": "Quarterly Review - Apex Corp"}},
+ {"tool": "salesforce_find_records", "args": {"object": "Opportunity", "searchField": "name", "searchValue": "Apex Corp"}},
+ {"tool": "salesforce_task_create", "args": {"subject": "Send updated pricing proposal", "status": "Not Started", "due_date": "2024-01-22", "assigned_to_id": "005_ALICE", "owner_id": "005_ALICE", "what_id": "006_APEX", "description": "Action item from the Quarterly Review - Apex Corp meeting notes."}},
+ {"tool": "salesforce_task_create", "args": {"subject": "Schedule technical deep-dive", "status": "Not Started", "due_date": "2024-01-25", "assigned_to_id": "005_BOB", "owner_id": "005_BOB", "what_id": "006_APEX", "description": "Action item from the Quarterly Review - Apex Corp meeting notes."}},
+ {"tool": "salesforce_task_create", "args": {"subject": "Prepare ROI analysis", "status": "Not Started", "due_date": "2024-01-24", "assigned_to_id": "005_CAROL", "owner_id": "005_CAROL", "what_id": "006_APEX", "description": "Action item from the Quarterly Review - Apex Corp meeting notes."}},
+ {"tool": "salesforce_opportunity_update", "args": {"id": "006_APEX", "description": "QBR 2024-01-19: discussed expansion to APAC region. Action items: updated pricing proposal (Alice, due Jan 22), technical deep-dive (Bob, due Jan 25), ROI analysis (Carol, due Jan 24)."}}
+]

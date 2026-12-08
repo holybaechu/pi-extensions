@@ -5,8 +5,8 @@
 """Harbor 0.28 task dirs for AutomationBench tasks, with the task's tools served over MCP.
 
   uv run bench/automationbench/generate.py [NAME ...]
-      Write cache/tasks/<NAME>/ for each name (default: every name in candidates.txt), and cache/tasks-plain/<NAME>/,
-      the same task with plain tool schemas (plain_defs()).
+      Write cache/tasks/<NAME>/ for each name (default: every name in candidates.txt and confirm.txt), and
+      cache/tasks-plain/<NAME>/, the same task with plain tool schemas (plain_defs()).
       Run them with `harbor run -p bench/automationbench/cache/tasks ...`.
   uv run bench/automationbench/generate.py candidates
       Rewrite candidates.txt from SEED and the rule in pick_candidates().
@@ -59,6 +59,7 @@ TELLTALE = re.compile(r"bench|harbor|eval|grader|judge|rubric|candidate|arena|ex
 NETWORK_TOOLS = {"salesforce_sosl_query"}  # asks an OpenAI model at call time
 NO_FIXED_ORACLE = {
     "support-1446": "tags Intercom leads it creates, and Intercom gives a new lead a random id",
+    "hr-5061": "wants DocuSign envelopes sent, but the world holds none and no tool of the task creates one",
 }
 
 GROUND_RULES = """\
@@ -221,8 +222,8 @@ def read_names(path: Path) -> list[str]:
     return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
 
 
-def read_candidates() -> list[str]:
-    return read_names(CANDIDATES)
+def listed() -> list[str]:
+    return read_names(CANDIDATES) + read_names(CONFIRM)
 
 
 def oracle_calls(name: str) -> list[dict]:
@@ -350,7 +351,7 @@ def inner(argv: list[str]) -> int:
         write_confirm(tasks, defs)
         print(CONFIRM.read_text(encoding="utf-8"), end="")
         return 0
-    selected = [tasks[n] for n in (names or read_candidates())]
+    selected = [tasks[n] for n in (names or listed())]
     if command == "check":
         return 0 if check(selected) else 1
     from automationbench.tools import ALL_TOOLS

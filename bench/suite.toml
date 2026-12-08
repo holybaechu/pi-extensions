@@ -11,6 +11,16 @@ rule = "random.Random(seed).sample(sorted(pool), len(pool)), then the first 24 n
 # Tasks for a confirmation run, drawn with no model run of any arm. A skip goes in exclude with its reason; every
 # skip lies past the candidates in the order, so the candidates stay the first 24.
 confirm_rule = "the same order past the candidates, skipping exclude: the first 8 whose Harbor oracle passes and whose instruction has no telltale"
+confirm = [
+  "langchain4j__langchain4j-5315",
+  "ueberdosis__tiptap-7896",
+  "kubernetes-sigs__kueue-11619",
+  "harbor-framework__harbor-1764",
+  "fallow-rs__fallow-824",
+  "helidon-io__helidon-11979",
+  "apache__hugegraph-3037",
+  "HKUDS__nanobot-4129",
+]
 agent_timeout_sec = 3600
 splits = { heldout = 8, dev = 4 }
 max_agent_sec = 900
@@ -84,6 +94,7 @@ confirm = [
 [sources.automationbench]
 candidates_file = "automationbench/candidates.txt"
 generator = ["uv", "run", "automationbench/generate.py"]
+confirm_file = "automationbench/confirm.txt"
 confirm_rule = "generate.py pick_confirm(): each domain's candidate shuffle continued past its candidates, 8 taken round-robin over a seeded domain order, skipping NO_FIXED_ORACLE"
 splits = { heldout = 8, dev = 6 }
 max_agent_sec = 600
