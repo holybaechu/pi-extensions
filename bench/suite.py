@@ -126,7 +126,7 @@ def candidates(source: str, config: dict | None = None) -> list[Task]:
 
 
 def confirm(source: str, config: dict | None = None) -> list[Task]:
-    """Tasks drawn for a confirmation run by the source's confirm rule, which reads no model run."""
+    """Tasks for a confirmation run, chosen by the source's confirm rule, which reads no model run."""
     section = (config or load())["sources"][source]
     if "confirm_file" in section:
         return [Task(source, name) for name in task_names(BENCH / section["confirm_file"])]

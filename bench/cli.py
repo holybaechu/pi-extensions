@@ -516,17 +516,17 @@ def freeze_cmd(args: argparse.Namespace) -> int:
 
 def pin_cmd(args: argparse.Namespace) -> int:
     config = suite.load()
-    confirm = {source: suite.confirm(source, config) for source in suite.SOURCES}
-    if unfetched([task for tasks in confirm.values() for task in tasks]):
+    chosen = {source: suite.confirm(source, config) for source in suite.SOURCES}
+    if unfetched([task for tasks in chosen.values() for task in tasks]):
         return 1
     entries = [{"task": task.name, "source": task.source, "prior": None, "split": "confirm", "solve_rate": None}
-               for tasks in confirm.values() for task in tasks]
+               for tasks in chosen.values() for task in tasks]
     tasks, unpinned = pinned(entries, {})
     if unpinned:
         print("cannot pin; a registry task needs an oracle run to download it, and an image needs Docker and the "
               "registry:\n  " + "\n  ".join(unpinned))
         return 1
-    rule = "; ".join(f"{source}: {config['sources'][source]['confirm_rule']}" for source, found in confirm.items()
+    rule = "; ".join(f"{source}: {config['sources'][source]['confirm_rule']}" for source, found in chosen.items()
                      if found)
     out = {"created": stamp(), "rule": rule, "seed": config["sources"]["swe-rebench"]["seed"], "tasks": tasks}
     args.out.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
