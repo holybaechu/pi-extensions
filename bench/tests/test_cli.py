@@ -118,6 +118,11 @@ def test_oracle_names_only_names_that_match_no_candidate(capsys):
     assert capsys.readouterr().out == "not shellbench candidates: no-such-task\n"
 
 
+def test_oracle_over_a_source_with_no_confirm_tasks_says_so_and_runs_nothing(capsys):
+    assert cli.main(["oracle", "terminal-bench", "--pool", "confirm"]) == 1
+    assert capsys.readouterr().out == "terminal-bench: no confirm tasks yet\n"
+
+
 def test_oracle_prints_a_dash_for_a_missing_result_and_an_unknown_image(tmp_path, capsys):
     assert cli.print_oracle(tmp_path, [Task("swe-rebench", "no-such-task")], verified=True) == 1
     assert capsys.readouterr().out == f"  {'no-such-task':45} {'MISSING':24} wall -  image - MB compressed  -\n"

@@ -18,7 +18,7 @@ UPSTREAM, PLAIN = "upstream", "plain"
 PLAIN_TASKS = {"automationbench": AUTOMATIONBENCH_TASKS.with_name("tasks-plain")}
 TOOLS_FILE = "environment/zapier/task.json"
 SOURCES = ("swe-rebench", "shellbench", "automationbench", "terminal-bench")
-SPLITS = ("dev", "heldout", "long")
+SPLITS = ("dev", "heldout", "long", "confirm")
 
 
 @dataclass(frozen=True)
@@ -110,14 +110,27 @@ def swe_rebench_order(config: dict | None = None) -> list[str]:
     return random.Random(source["seed"]).sample(sorted(pool), len(pool))
 
 
+def task_names(path: Path) -> list[str]:
+    """A task list file's names: one per line, # comments skipped."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
+
+
 def candidates(source: str, config: dict | None = None) -> list[Task]:
     section = (config or load())["sources"][source]
     if source == "shellbench":
         return [Task(source, name, pass_rate) for name, pass_rate in section["candidates"].items()]
     if source == "automationbench":
-        lines = (BENCH / section["candidates_file"]).read_text(encoding="utf-8").splitlines()
-        return [Task(source, line.strip()) for line in lines if line.strip() and not line.startswith("#")]
+        return [Task(source, name) for name in task_names(BENCH / section["candidates_file"])]
     return [Task(source, name) for name in section["candidates"]]
+
+
+def confirm(source: str, config: dict | None = None) -> list[Task]:
+    """Tasks drawn for a confirmation run by the source's confirm rule, which reads no model run."""
+    section = (config or load())["sources"][source]
+    if "confirm_file" in section:
+        return [Task(source, name) for name in task_names(BENCH / section["confirm_file"])]
+    return [Task(source, name) for name in section.get("confirm", [])]
 
 
 class RegistryName(NamedTuple):

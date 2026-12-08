@@ -3,9 +3,13 @@ import json
 import pytest
 
 import suite
-from suite import (BENCH, PLAIN, SOURCES, SPLITS, TOOLS_FILE, Task, candidates, load, plain_drift, plain_required,
-                   selections,
-                   swe_rebench_order)
+from suite import (BENCH, PLAIN, SOURCES, SPLITS, TOOLS_FILE, Task, candidates, confirm, load, plain_drift,
+                   plain_required, selections, swe_rebench_order)
+
+
+def test_shellbench_confirms_on_every_candidate_and_terminal_bench_on_none():
+    assert [task.name for task in confirm("shellbench")] == [task.name for task in candidates("shellbench")]
+    assert confirm("terminal-bench") == []
 
 
 def test_swe_rebench_candidates_follow_the_seeded_rule():

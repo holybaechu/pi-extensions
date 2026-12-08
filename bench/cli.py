@@ -38,10 +38,10 @@ def stamp() -> str:
 
 def find_task(key: str) -> Task:
     source, _, name = key.partition(":")
-    for task in suite.candidates(source):
+    for task in [*suite.candidates(source), *suite.confirm(source)]:
         if task.name == name:
             return task
-    raise SystemExit(f"{key}: not a candidate in suite.toml")
+    raise SystemExit(f"{key}: not a candidate or confirm task in suite.toml")
 
 
 def merge_targets(tasks: list[Task]) -> dict:
@@ -74,14 +74,18 @@ def fetch(args: argparse.Namespace) -> int:
     return subprocess.run(command, cwd=BENCH).returncode
 
 
+POOLS = {"candidates": ("candidates", suite.candidates), "confirm": ("confirm tasks", suite.confirm)}
+
+
 def oracle(args: argparse.Namespace) -> int:
-    tasks = suite.candidates(args.source)
+    kind, listed = POOLS[args.pool]
+    tasks = listed(args.source)
     if not tasks:
-        print(f"{args.source}: no candidates yet")
+        print(f"{args.source}: no {kind} yet")
         return 1
     if args.only:
         if unknown := [name for name in args.only if name not in {task.name for task in tasks}]:
-            print(f"not {args.source} candidates: {', '.join(unknown)}")
+            print(f"not {args.source} {kind}: {', '.join(unknown)}")
             return 1
         tasks = [task for task in tasks if task.name in args.only]
     if unfetched(tasks):
@@ -567,6 +571,7 @@ def parser() -> argparse.ArgumentParser:
 
     command = commands.add_parser("oracle", help="oracle job over one source's candidates; no model calls")
     command.add_argument("source", choices=suite.SOURCES)
+    command.add_argument("--pool", choices=POOLS, default="candidates", help="candidates, or the confirm tasks")
     command.add_argument("--only", nargs="*", help="limit to these task names")
     command.add_argument("--show", help="print an earlier oracle job instead of running one")
     command.set_defaults(run=oracle)
