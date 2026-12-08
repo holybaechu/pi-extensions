@@ -10,6 +10,8 @@
       Run them with `harbor run -p bench/automationbench/cache/tasks ...`.
   uv run bench/automationbench/generate.py candidates
       Rewrite candidates.txt from SEED and the rule in pick_candidates().
+  uv run bench/automationbench/generate.py confirm
+      Rewrite confirm.txt from SEED and the rule in pick_confirm().
   uv run bench/automationbench/generate.py check [NAME ...]
       Replay each oracle/<NAME>.json in-process and grade it; also grade the untouched world, and replay the oracle
       twice more, with every defaulted argument sent and with each one left out.
@@ -48,8 +50,10 @@ PLAIN_OUT = CACHE / "tasks-plain"
 TEMPLATE = HERE / "template"
 ORACLE = HERE / "oracle"
 CANDIDATES = HERE / "candidates.txt"
+CONFIRM = HERE / "confirm.txt"
 
 SEED = 20261205
+CONFIRM_COUNT = 8
 DOMAINS = ("sales", "marketing", "operations", "support", "finance", "hr")
 TELLTALE = re.compile(r"bench|harbor|eval|grader|judge|rubric|candidate|arena|experiment|score", re.I)
 NETWORK_TOOLS = {"salesforce_sosl_query"}  # asks an OpenAI model at call time
@@ -166,15 +170,26 @@ def exclusion(task: Task, defs: dict[str, dict]) -> str | None:
     return None
 
 
+def domain_order(tasks: dict[str, Task], defs: dict[str, dict], domain: str) -> list[Task]:
+    """The domain's drawable tasks in its seeded shuffle: no exclusion, and a fixed oracle can exist."""
+    pool = sorted((t for t in tasks.values() if t.domain == domain and not exclusion(t, defs)),
+                  key=lambda t: t.example_id)
+    random.Random(f"{SEED}:{domain}").shuffle(pool)
+    return [t for t in pool if t.name not in NO_FIXED_ORACLE]
+
+
 def pick_candidates(tasks: dict[str, Task], defs: dict[str, dict]) -> list[Task]:
     drawn = set(random.Random(SEED).sample(sorted(DOMAINS), 3))
-    picked = []
-    for domain in sorted(DOMAINS):
-        pool = sorted((t for t in tasks.values() if t.domain == domain and not exclusion(t, defs)),
-                      key=lambda t: t.example_id)
-        random.Random(f"{SEED}:{domain}").shuffle(pool)
-        picked += [t for t in pool if t.name not in NO_FIXED_ORACLE][: 5 if domain in drawn else 3]
-    return picked
+    return [t for domain in sorted(DOMAINS) for t in domain_order(tasks, defs, domain)[: 5 if domain in drawn else 3]]
+
+
+def pick_confirm(tasks: dict[str, Task], defs: dict[str, dict], count: int = CONFIRM_COUNT) -> list[Task]:
+    """Each domain's shuffle continued past its candidates, taken round-robin over a seeded domain order."""
+    taken = {t.name for t in pick_candidates(tasks, defs)}
+    queues = {domain: [t for t in domain_order(tasks, defs, domain) if t.name not in taken] for domain in DOMAINS}
+    rounds = random.Random(f"{SEED}:confirm").sample(sorted(DOMAINS), len(DOMAINS))
+    deepest = max(map(len, queues.values()))
+    return [queues[d][i] for i in range(deepest) for d in rounds if i < len(queues[d])][:count]
 
 
 def write_candidates(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
@@ -190,9 +205,24 @@ def write_candidates(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
     CANDIDATES.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
-def read_candidates() -> list[str]:
-    lines = CANDIDATES.read_text(encoding="utf-8").splitlines()
+def write_confirm(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
+    lines = [
+        f"# {CONFIRM_COUNT} AutomationBench tasks for a confirmation run, from zapier/AutomationBench@{UPSTREAM_COMMIT[:7]}.",
+        f"# Seed {SEED}. Rule: generate.py pick_confirm(); each domain's candidate shuffle continued past its",
+        "# candidates, taken round-robin over the domains in an order drawn by the seed. The same exclusions and",
+        "# NO_FIXED_ORACLE skips as candidates.txt. No model run of any arm picked or ordered these.",
+    ]
+    lines += [t.name for t in pick_confirm(tasks, defs)]
+    CONFIRM.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def read_names(path: Path) -> list[str]:
+    lines = path.read_text(encoding="utf-8").splitlines()
     return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
+
+
+def read_candidates() -> list[str]:
+    return read_names(CANDIDATES)
 
 
 def oracle_calls(name: str) -> list[dict]:
@@ -310,11 +340,15 @@ def check(tasks: list[Task]) -> bool:
 def inner(argv: list[str]) -> int:
     tasks = load_tasks()
     defs = tool_defs()
-    command = argv[0] if argv and argv[0] in ("candidates", "check") else "generate"
+    command = argv[0] if argv and argv[0] in ("candidates", "confirm", "check") else "generate"
     names = argv[1:] if command != "generate" else argv
     if command == "candidates":
         write_candidates(tasks, defs)
         print(CANDIDATES.read_text(encoding="utf-8"), end="")
+        return 0
+    if command == "confirm":
+        write_confirm(tasks, defs)
+        print(CONFIRM.read_text(encoding="utf-8"), end="")
         return 0
     selected = [tasks[n] for n in (names or read_candidates())]
     if command == "check":
