@@ -1,0 +1,115 @@
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import type { ContextEditEntryDraft, ExtensionAPI, ExtensionContext, SessionBoundaryDraft, SessionEntry, TurnEndEvent } from "@earendil-works/pi-coding-agent";
+import { count, diffEdit } from "./edit.ts";
+import { type Snapshot, snapshotOf } from "./lines.ts";
+
+export const PROMPT = `Your context is yours to manage. Before each request, Pi writes the messages you can edit to a JSON Lines file, one message per line. After each turn that runs tools, it adds a status line with your context size, the session's cost so far, and the file's path.
+
+To remove a message, delete its line. To shorten or rewrite one, change its "content". Keep each "id" as it is. Your edit applies when the turn ends, and the next status line reports what changed. Thinking, images and tool calls can be removed but not rewritten, except a tool call's "arguments". Removing a tool call also removes its result. New lines are ignored.
+
+Removing what you no longer need keeps you focused and makes each request cheaper. Inspect the file with a script rather than reading it whole, since reading it copies your context into a tool result. Each edit makes the next request reprocess your context from the first changed message, so fewer, larger edits cost less.`;
+
+function retryable(status: number): boolean {
+	return status === 408 || status === 409 || status === 429 || status >= 500;
+}
+
+export default function palimpsest(pi: ExtensionAPI) {
+	let snapshot: Snapshot | undefined;
+	let inverse: ContextEditEntryDraft[] | undefined;
+	let status: number | undefined;
+
+	pi.on("before_agent_start", (event) => {
+		event.systemPromptOptions.sections.palimpsest = PROMPT;
+	});
+
+	pi.on("context", async (_event, ctx) => {
+		const file = contextFile(ctx);
+		snapshot = snapshotOf(ctx.sessionManager.buildSessionProjection().entries);
+		if ((await readText(file)) !== snapshot.text) {
+			await mkdir(dirname(file), { recursive: true });
+			await writeFile(file, snapshot.text);
+		}
+		return undefined;
+	});
+
+	pi.on("turn_start", () => {
+		status = undefined;
+	});
+
+	pi.on("after_provider_response", (event) => {
+		status = event.status;
+	});
+
+	pi.on("turn_end", async (event, ctx) => {
+		const drafts: SessionBoundaryDraft[] = [];
+		const report: string[] = [];
+		if (inverse && event.outcome === "error" && (status === undefined || !retryable(status))) {
+			drafts.push(...inverse);
+			report.push(revertNote(event));
+			inverse = undefined;
+		} else if (event.outcome === "completed") {
+			inverse = undefined;
+		}
+
+		const file = contextFile(ctx);
+		const text = await readText(file);
+		if (snapshot && text !== undefined && text !== snapshot.text) {
+			const edit = diffEdit(snapshot, text, event.context.contextEntries);
+			if (edit.changes.length > 0) inverse = edit.inverse;
+			drafts.push(...edit.changes);
+			report.push(...edit.report);
+		}
+
+		const content = [statusLine(ctx, file), ...report].join("\n");
+		// A turn that ran tools is followed by another request. Any other turn ends the run, and print mode and other
+		// readers of the session take its last message as the run's answer, so the report waits for the next prompt.
+		if (event.outcome === "completed" && event.toolResults.length > 0) {
+			return { entries: [...event.entries, ...drafts, { type: "custom_message", customType: "palimpsest", content, display: report.length > 0 }] };
+		}
+		if (report.length > 0) pi.sendMessage({ customType: "palimpsest", content, display: true }, { deliverAs: "nextTurn" });
+		return drafts.length > 0 ? { entries: [...event.entries, ...drafts] } : undefined;
+	});
+
+	pi.on("session_shutdown", async (_event, ctx) => {
+		await rm(dirname(contextFile(ctx)), { recursive: true, force: true, maxRetries: 5 });
+	});
+}
+
+/** With forward slashes on Windows, which Git Bash, Python and Pi's own tools all accept. */
+function contextFile(ctx: ExtensionContext): string {
+	const file = join(tmpdir(), "pi-palimpsest", ctx.sessionManager.getSessionId(), "context.jsonl");
+	return process.platform === "win32" ? file.replaceAll("\\", "/") : file;
+}
+
+async function readText(file: string): Promise<string | undefined> {
+	try {
+		return await readFile(file, "utf8");
+	} catch {
+		return undefined;
+	}
+}
+
+function statusLine(ctx: ExtensionContext, file: string): string {
+	const usage = ctx.getContextUsage();
+	const tokens = usage?.tokens == null ? "unknown" : count(usage.tokens);
+	const context = usage ? `context ${tokens} / ${count(usage.contextWindow)} tokens` : "context unknown";
+	const cost = sessionCost(ctx.sessionManager.getEntries());
+	return [`[palimpsest] ${context}`, ...(cost > 0 ? [`$${cost.toFixed(cost < 0.01 ? 4 : 2)} spent`] : []), `file ${file}`].join(" | ");
+}
+
+function sessionCost(entries: readonly SessionEntry[]): number {
+	let total = 0;
+	for (const entry of entries) {
+		if (entry.type === "message" && (entry.message.role === "assistant" || entry.message.role === "toolResult")) total += entry.message.usage?.cost.total ?? 0;
+		else if (entry.type === "usage" || entry.type === "compaction" || entry.type === "branch_summary") total += entry.usage?.cost.total ?? 0;
+	}
+	return total;
+}
+
+function revertNote(event: TurnEndEvent): string {
+	const error = (event.message.role === "assistant" && event.message.errorMessage) || "no error message";
+	const quoted = error.length > 300 ? `${error.slice(0, 300)}...` : error;
+	return `The request after your edit failed, so Palimpsest undid the edit. The error was "${quoted}".`;
+}
