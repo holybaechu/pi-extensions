@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import shutil
@@ -6,6 +7,7 @@ import subprocess
 import pytest
 
 import cli
+import harbor_io
 import pack
 import suite
 from cli import pick, prompt_size_line
@@ -44,10 +46,10 @@ def test_ab_picks_one_split_and_only_the_named_sources():
 
 
 def ab_argv(tmp_path, monkeypatch, tasks):
-    monkeypatch.setattr(cli, "FROZEN", tmp_path / "frozen.json")
     (tmp_path / "frozen.json").write_text(json.dumps({"tasks": tasks}), encoding="utf-8")
     (tmp_path / "prereg.md").write_text("", encoding="utf-8")
-    return ["ab", "--baseline", "main", "--split", "heldout", "--prereg", str(tmp_path / "prereg.md"), *MODEL]
+    return ["ab", "--baseline", "main", "--split", "heldout", "--prereg", str(tmp_path / "prereg.md"),
+            "--frozen", str(tmp_path / "frozen.json"), *MODEL]
 
 
 @pytest.mark.parametrize("baselines, refusal", [
@@ -89,7 +91,7 @@ def test_with_two_baselines_each_arm_goes_first_once_in_three_tasks_and_once_in_
 def test_ab_refuses_a_pick_with_no_frozen_tasks(tmp_path, monkeypatch, capsys):
     argv = ab_argv(tmp_path, monkeypatch, [UNFETCHED])
     assert cli.main([*argv, "--sources", "automationbench"]) == 1
-    assert capsys.readouterr().out == "no heldout tasks from automationbench in bench/frozen.json\n"
+    assert capsys.readouterr().out == f"no heldout tasks from automationbench in {tmp_path / 'frozen.json'}\n"
 
 
 def test_ab_refuses_frozen_tasks_that_are_not_fetched(tmp_path, monkeypatch, capsys):
@@ -213,7 +215,7 @@ def test_ab_on_the_plain_build_refuses_one_that_is_not_the_frozen_task_with_fewe
         tmp_path, monkeypatch, capsys, plain_heldout):
     (tmp_path / "tasks-plain" / "t" / "task.toml").write_text("[agent]", encoding="utf-8")
     assert cli.main(plain_heldout) == 1
-    assert capsys.readouterr().out == ("refusing: tasks changed since the freeze\n"
+    assert capsys.readouterr().out == (f"refusing: tasks changed since {tmp_path / 'frozen.json'} pinned them\n"
                                        "  t: task.toml differs beyond the required parameters\n")
 
 
@@ -258,3 +260,77 @@ def test_ab_on_the_plain_build_refuses_frozen_tasks_built_only_with_upstreams_sc
     shutil.rmtree(tmp_path / "tasks-plain")
     assert cli.main(plain_heldout) == 1
     assert capsys.readouterr().out == "not fetched: t. Run `fetch` first.\n"
+
+
+REGISTRY_DIGEST = "sha256:" + "1" * 64
+LOCAL_DIGEST = "sha256:" + "2" * 64
+IMAGE_DIGEST = "sha256:" + "3" * 64
+IMAGE = f"debian:trixie-slim@{IMAGE_DIGEST}"
+
+
+@pytest.fixture
+def two_confirm_tasks(tmp_path, monkeypatch):
+    """A registry task and a fetched local task are the only confirm tasks; the registry and Docker answer."""
+    (tmp_path / "local" / "a-1").mkdir(parents=True)
+    (tmp_path / "local" / "a-1" / "task.toml").write_text("", encoding="utf-8")
+    monkeypatch.setitem(suite.LOCAL_TASKS, "automationbench", tmp_path / "local")
+    confirm = {"swe-rebench": [Task("swe-rebench", "r-1")], "automationbench": [Task("automationbench", "a-1")]}
+    monkeypatch.setattr(suite, "confirm", lambda source, config=None: confirm.get(source, []))
+    monkeypatch.setattr(harbor_io, "registry_task_digest", lambda task: REGISTRY_DIGEST)
+    monkeypatch.setattr(harbor_io, "task_digest", lambda task, digest=None: LOCAL_DIGEST if task.local_dir else digest)
+    monkeypatch.setattr(harbor_io, "task_image", lambda task, digest=None: IMAGE)
+    monkeypatch.setattr(harbor_io, "image_digest", lambda image: image.split("@")[1])
+    return tmp_path / "confirm.json"
+
+
+def test_pin_writes_each_confirm_task_with_the_fields_a_frozen_json_entry_has(two_confirm_tasks):
+    assert cli.main(["pin", "--out", str(two_confirm_tasks)]) == 0
+    pinned = json.loads(two_confirm_tasks.read_text(encoding="utf-8"))
+    frozen_entry = json.loads(cli.FROZEN.read_text(encoding="utf-8"))["tasks"][0]
+    assert set(pinned) == {"created", "rule", "seed", "tasks"}
+    assert all(set(entry) == set(frozen_entry) for entry in pinned["tasks"])
+    pins = {"prior": None, "split": "confirm", "solve_rate": None, "image": IMAGE, "image_digest": IMAGE_DIGEST}
+    assert pinned["tasks"] == [{"task": "r-1", "source": "swe-rebench", "task_digest": REGISTRY_DIGEST, **pins},
+                               {"task": "a-1", "source": "automationbench", "task_digest": LOCAL_DIGEST, **pins}]
+    assert pinned["rule"].startswith("swe-rebench: ") and "; automationbench: " in pinned["rule"]
+    assert "shellbench" not in pinned["rule"]
+
+
+def test_pin_refuses_a_task_it_cannot_pin_and_writes_nothing(two_confirm_tasks, monkeypatch, capsys):
+    monkeypatch.setattr(harbor_io, "task_image", lambda task, digest=None: None if task.source == "swe-rebench" else IMAGE)
+    assert cli.main(["pin", "--out", str(two_confirm_tasks)]) == 1
+    assert "\n  r-1: task digest " in capsys.readouterr().out
+    assert not two_confirm_tasks.exists()
+
+
+def ab_on_pinned(path, *extra):
+    prereg, token = path.parent / "prereg.md", path.parent / "token"
+    prereg.write_text("", encoding="utf-8")
+    token.write_text("sk-ant-oat-not-a-real-token", encoding="utf-8")
+    return ["ab", "--frozen", str(path), "--split", "confirm", "--candidate", "pi:default", "--baseline",
+            "codemode=pi:codemode", "--reps", "2", "--prereg", str(prereg), "--token-file", str(token), *MODEL, *extra]
+
+
+def test_ab_plans_every_run_of_a_pinned_file_and_records_the_file(two_confirm_tasks, monkeypatch, capsys):
+    assert cli.main(["pin", "--out", str(two_confirm_tasks)]) == 0
+    monkeypatch.setattr(cli, "RUNS", two_confirm_tasks.parent / "runs")
+    capsys.readouterr()
+    assert cli.main(ab_on_pinned(two_confirm_tasks)) == 0
+    out = capsys.readouterr().out
+    assert "\n8 runs: 4 swe-rebench, 4 automationbench\n" in out and out.endswith("Nothing started. Add --yes to launch.\n")
+    plans = []
+    monkeypatch.setattr(cli, "start", lambda exp, plan: plans.append(plan) or 0)
+    assert cli.main(ab_on_pinned(two_confirm_tasks, "--yes", "--name", "confirm")) == 0
+    [plan] = plans
+    assert plan["frozen"] == two_confirm_tasks.resolve().as_posix()
+    assert plan["frozen_sha256"] == hashlib.sha256(two_confirm_tasks.read_bytes()).hexdigest()
+    assert len(plan["runs"]) == 8 and {run["split"] for run in plan["runs"]} == {"confirm"}
+
+
+def test_ab_refuses_a_pinned_file_whose_task_changed_since(two_confirm_tasks, monkeypatch, capsys):
+    assert cli.main(["pin", "--out", str(two_confirm_tasks)]) == 0
+    monkeypatch.setattr(harbor_io, "task_digest", lambda task, digest=None: "sha256:new" if task.local_dir else digest)
+    capsys.readouterr()
+    assert cli.main(ab_on_pinned(two_confirm_tasks)) == 1
+    assert capsys.readouterr().out == (f"refusing: tasks changed since {two_confirm_tasks} pinned them\n"
+                                       f"  a-1: task sha256:new != frozen {LOCAL_DIGEST}\n")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
@@ -86,6 +87,23 @@ def task_dir(task: Task, digest: str | None = None) -> Path | None:
         return directory if (directory / "task.toml").is_file() else None
     matches = list(versions.glob("*/task.toml"))
     return matches[0].parent if len(matches) == 1 else None
+
+
+@functools.cache
+def dataset_digests(dataset: str, ref: str) -> dict[str, str]:
+    """Each task's digest in the dataset version at ref, by org/name, as Harbor's registry lists it."""
+    import asyncio
+
+    from harbor.registry.client.package import PackageDatasetClient
+
+    metadata = asyncio.run(PackageDatasetClient().get_dataset_metadata(f"{dataset}@{ref}"))
+    return {task_id.get_name(): task_id.ref for task_id in metadata.task_ids}
+
+
+def registry_task_digest(task: Task) -> str | None:
+    """The digest of the version suite.toml's dataset ref holds, which every run of the task gets."""
+    dataset, ref, name = suite.registry_name(task)
+    return dataset_digests(dataset, ref).get(name)
 
 
 def task_digest(task: Task, digest: str | None = None) -> str | None:

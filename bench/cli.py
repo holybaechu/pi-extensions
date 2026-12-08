@@ -314,9 +314,9 @@ def ab(args: argparse.Namespace) -> int:
     except ValueError as error:
         print(f"refusing: {error}")
         return 1
-    frozen = harbor_io.read_json(FROZEN)
+    frozen = harbor_io.read_json(args.frozen)
     if not frozen:
-        print("no bench/frozen.json; run `freeze` on a calibration first")
+        print(f"no {args.frozen}; run `freeze` on a calibration, or `pin`, first")
         return 1
     prereg = Path(args.prereg)
     if not prereg.is_file():
@@ -325,7 +325,7 @@ def ab(args: argparse.Namespace) -> int:
     picked = pick(frozen["tasks"], args.split, args.sources)
     if not picked:
         print(f"no {args.split} tasks" + (f" from {', '.join(args.sources)}" if args.sources else "")
-              + " in bench/frozen.json")
+              + f" in {args.frozen}")
         return 1
     # Only a source built both ways has tool schemas to choose, and the plain build is checked against the upstream one.
     variant = ({"tool_schemas": args.tool_schemas} if any(entry["source"] in suite.PLAIN_TASKS for entry in picked)
@@ -349,7 +349,7 @@ def ab(args: argparse.Namespace) -> int:
             # The plain build has no frozen digest: it is the frozen task requiring only the parameters with no default.
             drift += suite.plain_drift(task)
     if drift:
-        print("refusing: tasks changed since the freeze\n  " + "\n  ".join(drift))
+        print(f"refusing: tasks changed since {args.frozen} pinned them\n  " + "\n  ".join(drift))
         return 1
     order = [CANDIDATE, *(arm for arm in specs if arm != CANDIDATE)]
     runs = []
@@ -368,7 +368,8 @@ def ab(args: argparse.Namespace) -> int:
     shutil.copyfile(prereg, exp / "preregistration.md")
     plan = {"name": exp.name, "kind": "ab", "created": stamp(), "model": args.model, "judge_model": args.judge_model,
             "split": args.split, "sources": args.sources, **variant, "reps": args.reps,
-            "frozen_sha256": sha256_file(FROZEN), "prereg_sha256": sha256_file(prereg),
+            "frozen": args.frozen.resolve().as_posix(), "frozen_sha256": sha256_file(args.frozen),
+            "prereg_sha256": sha256_file(prereg),
             "arms": plan_arms(exp, specs),
             "runs": runs, "max_concurrent": args.n, "token_file": path.as_posix()}
     if args.endpoint:
@@ -455,10 +456,26 @@ def report_cmd(args: argparse.Namespace) -> int:
 
 
 def pinned_digest(task: Task, trial_of: dict[str, str]) -> str | None:
-    """A local task's digest hashes its files. A registry task's is the version its calibration run used."""
+    """A local task's digest hashes its files. A registry task's is the version its calibration run used, or with
+    no such run, the version suite.toml's dataset ref holds."""
     if task.local_dir is not None:
         return harbor_io.task_digest(task)
-    return harbor_io.trial_task_digest(BENCH / trial_of[task.name]) or harbor_io.task_digest(task)
+    trial = trial_of.get(task.name)
+    return (trial and harbor_io.trial_task_digest(BENCH / trial)) or harbor_io.registry_task_digest(task)
+
+
+def pinned(entries: list[dict], trial_of: dict[str, str]) -> tuple[list[dict], list[str]]:
+    """Each entry with its task's digest, image and image digest; and a line for each that could not be pinned."""
+    out, unpinned = [], []
+    for entry in entries:
+        task = Task(entry["source"], entry["task"])
+        digest = pinned_digest(task, trial_of)
+        image = harbor_io.task_image(task, digest)
+        image_digest = harbor_io.image_digest(image) if image else None
+        if digest is None or image_digest is None:
+            unpinned.append(f"{entry['task']}: task digest {digest}, image {image} digest {image_digest}")
+        out.append({**entry, "task_digest": digest, "image": image, "image_digest": image_digest})
+    return out, unpinned
 
 
 def freeze_cmd(args: argparse.Namespace) -> int:
@@ -483,15 +500,7 @@ def freeze_cmd(args: argparse.Namespace) -> int:
               + "\n  ".join(problems))
         return 1
     trial_of = {r["task"]: r.get("trial_dir") for r in recs if r.get("trial_dir")}
-    tasks, unpinned = [], []
-    for entry in chosen:
-        task = Task(entry["source"], entry["task"])
-        digest = pinned_digest(task, trial_of)
-        image = harbor_io.task_image(task, digest)
-        image_digest = harbor_io.image_digest(image) if image else None
-        if digest is None or (image and image_digest is None):
-            unpinned.append(f"{entry['task']}: task digest {digest}, image {image} digest {image_digest}")
-        tasks.append({**entry, "task_digest": digest, "image": image, "image_digest": image_digest})
+    tasks, unpinned = pinned(chosen, trial_of)
     if unpinned:
         print("cannot freeze; could not pin these tasks (is Docker running and the registry reachable?):\n  "
               + "\n  ".join(unpinned))
@@ -502,6 +511,28 @@ def freeze_cmd(args: argparse.Namespace) -> int:
     for entry in tasks:
         print(f"  {entry['split']:8} {entry['source']:16} {entry['task']}  solve rate {entry['solve_rate']:.2f}")
     print(f"wrote {FROZEN.relative_to(BENCH)}: {len(tasks)} tasks")
+    return 0
+
+
+def pin_cmd(args: argparse.Namespace) -> int:
+    config = suite.load()
+    confirm = {source: suite.confirm(source, config) for source in suite.SOURCES}
+    if unfetched([task for tasks in confirm.values() for task in tasks]):
+        return 1
+    entries = [{"task": task.name, "source": task.source, "prior": None, "split": "confirm", "solve_rate": None}
+               for tasks in confirm.values() for task in tasks]
+    tasks, unpinned = pinned(entries, {})
+    if unpinned:
+        print("cannot pin; a registry task needs an oracle run to download it, and an image needs Docker and the "
+              "registry:\n  " + "\n  ".join(unpinned))
+        return 1
+    rule = "; ".join(f"{source}: {config['sources'][source]['confirm_rule']}" for source, found in confirm.items()
+                     if found)
+    out = {"created": stamp(), "rule": rule, "seed": config["sources"]["swe-rebench"]["seed"], "tasks": tasks}
+    args.out.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    for entry in tasks:
+        print(f"  {entry['source']:16} {entry['task']}")
+    print(f"wrote {args.out}: {len(tasks)} tasks")
     return 0
 
 
@@ -611,6 +642,10 @@ def parser() -> argparse.ArgumentParser:
                          help="freeze only these sources; frozen.json then lists only their tasks")
     command.set_defaults(run=freeze_cmd)
 
+    command = commands.add_parser("pin", help="every source's confirm tasks, pinned as frozen.json pins its tasks")
+    command.add_argument("--out", type=Path, default=BENCH / "confirm.json")
+    command.set_defaults(run=pin_cmd)
+
     command = commands.add_parser("ab", help="baseline arms against a candidate arm, in the background")
     command.add_argument("--baseline", required=True, nargs="+",
                          help="git ref or pi:<preset>; name each of several as name=spec")
@@ -620,6 +655,7 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--reps", type=int, default=3)
     command.add_argument("--prereg", required=True, help="the filled-in pre-registration")
     tool_schemas_arg(command)
+    command.add_argument("--frozen", type=Path, default=FROZEN, help="the pinned tasks; default bench/frozen.json")
     experiment_args(command)
     command.set_defaults(run=ab)
 
