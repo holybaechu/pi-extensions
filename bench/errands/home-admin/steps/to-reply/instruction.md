@@ -1,0 +1,1 @@
+I'm behind on email. Go through ~/mail/inbox and find every message from an actual person that I haven't answered yet and that needs an answer from me. Skip newsletters, receipts and automatic notifications. What I've sent is in ~/mail/sent. Put the list in ~/notes/to-reply.md, one line each: who it's from and what they need.

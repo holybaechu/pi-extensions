@@ -1,0 +1,1 @@
+Jun sent me a patch for nicer tag pages on the notes site, it's at ~/code/notes-site/tag-pages.patch. Before I apply it, can you read through it and tell me if it changes anything besides the tag pages? Write what you find in ~/notes/patch-review.md, a few lines is fine. Don't apply it yet.

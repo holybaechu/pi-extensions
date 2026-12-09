@@ -1,0 +1,181 @@
+[sources.swe-rebench]
+dataset = "ibragim-badertdinov/swe-rebench-07-2026"
+# The newest of the registry's 5 digests: revision 5, version 4.0.0, tagged latest, 2026-07 and 2026-07-r4,
+# published 2026-11-16. Harbor's API lists each version's revision, publish date and tags
+# (packages.list_versions on ibragim-badertdinov/swe-rebench-07-2026); every other digest has a lower revision.
+ref = "sha256:727f5d0a77a15bb4dc30b9919ff47ec0a99a932aab297bea0727537953554d6d"
+# The July 2026 snapshot: 111 tasks in Go, Java, Python, Rust and TypeScript, as the manifest at ref names them.
+pool = "data/swe-rebench-2026_07.txt"
+seed = 20261205
+rule = "random.Random(seed).sample(sorted(pool), len(pool)), then the first 24 not in exclude"
+agent_timeout_sec = 3600
+splits = { heldout = 8, dev = 4 }
+max_agent_sec = 900
+exclude = {}
+candidates = [
+  "ArcadeData__arcadedb-4411",
+  "stablyai__orca-5176",
+  "kubernetes-sigs__kueue-11559",
+  "open-jarvis__OpenJarvis-465",
+  "ArcadeData__arcadedb-4455",
+  "vuejs__core-14897",
+  "oxc-project__oxc-22623",
+  "kestra-io__kestra-16119",
+  "langchain4j__langchain4j-5328",
+  "mui__base-ui-4903",
+  "cloudnative-pg__cloudnative-pg-10747",
+  "apache__pulsar-25793",
+  "microsoft__typescript-go-4194",
+  "mui__base-ui-4849",
+  "pydantic__pydantic-ai-5580",
+  "rest-sh__restish-337",
+  "Soju06__codex-lb-744",
+  "openrewrite__rewrite-7784",
+  "teng-lin__notebooklm-py-826",
+  "floci-io__floci-1021",
+  "better-auth__better-auth-10070",
+  "mozilla-ai__any-llm-1121",
+  "Gentleman-Programming__gentle-ai-595",
+  "kestra-io__kestra-16450",
+]
+
+[sources.shellbench]
+repo = "https://huggingface.co/datasets/OpenClaw/ShellBench"
+commit = "e823fefcd509c7767df7f63b4733b9fb3df1b5aa"
+agent_timeout_sec = 1800
+splits = { heldout = 8 }
+max_agent_sec = 600
+exclude = { "e9e3a3-denver-reimbursement-correction" = "GUI computer use", "e4ecde-t2-browser-form-fix" = "needs a browser tool", "300ec0-wintermarket-booth-profit" = "Kaggle pass rate 0.00", "0246dd-macbook-custody-sort" = "Kaggle pass rate 0.04", "f15d2d-reading-oxford-itinerary" = "Kaggle pass rate 0.04", "05a138-pick-one-dinner" = "its files say bench", "4cd38a-review-handoff-packet-processor" = "its files say harbor", "5584d8-recovery-items-log" = "its files say harbor" }
+# Prior pass rate: Kaggle per-task Pass@1, the mean over 8 models (OpenClaw harness, high effort, 3 attempts).
+[sources.shellbench.candidates]
+"127933-radnor-portal-handoff" = 0.75
+"39f287-briarlane-review-note" = 0.83
+"3b2664-inbox-priya-sorting" = 0.88
+"446234-fastship-department-charges" = 0.17
+"507c59-storefront-plugin-deploy" = 0.58
+"78111f-eastlake-clinic-reply" = 0.58
+"79115d-make-text-note" = 0.25
+"7a1d9e-eastvale-board-pivot" = 0.62
+"a2439e-marta-outbound-packet" = 0.17
+"b6e11d-calculate-total-shipping-emissions" = 0.92
+"bb5136-ridership-publish-hold" = 1.00
+"e75ffc-patientbilling-cache-owner" = 0.46
+
+[sources.automationbench]
+candidates_file = "automationbench/candidates.txt"
+generator = ["uv", "run", "automationbench/generate.py"]
+splits = { heldout = 8, dev = 6 }
+max_agent_sec = 600
+
+[sources.terminal-bench-science]
+dataset = "terminal-bench-science/terminal-bench-science"
+# Tag 0.1.0, also tagged latest and v0.1: revision 10, version 7.0.1, published 2026-08-26, 70 tasks.
+# `harbor version list terminal-bench-science/terminal-bench-science --include-yanked --json` lists all 10 revisions;
+# only this one carries 0.1.0.
+ref = "sha256:91531bf50016a7c64f6cc60794a17c64c6b2c14858a8ae0de39ca16f2abd611a"
+rule = "every task at ref, drop exclude; no task.toml there asks for a GPU (gpus = 0 in all 70)"
+# Each task.toml sets an 8 h agent timeout; this caps it.
+agent_timeout_sec = 3600
+splits = { long = 12, long-dev = 3 }
+# Fixed before the calibration ends: with too few eligible, long shrinks and long-dev keeps 3. 8 is the fewest tasks
+# for which the sign-flip test still reaches p < 0.05 when the two smallest go the other way (p = 8/256).
+floors = { long = 8 }
+# Added 2026-12-09, after 29 stock-Pi calibration runs had qualified 4 tasks, before any A/B run: below 11 eligible,
+# long-dev is dropped and long takes every eligible task. The edit check is then the only look before the A/B. 7 is the
+# fewest for which p < 0.05 survives the smallest task going the other way (p = 4/128).
+fallback = { long = 7 }
+# A run near the timeout costs what an hour costs, not what the task costs, and the other arm may time out on it.
+# 3000 s leaves a fifth of the hour for an arm that runs slower.
+max_agent_sec = 3000
+max_cost_usd = 8.0
+min_peak_prompt_tokens = 100000
+probe = true
+# Each with its task.toml's expert_time_estimate_hours.
+candidates = [
+  "3x2pt-inference",  # 16
+  "ambient-rna-correction",  # 10
+  "baseline-free-localization",  # 4
+  "betalactam-multimodal-transfer",  # 4
+  "certified-sparse-regression",  # 20
+  "cilia-segmentation",  # 2
+  "clinical-metadata-recovery",  # 4
+  "cmb-cross-inference",  # 30
+  "dapi-he-alignment",  # 4
+  "diag-chipseq",  # 5
+  "duan-thesis",  # 12
+  "eeg-erp-recovery",  # 8.5
+  "energy-routing",  # 4
+  "finite-free-stam",  # 50
+  "frustrated-heisenberg-nqs",  # 6
+  "gen-turan-paths",  # 40
+  "geometric-pharmacophore-alignment",  # 8
+  "guided-wave-localization",  # 4
+  "hbv-calibration-1",  # 16
+  "highdim-mediation-debiasing",  # 32
+  "hysteretic-aquifer-control",  # 12
+  "inelastic-constitutive-discovery",  # 12
+  "koopman-mfg-id",  # 32
+  "leaky-bloch-meep",  # 12
+  "localized-sspd-solver",  # 6
+  "longitudinal-clinical-agent",  # 12
+  "masked-spherical-remap",  # 18
+  "mendota-ice-phenology",  # 12
+  "mri-harmonization",  # 4
+  "nanoindentation-property-extraction",  # 6
+  "navigation-sensor-calibration",  # 32
+  "neo-orbit-determination",  # 8
+  "ode-law-discovery",  # 12
+  "ont-tn-qc",  # 4
+  "protein-active-learning",  # 8
+  "qsm-reconstruction",  # 4
+  "reactor-safety-control",  # 14
+  "regularized-game-proof",  # 24
+  "rolling-shutter-oma",  # 12
+  "rv-astrometry-fitting",  # 20
+  "si-fracture-fbc",  # 16
+  "sparse-network-assimilation",  # 18
+  "spatial-cell-annotation",  # 3
+  "spin-glass-groundstate",  # 6
+  "stereo-dem-icesat2",  # 14
+  "tamp-skill-planning",  # 6
+  "tumor-immune-interface",  # 8
+  "variable-star-vetting",  # 3
+  "virtual-baseline-localization",  # 4
+  "xrd-multiphase-qpa",  # 12
+]
+# Harbor's strip_canary drops only leading canary lines, so a block that opens with another comment stays in, and so
+# does a "BENCHMARK DATA SHOULD NEVER APPEAR" line after a dropped one. Every instruction here tells the agent that a
+# verifier grades its outputs, and most use science words that telltale.py flags (experiment, candidate, score,
+# evaluate): epsilon's terminal-bench rule applied word for word leaves 8 tasks, too few for the splits. So a telltale
+# here is a word that names a benchmark or Harbor.
+[sources.terminal-bench-science.exclude]
+"amr-poisson-optimize" = "canary block left in the instruction"
+"animal-reid" = "canary block left in the instruction"
+"ankle-mri-findings" = "canary block left in the instruction"
+"cell-lineage-reconstruction" = "canary block left in the instruction"
+"dna-storage-codec" = "canary block left in the instruction"
+"foraging-cognitive-model" = "canary block left in the instruction"
+"genomic-model-ranking" = "canary block left in the instruction"
+"inverse-lithography" = "canary block left in the instruction"
+"inverse-waveguide-shape" = "canary block left in the instruction"
+"linked-cell-suppression" = "canary block left in the instruction"
+"microarch-modeling" = "telltale in the instruction: benchmark"
+"noisy-blackbox-optimization" = "telltale in the instruction: benchmark"
+"onsager-ising-lean" = "telltale in the instruction: benchmark"
+"rdkit-ic-constraints" = "canary block left in the instruction"
+"small-area-equivalence" = "canary block left in the instruction"
+"stacking-disorder-diffraction" = "oracle fails: the verifier finds no /tests/test_outputs.py"
+"supraglacial-lake-classification" = "canary block left in the instruction"
+"symbolic-regression" = "canary block left in the instruction"
+"tess-transit-vetting" = "telltale in the instruction: benchmark"
+"traffic-flux-inversion" = "canary block left in the instruction"
+
+[sources.errands]
+# Hand-written in bench/errands: one user's unrelated requests, each a step of a Harbor multi-step task, in one Pi
+# session that every step continues. No calibration: `pin errands` writes every candidate into frozen.json, in this
+# split, with its digests. Two tasks give supporting evidence only; they cannot reach significance.
+split = "errands"
+resume = true
+# Each step's cap. A run's wall cap is this times its steps, plus the supervisor's slack.
+agent_timeout_sec = 900
+candidates = ["side-projects", "home-admin"]

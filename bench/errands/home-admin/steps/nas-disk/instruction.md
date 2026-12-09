@@ -1,0 +1,1 @@
+My NAS has started beeping. Its weekly disk reports are in ~/nas/smart. Is one of the disks dying? Which one, and what in the reports shows it? Write it down in ~/notes/nas-disk.md so I have it when I order a replacement.

@@ -10,7 +10,7 @@
 
 The agent removes the messages it no longer needs and shortens the ones it keeps. Before each request, Palimpsest writes the messages the agent can edit to a JSON Lines file. The agent edits that file with the tools it already has, such as bash, Python or Pi's `edit`. When the turn ends, Palimpsest turns the edit into Pi `context_edit` entries, so the next request carries the shorter context. Nothing is lost. The session file keeps every original message, and `/tree` to a point before an edit shows the original again.
 
-Palimpsest adds no tool and sets no threshold. After each turn that runs tools, the agent gets a status line with its context size, the session's cost so far, and the file's path. The agent decides when to cut and what.
+Palimpsest adds no tool and sets no context limit. After each turn that runs tools, the last tool result ends with a status line giving the agent's context size and the file's path. When a new request arrives, a note after it names the largest earlier messages and asks the agent to remove what the request does not need. The agent decides what to cut.
 
 ## Try it
 

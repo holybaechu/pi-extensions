@@ -1,0 +1,12 @@
+[project]
+name = "palimpsest-bench"
+version = "0.0.0"
+description = "Cost bench for pi-palimpsest on Harbor"
+requires-python = "==3.12.*"
+dependencies = ["harbor==0.28.0"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false

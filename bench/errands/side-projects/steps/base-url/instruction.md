@@ -1,0 +1,1 @@
+Something's off with my blog. When I build for production (`python3 build.py --env production` in ~/code/notes-site), every link points at https://staging.notes.internal instead of https://notes.kimlab.dev. Find where that comes from and fix it. Staging builds should keep the staging address.

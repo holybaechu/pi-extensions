@@ -1,0 +1,1 @@
+What did I sign up for at the last three garden committee meetings? The notes are in ~/notes/garden. Make me a checklist in ~/notes/garden-todo.md, one `- [ ]` line for each thing I still have to do. Leave out anything that's already done or that someone else took over.

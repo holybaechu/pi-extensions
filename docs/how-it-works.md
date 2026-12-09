@@ -79,6 +79,19 @@ A turn that runs no tools ends the run, and Palimpsest appends no message after 
 
 The TUI shows the message only when it reports something. A plain status line stays hidden from the user. The model sees every status line, and can remove old ones like any other custom message.
 
+## The request note
+
+When a new user request arrives and an earlier message in the session reaches 1,000 tokens, Palimpsest follows the request with a note:
+
+```
+[palimpsest] Your context file is /tmp/pi-palimpsest/<id>/context.jsonl. These are its largest messages from before this request:
+- e01ddb87: bash result, about 17,250 tokens
+- f19d2028: read result, about 11,000 tokens
+Before you start, remove from the file what this request does not need. Keep whatever it does need.
+```
+
+It lists at most three messages, largest first, sized as an edit's report sizes them. `before_agent_start` returns it as a custom message, so the model reads it as user text right after the request. The status line sits in a tool result, which the model reads as data: in benchmark sessions of 14 requests on Sonnet 5.5, the agent never edited when the status line named these messages, and edited at 6 to 8 of the 13 later requests when this note did. The first request of a session, and a session with no large message, get no note.
+
 ## Undo when a request fails
 
 A `context_edit` entry is permanent, so an edit that a provider rejects would fail every later request. Palimpsest keeps the drafts that undo the last applied edit until a request after the edit succeeds. When a request fails before then, Palimpsest appends the drafts at once, and the next prompt carries a note that quotes the error. It does not undo the edit when the failure's HTTP status is 408, 409, 429 or 500 and up, since a retry can get past those. It reads the status in `after_provider_response`. With no status, as when a stream breaks, it undoes the edit.
@@ -86,6 +99,8 @@ A `context_edit` entry is permanent, so an edit that a provider rejects would fa
 ## Prompt caching
 
 With no edit, the requests are exactly what Pi builds, so the provider's prompt cache works as before. The status messages go at the end of the context, after the cached prefix. An edit changes the context from the first changed message on, and the provider reprocesses everything after that point once. Fewer, larger edits therefore cost less than many small ones, and the prompt section tells the agent so.
+
+On Anthropic's API, Pi marks the system prompt, the tools and the last message as cache breakpoints. A request reads an earlier entry only from a breakpoint at most 20 blocks after it, and an edit usually lies further back than that, so the request after an edit would write everything after the system prompt again. In that request only, Palimpsest adds a breakpoint on the last block before the first changed message where an earlier request ended. The request reads the cache up to there and writes only what follows. The API allows 4 breakpoints. With a subscription token Pi already uses 4, marking Claude Code's one-line identity before the system prompt, so Palimpsest moves that marker. It adds none when it cannot find the block or no breakpoint is free. In benchmark sessions of 14 requests on Sonnet 5.5, this cut the rewrite an edit caused by about 40%, and no edit rewrote more than 15,000 tokens it could have read.
 
 ## Compaction
 

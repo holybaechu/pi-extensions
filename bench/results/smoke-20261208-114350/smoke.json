@@ -1,0 +1,60 @@
+{
+  "name": "smoke-20261208-114350",
+  "pi": "1.7.0",
+  "candidate": {
+    "palimpsest": "worktree",
+    "commit": "0cfeaaae48624e6c560025f50ba591c31b8297c6",
+    "tree": "9a016fbff439c335fc18d1861de7cb3e8249f9dc",
+    "sha256": "38a924795889d8aa2cf122566d73dc4c3c25f1cbac6242a0471a8d0b7d227491"
+  },
+  "rows": [
+    {
+      "model": "claude-fable-5-2",
+      "verdict": "PASS",
+      "edits": 1,
+      "undos": 0,
+      "request_errors": [],
+      "turns": 5,
+      "cost_usd": 0.3413426,
+      "peak_prompt_tokens": 29521,
+      "trial_error": null,
+      "trial_dir": "jobs/smoke-20261208-114350/smoke-claude-fable-5-2/smoke__8gppc2h"
+    },
+    {
+      "model": "claude-opus-5-5",
+      "verdict": "PASS",
+      "edits": 1,
+      "undos": 0,
+      "request_errors": [],
+      "turns": 5,
+      "cost_usd": 0.18191100000000002,
+      "peak_prompt_tokens": 29354,
+      "trial_error": null,
+      "trial_dir": "jobs/smoke-20261208-114350/smoke-claude-opus-5-5/smoke__BJUXtCx"
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "verdict": "PASS",
+      "edits": 1,
+      "undos": 0,
+      "request_errors": [],
+      "turns": 5,
+      "cost_usd": 0.0853953,
+      "peak_prompt_tokens": 29172,
+      "trial_error": null,
+      "trial_dir": "jobs/smoke-20261208-114350/smoke-claude-sonnet-5-5/smoke__jdTUX3a"
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "verdict": "PASS",
+      "edits": 1,
+      "undos": 0,
+      "request_errors": [],
+      "turns": 4,
+      "cost_usd": 0.00473208,
+      "peak_prompt_tokens": 29542,
+      "trial_error": null,
+      "trial_dir": "jobs/smoke-20261208-114350/smoke-claude-haiku-5-5/smoke__ioN2YsR"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+I'm thinking about subletting my apartment for three months next summer. What does my lease (~/docs/lease-2025.txt) say I have to do, and how far ahead do I have to ask? Write it up in ~/notes/sublet.md.

@@ -1,0 +1,1 @@
+The washing machine hose burst in the apartment upstairs last night and water came through my ceiling. My laptop and the living room rug are ruined. Does my renters insurance cover that, and what deductible would I pay? The policy is in ~/docs/renters-policy-2026.txt. Write the answer in ~/notes/insurance.md so I have it when I call them.
