@@ -14,7 +14,7 @@ from typing import Literal
 CANDIDATE = "candidate"
 BASELINE = "baseline"
 STOCK = "pi:"
-McpExposure = Literal["codemode", "deferred", "direct", "hidden"]  # Pi 1.7's
+McpExposure = Literal["codemode", "deferred", "direct", "hidden"]  # Pi 1.8's
 
 
 @dataclass(frozen=True)

@@ -17,9 +17,9 @@ from stub import USAGE, Stub, fingerprint
 from suite import Task
 from telltale import hits
 
-# Pi 1.7's catalog prices, $ per million tokens: input, output, cache read, cache write.
+# Pi 1.8's catalog prices, $ per million tokens: input, output, cache read, cache write.
 PRICES = {"claude-opus-5-5": (4, 20, 0.2, 5), "claude-sonnet-5-5": (2, 10, 0.1, 2.5)}
-# Pi 1.7 declares this with every tool set ("Reserved placeholder. Never available. Never call this.").
+# Pi 1.8 declares this with every tool set ("Reserved placeholder. Never available. Never call this.").
 PI_PLACEHOLDER = "__pi_deferred_placeholder__"
 DRY_TIMEOUT_SEC = 900
 
@@ -95,7 +95,7 @@ def declared_tools(arm: dict, mcp_servers: list[str]) -> list[str]:
         return ["bash"]
     if arm["pi"] == "codemode":
         return ["codemode"]
-    # Pi 1.7 turns codemode on from mcp.json, before the servers connect, so its scripts can call their tools.
+    # Pi 1.8 turns codemode on from mcp.json, before the servers connect, so its scripts can call their tools.
     return ["read", "bash", "edit", "write", *(["codemode"] if mcp_servers and mcp_reach(arm) == "codemode" else [])]
 
 

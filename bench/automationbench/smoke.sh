@@ -52,7 +52,7 @@ set -e
 curl -fsSo- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | bash >/dev/null 2>&1
 . ~/.nvm/nvm.sh
 nvm install 22 >/dev/null 2>&1
-npm i -g @earendil-works/pi-coding-agent@1.7.0 >/dev/null 2>&1
+npm i -g @earendil-works/pi-coding-agent@1.8.0 >/dev/null 2>&1
 mkdir -p ~/.pi/agent
 printf '{"mcpServers": {"zapier": {"url": "http://zapier:8000/mcp"}}}\n' > ~/.pi/agent/mcp.json
 pi --version

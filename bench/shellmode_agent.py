@@ -32,7 +32,7 @@ from harbor.models.agent.context import AgentContext
 import runs
 from arms import McpExposure
 
-PI_VERSION = "1.7.0"
+PI_VERSION = "1.8.0"
 AGENT_IMPORT = "shellmode_agent:ShellmodePi"
 ANTHROPIC_URL = "https://api.anthropic.com"
 TOKEN_FILE_ENV = "SHELLMODE_BENCH_TOKEN_FILE"
@@ -92,7 +92,7 @@ class ShellmodePi(Pi):
         super().__init__(*args, **kwargs)
         # Harbor's Pi wires MCP through pi-mcp-adapter, which needs Pi < 0.86, and an isolated config dir
         # under /tmp/harbor-pi-agent. Its install() and run() take that path only when self.mcp_servers
-        # is non-empty, so emptying it here turns all of it off; configure() writes Pi 1.7's own mcp.json.
+        # is non-empty, so emptying it here turns all of it off; configure() writes Pi's own mcp.json.
         self._task_mcp_servers, self.mcp_servers = list(self.mcp_servers), []
         self._install_env: dict[str, str] = {}
 
@@ -205,7 +205,7 @@ class ShellmodePi(Pi):
                 "pi": self._version,
                 **({"preset": self.options.pi, "settings.json": self.options.settings or None} if self.options.pi
                    else {"shellmode": self.options.shellmode, "package": Path(self.options.package).name}),
-                # Unset means Pi's default, which a user gets: defaultThinkingLevel "medium" in Pi 1.7.
+                # Unset means Pi's default, which a user gets: defaultThinkingLevel "medium" in Pi 1.8.
                 "thinking": self.options.reasoning_effort or "pi default (medium)",
                 "mcp_servers": [server.name for server in self._task_mcp_servers],
                 # With no exposure, mcp.json as `pi mcp add <name> --url <url>` writes it: no key, so codemode.
