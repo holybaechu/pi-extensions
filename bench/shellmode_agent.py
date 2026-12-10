@@ -20,7 +20,7 @@ import shlex
 import tempfile
 import uuid
 from pathlib import Path
-from typing import Self, override
+from typing import Any, Self, override
 
 from pydantic import Field, model_validator
 
@@ -28,6 +28,7 @@ from harbor.agents.installed.base import PackageSpec
 from harbor.agents.installed.pi import Pi, PiOptions
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
+from harbor.models.trajectories import Metrics
 
 import runs
 from arms import McpExposure
@@ -187,6 +188,17 @@ class ShellmodePi(Pi):
             raise PiRunError(errors[-1][:2000])
 
     @override
+    def _accounting_metrics(self, events: list[tuple[int, dict[str, Any]]], copied_until: int) -> list[Metrics]:
+        # Pi logs a billed call outside the conversation, such as keeping the prompt cache warm while a tool runs,
+        # as a `usage` entry. Harbor's sum counts only messages, compactions and branch summaries.
+        metrics = super()._accounting_metrics(events, copied_until)
+        for position, event in events:
+            if position > copied_until and event.get("type") == "usage":
+                if (usage := self._metrics_from_usage(event.get("usage"))) is not None:
+                    metrics.append(usage)
+        return metrics
+
+    @override
     def populate_context_post_run(self, context: AgentContext) -> None:
         super().populate_context_post_run(context)
         turns, cache_write = 0, 0
@@ -197,6 +209,8 @@ class ShellmodePi(Pi):
                 if isinstance(message, dict) and message.get("role") == "assistant":
                     turns += 1
                     cache_write += self._integer((message.get("usage") or {}).get("cacheWrite"))
+                elif event.get("type") == "usage":
+                    cache_write += self._integer((event.get("usage") or {}).get("cacheWrite"))
         context.metadata = {
             **(context.metadata or {}),
             "turns": turns,

@@ -54,6 +54,38 @@ def test_a_run_that_finished_passes(tmp_path, monkeypatch):
            {"role": "assistant", "stopReason": "stop"})
 
 
+def usage(cost: float, cache_read: int, cache_write: int) -> dict:
+    return {"input": 2, "output": 1, "cacheRead": cache_read, "cacheWrite": cache_write,
+            "totalTokens": 3 + cache_read + cache_write, "cost": {"total": cost}}
+
+
+def test_a_run_costs_the_cache_warming_pi_logs_beside_its_messages(tmp_path):
+    agent = ShellmodePi(logs_dir=tmp_path, model_name="anthropic/claude-opus-5-5", shellmode="main", package="x.tar")
+    session = tmp_path / agent._SESSIONS_DIRECTORY / "session.jsonl"
+    session.parent.mkdir(parents=True)
+    entries = [
+        {"type": "session", "version": 3, "id": "s", "timestamp": "2026-12-10T00:00:00.000Z", "cwd": "/app"},
+        {"type": "message", "id": "u", "parentId": None, "timestamp": "2026-12-10T00:00:01.000Z",
+         "message": {"role": "user", "content": [{"type": "text", "text": "do it"}], "timestamp": 1}},
+        {"type": "message", "id": "a", "parentId": "u", "timestamp": "2026-12-10T00:00:02.000Z",
+         "message": {"role": "assistant", "content": [{"type": "text", "text": "done"}], "stopReason": "stop",
+                     "usage": usage(0.25, 0, 1000), "timestamp": 2}},
+        # Pi warmed the cache while a tool ran: a billed call that is no message.
+        {"type": "usage", "id": "w", "parentId": "a", "timestamp": "2026-12-10T00:05:00.000Z", "kind": "cache_warm",
+         "provider": "anthropic", "model": "claude-opus-5-5", "usage": usage(0.0125, 60000, 7)},
+    ]
+    session.write_text("\n".join(json.dumps(entry) for entry in entries) + "\n")
+
+    context = AgentContext()
+    agent.populate_context_post_run(context)
+
+    assert context.cost_usd == pytest.approx(0.2625)
+    assert context.n_cache_tokens == 60000
+    assert context.n_output_tokens == 2
+    assert context.metadata["cache_write_tokens"] == 1007
+    assert context.metadata["turns"] == 1
+
+
 class Shell:
     def __init__(self):
         self.calls = []
