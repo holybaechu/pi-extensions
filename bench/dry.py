@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import subprocess
+import sys
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -22,6 +24,18 @@ PRICES = {"claude-opus-5-5": (4, 20, 0.2, 5), "claude-sonnet-5-5": (2, 10, 0.1, 
 # Pi 1.10 declares this with every tool set ("Reserved placeholder. Never available. Never call this.").
 PI_PLACEHOLDER = "__pi_deferred_placeholder__"
 DRY_TIMEOUT_SEC = 900
+
+
+def host_url(port: int) -> str:
+    """The stub's URL from inside a task container. Docker Engine on Linux has no host.docker.internal, as Docker
+    Desktop has; its default bridge's gateway is the host on every network the containers join."""
+    def docker(*args: str) -> str:
+        return subprocess.run(["docker", *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    host = "host.docker.internal"
+    if sys.platform == "linux" and "Docker Desktop" not in docker("info", "-f", "{{.OperatingSystem}}"):
+        host = docker("network", "inspect", "bridge", "-f", "{{(index .IPAM.Config 0).Gateway}}")
+    return f"http://{host}:{port}"
 
 
 def fake_token() -> str:
@@ -214,7 +228,7 @@ def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_fi
             "agents": [{
                 "import_path": AGENT_IMPORT,
                 "model_name": f"anthropic/{model}",
-                "kwargs": {**agent_kwargs(arm), "endpoint": f"http://host.docker.internal:{stub.server_address[1]}"},
+                "kwargs": {**agent_kwargs(arm), "endpoint": host_url(stub.server_address[1])},
                 "override_timeout_sec": DRY_TIMEOUT_SEC,
                 "max_timeout_sec": DRY_TIMEOUT_SEC,
             }],
@@ -248,7 +262,7 @@ def run_judge(task: Task, model: str, root: Path, token: str) -> Outcome:
             **suite.harbor_target(task),
         }
         harbor_io.run_job(config, root / f"{name}.json", env={
-            "AGENT_JUDGE_API_URL": f"http://host.docker.internal:{stub.server_address[1]}",
+            "AGENT_JUDGE_API_URL": host_url(stub.server_address[1]),
             "AGENT_JUDGE_MODEL": model,
             "AGENT_JUDGE_API_KEY": token,
         })
