@@ -1,4 +1,0 @@
-opus ('candidate', 'default') 742 raw: 0.419/char R2 0.9684 | json: 0.402/char R2 0.9690 | raw+esc: raw 0.397 esc 0.528 R2 0.9691
-opus ('codemode',) 250 raw: 0.413/char R2 0.9851 | json: 0.397/char R2 0.9870 | raw+esc: raw 0.362 esc 1.258 R2 0.9886
-sonnet ('candidate', 'default') 598 raw: 0.428/char R2 0.9937 | json: 0.419/char R2 0.9937 | raw+esc: raw 0.423 esc 0.254 R2 0.9937
-sonnet ('codemode',) 242 raw: 0.419/char R2 0.9931 | json: 0.412/char R2 0.9929 | raw+esc: raw 0.420 esc -0.082 R2 0.9931

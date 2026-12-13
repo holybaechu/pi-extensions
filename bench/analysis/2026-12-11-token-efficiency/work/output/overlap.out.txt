@@ -1,9 +1,0 @@
-opus shellbench candidate ops 4 old 41 new 656 restated-in-new 33 (5% of new); old+restated = 0.01% of cost
-opus shellbench default ops 1 old 2 new 0 restated-in-new 0 (0% of new); old+restated = 0.00% of cost
-opus swe-rebench candidate ops 106 old 15398 new 51145 restated-in-new 6978 (14% of new); old+restated = 2.96% of cost
-opus swe-rebench codemode ops 135 old 21624 new 77014 restated-in-new 8706 (11% of new); old+restated = 3.85% of cost
-opus swe-rebench default ops 137 old 16344 new 60469 restated-in-new 7593 (13% of new); old+restated = 3.04% of cost
-sonnet shellbench candidate ops 1 old 115 new 170 restated-in-new 17 (10% of new); old+restated = 0.02% of cost
-sonnet swe-rebench candidate ops 97 old 9098 new 30834 restated-in-new 5071 (16% of new); old+restated = 4.06% of cost
-sonnet swe-rebench codemode ops 52 old 5460 new 20660 restated-in-new 3179 (15% of new); old+restated = 2.18% of cost
-sonnet swe-rebench default ops 106 old 8383 new 27612 restated-in-new 3868 (14% of new); old+restated = 3.75% of cost

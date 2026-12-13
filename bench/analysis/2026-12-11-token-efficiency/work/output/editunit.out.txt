@@ -1,8 +1,0 @@
-opus candidate py-replace calls 42 ops 117 old/op 149 new/op 703 syntax/op 93 old share 18%
-opus codemode code-edit calls 52 ops 158 old/op 150 new/op 532 syntax/op 129 old share 22%
-opus default edit-tool calls 19 ops 42 old/op 153 new/op 714 syntax/op 73 old share 18%
-opus default py-replace calls 29 ops 100 old/op 109 new/op 612 syntax/op 72 old share 15%
-sonnet candidate py-replace calls 36 ops 101 old/op 102 new/op 413 syntax/op 90 old share 20%
-sonnet codemode code-edit calls 18 ops 60 old/op 98 new/op 358 syntax/op 133 old share 21%
-sonnet default edit-tool calls 2 ops 3 old/op 61 new/op 189 syntax/op 52 old share 24%
-sonnet default py-replace calls 30 ops 106 old/op 94 new/op 389 syntax/op 69 old share 20%

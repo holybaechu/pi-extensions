@@ -1,4 +1,0 @@
-('opus', 'shellbench') K 40 heredoc new files 16.7% from other 0.02% from search/list 1.51% from view 0.87%
-('opus', 'swe-rebench') K 40 heredoc new files 10.2% from git 0.02% from python-run 0.01% from search/list 0.77% from view 1.88%
-('sonnet', 'shellbench') K 40 heredoc new files 19.0% from other 0.06% from python-run 0.01% from search/list 1.61% from view 1.31%
-('sonnet', 'swe-rebench') K 40 heredoc new files 7.5% from python-run 0.23% from search/list 0.29% from view 1.86%

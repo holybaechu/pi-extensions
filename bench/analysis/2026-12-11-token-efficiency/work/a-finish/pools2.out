@@ -1,8 +1,0 @@
-('opus', 'aut') n=24 noStop=0 $/run=0.1455 F=14.93 (perrun 16.40) read=1.77 write=5.03 uncachedIn=0.01 text=7.48 think=0.64 textCW=1.87 medTextChars=1472.0
-('opus', 'aut-E2') n=24 noStop=0 $/run=0.1446 F=15.34 (perrun 16.48) read=1.81 write=5.37 uncachedIn=0.01 text=7.40 think=0.76 textCW=1.85 medTextChars=1476.5
-('opus', 'she') n=36 noStop=0 $/run=0.2754 F=13.16 (perrun 14.03) read=1.79 write=4.58 uncachedIn=0.00 text=6.39 think=0.40 textCW=1.60 medTextChars=2235.5
-('opus', 'swe') n=24 noStop=1 $/run=0.3483 F=7.63 (perrun 8.67) read=1.40 write=1.58 uncachedIn=0.00 text=4.32 think=0.33 textCW=1.08 medTextChars=2124
-('sonnet', 'aut') n=24 noStop=0 $/run=0.0429 F=19.39 (perrun 19.75) read=1.93 write=8.35 uncachedIn=0.01 text=9.02 think=0.08 textCW=2.26 medTextChars=1033.5
-('sonnet', 'aut-E2') n=24 noStop=0 $/run=0.0433 F=17.98 (perrun 18.51) read=1.94 write=7.35 uncachedIn=0.01 text=8.69 think=-0.00 textCW=2.17 medTextChars=1081.0
-('sonnet', 'she') n=36 noStop=0 $/run=0.0883 F=15.59 (perrun 16.20) read=1.84 write=5.70 uncachedIn=0.00 text=8.03 think=0.02 textCW=2.01 medTextChars=1704.0
-('sonnet', 'swe') n=24 noStop=0 $/run=0.0804 F=12.14 (perrun 14.73) read=1.66 write=4.42 uncachedIn=0.00 text=5.98 think=0.07 textCW=1.50 medTextChars=1194.0

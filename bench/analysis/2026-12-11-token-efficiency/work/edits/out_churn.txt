@@ -1,6 +1,0 @@
-('opus', 'candidate') ops 133 ess chars 131489 superseded-by-later-edit chars 712 (1%), ops >50% superseded 0
-('opus', 'codemode') ops 163 ess chars 135892 superseded-by-later-edit chars 4451 (3%), ops >50% superseded 5
-('opus', 'default') ops 151 ess chars 118960 superseded-by-later-edit chars 1845 (2%), ops >50% superseded 2
-('sonnet', 'candidate') ops 87 ess chars 42312 superseded-by-later-edit chars 742 (2%), ops >50% superseded 2
-('sonnet', 'codemode') ops 90 ess chars 53618 superseded-by-later-edit chars 936 (2%), ops >50% superseded 2
-('sonnet', 'default') ops 92 ess chars 37493 superseded-by-later-edit chars 175 (0%), ops >50% superseded 0

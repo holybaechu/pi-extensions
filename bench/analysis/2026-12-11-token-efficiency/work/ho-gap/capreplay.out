@@ -1,8 +1,0 @@
-ho swe-rebench opus   cuts/run 0.92 viewcuts<=24K 0.92 added $0.0123 saved $0.0135 net $+0.0012 = +0.3% (gross re-read turns, so upper bound)
-ho swe-rebench sonnet cuts/run 0.33 viewcuts<=24K 0.33 added $0.0019 saved $0.0032 net $+0.0013 = +1.1% (gross re-read turns, so upper bound)
-ho shellbench  opus   cuts/run 1.25 viewcuts<=24K 0.79 added $0.0073 saved $0.0027 net $-0.0046 = -1.6% (gross re-read turns, so upper bound)
-ho shellbench  sonnet cuts/run 1.12 viewcuts<=24K 0.62 added $0.0034 saved $0.0024 net $-0.0011 = -1.1% (gross re-read turns, so upper bound)
-cf swe-rebench opus   cuts/run 1.00 viewcuts<=24K 0.79 added $0.0095 saved $0.0196 net $+0.0102 = +2.9% (gross re-read turns, so upper bound)
-cf swe-rebench sonnet cuts/run 0.25 viewcuts<=24K 0.25 added $0.0008 saved $0.0025 net $+0.0017 = +2.1% (gross re-read turns, so upper bound)
-cf shellbench  opus   cuts/run 1.31 viewcuts<=24K 0.97 added $0.0086 saved $0.0032 net $-0.0054 = -2.0% (gross re-read turns, so upper bound)
-cf shellbench  sonnet cuts/run 1.03 viewcuts<=24K 0.64 added $0.0036 saved $0.0014 net $-0.0022 = -2.5% (gross re-read turns, so upper bound)

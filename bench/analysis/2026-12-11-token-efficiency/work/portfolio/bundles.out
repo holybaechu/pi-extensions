@@ -1,7 +1,0 @@
-a_lo opus swe 1.20 sb 2.00  geo20 1.76% (tasks=20, per-task 0.6..3.3) | sonnet swe 2.00 sb 2.00  geo20 2.25% (tasks=20, per-task 0.8..6.2)
-a opus swe 2.27 sb 3.07  geo20 2.85% (tasks=20, per-task 1.2..4.6) | sonnet swe 4.68 sb 3.02  geo20 4.65% (tasks=20, per-task 1.3..26.8)
-a_hi opus swe 3.04 sb 4.40  geo20 3.97% (tasks=20, per-task 1.6..6.2) | sonnet swe 6.90 sb 3.95  geo20 7.26% (tasks=20, per-task 1.7..49.2)
-a+gray opus swe 2.85 sb 3.55  geo20 3.40% (tasks=20, per-task 1.8..5.4) | sonnet swe 5.40 sb 3.59  geo20 5.27% (tasks=20, per-task 2.3..27.3)
-b_lo opus swe 1.50 sb 2.50  geo20 2.23% (tasks=20, per-task 0.6..4.3) | sonnet swe 1.90 sb 0.40  geo20 1.27% (tasks=20, per-task -1.8..6.6)
-b opus swe 8.58 sb 9.93  geo20 9.84% (tasks=20, per-task 6.5..15.2) | sonnet swe 10.24 sb 9.55  geo20 11.14% (tasks=20, per-task 5.2..33.8)
-c opus swe 20.82 sb 17.45  geo20 19.63% (tasks=20, per-task 11.7..25.2) | sonnet swe 19.06 sb 17.78  geo20 22.14% (tasks=20, per-task 10.1..70.7)

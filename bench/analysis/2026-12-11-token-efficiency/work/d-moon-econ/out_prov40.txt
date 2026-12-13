@@ -1,4 +1,0 @@
-('opus', 'shellbench') runs 36  args 26.8%  covered-by-results 3.4%  by-own-earlier-args 0.7% | calls>=300ch: args 23.1% res 3.2% own 0.4%
-('opus', 'swe-rebench') runs 24  args 29.0%  covered-by-results 8.5%  by-own-earlier-args 1.9% | calls>=300ch: args 24.1% res 7.8% own 1.2%
-('sonnet', 'shellbench') runs 36  args 29.7%  covered-by-results 4.0%  by-own-earlier-args 0.3% | calls>=300ch: args 26.8% res 3.8% own 0.2%
-('sonnet', 'swe-rebench') runs 24  args 25.9%  covered-by-results 7.7%  by-own-earlier-args 1.8% | calls>=300ch: args 20.6% res 6.8% own 1.0%

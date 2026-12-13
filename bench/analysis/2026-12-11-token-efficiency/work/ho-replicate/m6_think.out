@@ -1,8 +1,0 @@
-cf opus swe-rebench runs 24 {'10KB/256': (0, 0), '50KB/2000': (0, 0), 'truncat/cut/omitted': (1, 1), 'log file': (0, 0)}
-cf opus shellbench runs 36 {'10KB/256': (0, 0), '50KB/2000': (0, 0), 'truncat/cut/omitted': (8, 6), 'log file': (10, 10)}
-cf sonnet swe-rebench runs 24 {'10KB/256': (0, 0), '50KB/2000': (0, 0), 'truncat/cut/omitted': (1, 1), 'log file': (0, 0)}
-cf sonnet shellbench runs 36 {'10KB/256': (0, 0), '50KB/2000': (0, 0), 'truncat/cut/omitted': (4, 4), 'log file': (10, 10)}
-ho opus swe-rebench runs 24 {'10KB/256': (0, 0), '50KB/2000': (0, 0), 'truncat/cut/omitted': (3, 2), 'log file': (1, 1)}
-ho opus shellbench runs 24 {'10KB/256': (0, 0), '50KB/2000': (0, 0), 'truncat/cut/omitted': (3, 3), 'log file': (10, 10)}
-ho sonnet swe-rebench runs 24 {'10KB/256': (0, 0), '50KB/2000': (0, 0), 'truncat/cut/omitted': (0, 0), 'log file': (0, 0)}
-ho sonnet shellbench runs 24 {'10KB/256': (0, 0), '50KB/2000': (0, 0), 'truncat/cut/omitted': (4, 3), 'log file': (4, 4)}

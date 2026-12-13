@@ -1,6 +1,0 @@
-opus candidate 681 tok/char th=0.805 tx=0.332 call=0.402 const=41.3 R2=0.959 noThinkTurns 293 out 417199 chars th/tx/cc 143515 148304 558436
-opus default 615 tok/char th=0.930 tx=0.337 call=0.397 const=16.2 R2=0.959 noThinkTurns 256 out 393329 chars th/tx/cc 140538 142531 516183
-opus codemode 515 tok/char th=0.955 tx=0.360 call=0.385 const=-26.8 R2=0.956 noThinkTurns 163 out 393629 chars th/tx/cc 144876 142004 565588
-sonnet candidate 424 tok/char th=0.676 tx=0.369 call=0.410 const=58.1 R2=0.978 noThinkTurns 270 out 228934 chars th/tx/cc 58660 93617 317309
-sonnet default 387 tok/char th=0.723 tx=0.364 call=0.407 const=53.2 R2=0.967 noThinkTurns 254 out 214261 chars th/tx/cc 53456 93397 297304
-sonnet codemode 364 tok/char th=0.802 tx=0.391 call=0.401 const=13.0 R2=0.973 noThinkTurns 199 out 227719 chars th/tx/cc 60997 97413 339009

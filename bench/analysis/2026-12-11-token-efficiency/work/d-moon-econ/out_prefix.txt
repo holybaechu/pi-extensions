@@ -1,6 +1,0 @@
-opus swe-rebench runs 24 tools-only hits 18 saving 0.70%  $0.00245/run expected if every run hit 0.94%
-opus shellbench runs 36 tools-only hits 3 saving 0.10%  $0.00027/run 
-opus automationbench runs 24 tools-only hits 3 saving 0.28%  $0.00041/run 
-sonnet swe-rebench runs 24 tools-only hits 20 saving 1.69%  $0.00136/run expected if every run hit 2.03%
-sonnet shellbench runs 36 tools-only hits 3 saving 0.15%  $0.00014/run 
-sonnet automationbench runs 24 tools-only hits 3 saving 0.48%  $0.00020/run 

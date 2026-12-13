@@ -1,4 +1,0 @@
-opus swe-rebench calls 320 with |head 135 head output >=10 lines (likely truncated upstream) 101
-opus shellbench calls 355 with |head 112 head output >=10 lines (likely truncated upstream) 99
-sonnet swe-rebench calls 165 with |head 78 head output >=10 lines (likely truncated upstream) 50
-sonnet shellbench calls 231 with |head 91 head output >=10 lines (likely truncated upstream) 87

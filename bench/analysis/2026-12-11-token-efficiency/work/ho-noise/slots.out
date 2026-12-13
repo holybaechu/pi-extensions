@@ -1,7 +1,0 @@
-opus   swe-rebench     slot effects (x, geomean over tasks vs 7-slot mean): 1.087 0.984 1.006 1.005 0.986 0.973 0.965 | SD 0.037 | permutation p=0.6393
-opus   shellbench      slot effects (x, geomean over tasks vs 7-slot mean): 0.995 1.002 0.971 1.027 0.978 1.034 0.993 | SD 0.022 | permutation p=0.7383
-opus   automationbench slot effects (x, geomean over tasks vs 7-slot mean): 0.864 0.859 0.911 1.106 1.130 1.105 1.071 | SD 0.115 | permutation p=0.0000
-sonnet swe-rebench     slot effects (x, geomean over tasks vs 7-slot mean): 1.227 0.988 1.095 1.017 0.921 0.819 0.983 | SD 0.118 | permutation p=0.1200
-sonnet shellbench      slot effects (x, geomean over tasks vs 7-slot mean): 0.983 0.965 1.087 1.039 0.997 0.935 1.000 | SD 0.046 | permutation p=0.0470
-sonnet automationbench slot effects (x, geomean over tasks vs 7-slot mean): 0.757 0.757 0.754 1.237 1.195 1.296 1.208 | SD 0.243 | permutation p=0.0000
-slot order: ['opus-5-5-codemode-default/candidate', 'opus-5-5-output-cap/baseline', 'opus-5-5-output-cap/candidate', 'opus-5-5-prompt/baseline', 'opus-5-5-prompt/candidate', 'opus-5-5-shell-edits-prompt/baseline', 'opus-5-5-shell-edits-prompt/candidate'] ['sonnet-5-5-codemode-default/candidate', 'sonnet-5-5-output-cap/baseline', 'sonnet-5-5-output-cap/candidate', 'sonnet-5-5-shell-edits/baseline', 'sonnet-5-5-shell-edits/candidate', 'sonnet-5-5-20261206/baseline', 'sonnet-5-5-20261206/candidate']

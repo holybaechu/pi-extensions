@@ -1,4 +1,0 @@
-opus tok/think char 0.813, tok/call char 0.402 (cpt 2.49), tok/text char 0.383, per call 103.5, const -74.5 681
-opus write_next = 0.996*output + -0.085*think_chars + 0.423*result_chars + 74.7
-sonnet tok/think char 0.682, tok/call char 0.409 (cpt 2.44), tok/text char 0.407, per call 57.3, const -4.1 424
-sonnet write_next = 1.035*output + -0.137*think_chars + 0.426*result_chars + 31.0

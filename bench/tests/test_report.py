@@ -252,7 +252,7 @@ def without_source_tables(text: str) -> str:
 
 @pytest.mark.parametrize("name", COMMITTED)
 def test_a_one_baseline_report_reads_as_the_committed_one_besides_the_source_tables(name):
-    results = BENCH / "results" / name
+    results = BENCH / "tests" / "fixtures" / "reports" / name
     recs = [json.loads(line) for line in (results / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
     plan = {"name": name, **COMMITTED[name]}
     assert without_source_tables(report_md(plan, recs)) == (results / "report.md").read_text(encoding="utf-8")

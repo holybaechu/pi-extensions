@@ -1,6 +1,0 @@
-('opus', 'candidate') {'first_find_headN': 16, 'rest_listed': 14, 'solved_if_capped': 13, 'n': 35, 'nofind': 1, 'notrest_solved': 2, 'notrest': 2}
-('opus', 'codemode') {'first_find_headN': 22, 'rest_listed': 16, 'solved_if_capped': 12, 'n': 34, 'notrest_solved': 3, 'notrest': 6, 'nofind': 2}
-('opus', 'default') {'first_find_headN': 27, 'rest_listed': 21, 'solved_if_capped': 22, 'n': 35, 'nofind': 1, 'notrest_solved': 5, 'notrest': 6}
-('sonnet', 'candidate') {'first_find_headN': 26, 'rest_listed': 13, 'solved_if_capped': 16, 'n': 30, 'notrest_solved': 8, 'notrest': 13, 'nofind': 6}
-('sonnet', 'codemode') {'first_find_headN': 24, 'rest_listed': 2, 'solved_if_capped': 10, 'notrest_solved': 10, 'notrest': 22, 'n': 30, 'nofind': 6}
-('sonnet', 'default') {'first_find_headN': 22, 'rest_listed': 5, 'solved_if_capped': 14, 'notrest_solved': 12, 'notrest': 17, 'n': 28, 'nofind': 8}
