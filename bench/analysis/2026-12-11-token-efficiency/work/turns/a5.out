@@ -1,0 +1,16 @@
+### opus swe-rebench
+  candidate turns/run 13.79 callturns 12.83 calls/callturn 1.04 multi-call turns  3.9% | tool ops/run 13.33 shell segments/run  36.4 segs/call 2.73 | arg ch/run  11563 wrapper ch/run     0 | loops in 0 scripts | think ch/run  3247 out tok/run  8437 out/turn  612
+  default   turns/run 13.50 callturns 12.50 calls/callturn 1.09 multi-call turns  8.0% | tool ops/run 13.58 shell segments/run  31.5 segs/call 2.32 | arg ch/run  10734 wrapper ch/run     0 | loops in 0 scripts | think ch/run  3161 out tok/run  8077 out/turn  598
+  codemode  turns/run 11.42 callturns 10.42 calls/callturn 1.01 multi-call turns  0.8% | tool ops/run 15.79 shell segments/run  33.5 segs/call 3.19 | arg ch/run  12692 wrapper ch/run  3550 | loops in 12 scripts | think ch/run  3562 out tok/run  8574 out/turn  751
+### opus shellbench
+  candidate turns/run  9.72 callturns  8.72 calls/callturn 1.13 multi-call turns 11.5% | tool ops/run  9.86 shell segments/run  23.0 segs/call 2.34 | arg ch/run   7803 wrapper ch/run     0 | loops in 0 scripts | think ch/run  1822 out tok/run  5964 out/turn  613
+  default   turns/run  8.08 callturns  7.08 calls/callturn 1.13 multi-call turns 11.0% | tool ops/run  7.97 shell segments/run  17.0 segs/call 2.13 | arg ch/run   7182 wrapper ch/run     0 | loops in 0 scripts | think ch/run  1796 out tok/run  5541 out/turn  685
+  codemode  turns/run  6.69 callturns  5.69 calls/callturn 1.00 multi-call turns  0.0% | tool ops/run  6.61 shell segments/run  14.3 segs/call 2.52 | arg ch/run   7249 wrapper ch/run  4178 | loops in 9 scripts | think ch/run  1650 out tok/run  5218 out/turn  779
+### sonnet swe-rebench
+  candidate turns/run  7.62 callturns  6.62 calls/callturn 1.04 multi-call turns  3.8% | tool ops/run  6.88 shell segments/run  16.2 segs/call 2.35 | arg ch/run   4949 wrapper ch/run     0 | loops in 0 scripts | think ch/run  1293 out tok/run  3623 out/turn  475
+  default   turns/run  7.21 callturns  6.21 calls/callturn 1.08 multi-call turns  7.4% | tool ops/run  6.71 shell segments/run  14.9 segs/call 2.22 | arg ch/run   4638 wrapper ch/run     0 | loops in 0 scripts | think ch/run  1032 out tok/run  3309 out/turn  459
+  codemode  turns/run  6.92 callturns  5.92 calls/callturn 1.00 multi-call turns  0.0% | tool ops/run  9.42 shell segments/run  16.9 segs/call 2.86 | arg ch/run   6390 wrapper ch/run  2606 | loops in 15 scripts | think ch/run  1451 out tok/run  4105 out/turn  593
+### sonnet shellbench
+  candidate turns/run  6.69 callturns  5.69 calls/callturn 1.13 multi-call turns 12.7% | tool ops/run  6.42 shell segments/run  17.0 segs/call 2.65 | arg ch/run   5515 wrapper ch/run     0 | loops in 0 scripts | think ch/run   767 out tok/run  3944 out/turn  589
+  default   turns/run  5.94 callturns  4.94 calls/callturn 1.10 multi-call turns 10.1% | tool ops/run  5.44 shell segments/run  14.0 segs/call 2.57 | arg ch/run   5166 wrapper ch/run     0 | loops in 0 scripts | think ch/run   797 out tok/run  3746 out/turn  630
+  codemode  turns/run  5.50 callturns  4.50 calls/callturn 1.00 multi-call turns  0.0% | tool ops/run  5.06 shell segments/run   9.9 segs/call 2.20 | arg ch/run   5157 wrapper ch/run  2601 | loops in 7 scripts | think ch/run   727 out tok/run  3589 out/turn  653

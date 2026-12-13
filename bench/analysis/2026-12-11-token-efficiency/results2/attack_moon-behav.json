@@ -1,0 +1,45 @@
+{
+ "summary": "I rebuilt the loader, the turn-deletion replay (no-removal replay is within 0.04% of recorded cost on 360 runs) and a write-target classifier from scratch. Scripts are in D:/Projects/epsilon/.audit/edge3/work/a-moon-behav/ (load.py, cls.py, p1.py, p2.py, nat.py).\n\nP1: I reproduce the designer's gross (Opus candidate 16.0% vs 15.7%), but 2 of the 8 SWE tasks explicitly ask for tests (helidon \"Add focused coverage\", hugegraph \"regression tests should cover\"). The line would not stop test-writing there. Excluding them gives 12.1% gross; also excluding harbor, whose issue text describes ported tests, gives 8.3%.\n\nThe natural experiment the designer cites (no-test runs solve 8/9) is a misclassification. Runs 106, 9, 175 and 14 write tests in mixed calls; 99 and 20/103 (codemode) and 181 (an inline Rust #[test]) also write or edit tests. Opus wrote or edited tests in 71 of 72 SWE runs across all arms; the only exception is 187, which is unsolved. So there is no Opus evidence on compliance or on solves.\n\nReplacement cost is real: a /tmp repro-write turn costs $0.025 against $0.050 for a test-write turn, and the line itself invites \"a one-off command\". Sonnet already writes tests only where the issue mentions them (helidon, hugegraph, harbor), so P1 is about 0 on Sonnet.\n\nP2: reproduced at 5.4% gross Opus SWE and 1.8% Sonnet SWE; 0 post-deliverable tool turns on SB (66/66 runs that write a deliverable). Only 2 of 96 non-codemode runs (Opus 105, Sonnet 437) had a later source edit after two or more verification runs, so the solve risk is low. Adoption is unknown.\n\nP3 fails. Pure probe turns are about 0.2% of Opus SWE and 0.5% of Sonnet SWE. The helidon trouble comes from the pom's version.java=26, not from finding the JDK: Sonnet 268, 354 and 437 all failed with maven.compiler.release=25 after already seeing java 25. The overhead of about 0.1% cancels the saving.",
+ "verdicts": [
+  {
+   "id": "P1",
+   "verdict": "shrinks",
+   "opus_swe": "0.3 / 3 / 7",
+   "opus_sb": "0",
+   "sonnet_swe": "0 / 0 / 0.3",
+   "sonnet_sb": "0",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "src/index.ts:173 returns descriptions[shell] = describeShell(..., describeCap(base.description, outputCap) ...). describeShell (src/command.ts:229, not 223) returns base unchanged when tools and groups are empty (line 237), so the sentence lands in the bash description from request 1. Pi applies prepareLoadout description changes at dist/core/agent-session.js:1251-1290. The tool block is cached across runs, so the cost is a one-time write plus about 30 tokens of reads per turn (<0.05%).",
+   "why": "My classifier (cls.py: redirections incl. `cat >>`, python open/write_text, sed -i, edit/write paths, codemode tools.edit) gives an Opus candidate v1 gross of 16.0% (designer 15.7%), Opus default 17.3%, Sonnet candidate 0.3%. However, helidon and hugegraph prompts explicitly ask for tests, so the line leaves them alone. Excluding them: Opus candidate 12.1% (v2 with test-pattern reads 16.4%). Also excluding harbor (the issue describes 'tests ported 1:1'): 8.3% (v2 11.9%). The designer's no-test natural experiment (8/9 solved) rests on misclassified runs: 106 (sed+cat>> test in one call), 9 and 175 (codemode edits common_test.go in the fix call), 14 (cat >> resolve/tests.rs), 99 (codemode test write), 181 (inline Rust #[test] in fallbacks.rs), 20 and 103 (codemode edits CountStrategyCoreTest). Opus wrote or edited tests in 71/72 SWE runs in every arm, so there is no Opus evidence on compliance. Sonnet writes tests only on the 3 tasks whose text mentions tests (0/45 elsewhere), which suggests that task cues move Sonnet but not Opus. The replay counts no replacement verification: an Opus /tmp repro-write turn costs $0.025 against $0.050 for a test-write turn (n=7 vs 53), and the sentence suggests 'a one-off command'. Net at full compliance is about 5-8%, times adoption 0.1/0.45/0.8.",
+   "solve_risk": "kueue 7 and 93 (Opus candidate, solved): the new test's `go test` exposed a ':=' compile error in the fix. A `go test`/`go vet` of the existing package catches it only if the model still runs one, and a /tmp repro would not compile the package. Real users often want the test as part of the delivered fix (gray). In-sample, no solve depended on the test body itself."
+  },
+  {
+   "id": "P2",
+   "verdict": "shrinks",
+   "opus_swe": "0.5 / 2 / 4",
+   "opus_sb": "0",
+   "sonnet_swe": "0.2 / 0.7 / 1.3",
+   "sonnet_sb": "0",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "Same site as P1: src/index.ts:173, src/command.ts:237, Pi agent-session.js:1251-1290. The description is fixed per session, and results are unchanged.",
+   "why": "p2.py: after the last source edit, I delete turns made only of git diff/status, changelog writes or lint/fmt, plus every test-run turn after the first. Gross: Opus candidate 5.4% (5.3% incremental to P1; parts are 13 reruns, 8 git, 4 lint, 2 changelog), Opus default 4.9%, Sonnet candidate 1.8%, Sonnet default 1.1%. This matches the designer. SB: in all 66 candidate runs that write a deliverable, no tool turn follows the last output write (3 per model write nothing to the output dir), so there is nothing to act on. Adoption is unknown: no arm carried such text. The earlier 'prompt' A/B, whose system prompt said to work 'as efficiently and accurately as possible', moved Opus cost only to R 0.985 (n.s.), which suggests weak compliance with generic efficiency text. I applied adoption 0.1/0.4/0.75 to the gross.",
+   "solve_risk": "By construction, the in-sample deleted turns come after the last source edit. Only 2/96 non-codemode SWE runs had a source edit after two or more verification runs: 105 (Opus default, unsolved) and 437 (Sonnet helidon, solved; no pass before the fix, so the clause would not cut it). On SB, the clause must not discourage the read-back in Opus 111 and 194."
+  },
+  {
+   "id": "P3",
+   "verdict": "fails",
+   "opus_swe": "-0.1 / 0.1 / 0.2",
+   "opus_sb": "-0.1 / -0.05 / 0",
+   "sonnet_swe": "-0.2 / 0.1 / 0.4",
+   "sonnet_sb": "-0.2 / -0.1 / 0",
+   "feasibility": "plausible",
+   "feasibility_detail": "The execute override at src/index.ts:205-229 holds the result after capOutput and returns {...result, content}, so a line can be appended on the first call using closure state. The probe would run where Pi runs (inside the task container); its latency is unverified.",
+   "why": "I checked the probe turns by eye: a regex count gave 4% on Opus candidate, but those were false positives from 'which' inside python heredocs in 21, 93, 95, 104 and 178. Pure toolchain-probe turns are only Opus 16 t10 and 102 t8 (2.3-2.5% of those runs, about 0.2% of Opus SWE) and Sonnet 268, 354 and 437 t7 (2.7-3.0% each, about 0.5% of Sonnet SWE). The expensive part of helidon is the pom's version.java=26. Sonnet 268, 354 and 437 had already seen java 25.0.3, then failed with -Dmaven.compiler.release=25 and grepped the pom, so an env line would not prevent that. The overhead is about 40 tokens written plus read on every turn of every run: about 0.1% on Opus and about 0.2% on Sonnet.",
+   "solve_risk": "None. All helidon runs solved."
+  }
+ ],
+ "missed": [
+  "Sonnet's test-writing already follows the task text. It writes tests in 18/27 runs on the three tasks that mention tests (helidon, hugegraph, harbor) and in 0/45 runs elsewhere, while Opus writes them in 71/72. A held-out A/B of P1+P2 should report Opus only, measure how often new test files appear (classifier must catch mixed calls, codemode edits and inline Rust #[test]), and exclude tasks that ask for tests from the gross. Realistic headline: about 3% on Opus SWE and about 0 on Sonnet and SB.",
+  "The fail-without-fix `git stash` check is separable from the test body: 16 stash-only Opus turns (candidate plus default) at $0.0148 each, about 1.4% of Opus SWE gross. It could be dropped by a narrower line without the product cost of suppressing regression tests. This is the only piece of P1 that is not a deliverable."
+ ]
+}

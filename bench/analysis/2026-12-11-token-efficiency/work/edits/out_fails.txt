@@ -1,0 +1,20 @@
+('opus', 'candidate', 'shellbench') edit calls 43 failed 0
+('opus', 'candidate', 'swe-rebench') edit calls 72 failed 0
+('opus', 'codemode', 'shellbench') edit calls 34 failed 0
+('opus', 'codemode', 'swe-rebench') edit calls 79 failed 4
+('opus', 'default', 'shellbench') edit calls 42 failed 0
+('opus', 'default', 'swe-rebench') edit calls 74 failed 0
+('sonnet', 'candidate', 'shellbench') edit calls 40 failed 0
+('sonnet', 'candidate', 'swe-rebench') edit calls 42 failed 0
+('sonnet', 'codemode', 'shellbench') edit calls 40 failed 0
+('sonnet', 'codemode', 'swe-rebench') edit calls 37 failed 4
+('sonnet', 'default', 'shellbench') edit calls 39 failed 0
+('sonnet', 'default', 'swe-rebench') edit calls 43 failed 0
+22 3 opus codemode swe-rebench unsolved | cm-script-error: TypeError: not a function
+92 6 opus codemode swe-rebench solved | cm-script-error: Error: Found 2 occurrences of edits[1] in pkg/controller/jobs/raycluster/common.go. Each oldT
+175 4 opus codemode swe-rebench solved | cm-script-error: Error: Found 2 occurrences of the text in pkg/controller/jobs/raycluster/common.go. The text 
+191 3 opus codemode swe-rebench unsolved | cm-script-error: TypeError: not a function
+351 4 sonnet codemode swe-rebench solved | cm-script-error: ReferenceError: require is not defined
+355 5 sonnet codemode swe-rebench solved | cm-script-error: ReferenceError: p is not defined
+360 3 sonnet codemode swe-rebench unsolved | cm-script-error: ReferenceError: require is not defined
+441 3 sonnet codemode swe-rebench solved | py-exc: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/t.txt'

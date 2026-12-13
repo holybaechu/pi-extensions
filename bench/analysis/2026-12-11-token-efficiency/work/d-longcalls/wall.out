@@ -1,0 +1,24 @@
+== opus
+candidate 23 agent mean 481 model 92 tool 384 rest 4 | long calls/run 1.04 | quick-call ms median 14.0 n 236
+default 24 agent mean 473 model 99 tool 372 rest 2 | long calls/run 0.96 | quick-call ms median 11.0 n 180
+codemode 24 agent mean 349 model 76 tool 271 rest 2 | long calls/run 0.92 | quick-call ms median None n 0
+   HKUDS__nanobot-4129 agent/tool/model/nlong cand (145, 95, 63, 0) def (149, 99, 50, 0) cm (203, 116, 85, 0)
+   apache__hugegraph-3037 agent/tool/model/nlong cand (1909, 983, 142, 12) def (1029, 884, 144, 12) cm (686, 548, 137, 8)
+   fallow-rs__fallow-824 agent/tool/model/nlong cand (1263, 1107, 109, 9) def (1016, 925, 89, 8) cm (676, 601, 92, 7)
+   harbor-framework__harb agent/tool/model/nlong cand (168, 78, 90, 0) def (162, 94, 77, 0) cm (137, 64, 71, 1)
+   helidon-io__helidon-11 agent/tool/model/nlong cand (188, 88, 83, 0) def (172, 84, 74, 0) cm (149, 62, 78, 0)
+   kubernetes-sigs__kueue agent/tool/model/nlong cand (611, 500, 53, 3) def (532, 479, 51, 3) cm (464, 427, 35, 4)
+   langchain4j__langchain agent/tool/model/nlong cand (169, 110, 59, 0) def (159, 106, 54, 0) cm (236, 185, 53, 2)
+   ueberdosis__tiptap-789 agent/tool/model/nlong cand (192, 112, 77, 0) def (147, 82, 62, 0) cm (149, 88, 49, 0)
+== sonnet
+candidate 24 agent mean 218 model 28 tool 186 rest 3 | long calls/run 0.75 | quick-call ms median 16.0 n 116
+default 24 agent mean 186 model 33 tool 148 rest 5 | long calls/run 0.58 | quick-call ms median 9 n 115
+codemode 24 agent mean 194 model 31 tool 161 rest 2 | long calls/run 0.58 | quick-call ms median None n 0
+   HKUDS__nanobot-4129 agent/tool/model/nlong cand (52, 28, 23, 0) def (88, 66, 20, 0) cm (56, 25, 29, 0)
+   apache__hugegraph-3037 agent/tool/model/nlong cand (796, 735, 52, 12) def (365, 326, 37, 6) cm (695, 637, 56, 11)
+   fallow-rs__fallow-824 agent/tool/model/nlong cand (149, 123, 23, 2) def (177, 156, 26, 2) cm (143, 105, 21, 0)
+   harbor-framework__harb agent/tool/model/nlong cand (51, 18, 30, 0) def (68, 33, 34, 0) cm (59, 19, 39, 0)
+   helidon-io__helidon-11 agent/tool/model/nlong cand (87, 44, 41, 0) def (41, 8, 33, 0) cm (49, 14, 33, 0)
+   kubernetes-sigs__kueue agent/tool/model/nlong cand (388, 372, 12, 3) def (414, 401, 12, 4) cm (412, 398, 12, 2)
+   langchain4j__langchain agent/tool/model/nlong cand (89, 50, 33, 0) def (40, 16, 20, 0) cm (38, 13, 20, 0)
+   ueberdosis__tiptap-789 agent/tool/model/nlong cand (17, 2, 13, 1) def (317, 204, 69, 2) cm (19, 2, 15, 1)

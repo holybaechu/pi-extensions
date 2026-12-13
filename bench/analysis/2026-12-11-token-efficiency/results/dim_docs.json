@@ -1,0 +1,171 @@
+{
+ "summary": "ShellBench, 36 runs per arm. Candidate cost is $0.2754/run on Opus and $0.0883 on Sonnet. Output is 43-45% of that, cache writes 47-49% and cache reads only 6-9%, so cutting characters pays and cutting turns mostly doesn't. Tool results are 45% (Opus) and 44% (Sonnet) of cost: path listings 9.6/11.9%, file content 30/28%, separator lines 3.9/2.6%. Binary garbage, grep hits and raw PDF text are each 0.4% or less.\nFiles are about 95% text (txt, json, eml, html, csv, log, md, ics). Across about 3,000 listed paths there are 117 pdf, 41 xlsx and 20 docx. Document failures (strings missing in the image, cat of xlsx/docx, pdftotext given a glob) cost at most 0.5% (Opus) and 1.4% (Sonnet).\nThe largest lever is the closing chat message: 6.4% (Opus) and 8.0% (Sonnet) of ShellBench cost, 4.3/6.0% of SWE. The ShellBench judge reads only the output files. Gray scope.\nIn scope: grouping listings by directory saves 2.4/2.2%. A text view of eml, html, ics and json saves 3.5/4.0% gross, about 1-2% net.\nOpus's extra turns (9.7 vs 8.1) are 1.3 more, smaller read calls (5.3k vs 8.1-9.1k chars) and 0.58 reads of the saved full output per run, both caused by the 10 KiB cap. They cost +$0.011 per run and save $0.011 in result characters, so the net is about zero.\nCuts don't predict unsolved runs. A 32 KiB cap already lost its A/B in PR #14. A per-file cut is untested.\nCombined in-scope ceiling on ShellBench is about 4-6% net.",
+ "findings": [
+  {
+   "id": "E1",
+   "claim": "The closing chat message after the deliverable is the largest single cost item on ShellBench not tied to the task's content. The judge never sees it: judge-input.tar holds only context/, output/, request.md and rubric.json.",
+   "basis": "measured",
+   "evidence": "final.py: last turns with no calls, output $ split by text vs thinking characters. Output text measured at 2.5 chars/token on text-only turns. Judge inputs from the run 25 judge-input.tar listing.",
+   "opus": "Final text $0.0176/run, 6.4% of candidate cost, 2,290 chars (36 runs). Same in default (6.5%) and codemode (6.7%). SWE-rebench: 4.3%.",
+   "sonnet": "$0.0071/run, 8.0%, 1,754 chars (36 runs). SWE-rebench: 6.0%.",
+   "change": "One line in Shellmode's prompt or shell description: finish with 1-2 lines naming the output files; don't restate them. Gray: it concerns closing prose, not tool calls, though the text sits in in-scope prompt text.",
+   "saving": "If the message drops to about 300 chars: ShellBench 5.6% Opus, 6.7% Sonnet. SWE 3.7% Opus, 4.4% Sonnet. Nothing replaces it, since it is the last turn.",
+   "solve_effect": "None on ShellBench (judge sees only files) or SWE (tests). Risk: users may want the summary.",
+   "scope": "gray"
+  },
+  {
+   "id": "E2",
+   "claim": "Path listings (find output) cost 9-11% of ShellBench. Grouping by directory, dropping the repeated ./data/<dir>/ prefix, cuts listing characters by 21-28%. Up to 31% (Opus) and 46% (Sonnet) of listed path characters are never referenced later; the never-referenced figure is an upper bound because the glob check misses `for d in dir1 dir2`.",
+   "basis": "measured",
+   "evidence": "listing.py: line classifier (common.line_class) checked by eye on samples; a path is 'used' if its basename appears in later commands, non-listing results or thinking. Results costed at 2.2 chars/token (measured from cache-write deltas), 1 cache write plus (turns-idx-2) reads.",
+   "opus": "Path lines 188/run, 8,640 chars, $0.0249 (9.0%) plus ls -l/unzip -l 0.6%. Never used ≤2.8% of cost. Grouping 8,640→6,384 chars saves $0.0065 (2.4%). Second listing calls (head -100 then tail -n +101) 0.58/run, issuing-turn overhead 0.66%.",
+   "sonnet": "164 path lines/run, $0.0094 (10.7%) plus 1.1%. Never used ≤4.9%. Grouping saves $0.0020 (2.2%). Second listing calls 0.25/run, 0.54%.",
+   "change": "When output is mostly path lines, Shellmode prints them grouped and sorted by directory ('dir/ (n): a, b, c'). A 230-file tree then fits in one call under the 256-line cap. In scope: how output is printed.",
+   "saving": "2.2-3.0% gross on both models. Up to about 0.5% more if the head -100 plus continuation turn goes away. Net 2-3%; the model reads the same names.",
+   "solve_effect": "Neutral to positive. Sonnet run 446 (radnor, unsolved) listed only head -100, never saw portal_exports/current/*.csv and wrote 'The partial CSV itself is not in the folder'. A one-call grouped listing would have shown it. One anecdote.",
+   "scope": "in-scope"
+  },
+  {
+   "id": "E3",
+   "claim": "File-format boilerplate in content results: eml headers (Message-ID, Content-Type, MIME, Content-Transfer-Encoding, X-*), html tags and style, ics BEGIN/END/UID/DTSTAMP lines, json indentation. A deterministic text view would drop it.",
+   "basis": "measured",
+   "evidence": "boiler.py and html.py: regex per line, html tags/style by substitution (overcounts slightly: <email> addresses count as tags). bytype.py: cost by file type via '=== path' headers.",
+   "opus": "eml headers 1.43%, html tags 1.34% plus style 0.16%, ics 0.34%, json indent 0.31%: about 3.5% gross. Default arm about 5% (candidate already pipes html through sed more often). eml content in total is 7.4% of cost.",
+   "sonnet": "eml 1.37%, html 1.50% plus 0.24%, ics 0.27%, indent 0.60%: about 4.0% gross.",
+   "change": "A `shellmode view <files…>` command (or automatic rendering of multi-file cat dumps) that prints eml as From/To/Date/Subject plus decoded body, html as text, ics as summary/time/location, json compact. In scope (printing). pdf/xlsx/docx converters in the same command are gray.",
+   "saving": "1-2% net on both models. Assumes about half the dumps go through the view; the model already strips html by hand some of the time.",
+   "solve_effect": "Unknown, small risk: Message-ID/In-Reply-To or html attributes are rarely decisive here. Keep Date/From/To/Cc/Subject.",
+   "scope": "in-scope"
+  },
+  {
+   "id": "E4",
+   "claim": "The 10 KiB cap is behind Opus's extra ShellBench turns. On average it is cost-neutral, but it makes the cut-heavy tasks dearer. Raising it has already lost an A/B.",
+   "basis": "measured",
+   "evidence": "cap.py, cap2.py, sizes.py, steps2.py, pertask.py. Cut marker '[... N lines omitted. Full output: ...]'.",
+   "opus": "49 cuts in 21/36 runs, 48 of them multi-file document dumps. Next step: opened the saved log 19, re-read the same dirs in smaller batches 24, moved on 6. In default, 56 calls exceed 10k (52% of its result chars). Cost of the extra turns: output +$0.0064 and cache reads +$0.0044 per run, against result chars −$0.011. Tasks with ≥1 cut/run: R vs default 1.061 (5 tasks) against 0.992 (7). corr(cuts, log R) 0.67. b6e11d (pdf/xlsx/docx-heavy): 4.7 cuts/run, R 1.23, 11.7 turns against 6.0.",
+   "sonnet": "37 cuts in 18/36 runs, never opens the saved log (0/37); 30 continue in the same dirs. Tasks with ≥1 cut/run: R 1.098 (4 tasks) against 0.962 (8). corr 0.41.",
+   "change": "Not a bigger cap: PR #14's 32 KiB cap got Opus R 1.017, Sonnet 1.076, and Opus solved 57 vs 64 (8 of 10 losses on ShellBench). Untested alternative: for multi-file dumps, cut each file block ('=== f') instead of one start/end cut of the whole stream, so every file keeps its head. In scope.",
+   "saving": "Upper bound if cut-heavy tasks matched uncut ones: Opus about 2.8%, Sonnet about 4.3% (geometric-mean R). Real value is a guess, 0-2%.",
+   "solve_effect": "Cuts are not tied to failures. Within tasks that have both cut and uncut runs: Opus 6/9 cut runs solved vs 3/6 uncut; Sonnet 8/15 vs 6/12. 79115d failures are a reasoning error: all 18 runs saw the 14-18 min ride fact. ShellBench solved: candidate 28 vs default 28 (Opus), 20 vs 19 (Sonnet).",
+   "scope": "in-scope"
+  },
+  {
+   "id": "E5",
+   "claim": "The Opus extra turns broken down: the same number of listings, more and smaller read calls, plus saved-log reads, all from the cap.",
+   "basis": "measured",
+   "evidence": "steps2.py: calls classified by command plus result composition (listing if >60% path lines).",
+   "opus": "Per run, candidate / default / codemode: listing 1.58 / 1.53 / 0.58. read+doc 6.42 / 5.12 / 3.50 at 5.3k / 8.1-9.1k / 11.5-14.4k chars per call. Saved-log reads 0.58 / 0 / 0. write 1.03 / 0.94 / 1.03. verify 0.25 / 0.39 / 0.58. Net +1.75 calls, +1.64 turns, concentrated in b6e11d (+5.7), radnor (+3.3), 79115d (+3.0), e75ffc (+2.3).",
+   "sonnet": "read+doc 4.03 / 3.13 / 2.31, saved-log reads 0. +0.75 turns.",
+   "change": "See E4. Extra turns cost mostly output tokens (commands plus brief thinking), about $0.007 each on Opus.",
+   "saving": "Already included in E4. Do not count twice.",
+   "scope": "in-scope"
+  },
+  {
+   "id": "E6",
+   "claim": "How the document formats are read, and what it costs. Converters are present (pdftotext, openpyxl, python-docx); `strings` is missing. Failures and repeats are small.",
+   "basis": "measured",
+   "evidence": "docs.py (route and error regexes on commands and results), docrep.py (pdf/xlsx/docx blocks by header), ftypes.py (extensions from listings).",
+   "opus": "Candidate routes: pdftotext 31 calls, strings or grep Tj 15, openpyxl 15, task tools/*.py 12, unzip 8, python-docx 4, zipfile 3, pypdf 2. Failures: 3 calls (2× strings not found, 1 cat of xlsx), whole-call results ≤$0.0015/run (0.5%). pdf/xlsx/docx content 3.8% of cost. Repeated conversions 40 of 283 blocks, 0.59% (default 6 blocks, 0.11%; the difference is the cap).",
+   "sonnet": "pdftotext 31, openpyxl 16, task tools 8, unzip 7. Failures: 5 calls (2 binary dumps of docx via cat in */* loops, 2 pdftotext given a glob → usage message, 1 strings), ≤$0.0012/run (1.4%). Document content 3.3%, repeats 0.50%.",
+   "change": "A converter in `shellmode view` for pdf/xlsx/docx. Gray.",
+   "saving": "At most 1.4% (failures) plus 0.6% (repeats), less after substitution: Opus 0.3-0.8%, Sonnet 0.5-1.5%.",
+   "solve_effect": "None seen; no unsolved run traced to a conversion failure.",
+   "scope": "gray"
+  },
+  {
+   "id": "E7",
+   "claim": "Lines shown again within a run cost about twice as much in the candidate as in default, mostly from saved-log re-reads and re-run conversions after cuts.",
+   "basis": "measured",
+   "evidence": "dup.py: lines of ≥25 chars already shown in an earlier call of the same run. Includes legitimately repeated boilerplate across different files.",
+   "opus": "Candidate 1.50% vs default 0.67%, codemode 0.81%. Saved-log share 0.57%.",
+   "sonnet": "Candidate 1.49% vs default 0.42%.",
+   "change": "Track what was shown per session and replace repeated blocks with a short reference. In scope, but it conflicts with E4's per-file cut fix.",
+   "saving": "0.8-1.1% upper bound, overlapping with E4.",
+   "scope": "in-scope"
+  },
+  {
+   "id": "E8",
+   "claim": "The deliverable is written once with a heredoc or the write tool, at the same size in every arm. Rewrites and verification are small, so there is no tool-layer lever here.",
+   "basis": "measured",
+   "evidence": "write.py",
+   "opus": "1.03 writes/run, 5,157 chars. First write turn's output is 17.7% of cost (default 17.8%, codemode 19.2%). Rewrites: 3 runs, 1.8%. Verifying cat of the output: 0.25 calls/run, about 1.0%.",
+   "sonnet": "0.97 writes/run, 3,799 chars, 21.7%. 0 rewrites. Verify 0.9%.",
+   "change": "None worth making. Deliverable text is irreducible output.",
+   "saving": "0-0.5%.",
+   "scope": "none"
+  }
+ ],
+ "ruled_out": [
+  "Binary garbage and raw PDF syntax in results: 0.0-0.3% of cost (lines.py).",
+  "grep hits: 0.4% Opus, 0.1% Sonnet. The 'search' results on ShellBench are almost all find listings.",
+  "Separator lines ('=== path'): 3.9% Opus, 2.6% Sonnet. They are needed file labels; at most about 1% is compressible prefix.",
+  "Quoted-printable soft breaks: 0.03%.",
+  "A bigger output cap: PR #14 (32 KiB) A/B: Opus R 1.017, Sonnet 1.076, Opus solved 57 vs 64. The default arm (50 KB) costs the same as the candidate on ShellBench (0.270 vs 0.275 Opus; 0.088 vs 0.088 Sonnet).",
+  "Fewer turns as a lever by itself: cache reads are only 6-9% of ShellBench cost (runs are short), so a saved turn is worth only its output tokens, about $0.007 on Opus.",
+  "Cuts causing unsolved runs: within-task solved rate is no lower with cuts (Opus 6/9 vs 3/6, Sonnet 8/15 vs 6/12). 79115d fails in every arm on a reasoning error, not hidden data.",
+  "Rewriting the deliverable: 0-1.8%.",
+  "Missing python modules: none seen (openpyxl and docx import fine). Only binutils `strings` is missing, 2-3 calls per arm.",
+  "Earlier pass 'flat find listings 2.2%': confirmed as the grouping saving (2.2-2.4%), but listings in total are 9-12% of cost.",
+  "Earlier pass 'hand-written pdf/xlsx/eml conversion 2-3%': failure cost is ≤0.5% Opus and ≤1.4% Sonnet. pdf/xlsx/docx content in total is 3.3-3.8%, and it has to be read anyway."
+ ],
+ "architecture_ideas": [
+  {
+   "idea": "`shellmode survey`: a one-call first look that prints a grouped tree (dir/: names), file counts and sizes per directory, replacing the find|head -100 plus continuation pair.",
+   "mechanism": "Deterministic directory walk printed compactly within the line cap.",
+   "bound": "Listing cost 9.6% Opus, 11.9% Sonnet is the ceiling. Grouping removes 21-28% of it (2.2-3.0%) plus the continuation turn (≤0.7%). It can't remove the names, which the model uses to pick files.",
+   "risk": "Adoption: models default to find. Needs the description to steer them.",
+   "scope": "in-scope"
+  },
+  {
+   "idea": "A file-aware cut for multi-file dumps: keep the first K lines of each '=== file' block plus a per-file 'N lines more' note, instead of one start/end cut of the whole output.",
+   "mechanism": "Every file stays visible, so there are no saved-log re-reads (Opus 0.58/run) and no re-runs of conversions.",
+   "bound": "Candidate vs default gap on tasks with ≥1 cut/run: Opus R 1.061 vs 0.992, Sonnet 1.098 vs 0.962. ShellBench-wide ceiling about 2.8% Opus, 4.3% Sonnet.",
+   "risk": "A cap change hurt Opus solves in PR #14. Needs an A/B with a solved gate.",
+   "scope": "in-scope"
+  },
+  {
+   "idea": "`shellmode view` document renderer (eml/html/ics/json as text in scope; pdf/xlsx/docx gray).",
+   "mechanism": "Drops header and markup boilerplate and replaces hand-rolled conversion pipelines.",
+   "bound": "≤3.5% Opus, ≤4.0% Sonnet for the boilerplate, plus ≤1.4% failures and ≤0.6% repeats for converters.",
+   "risk": "Hides fields the task needs. Adoption unknown.",
+   "scope": "in-scope/gray"
+  },
+  {
+   "idea": "A short closing message.",
+   "mechanism": "A prompt line: point to the files, don't restate them.",
+   "bound": "6.4% Opus, 8.0% Sonnet on ShellBench; 4.3%, 6.0% on SWE (the whole final text). About 85% of it is capturable.",
+   "risk": "Product UX. Not about tool calls.",
+   "scope": "gray"
+  }
+ ],
+ "scripts": [
+  "D:/Projects/epsilon/.audit/edge3/work/docs/common.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/lines.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/listing.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/listcont.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/headlist.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/cap.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/cap2.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/pertask.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/sizes.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/steps.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/steps2.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/docs.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/docrep.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/ftypes.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/bytype.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/boiler.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/html.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/dup.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/write.py",
+  "D:/Projects/epsilon/.audit/edge3/work/docs/final.py",
+  "outputs: D:/Projects/epsilon/.audit/edge3/work/docs/out_*.txt, lines_out.txt"
+ ],
+ "surprises": [
+  "Default and codemode don't use the read tool on ShellBench. Every arm reads with bash cat/sed loops (default: 114 bash read calls, 0 read-tool calls on Opus), so the arms differ mainly by output cap and batching.",
+  "All three arms land on about $0.27/run on Opus. The candidate trades 5k fewer result chars for 1.6 more turns: packaging moves cost, content volume sets it.",
+  "Sonnet never opens the saved full-output file after a cut (0/37). It keeps reading the same dirs in smaller batches.",
+  "The candidate runs a document conversion again 40 times on Opus (default 6), because cuts drop whole files from the middle of a multi-file dump.",
+  "The ShellBench judge never sees the closing chat message, yet it averages 2,290 chars on Opus."
+ ]
+}

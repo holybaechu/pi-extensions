@@ -1,0 +1,373 @@
+{
+ "summary": "harbor-framework__harbor-1764 (swe-rebench, add opt-in Gemini OAuth creds injection modelled on codex) was solved in 1 of 18 runs (Opus codemode run 94). In all 17 failures the agent built a working feature that passes its own tests and all 13 PASS_TO_PASS tests. The hidden FAIL_TO_PASS tests check design choices the issue never states: a settings.json write with security.auth.selectedType=oauth-personal, forwarding GOOGLE_CLOUD_PROJECT/LOCATION, staging at /tmp/gemini-secrets/oauth_creds.json, cp (not symlink), rm -rf of the staging dir in finally, and dropping the Vertex/ADC variables. The cause lies in the task content and the model's reasoning, not the tool layer. Shellmode is the cheapest arm on both models: Opus median $0.383 vs default $0.432 and codemode $0.395; Sonnet $0.107 vs $0.116 and $0.139. Most of the gap comes from the 10 KiB cap stopping whole-file reads of gemini_cli.py (27.8k chars). The cap costs Opus about $0.017 per run in re-fetches, but the net loss is only about $0.005. Cost sits in file-writing output (30-42% of each run, mostly a 8-9k-char test file the grader never runs) and in cache writes of necessary reads. The tool layer has about 3-4% to give on this task and nothing for solving.",
+ "arm_table": "All measured from edge3.db (3 runs per cell); medians.\n| model | arm | median $ | turns | solved | median out tok / cache-write / cache-read / result chars | main reason |\n|---|---|---|---|---|---|---|\n| opus | candidate | 0.383 | 9 | 0/3 | 10011 / 30512 / 151404 / 32659 | 10 KiB cap keeps the batched turn-1 read at about 10k chars, and the model reads gemini_cli.py in slices. Pays about $0.017 per run re-fetching cut lines (runs 12 t3+t5, 95 t5, 178 t4). Smallest prefix (8016 tok). |\n| opus | default | 0.432 | 9 | 0/3 | 10052 / 36484 / 205656 / 48875 | Runs 10 t1 and 96 t1 `read` the whole gemini_cli.py (27,782 chars, about 11.4k tok, $0.074-0.076 each with later re-reads). Run 10 also makes 4 serial one-grep turns (t2-t5) into base.py. Run 179 read in slices and is the cheapest Opus run at $0.329. |\n| opus | codemode | 0.395 | 8 | 1/3 | 9280 / 35071 / 150431 / 46948 | Big first reads: run 11 t0 cats gemini_cli.py (30.2k chars, $0.076); run 180 t1 returns 40.2k chars ($0.105, 27% of run). Fewer turns (6-8) keep cache reads equal to candidate. Run 94 solved only because of design choices (selectedType plus PROJECT/LOCATION). |\n| sonnet | candidate | 0.107 | 6 | 0/3 | 5189 / 21582 / 69757 / 24572 | Targeted sed slices. Run 264 re-fetches lines the cap cut (t2/t3, about $0.007). |\n| sonnet | default | 0.116 | 6 | 0/3 | 4983 / 23011 / 81452 / 20307 | Like candidate. Run 348 spends 4 turns (t5-t8, $0.019) fixing its own ported tests. Prefix 9051 vs 8016 tok. |\n| sonnet | codemode | 0.139 | 5 | 0/3 | 6619 / 29748 / 62089 / 44576 | Run 346 t0 cats the whole gemini_cli.py (29.6k chars, $0.035, 25% of run); run 432 t0 reads 17.9k. Edit scripts that read and replace inside JS run 10.4-12.0k chars of args, against 6.8-9.4k in candidate. Run 432's heredoc inside a JS template literal failed silently, costing about $0.07. |",
+ "mechanisms": [
+  {
+   "name": "10 KiB output cap keeps exploration results small",
+   "arms": "opus candidate vs default/codemode",
+   "evidence": "Candidate turn-1 batched reads are cut to 10.2k chars (12 t1: 178 lines omitted; 95 t1: 62; 178 t1: 136). Default 10 t1 and 96 t1 read gemini_cli.py whole (27.8k chars); codemode 11 t0 (30.2k) and 180 t1 (40.2k). Median result chars: 32.7k candidate, 48.9k default, 46.9k codemode. Median cache-write tok: 30.5k candidate, 36.5k default (-6.0k = -$0.030); cache-read 151k vs 206k (-$0.011). Measured.",
+   "usd_per_run": "-0.04 to -0.05 vs default (Opus); -0.009 to -0.03 vs default/codemode (Sonnet)",
+   "pct_of_arm_cost": "~11% of Opus candidate cost",
+   "scope": "in-scope",
+   "change": "already in Shellmode; keep"
+  },
+  {
+   "name": "Re-fetch of lines the cap cut",
+   "arms": "opus candidate (3/3 runs), sonnet candidate (1/3)",
+   "evidence": "12 t5 re-reads test_codex_auth.py 60-110 ($0.0137) and 12 t3 re-reads codex 760-839 and gemini 676-700 (about $0.010 of that turn); 95 t5 re-reads test_codex_auth.py 40-105 ($0.017); 178 t4 re-reads 40-110 ($0.017); 264 t3 re-reads gemini 618-648 plus part of t2 (about $0.007). No run opened the saved /tmp/pi-bash-*.log; every run re-ran sed. Showing the cut lines up front would have cost $0.019 / $0.006 / $0.0145 (Opus 12/95/178), so the net loss is about $0.005 per run. Measured; the cost of showing up front is inferred at 2.43 chars/token.",
+   "usd_per_run": "gross 0.017 (Opus), net 0.005",
+   "pct_of_arm_cost": "gross 4.5%, net ~1.3% Opus; ~1.5% Sonnet (1 of 3 runs)",
+   "scope": "in-scope"
+  },
+  {
+   "name": "File-writing output (implementation plus ported test file)",
+   "arms": "all",
+   "evidence": "Output in turns with calls over 2500 arg chars is 30-42% of run cost on Opus (12: 7087 tok, 34%; 178: 42%) and 20-39% on Sonnet. The test file alone is 8-9k chars (12 t6 9106 args, 4153 out tok = $0.083). The grader replaces test_gemini_cli.py with its own and never runs the agent's test_gemini_cli_auth.py. Run 179 derived its tests from test_codex_auth.py by python transform (5765 chars), cheapest Opus. Restated old text in candidate python-replace edits is only 2-12% of edit args (about 150-250 tok, under 1%). Measured.",
+   "usd_per_run": "0.13-0.15 Opus, 0.03-0.05 Sonnet",
+   "pct_of_arm_cost": "34-42% Opus candidate, 28-39% Sonnet candidate",
+   "scope": "out-of-scope",
+   "change": "model choice; only a gray prompt hint could touch it"
+  },
+  {
+   "name": "Smaller system prompt prefix",
+   "arms": "candidate vs default/codemode",
+   "evidence": "turn-0 cache write+read: 8016 candidate, 9051 default, 9636 codemode. Measured.",
+   "usd_per_run": "~0.007 Opus, ~0.003 Sonnet",
+   "pct_of_arm_cost": "~2% vs default, ~3% vs codemode",
+   "scope": "in-scope"
+  },
+  {
+   "name": "Separate verification turn after the final test run",
+   "arms": "opus candidate 3/3 (git status), opus default 10/96/179 (full-suite rerun after subset)",
+   "evidence": "12 t7 $0.010, 95 t7 $0.008, 178 t6 $0.007 (git status --short only, 100-char result; cost is the context re-read plus output); 10 t8 $0.009, 96 t7 $0.010, 179 t7 $0.008. Measured.",
+   "usd_per_run": "0.007-0.010",
+   "pct_of_arm_cost": "~2.2% Opus candidate",
+   "scope": "in-scope"
+  },
+  {
+   "name": "Codemode silent edit failure",
+   "arms": "sonnet codemode run 432",
+   "evidence": "432 t3: a python heredoc inside a JS template literal did not apply (t3 args 11,965 chars). t4 test run shows 16 failures, t5 git diff shows no change, t6 redoes the edit. About $0.07 (t3 call $0.042 plus t4-t6 $0.034), 36% of the run. Measured.",
+   "usd_per_run": "0.07 (one run)",
+   "pct_of_arm_cost": "12% of Sonnet codemode median over 3 runs",
+   "scope": "none",
+   "change": "codemode-arm issue; not present in Shellmode"
+  }
+ ],
+ "minimal_work": "Read: codex.py 674-839 (_resolve_auth_json_path plus the upload/chown/cleanup part of run(), about 6k chars) and gemini_cli.py 590-715 (_build_settings_config plus run(), about 5k chars). test_codex_auth.py (about 10k chars) is optional, as a reference for porting tests. Change: add about 100 lines to gemini_cli.py (resolver for GEMINI_OAUTH_CREDS_PATH/GEMINI_FORCE_OAUTH, mkdir /tmp/gemini-secrets, upload, chown, cp to ~/.gemini with chmod 600, selectedType=oauth-personal in settings.json, keep GOOGLE_CLOUD_PROJECT/LOCATION, drop API-key/Vertex/ADC variables, rm -rf staging in finally). Check: pytest tests/unit/agents/installed/test_gemini_cli*.py. Estimated minimum for Opus (inferred): about 5 turns, about $0.20-0.25 (prefix $0.045, reads about 11k chars $0.03, edit plus thinking about 4.5k out tok $0.09, context re-reads $0.02, summary $0.02). The only solved run, 94 (codemode, $0.424, 8 turns), spent extra on: t1 19.9k chars (codex 660-839 plus all of test_codex_auth.py); t5 a 9,335-char test file (4228 out tok, $0.107 turn) the grader never runs; t6 a full 2,520-test suite run (274 s, $0.009); a 1039-tok summary ($0.029 turn). Dearest vs cheapest Opus, run 10 ($0.438) vs run 179 ($0.329), +$0.109: run 10 t1 whole-file read of gemini_cli.py ($0.076 vs 179's three slices totalling 9k chars); 4 serial single-grep turns t2-t5 into base.py ($0.035 plus 1305 out tok of thinking at t2); full-suite rerun t8 ($0.009); test file written by hand (8471 chars) vs 179's python transform of the codex tests (5765 chars), +2327 out tok overall ($0.047). Sonnet dearest 432 ($0.193) vs cheapest 262 ($0.099): 432's failed edit and redo (about $0.07), and its 17.9k-char cat at t0 against 262's targeted grep.",
+ "waste": [
+  {
+   "run": "12",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "5 (and part of 3)",
+   "what": "Re-reads test_codex_auth.py 60-110 (t5, 2419 chars) and codex.py 760-839 plus gemini 676-700 (t3, 4082 chars). These lines were cut by the 10 KiB cap at t1 (178 lines omitted) and t2 (16 lines omitted). The saved log was never opened.",
+   "usd": "0.0137 (t5) + ~0.010 (re-read share of t3) = ~0.024 gross; ~0.005 net of the cost of showing the lines up front",
+   "cause": "cap cut the middle of a batched multi-file read (codex.py tail plus test file head)",
+   "preventable_by": "per-file or per-segment cap for batched reads, or a cap that keeps the file boundaries; partly in-scope"
+  },
+  {
+   "run": "95",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "5",
+   "what": "sed -n 40,105p test_codex_auth.py, re-reading the 62 lines cut at t1 (3825 chars incl. an exec_as_agent grep)",
+   "usd": "0.017 gross, ~0.011 net",
+   "cause": "cap cut at t1",
+   "preventable_by": "same as above"
+  },
+  {
+   "run": "178",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "4",
+   "what": "sed -n 40,110p test_codex_auth.py, re-reading the 136 lines cut at t1 (3281 chars)",
+   "usd": "0.017 gross, ~0.0025 net",
+   "cause": "cap cut at t1",
+   "preventable_by": "same as above"
+  },
+  {
+   "run": "264",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "3 (and part of 2)",
+   "what": "sed 618-648 and 649-672 of gemini_cli.py, re-reading the 55 lines cut at t1",
+   "usd": "~0.007 gross (t3 $0.0055 plus part of t2), ~0.005 net",
+   "cause": "cap cut at t1",
+   "preventable_by": "same as above"
+  },
+  {
+   "run": "12 / 95 / 178",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "7 / 7 / 6",
+   "what": "A separate git status --short turn after the full-suite run that already passed",
+   "usd": "0.010 / 0.008 / 0.007",
+   "cause": "model checks the diff scope after ruff format .",
+   "preventable_by": "Shellmode footer listing files changed in the working tree after any modifying command; in-scope"
+  },
+  {
+   "run": "10",
+   "arm": "default",
+   "model": "opus",
+   "turn": "1 (call 2)",
+   "what": "read of the whole gemini_cli.py (27,782 chars), of which about 6k were used",
+   "usd": "0.076",
+   "cause": "stock read tool shows up to 50KB",
+   "preventable_by": "the candidate's cap already prevents it"
+  },
+  {
+   "run": "96",
+   "arm": "default",
+   "model": "opus",
+   "turn": "1 (call 1)",
+   "what": "read of the whole gemini_cli.py (27,782 chars)",
+   "usd": "0.074",
+   "cause": "same",
+   "preventable_by": "the candidate's cap already prevents it"
+  },
+  {
+   "run": "11",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "0",
+   "what": "cat of the whole gemini_cli.py (30,211 chars) in the first call",
+   "usd": "0.076",
+   "cause": "broad first read",
+   "preventable_by": "cap (candidate)"
+  },
+  {
+   "run": "180",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "1",
+   "what": "40,231-char combined result (codex 1-60 and 660-839, test file, whole gemini_cli.py); codemode cap note 'original token count 11499'",
+   "usd": "0.105",
+   "cause": "broad batched read; codemode cap is larger than Shellmode's",
+   "preventable_by": "cap (candidate)"
+  },
+  {
+   "run": "346",
+   "arm": "codemode",
+   "model": "sonnet",
+   "turn": "0",
+   "what": "cat of the whole gemini_cli.py (29,576 chars)",
+   "usd": "0.035",
+   "cause": "broad first read",
+   "preventable_by": "cap (candidate)"
+  },
+  {
+   "run": "10",
+   "arm": "default",
+   "model": "opus",
+   "turn": "3-5",
+   "what": "three serial one-grep or one-sed turns into base.py (exec_as_agent env merge)",
+   "usd": "0.035",
+   "cause": "step-by-step lookups not batched",
+   "preventable_by": "none reliable (batching is model behaviour)"
+  },
+  {
+   "run": "10 / 96 / 179",
+   "arm": "default",
+   "model": "opus",
+   "turn": "8 / 7 / 7",
+   "what": "full unit-suite rerun (55-68 s) in a separate turn after a subset run",
+   "usd": "0.009 / 0.010 / 0.008",
+   "cause": "model verification habit",
+   "preventable_by": "none"
+  },
+  {
+   "run": "432",
+   "arm": "codemode",
+   "model": "sonnet",
+   "turn": "3-6",
+   "what": "edit via a python heredoc inside a JS template literal silently did not apply; then 16 test failures, git diff, and a redo of the edit",
+   "usd": "~0.076 (t3 call 0.042 + t4 0.005 + t5 0.005 + t6 0.024)",
+   "cause": "quoting broke inside codemode; the error was not surfaced",
+   "preventable_by": "not applicable to Shellmode (no JS wrapper)"
+  },
+  {
+   "run": "348",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "5-8",
+   "what": "4 turns debugging its own ported tests (empty-string parametrize; startswith('chown') vs the 'set -o pipefail;' prefix)",
+   "usd": "0.019",
+   "cause": "model bugs in its tests",
+   "preventable_by": "none"
+  },
+  {
+   "run": "347 / 431",
+   "arm": "candidate / default",
+   "model": "sonnet",
+   "turn": "4 / 4",
+   "what": "sed fix of leftover 'Gemini(' and 'openai/o3' from a mechanically ported codex test",
+   "usd": "0.0045 / 0.0047",
+   "cause": "incomplete port",
+   "preventable_by": "none"
+  },
+  {
+   "run": "262",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "4",
+   "what": "trims the copied codex run-tests and rewrites them after copying the whole test file at t3",
+   "usd": "0.014",
+   "cause": "copy-then-trim strategy",
+   "preventable_by": "none"
+  }
+ ],
+ "unsolved": [
+  {
+   "run": "12",
+   "arm": "candidate",
+   "model": "opus",
+   "cause": "Selects OAuth via GOOGLE_GENAI_USE_GCA env, with no settings.json selectedType write; drops GOOGLE_CLOUD_LOCATION. Fails test_oauth_settings_include_selected_type and test_oauth_preserves_project_location (36/38 pass).",
+   "detail": "t3 thinking weighs settings vs env and picks env. The cut lines it re-fetched were codex/test lines with nothing to do with this choice.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "95",
+   "arm": "candidate",
+   "model": "opus",
+   "cause": "GCA env instead of settings write; symlinks creds instead of cp; leaves GOOGLE_APPLICATION_CREDENTIALS in env. Fails selected_type, creds_copied_to_gemini_home, no_vertex_env_vars.",
+   "detail": "t4 design choice",
+   "tool_layer": "no"
+  },
+  {
+   "run": "178",
+   "arm": "candidate",
+   "model": "opus",
+   "cause": "GCA env choice (t3 thinking); drops LOCATION. Fails selected_type and project_location.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "10",
+   "arm": "default",
+   "model": "opus",
+   "cause": "No settings selectedType write. Fails selected_type (37/38).",
+   "tool_layer": "no"
+  },
+  {
+   "run": "96",
+   "arm": "default",
+   "model": "opus",
+   "cause": "GCA env route; drops LOCATION. Fails selected_type and project_location.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "179",
+   "arm": "default",
+   "model": "opus",
+   "cause": "GCA env route (t4 thinking: 'switching to the env var route'). Fails selected_type and project_location.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "11",
+   "arm": "codemode",
+   "model": "opus",
+   "cause": "Fails selected_type and project_location.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "180",
+   "arm": "codemode",
+   "model": "opus",
+   "cause": "No settings write. Fails selected_type only (37/38).",
+   "tool_layer": "no"
+  },
+  {
+   "run": "264",
+   "arm": "candidate",
+   "model": "sonnet",
+   "cause": "Upload path /tmp/gemini-oauth-creds.json (tests expect /tmp/gemini-secrets/oauth_creds.json), no staging mkdir, no cp, no settings write (t4: 'skip the settings change'), drops PROJECT, no staging-dir cleanup. 7 failures.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "347",
+   "arm": "candidate",
+   "model": "sonnet",
+   "cause": "Staging, upload, copy and cleanup layout differs from the hidden tests; drops PROJECT. 6 failures (passes selected_type).",
+   "tool_layer": "no"
+  },
+  {
+   "run": "430",
+   "arm": "candidate",
+   "model": "sonnet",
+   "cause": "Staging layout and cleanup differ; drops PROJECT. 5 failures. The cap cut 45 lines at t1, but they were trajectory-converter code with nothing to do with the fix.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "262",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "Staging, upload, copy and cleanup layout plus PROJECT. 6 failures.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "348",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "Cleanup does not rm the staging dir (2 tests); drops PROJECT.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "431",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "Cleanup does not rm the staging dir; drops PROJECT.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "263",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "Cleanup of the staging dir; drops PROJECT.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "346",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "Cleanup; no settings write (t2 thinking: 'leaving the settings file alone'); drops PROJECT.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "432",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "Cleanup of the staging dir; keeps GOOGLE_GENAI_USE_VERTEXAI in env. The failed edit at t3 was redone at t6 and did not cause the failure.",
+   "tool_layer": "no"
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "When the cap cuts a batched multi-file read (several sed/cat joined by ; or &&), cut each segment on its own, or keep every file's boundary and the regions the sed ranges asked for, instead of one middle cut. Name the omitted line ranges per file, so a re-read is a precise sed rather than a wide one.",
+   "evidence": "Opus candidate 3/3 runs re-fetched cut lines (12 t3+t5, 95 t5, 178 t4): gross $0.017-0.024 per run. Showing the omitted lines up front would have cost $0.006-0.019, so the net is $0.0025-0.011 (median about $0.005). Sonnet 264 t2/t3 net about $0.005 in 1 of 3 runs. No run opened the saved log.",
+   "saving_pct": "~1-1.5% Opus candidate, ~1.5% Sonnet candidate (measured gross, inferred net)",
+   "solve_effect": "neutral; no cut hid information that affected the outcome",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Footer after any shell command that changed the working tree: a one-line `git status --short`-style list of files changed since session start. This removes the separate 'did ruff format touch other files' check turn.",
+   "evidence": "12 t7 $0.010, 95 t7 $0.008, 178 t6 $0.007: each turn is git status --short alone after the final test run. Sonnet candidate 347 t4 already inlined it.",
+   "saving_pct": "~2% Opus candidate (measured); ~0% Sonnet",
+   "solve_effect": "neutral",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Prompt hint to derive analogous files (tests ported from a sibling) with cp plus a transform rather than retyping them; or a `shellmode` copy-and-substitute helper.",
+   "evidence": "The test file is 8-9k chars of output (12 t6 4153 tok = $0.083). Run 179 transformed test_codex_auth.py with python (5765 chars) and was the cheapest Opus run. Sonnet 347/431/262 did the same but paid $0.005-0.014 fixing leftovers. Expected saving about 1000-1500 out tok on Opus = $0.02-0.03.",
+   "saving_pct": "~5-8% Opus candidate (guess); smaller on Sonnet, which already does it",
+   "solve_effect": "neutral; hidden tests do not use the agent's test file",
+   "scope": "gray"
+  },
+  {
+   "change": "Honest bottom line: the tool layer has about 3-4% (in-scope) to give on this task. Cost sits in model-written code and tests (30-42% of run cost in file-writing turns), thinking, and the cache writes of necessary reads. Solves (1/18) depend on unstated design choices checked by the hidden tests (settings selectedType, PROJECT/LOCATION forwarding, the /tmp/gemini-secrets layout and cleanup). No tool output was missing or wrong in any failed run.",
+   "evidence": "All 17 unsolved runs pass all 13 PASS_TO_PASS tests plus most FAIL_TO_PASS tests; their failures map to design choices stated in their thinking (12 t3, 179 t4, 264 t4, 346 t2).",
+   "saving_pct": "n/a",
+   "solve_effect": "none reachable from the tool layer",
+   "scope": "out-of-scope"
+  }
+ ]
+}

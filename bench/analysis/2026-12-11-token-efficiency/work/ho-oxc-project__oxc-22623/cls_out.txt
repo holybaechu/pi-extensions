@@ -1,0 +1,303 @@
+#### 70 opus candidate r1 solved $0.3170
+ t 0 explore    $0.0386 out  168 cw  7030 | cd /oxc/crates/oxc_semantic/src && grep -n "decorator\|fn visit_formal_parameter\|fn visit_class\b\|fn visit_f r462
+ t 1 explore    $0.0072 out  189 cw   382 | cd /oxc/crates/oxc_semantic/src && sed -n 780,830p builder.rs; sed -n 1830,1900p builder.rs; sed -n 2340,2400p [ERR] r6592
+ t 2 explore    $0.0251 out  517 cw  2634 | cd /oxc/crates/oxc_semantic/src && grep -n "fn reference_identifier\|fn declare_reference\|unresolved_referenc r3932
+ t 3 explore    $0.0144 out  131 cw  1933 | cd /oxc/crates/oxc_semantic/src && sed -n 500,760p builder.rs; cat unresolved_stack.rs 2>/dev/null | head -150 r9516
+ t 4 explore    $0.0348 out  691 cw  3688 | cd /oxc/crates/oxc_semantic/src && sed -n 615,700p builder.rs r3882
+ t 5 editS      $0.0315 out  880 cw  2126 | cd /oxc/crates/oxc_semantic/src && python3 - <<'EOF' p='builder.rs' s=open(p).read() s=s.replace("""        se r291
+ t 6 test       $0.0157 out  338 cw  1057 | cd /oxc/crates/oxc_semantic/src && grep -n "visit_parameter_decorators" builder.rs; cd /oxc && cat > /tmp/test r854
+ t 7 explore    $0.0127 out  272 cw   673 | cd /oxc && ls crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/; grep -n "fn test_decorators\|decorator r54
+ t 8 explore    $0.0094 out  192 cw   313 | cd /oxc && grep -n "^fn \|^#\[test\]" crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs | tail -2 r2096
+ t 9 edit       $0.0229 out  687 cw  1014 | cd /oxc && python3 - <<'EOF' p='crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs' s=open(p).read r113
+ t10 test       $0.0111 out  153 cw   748 | cd /oxc && cargo test -q -p oxc_linter no_unused_vars 2>&1 | grep "test result"; cargo test -p oxc_semantic 2> r583
+ t11 test       $0.0096 out  152 cw   425 | cd /oxc && git status --short; cargo test -p oxc_semantic --lib --tests 2>&1 | grep -E "test result|FAIL|panic r681
+ t12 test       $0.0097 out  132 cw   506 | cd /oxc && cargo test -p oxc_semantic --test main 2>&1 | grep -E "Snapshot file|^-old|^\+new|│-|│\+" | head -6 r731
+ t13 edit       $0.0126 out  289 cw   431 | cd /oxc && cat crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter.ts; cargo insta accep r1067
+ t14 edit       $0.0128 out  207 cw   788 | cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators && for f in *.snap.new; do mv "$f" "${ r895
+ t15 git        $0.0110 out  141 cw   661 | cd /oxc && git diff crates/oxc_semantic/tests/ | head -30 r1296
+ t16 edit       $0.0122 out  173 cw   739 | cd /oxc && sed -i '/^assertion_line: /d' crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/*.sna r2529
+ t17 FINAL      $0.0257 out  712 cw  1256 | 
+#### 144 opus candidate r2 unsolved $0.4370
+ t 0 explore    $0.0395 out  212 cw  7030 | cd /oxc && grep -n "decorator\|fn visit_formal_parameter\|fn visit_class\b\|fn visit_function\b" crates/oxc_se r462
+ t 1 explore    $0.0084 out  236 cw   426 | cd /oxc && sed -n 780,830p crates/oxc_semantic/src/builder.rs; sed -n 1830,1900p crates/oxc_semantic/src/build r7991
+ t 2 explore    $0.0220 out  216 cw  3215 | cd /oxc && sed -n 490,660p crates/oxc_semantic/src/builder.rs; sed -n 1895,1925p crates/oxc_semantic/src/build r9404
+ t 3 explore    $0.0333 out  603 cw  3805 | cd /oxc && sed -n 620,660p crates/oxc_semantic/src/builder.rs; sed -n 1900,1920p crates/oxc_semantic/src/build r2935
+ t 4 explore    $0.0184 out  367 cw  1603 | cd /oxc && grep -n "fn enter_scope" -A25 crates/oxc_semantic/src/builder.rs; grep -n "fn leave_scope" -A10 cra r2113
+ t 5 explore    $0.0293 out  997 cw  1207 | cd /oxc && grep -n "pub fn\|scope_id" crates/oxc_syntax/src/reference.rs | head -40 r911
+ t 6 explore    $0.0322 out 1066 cw  1459 | cd /oxc && sed -n 90,110p crates/oxc_semantic/src/builder.rs; sed -n 155,170p crates/oxc_semantic/src/builder. r1672
+ t 7 editS      $0.0445 out 1601 cw  1727 | cd /oxc && python3 - <<'EOF' p='crates/oxc_semantic/src/builder.rs' s=open(p).read() s=s.replace("""    unreso r1175
+ t 8 test       $0.0262 out  534 cw  2254 | cd /oxc && mkdir -p /tmp/t && cat > /tmp/t/test.ts <<'EOF' const foo = { KEY: 'token' }; const bar = { KEY: 't r735
+ t 9 explore    $0.0152 out  319 cw   830 | cd /oxc && grep -n "let pass = vec!\[" -A5 crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs | he r2454
+ t10 explore    $0.0158 out  191 cw  1437 | cd /oxc && grep -n "decorator\|Decorator" -i crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs |  r885
+ t11 explore    $0.0108 out  123 cw   645 | cd /oxc && sed -n 1309,1340p crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs r1145
+ t12 edit       $0.0158 out  402 cw   510 | cd /oxc && python3 - <<'EOF' p='crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs' s=open(p).read r113
+ t13 test       $0.0099 out  114 cw   463 | cd /oxc && cargo test -p oxc_linter no_unused_vars 2>&1 | grep "test result"; git status --short r531
+ t14 explore    $0.0116 out  206 cw   398 | cd /oxc && sed -n 1,60p crates/oxc_semantic/tests/integration/symbols.rs; grep -n "has_number_of_reads\|fn has r2546
+ t15 edit       $0.0217 out  474 cw  1331 | cd /oxc && cat >> crates/oxc_semantic/tests/integration/symbols.rs <<'EOF'  #[test] fn test_parameter_decorato [ERR] r39
+ t16 test       $0.0103 out  101 cw   498 | cd /oxc && cargo test -p oxc_semantic 2>&1 | tail -30 r413
+ t17 test       $0.0108 out  174 cw   292 | cd /oxc && cargo test -p oxc_semantic --all-features 2>&1 | grep -E "test result|FAILED|panicked|error" | head r472
+ t18 test       $0.0121 out  202 cw   419 | cd /oxc && git stash push crates/oxc_semantic/src -q && cargo test -p oxc_semantic --all-features parameter_de r375
+ t19 test       $0.0109 out  143 cw   398 | cd /oxc && just fmt >/dev/null 2>&1; cargo coverage 2>&1 | tail -5; git status --short r517
+ t20 test       $0.0126 out  230 cw   380 | cd /oxc && cargo test -p oxc_linter -p oxc_transformer 2>&1 | grep -E "test result|FAILED" | head; cargo clipp r1143
+ t21 FINAL      $0.0257 out  769 cw   822 | 
+#### 215 opus candidate r3 solved $0.4813
+ t 0 explore    $0.0385 out  162 cw  7030 | cd /oxc && grep -n "decorator\|fn visit_formal_parameter\|fn visit_formal_parameters" crates/oxc_semantic/src/ r327
+ t 1 explore    $0.0067 out  183 cw   310 | cd /oxc && sed -n 780,830p crates/oxc_semantic/src/builder.rs && sed -n 2340,2400p crates/oxc_semantic/src/bui r6580
+ t 2 explore    $0.0204 out  268 cw  2691 | cd /oxc && sed -n 1898,1990p crates/oxc_semantic/src/builder.rs; grep -n "unresolved_references\|fn resolve_re r5988
+ t 3 explore    $0.0180 out  186 cw  2437 | cd /oxc && sed -n 500,660p crates/oxc_semantic/src/builder.rs; sed -n 2220,2245p crates/oxc_semantic/src/build r9247
+ t 4 explore    $0.0399 out  937 cw  3714 | cd /oxc && grep -n "current_scope_id = \|fn enter_scope\|fn leave_scope" -A3 crates/oxc_semantic/src/builder.r r1156
+ t 5 explore    $0.0259 out  780 cw  1388 | cd /oxc && sed -n 615,690p crates/oxc_semantic/src/builder.rs r3414
+ t 6 explore    $0.0445 out 1532 cw  2038 | cd /oxc && ls crates/oxc_semantic/tests/ crates/oxc_semantic/tests/integration; grep -rn "scope_ancestors\|sco r305
+ t 7 explore    $0.0199 out  373 cw  1688 | cd /oxc && grep -n "push_mismatch(\"" tasks/transform_checker/src/lib.rs r471
+ t 8 explore    $0.0123 out  257 cw   564 | cd /oxc && grep -n "pub fn\|pub(crate) fn" crates/oxc_syntax/src/reference.rs | head -30 r690
+ t 9 editS      $0.0328 out 1262 cw   618 | cd /oxc && python3 - <<'EOF' p='crates/oxc_semantic/src/builder.rs' s=open(p).read() s=s.replace("""        se r291
+ t10 editS      $0.0192 out  368 cw  1439 | cd /oxc && grep -rn "fn visit_decorators" crates/oxc_ast_visit/src/generated/visit.rs | head -2; sed -i 's/dec r384
+ t11 test       $0.0142 out  320 cw   574 | cd /oxc && mkdir -p /tmp/t && cat > /tmp/t/test.ts <<'EOF' const foo = { KEY: 'token' };  declare function Inj r89
+ t12 explore    $0.0115 out  230 cw   368 | cd /oxc && ls crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/; grep -n "Inject\|decorator" -i crates/ r422
+ t13 explore    $0.0104 out  155 cw   437 | cd /oxc && sed -n 130,170p crates/oxc_semantic/tests/integration/scopes.rs; sed -n 975,1000p crates/oxc_linter r2142
+ t14 edit       $0.0257 out  781 cw   990 | cd /oxc && python3 - <<'EOF' p='crates/oxc_semantic/tests/integration/scopes.rs' s=open(p).read() s=s.replace( r432
+ t15 test       $0.0150 out  222 cw  1028 | cd /oxc && cargo test -p oxc_semantic 2>&1 | grep -E "test result|FAILED|panicked" | head; cargo test -p oxc_l r380
+ t16 test       $0.0115 out  192 cw   420 | cd /oxc && cargo test -p oxc_semantic 2>&1 | grep -E "test result|FAILED|panicked|error" | head r203
+ t17 test       $0.0096 out  129 cw   271 | cd /oxc && git status --short; cargo test -p oxc_semantic --tests --lib 2>&1 | grep -E "test result|FAILED|pan r644
+ t18 test       $0.0122 out  207 cw   469 | cd /oxc && cargo test -p oxc_semantic --test main 2>&1 | grep -B5 -A10 "panicked" | head -40; git stash -q; ca r734
+ t19 test       $0.0119 out  166 cw   546 | cd /oxc && cargo insta test -p oxc_semantic --test main --accept 2>&1 | tail -3; git status --short; git diff  r552
+ t20 edit       $0.0115 out  168 cw   442 | cd /oxc && INSTA_UPDATE=always cargo test -p oxc_semantic --test main 2>&1 | grep "test result"; git status -- r2602
+ t21 test,test  $0.0217 out  459 cw  1301 | cd /oxc && just fmt >/dev/null 2>&1; cargo clippy -p oxc_semantic 2>&1 | grep -E "^(warning|error)" | head; ca r474 || cd /oxc && (cargo coverage -- semantic && cargo coverage -- transformer && cargo run -q -p oxc_transform_confo r676
+ t22 test       $0.0158 out  210 cw  1073 | cd /oxc && cargo test -p oxc_transformer -p oxc_minifier -p oxc_isolated_declarations 2>&1 | grep -E "test res r2932
+ t23 FINAL      $0.0321 out  909 cw  1491 | 
+#### 71 opus codemode r1 solved $0.2920
+ t 0 explore    $0.0392 out  182 cw  7029 | const r = await tools.bash({command: "cd crates/oxc_semantic/src && grep -n 'decorator\\|fn visit_formal_param r509
+ t 1 explore    $0.0078 out  194 cw   418 | const r = await tools.bash({command: "cd crates/oxc_semantic/src && sed -n 780,880p builder.rs && sed -n 1830, r11438
+ t 2 explore    $0.0297 out  282 cw  4422 | const r = await tools.bash({command: "cd crates/oxc_semantic/src && sed -n 500,560p builder.rs && sed -n 620,7 r11622
+ t 3 explore    $0.0426 out  809 cw  4719 | const r = await tools.bash({command: "cd crates/oxc_semantic/src && grep -n 'fn visit_decorators\\|fn visit_de r47
+ t 4 editS      $0.0288 out 1042 cw   836 | const p = "crates/oxc_semantic/src/builder.rs"; await tools.edit({path: p, edits: [ {oldText: `        self.vi r138
+ t 5 explore    $0.0161 out  330 cw  1112 | const r = await tools.bash({command: "cd crates && ls oxc_semantic/tests/integration/ && grep -n 'fn test_' ox r1245
+ t 6 explore    $0.0115 out  145 cw   890 | const r = await tools.bash({command: "cd crates && sed -n 130,170p oxc_semantic/tests/integration/scopes.rs; s r2189
+ t 7 edit       $0.0254 out  801 cw  1002 | await tools.edit({path: "crates/oxc_semantic/tests/integration/scopes.rs", edits: [{oldText: `#[test] fn test_ r739
+ t 8 test       $0.0151 out  244 cw  1142 | const r = await tools.bash({command: "git status --short; cargo test -q -p oxc_semantic --lib --tests 2>&1 | g r1023
+ t 9 test       $0.0116 out  155 cw   748 | const r = await tools.bash({command: "cargo insta test -p oxc_semantic --test main --accept 2>&1 | tail -3; gi r438
+ t10 edit       $0.0098 out  153 cw   363 | const r = await tools.bash({command: "INSTA_UPDATE=always cargo test -q -p oxc_semantic --test main 2>&1 | tai r3081
+ t11 test       $0.0208 out  396 cw  1589 | const r = await tools.bash({command: "rm crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/*.sna r1203
+ t12 test       $0.0138 out  186 cw   950 | const r = await tools.bash({command: "cargo fmt --all -- --check 2>&1 | head; cargo clippy -q -p oxc_semantic  r48
+ t13 FINAL      $0.0198 out  661 cw   213 | 
+#### 142 opus codemode r2 solved $0.3830
+ t 0 explore    $0.0388 out  162 cw  7029 | const r = await tools.bash({command: `cd /oxc/crates/oxc_semantic/src && grep -n "decorator\\|fn visit_formal_ r374
+ t 1 explore    $0.0072 out  182 cw   332 | const r = await tools.bash({command: `cd /oxc/crates/oxc_semantic/src && sed -n 780,830p builder.rs; echo ---- r4337
+ t 2 explore    $0.0168 out  282 cw  1854 | const r = await tools.bash({command: `cd /oxc/crates/oxc_semantic/src && sed -n 560,720p builder.rs; echo ---- r10784
+ t 3 explore    $0.0284 out  231 cw  4298 | const r = await tools.bash({command: `cd /oxc/crates/oxc_semantic/src && sed -n 500,560p builder.rs; sed -n 18 r4103
+ t 4 editS      $0.0394 out 1383 cw  1715 | const r = await tools.bash({command: `cd /oxc/crates/oxc_semantic/src && python3 - <<'EOF' p='builder.rs' s=op [ERR] r148
+ t 5 editS      $0.0298 out  948 cw  1462 | const py = String.raw`p='builder.rs' s=open(p).read() old1='''        self.visit_span(&param.span);         se r338
+ t 6 editS      $0.0211 out  581 cw  1147 | await tools.edit({path:'/oxc/crates/oxc_semantic/src/builder.rs', edits:[{oldText:'use oxc_allocator::Address; r397
+ t 7 explore    $0.0128 out  240 cw   788 | const r = await tools.bash({command: `cd /oxc && ls crates/oxc_semantic/tests/integration/ && grep -n "decorat r466
+ t 8 explore    $0.0112 out  228 cw   501 | const r = await tools.bash({command: `cd /oxc && ls crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/;  r2252
+ t 9 explore    $0.0161 out  285 cw  1217 | const r = await tools.bash({command: `cd /oxc && sed -n 1,30p crates/oxc_semantic/tests/integration/symbols.rs r1965
+ t10 explore    $0.0132 out  169 cw  1066 | const r = await tools.bash({command: `cd /oxc && sed -n 1705,1720p crates/oxc_linter/src/rules/eslint/no_unuse r1010
+ t11 edit       $0.0298 out 1099 cw   628 | const lint = String.raw` #[test] fn test_parameter_decorators() {     // Parameter decorators are evaluated in r429
+ t12 test       $0.0146 out  157 cw  1319 | const r = await tools.bash({command:`cd /oxc && cargo test -p oxc_semantic 2>&1 | tail -30`, timeout: 1800});  r460
+ t13 test       $0.0103 out  167 cw   370 | const r = await tools.bash({command:`cd /oxc && git status --short; cargo test -p oxc_semantic --all-features  r693
+ t14 test       $0.0104 out  130 cw   529 | const r = await tools.bash({command:`cd /oxc && cargo test -p oxc_semantic --all-features --test main 2>&1 | g r3275
+ t15 edit       $0.0200 out  344 cw  1556 | const r = await tools.bash({command:`cd /oxc && cargo insta accept 2>&1 | tail -3; cargo test -p oxc_semantic  r1281
+ t16 edit       $0.0146 out  206 cw   977 | const r = await tools.bash({command:`cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators & r843
+ t17 git        $0.0125 out  175 cw   632 | const r = await tools.bash({command:`cd /oxc && git diff crates/oxc_semantic/tests/fixtures | head -30`}); ret r1343
+ t18 edit       $0.0140 out  205 cw   795 | const r = await tools.bash({command:`cd /oxc && sed -i '/^assertion_line: 150$/d' crates/oxc_semantic/tests/fi r773
+ t19 FINAL      $0.0220 out  654 cw   571 | 
+#### 216 opus codemode r3 solved $0.3660
+ t 0 explore    $0.0494 out  164 cw  9217 | const r = await tools.bash({command: "cd /oxc && grep -n 'decorator\\|fn visit_formal_parameter\\|fn visit_for r374
+ t 1 explore    $0.0074 out  195 cw   334 | const r = await tools.bash({command: "cd /oxc && sed -n 760,860p crates/oxc_semantic/src/builder.rs && sed -n  r8293
+ t 2 explore    $0.0229 out  214 cw  3346 | const r = await tools.bash({command: "cd /oxc && sed -n 490,660p crates/oxc_semantic/src/builder.rs && sed -n  r12874
+ t 3 explore    $0.0405 out  711 cw  4742 | const r = await tools.bash({command: "cd /oxc && sed -n 2635,2670p crates/oxc_semantic/src/builder.rs && grep  r2324
+ t 4 editS      $0.0400 out 1415 cw  1637 | const p = "/oxc/crates/oxc_semantic/src/builder.rs"; await tools.edit({path: p, edits: [ {oldText: `        se r1092
+ t 5 editS      $0.0209 out  385 cw  1873 | const p = "/oxc/crates/oxc_semantic/src/builder.rs"; await tools.edit({path: p, edits: [{oldText: "decorators: r784
+ t 6 explore    $0.0138 out  305 cw   699 | const r = await tools.bash({command: "cd /oxc && ls crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/ & r202
+ t 7 explore    $0.0102 out  183 cw   430 | const r = await tools.bash({command: "cd /oxc && grep -n 'fn test_\\|let pass = vec' crates/oxc_linter/src/rul r2001
+ t 8 explore    $0.0129 out  154 cw  1064 | const r = await tools.bash({command: "cd /oxc && sed -n 1310,1335p crates/oxc_linter/src/rules/eslint/no_unuse r1671
+ t 9 edit       $0.0290 out 1031 cw   738 | await tools.edit({path: "/oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs", edits: [{oldTex r503
+ t10 edit       $0.0216 out  514 cw  1290 | await tools.edit({path: "/oxc/crates/oxc_semantic/tests/integration/symbols.rs", edits: [{oldText: `    // Onl r374
+ t11 edit       $0.0141 out  283 cw   673 | await tools.edit({path: "/oxc/crates/oxc_semantic/tests/integration/symbols.rs", edits: [{oldText: `use oxc_se r632
+ t12 test       $0.0122 out  205 cw   577 | const r = await tools.bash({command: "cd /oxc && git stash -q && (cargo check -p oxc_semantic --examples 2>&1  r1097
+ t13 explore    $0.0122 out  159 cw   746 | const r = await tools.bash({command: "cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators  r724
+ t14 edit       $0.0185 out  531 cw   486 | const r = await tools.bash({command: "cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators  r1446
+ t15 test       $0.0170 out  263 cw  1224 | const r = await tools.bash({command: "cd /oxc && cargo test -p oxc_transformer 2>&1 | grep -E 'test result|FAI r336
+ t16 FINAL      $0.0233 out  766 cw   435 | 
+#### 72 opus default r1 solved $0.4077
+ t 0 explore    $0.0464 out  163 cw  8632 | cd /oxc/crates/oxc_semantic/src && grep -n "decorator\|fn visit_formal_parameter\|fn visit_formal_parameters"  r327
+ t 1 explore    $0.0067 out  171 cw   311 | cd /oxc/crates/oxc_semantic/src && sed -n 770,880p builder.rs && sed -n 2340,2400p builder.rs && grep -n "fn v r6447
+ t 2 explore    $0.0219 out  348 cw  2621 | cd /oxc/crates/oxc_semantic/src && grep -n "unresolved_references" builder.rs | head -30; grep -n "fn referenc r6460
+ t 3 explore    $0.0188 out  120 cw  2824 | cd /oxc/crates/oxc_semantic/src && sed -n 560,626p builder.rs; sed -n 1838,1925p builder.rs r6866
+ t 4 explore    $0.0178 out  137 cw  2438 | cd /oxc/crates/oxc_semantic/src && sed -n 536,560p builder.rs r1257
+ t 5 editS      $0.0272 out 1038 cw   604 | cd /oxc/crates/oxc_semantic/src && python3 - <<'EOF' p='builder.rs' s=open(p).read() old="""        self.visit r291
+ t 6 explore    $0.0142 out  231 cw  1215 | cd /oxc/crates/oxc_semantic/src && grep -n "^impl\|^}" builder.rs; grep -rn "fn visit_decorators" ../../oxc_as r305
+ t 7 test       $0.0110 out  259 cw   422 | cd /oxc && cat > /tmp/test.ts <<'EOF' const foo = { KEY: 'token' };  declare function Inject(token: unknown):  [ERR] r254
+ t 8 editS      $0.0109 out  263 cw   372 | cd /oxc && sed -i "s/decorators: &Vec<'a, Decorator<'a>>) {/decorators: \&oxc_allocator::Vec<'a, Decorator<'a> r193
+ t 9 explore    $0.0101 out  217 cw   365 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests && ls; grep -n "Inject\|decorator" -i typescri r101
+ t10 explore    $0.0081 out  137 cw   275 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests && grep -n "fn test_\|let pass = vec!\[" oxc.r r1085
+ t11 explore    $0.0099 out  131 cw   647 | /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs r2406
+ t12 edit       $0.0179 out  444 cw   975 | /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs r104
+ t13 explore    $0.0094 out  127 cw   507 | cd /oxc/crates/oxc_semantic/tests && ls integration; grep -n "decorator" -i integration/*.rs | head r101
+ t14 explore    $0.0082 out  140 cw   194 | cd /oxc/crates/oxc_semantic/tests/integration && sed -n 1,80p symbols.rs; grep -n "has_number_of_references\|h r2853
+ t15 test       $0.0210 out  481 cw  1370 | cd /oxc/crates/oxc_semantic/tests/integration && cat >> symbols.rs <<'EOF'  #[test] fn test_parameter_decorato r380
+ t16 test       $0.0110 out  140 cw   679 | cd /oxc && cargo test -p oxc_semantic 2>&1 | tail -30 r413
+ t17 test       $0.0091 out  127 cw   331 | cd /oxc && git status --short; cargo test -p oxc_semantic --tests --lib 2>&1 | grep -E "test result|FAILED|pan r645
+ t18 test       $0.0103 out  148 cw   467 | cd /oxc && cargo test -p oxc_semantic --test main 2>&1 | grep -v "^\s*$" | head -60 r2891
+ t19 explore    $0.0186 out  331 cw  1383 | cd /oxc/crates/oxc_semantic/tests/fixtures && ls; ls oxc 2>/dev/null | head r32
+ t20 explore,edit $0.0167 out  481 cw   357 | cd /oxc/crates/oxc_semantic/tests/fixtures/oxc && ls ts | head -30 r82 || cd /oxc && cat > crates/oxc_semantic/tests/fixtures/oxc/ts/parameter-decorator-shadowed-by-parameter.ts <<'EOF r546
+ t21 edit       $0.0158 out  312 cw   828 | cd /oxc && for f in $(find crates/oxc_semantic/tests/fixtures -name "*.snap.new"); do mv "$f" "${f%.new}"; don r1499
+ t22 test       $0.0163 out  292 cw   986 | cd /oxc && git diff crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter.snap | head -40; r2014
+ t23 edit       $0.0156 out  185 cw  1224 | cd /oxc && sed -i '/^assertion_line/d' crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/*.snap  r919
+ t24 test       $0.0133 out  206 cw   626 | cd /oxc && cargo test -p oxc_linter --lib 2>&1 | grep -E "test result|FAILED|panicked" | head r98
+ t25 FINAL      $0.0216 out  709 cw   260 | 
+#### 143 opus default r2 solved $0.4638
+ t 0 explore    $0.0394 out  156 cw  7201 | cd /oxc/crates/oxc_semantic/src; grep -n "decorator\|fn visit_formal_parameter\|fn visit_class\b" builder.rs | r382
+ t 1 explore    $0.0069 out  176 cw   331 | cd /oxc/crates/oxc_semantic/src; sed -n 780,830p builder.rs; sed -n 2340,2400p builder.rs; grep -n "fn visit_f r7709
+ t 2 explore    $0.0223 out  239 cw  3141 | cd /oxc/crates/oxc_semantic/src; sed -n 1878,1948p builder.rs; grep -n "checkpoint" builder.rs unresolved_stac r4687
+ t 3 explore    $0.0155 out  153 cw  2009 | cd /oxc/crates/oxc_semantic/src; sed -n 560,720p builder.rs; cat unresolved_stack.rs; grep -n "fn reference_id r12277
+ t 4 explore    $0.0381 out  582 cw  4724 | cd /oxc/crates/oxc_semantic/src; grep -n "fn create_ast_node" -A25 builder.rs r898
+ t 5 editS      $0.0283 out  981 cw   983 | cd /oxc/crates/oxc_semantic/src; python3 - <<'EOF' p='builder.rs' s=open(p).read() s=s.replace("""        self r291
+ t 6 editS      $0.0172 out  374 cw  1158 | cd /oxc/crates/oxc_semantic/src; grep -n "visit_parameter_decorators" builder.rs; sed -i 's/decorators: &Arena r536
+ t 7 explore    $0.0147 out  367 cw   638 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars; ls tests; grep -n "fn test_parameters\|fn test_clas r939
+ t 8 explore    $0.0110 out  123 cw   835 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars; sed -n 1310,1380p tests/oxc.rs r2328
+ t 9 edit,explore $0.0196 out  523 cw   934 | /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs r104 || cd /oxc/crates/oxc_semantic/tests/integration; ls; grep -rn "decorator" *.rs | head r101
+ t10 explore    $0.0108 out  132 cw   699 | cd /oxc/crates/oxc_semantic/tests/integration; grep -n "fn test_\|has_number_of_references\|has_number_of_read r1343
+ t11 explore    $0.0108 out  124 cw   690 | cd /oxc/crates/oxc_semantic/tests/integration; sed -n 1,20p symbols.rs; sed -n 140,166p symbols.rs r1061
+ t12 edit       $0.0167 out  454 cw   534 | cd /oxc/crates/oxc_semantic/tests/integration; python3 - <<'EOF' p='symbols.rs' s=open(p).read() s=s.replace(" r11
+ t13 test       $0.0094 out  101 cw   463 | cd /oxc && cargo test -p oxc_semantic 2>&1 | tail -30 r413
+ t14 test       $0.0093 out  133 cw   292 | cd /oxc && git status --short; cargo test -p oxc_semantic --all-features --tests 2>&1 | grep -E "test result|F r869
+ t15 explore    $0.0113 out  161 cw   563 | cd /oxc && find crates/oxc_semantic -name "*.snap.new" -o -name "*.pending-snap" | head; for f in $(find crate r623
+ t16 explore    $0.0141 out  326 cw   444 | cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators; ls; cat parameter.ts; sed -n 1,120p p r3231
+ t17 edit       $0.0209 out  386 cw  1549 | cd /oxc && cargo insta accept 2>&1 | tail -2; sed -i '/^assertion_line: 150$/d' crates/oxc_semantic/tests/fixt r1161
+ t18 test       $0.0151 out  230 cw   960 | cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators && for f in *.snap.new; do sed '/^asse r683
+ t19 test       $0.0143 out  276 cw   576 | cd /oxc && cargo run -q -p oxc_transform_conformance 2>&1 | tail -5; git status --short r605
+ t20 explore    $0.0146 out  286 cw   567 | cd /oxc/crates/oxc_transformer/src/decorator; ls -R; grep -n "scope" legacy/*.rs | grep -in "param\|decorator" r58
+ t21 explore,explore $0.0131 out  264 cw   328 | cd /oxc/crates/oxc_transformer/src/decorator/legacy; grep -n "param.decorators\|\.decorators" mod.rs | head; g r1849 || cd /oxc/crates/oxc_transformer/src/decorator/legacy; grep -n "decorators" mod.rs | head -40 r3309
+ t22 explore    $0.0252 out  389 cw  2234 | cd /oxc/crates/oxc_ast/src/ast; grep -n "pub struct Function<" -B12 js.rs | grep -n "scope"; grep -rn "scope(e r384
+ t23 test       $0.0217 out  601 cw   605 | cd /oxc && just fmt >/dev/null 2>&1; git diff --stat; cargo clippy -p oxc_semantic --all-features -- -D warnin r1026
+ t24 test       $0.0166 out  209 cw  1123 | cd /oxc && cat > /tmp/test.ts <<'EOF' const foo = { KEY: 'token' }; declare function Inject(token: unknown): P r89
+ t25 FINAL      $0.0269 out  932 cw   257 | 
+#### 214 opus default r3 solved $0.2952
+ t 0 explore    $0.0396 out  165 cw  7201 | cd /oxc/crates/oxc_semantic/src && grep -n "decorator\|fn visit_formal_parameter\b\|fn visit_formal_parameters r241
+ t 1 explore    $0.0066 out  174 cw   271 | cd /oxc/crates/oxc_semantic/src && sed -n 2300,2420p builder.rs; grep -n "fn visit_function\b\|fn visit_arrow_ r4812
+ t 2 explore    $0.0196 out  358 cw  2123 | cd /oxc/crates/oxc_semantic/src && grep -n "unresolved_references" builder.rs | head -30; ls; grep -n "fn " un r2372
+ t 3 explore    $0.0118 out  135 cw  1382 | cd /oxc/crates/oxc_semantic/src && sed -n 495,560p builder.rs; sed -n 620,660p builder.rs; sed -n 1838,1960p b r9384
+ t 4 explore    $0.0259 out  302 cw  3469 | cd /oxc/crates/oxc_semantic/src && grep -n "current_scope_id" builder.rs | head -40; grep -n "fn visit_decorat [ERR] r1457
+ t 5 editS      $0.0263 out  934 cw   878 | cd /oxc/crates/oxc_semantic/src && python3 - <<'EOF' p='builder.rs' s=open(p).read() old="""        self.visit r879
+ t 6 editS      $0.0172 out  345 cw  1388 | cd /oxc/crates/oxc_semantic/src && sed -i 's/decorators: &OxcVec<'"'"'a, Decorator/decorators: \&oxc_allocator r89
+ t 7 explore    $0.0090 out  170 cw   393 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars && ls; grep -n "fn test_typescript\|fn test_decorato r353
+ t 8 explore    $0.0081 out  133 cw   349 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars && grep -n "^fn \|Inject\|@" tests/oxc.rs | head -60 r1568
+ t 9 explore    $0.0106 out  131 cw   834 | /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs r957
+ t10 edit,test  $0.0167 out  521 cw   463 | /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs r104 || cd /oxc && cargo test -q -p oxc_linter no_unused_vars 2>&1 | tail -5 && cargo test -q -p oxc_semantic 2>&1 | g r113
+ t11 test       $0.0110 out  177 cw   691 | cd /oxc && cargo test -p oxc_linter no_unused_vars 2>&1 | grep -E "test result: ok. [1-9]|FAIL|panicked|failed r380
+ t12 test       $0.0096 out  176 cw   375 | cd /oxc && cargo test -p oxc_semantic --all-targets 2>&1 | grep -E "test result|FAIL|panicked|failed|Running"  r1240
+ t13 explore    $0.0111 out  144 cw   786 | cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators && for f in parameter-property paramet [ERR] r705
+ t14 edit       $0.0123 out  277 cw   463 | cd /oxc && cargo insta accept 2>&1 | tail -2; cargo test -p oxc_semantic --all-targets 2>&1 | grep -E "test re r702
+ t15 edit       $0.0114 out  192 cw   617 | cd /oxc && INSTA_UPDATE=always cargo test -p oxc_semantic --test main 2>&1 | grep -E "test result"; INSTA_UPDA r2329
+ t16 test       $0.0151 out  200 cw  1290 | cd /oxc && cargo test -q -p oxc_linter 2>&1 | grep -E "test result|FAIL|panicked" | head; cargo coverage -- se r1265
+ t17 test       $0.0132 out  214 cw   806 | cd /oxc && cargo test -q -p oxc_transformer 2>&1 | grep -E "test result|FAIL" | head -5; cargo fmt && git stat r467
+ t18 FINAL      $0.0202 out  644 cw   457 | 
+#### 286 sonnet candidate r1 solved $0.1126
+ t 0 explore    $0.0188 out  113 cw  7030 | cd /oxc/crates/oxc_semantic/src && grep -n "decorator\|Decorator" builder.rs | head -50 r164
+ t 1 explore    $0.0025 out  133 cw   182 | cd /oxc/crates/oxc_semantic/src && sed -n 2340,2400p builder.rs; grep -n "fn visit_function\b" -A75 builder.rs r5728
+ t 2 explore    $0.0081 out  151 cw  2317 | cd /oxc/crates/oxc_semantic/src && sed -n 1913,1960p builder.rs; grep -n "unresolved_references_checkpoint\|fn r3147
+ t 3 explore    $0.0065 out  224 cw  1302 | cd /oxc/crates/oxc_semantic/src && sed -n 560,700p builder.rs; grep -n "fn checkpoint" -B3 -A40 unresolved_sta r8237
+ t 4 explore    $0.0133 out  399 cw  3281 | cd /oxc/crates/oxc_semantic/src && sed -n 535,560p builder.rs r1267
+ t 5 explore    $0.0082 out  453 cw   869 | cd /oxc/crates && grep -n "scope_id" oxc_syntax/src/reference.rs r353
+ t 6 editS      $0.0146 out 1149 cw   630 | cd /oxc/crates && python3 - <<'E' p='oxc_syntax/src/reference.rs' s=open(p).read() s=s.replace("""    pub fn s r680
+ t 7 explore,test $0.0081 out  262 cw  1531 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests && ls; grep -n "decorator" -i oxc.rs | head r118 || cd /oxc && cargo test -p oxc_semantic 2>&1 | grep -E "test result|FAILED|failed|panicked" | head r11
+ t 8 test       $0.0042 out  147 cw   385 | cd /oxc && sed -n 980,995p crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs; cargo test -p oxc_s r1185
+ t 9 edit       $0.0077 out  426 cw   652 | cd /oxc && python3 - <<'E' p='crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs' s=open(p).read() r1089
+ t10 git        $0.0063 out  200 cw   961 | cd /oxc/crates/oxc_semantic && git status --short; for f in $(git ls-files -o --exclude-standard | grep snap.n r838
+ t11 edit       $0.0056 out  217 cw   593 | cd /oxc/crates/oxc_semantic && for f in $(find tests -name '*.snap.new'); do mv $f ${f%.new}; sed -i '/^assert r719
+ t12 FINAL      $0.0087 out  521 cw   590 | 
+#### 360 sonnet candidate r2 unsolved $0.1356
+ t 0 explore    $0.0188 out  112 cw  7030 | cd /oxc/crates/oxc_semantic/src && rg -n "decorator|Decorator" builder.rs | head -50 r41
+ t 1 explore    $0.0026 out  150 cw   137 | cd /oxc/crates/oxc_semantic/src && grep -n -i "decorator" builder.rs | head -50; grep -n "fn visit_formal_para r4381
+ t 2 explore    $0.0078 out  222 cw  1909 | cd /oxc/crates/oxc_semantic/src && grep -n "resolve_references\|fn resolve_reference\|unresolved_references" b r1911
+ t 3 explore    $0.0050 out  167 cw   947 | cd /oxc/crates/oxc_semantic/src && sed -n 500,520p builder.rs; sed -n 620,660p builder.rs; sed -n 1880,1920p b r4842
+ t 4 explore    $0.0078 out  200 cw  1907 | cd /oxc/crates/oxc_semantic/src && grep -n "fn walk_up_resolve_reference" -B3 -A45 builder.rs r2541
+ t 5 editS      $0.0183 out 1422 cw  1142 | cd /oxc/crates/oxc_semantic/src && python3 - <<'E' s=open('builder.rs').read() s=s.replace('''    /// Try to r r1560
+ t 6 test       $0.0399 out  164 cw 15264 | cd /oxc && cargo test -p oxc_semantic -p oxc_linter 2>&1 | grep -E "test result|FAILED|failed" | head; cargo r r955
+ t 7 explore,explore $0.0060 out  274 cw   654 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests && ls; grep -n "Inject\|@Dec" oxc.rs | head r54 || cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests && grep -n "fn test_\|let pass" oxc.rs | head  r808
+ t 8 explore    $0.0047 out  121 cw   739 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests && sed -n 12,20p oxc.rs r262
+ t 9 edit       $0.0057 out  333 cw   246 | cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests && python3 - <<'E' s=open('oxc.rs').read() s=s r11
+ t10 test       $0.0037 out  112 cw   342 | cd /oxc && cargo test -p oxc_linter no_unused_vars 2>&1 | tail -8; git status --short r501
+ t11 edit       $0.0082 out  550 cw   350 | cd /oxc && python3 - <<'E' p='crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs' s=open(p).read() r276
+ t12 FINAL      $0.0072 out  363 cw   690 | 
+#### 431 sonnet candidate r3 solved $0.0817
+ t 0 explore    $0.0188 out  112 cw  7030 | cd /oxc/crates/oxc_semantic/src && rg -n "decorator|Decorator" builder.rs | head -50 r41
+ t 1 explore    $0.0025 out  140 cw   137 | cd /oxc/crates/oxc_semantic/src && grep -n -i "decorator" builder.rs | head -50; grep -n "fn visit_formal_para r2637
+ t 2 explore    $0.0060 out  215 cw  1246 | cd /oxc/crates/oxc_semantic/src && grep -n "fn resolve_references_for_current_scope" -A75 builder.rs; grep -n  r4476
+ t 3 explore    $0.0074 out  159 cw  1961 | cd /oxc/crates/oxc_semantic/src && grep -n "fn walk_up_resolve_reference" -B3 -A50 builder.rs; grep -n "unreso r4049
+ t 4 editS      $0.0146 out  936 cw  1674 | cd /oxc/crates/oxc_semantic/src && python3 - <<'E' s=open('builder.rs').read() old="        self.visit_decorat r830
+ t 5 git        $0.0063 out  167 cw  1342 | cd /oxc/crates/oxc_semantic && git status --short; for f in tests/fixtures/**/*.snap.new; do echo $f; done; fi r327
+ t 6 explore    $0.0037 out  144 cw   325 | cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators && diff parameter.snap parameter.snap. [ERR] r476
+ t 7 edit       $0.0047 out  236 cw   359 | cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators && for f in parameter parameter-proper r211
+ t 8 test       $0.0034 out  109 cw   344 | cd /oxc && cargo test -p oxc_semantic 2>&1 | grep -E "test result|FAILED" [ERR] r39
+ t 9 test       $0.0028 out  100 cw   133 | cd /oxc && cargo test -p oxc_semantic 2>&1 | tail -15 r413
+ t10 test       $0.0036 out  136 cw   291 | cd /oxc && cargo test -p oxc_semantic --tests 2>&1 | grep -E "test result|FAILED|error" r284
+ t11 FINAL      $0.0079 out  565 cw   285 | 
+#### 287 sonnet codemode r1 unsolved $0.0865
+ t 0 explore    $0.0188 out  105 cw  7029 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && grep -n -i "decorator" builder.rs | head r211
+ t 1 explore    $0.0027 out  130 cw   196 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && sed -n 2340,2400p builder.rs; grep -n "f r5775
+ t 2 explore    $0.0090 out  226 cw  2336 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && sed -n 1913,1945p builder.rs; grep -n "f r5300
+ t 3 explore    $0.0087 out  192 cw  2225 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && grep -n "fn walk_up_resolve_reference" - r2963
+ t 4 editS      $0.0205 out 1589 cw  1296 | const f='/oxc/crates/oxc_semantic/src/builder.rs'; let s=(await tools.read({path:f})); const r=await tools.bas r676
+ t 5 test       $0.0086 out  226 cw  1920 | const r=await tools.bash({command:`cd /oxc && grep -n "@Inject\\|constructor(@" crates/oxc_linter/src/rules/es r612
+ t 6 explore    $0.0044 out  135 cw   527 | const r=await tools.bash({command:`cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests && sed -n 1 r347
+ t 7 edit       $0.0061 out  366 cw   254 | const r=await tools.bash({command:`cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests && python3  r513
+ t 8 FINAL      $0.0077 out  429 cw   624 | 
+#### 358 sonnet codemode r2 solved $0.1180
+ t 0 explore    $0.0188 out  105 cw  7029 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && grep -n "decorator" -i builder.rs | head r211
+ t 1 explore    $0.0027 out  130 cw   196 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && sed -n 2335,2400p builder.rs; grep -n "f r5955
+ t 2 explore    $0.0088 out  181 cw  2418 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && sed -n 1913,1960p builder.rs; grep -n "u r2307
+ t 3 explore    $0.0064 out  273 cw  1008 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && sed -n 600,700p builder.rs; grep -n "unr r6460
+ t 4 explore    $0.0091 out  128 cw  2624 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && sed -n 520,598p builder.rs; grep -n "fn  r4903
+ t 5 editS      $0.0161 out  977 cw  1907 | const p='/oxc/crates/oxc_semantic/src/builder.rs'; let s=await tools.read({path:p}); const dec='        self.v [ERR] r135
+ t 6 editS      $0.0116 out  730 cw  1043 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && python3 - <<'EOF' p='builder.rs' s=open( r1239
+ t 7 editS      $0.0113 out  608 cw  1336 | await tools.write({path:'/tmp/p.py',content:`p='/oxc/crates/oxc_semantic/src/builder.rs' s=open(p).read() dec= r139
+ t 8 test       $0.0051 out  143 cw   680 | const r=await tools.bash({command:`cd /oxc && cargo test -p oxc_semantic -p oxc_linter 2>&1 | grep -E "test re r1055
+ t 9 git        $0.0052 out  147 cw   662 | const r=await tools.bash({command:`cd /oxc && git status --short; find . -name "*.snap.new" -not -path "./targ r893
+ t10 edit       $0.0061 out  254 cw   561 | const r=await tools.bash({command:`cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators &&  r259
+ t11 test       $0.0042 out  103 cw   384 | const r=await tools.bash({command:`cd /oxc && cargo test -p oxc_semantic 2>&1 | tail -15`,timeout:1500});retur r460
+ t12 test       $0.0045 out  147 cw   316 | const r=await tools.bash({command:`cd /oxc && cargo test -p oxc_semantic --all-features 2>&1 | grep -E "test r r520
+ t13 FINAL      $0.0081 out  480 cw   414 | 
+#### 432 sonnet codemode r3 unsolved $0.0832
+ t 0 explore    $0.0189 out  110 cw  7029 | const r = await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && grep -n "decorator\\|Decorator" builde r211
+ t 1 explore    $0.0028 out  139 cw   201 | const r = await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && sed -n 2335,2400p builder.rs; grep -n  r2920
+ t 2 explore    $0.0065 out  237 cw  1272 | const r = await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && sed -n 1855,1935p builder.rs; grep -n  r6063
+ t 3 explore    $0.0093 out  213 cw  2435 | const r = await tools.bash({command:`cd /oxc/crates/oxc_semantic/src && grep -n "fn walk_up_resolve_reference" r2795
+ t 4 editS      $0.0158 out 1137 cw  1251 | const fs=require?0:0; const p='/oxc/crates/oxc_semantic/src/builder.rs'; let s=await tools.read({path:p,limit: [ERR] r156
+ t 5 editS      $0.0142 out  976 cw  1219 | const py = String.raw`p='/oxc/crates/oxc_semantic/src/builder.rs' s=open(p).read() s=s.replace("""    fn walk_ r138
+ t 6 test       $0.0055 out  131 cw  1046 | const r=await tools.bash({command:`cd /oxc && cargo test -q -p oxc_semantic 2>&1 | tail -15`,timeout:1800});re r399
+ t 7 test       $0.0036 out  116 cw   307 | const r=await tools.bash({command:`cd /oxc && cargo test -q -p oxc_semantic --lib --tests 2>&1 | tail -15; git r499
+ t 8 FINAL      $0.0065 out  400 cw   338 | 
+#### 288 sonnet default r1 solved $0.0953
+ t 0 explore    $0.0200 out  181 cw  7201 | cd /oxc/crates/oxc_semantic/src && grep -n "decorator\|Decorator" builder.rs | head -40; grep -n "fn visit_for r1605
+ t 1 explore    $0.0056 out  256 cw   854 | cd /oxc/crates/oxc_semantic/src && grep -n "resolve_references_for_current_scope\|fn resolve_reference_ids\|cu r2149
+ t 2 explore    $0.0049 out  120 cw  1102 | cd /oxc/crates/oxc_semantic/src && sed -n 560,720p builder.rs; sed -n 1900,1920p builder.rs r8580
+ t 3 explore    $0.0111 out  217 cw  3151 | cd /oxc/crates/oxc_semantic/src && sed -n 535,560p builder.rs; grep -n "unresolved_references_checkpoint" buil r2157
+ t 4 explore    $0.0102 out  623 cw  1035 | cd /oxc/crates && grep -n "scope_id" oxc_semantic/src/builder.rs | grep -in "reference" | head; grep -n "scope r1322
+ t 5 explore    $0.0072 out  268 cw  1226 | {} [ERR] r31
+ t 6 editS      $0.0086 out  627 cw   291 | cd /oxc/crates/oxc_semantic/src && python3 - <<'E' s=open('builder.rs').read() old="        self.visit_decorat [ERR] r708
+ t 7 test       $0.0056 out  140 cw  1023 | cd /oxc && cargo test -p oxc_semantic 2>&1 | tail -15; cargo run -q -p oxc_linter --example linter -- /tmp/t.t r422
+ t 8 test       $0.0044 out  187 cw   335 | cd /oxc && cargo test -p oxc_semantic --lib --tests 2>&1 | grep -E "test result|FAIL|failed"; cargo test -p ox r682
+ t 9 git        $0.0047 out  170 cw   509 | cd /oxc && git status --short; for f in $(git status --short | grep snap.new | awk '{print $2}'); do echo $f;  r842
+ t10 edit       $0.0056 out  243 cw   560 | cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators && for f in *.snap.new; do mv $f ${f%. r305
+ t11 FINAL      $0.0073 out  441 cw   399 | 
+#### 359 sonnet default r2 unsolved $0.0843
+ t 0 explore    $0.0193 out  113 cw  7201 | cd /oxc/crates/oxc_semantic/src && grep -n "decorator\|Decorator" builder.rs | head -50 r164
+ t 1 explore    $0.0027 out  133 cw   182 | cd /oxc/crates/oxc_semantic/src && sed -n 2340,2400p builder.rs; grep -n "fn visit_function\b" -A75 builder.rs r5728
+ t 2 explore    $0.0081 out  145 cw  2317 | cd /oxc/crates/oxc_semantic/src && sed -n 1913,1990p builder.rs; grep -n "unresolved_references_checkpoint\|fn r4143
+ t 3 explore    $0.0063 out  103 cw  1658 | cd /oxc/crates/oxc_semantic/src && sed -n 615,680p builder.rs r3119
+ t 4 explore    $0.0063 out  189 cw  1238 | cd /oxc/crates/oxc_semantic/src && sed -n 560,617p builder.rs r2847
+ t 5 explore    $0.0061 out  183 cw  1151 | cd /oxc/crates/oxc_semantic/src && sed -n 545,560p builder.rs r791
+ t 6 editS      $0.0171 out 1432 cw   490 | cd /oxc/crates/oxc_semantic/src && python3 - <<'E' s=open('builder.rs').read() s=s.replace('''    /// Try to r r9
+ t 7 test       $0.0073 out  210 cw  1441 | cd /oxc && cargo test -p oxc_semantic 2>&1 | grep -E "test result|FAILED|error" | head; cargo test -p oxc_lint r667
+ t 8 test       $0.0042 out  121 cw   520 | cd /oxc && cargo test -p oxc_semantic --lib --tests 2>&1 | grep -E "test result|FAILED|failed" | head r284
+ t 9 FINAL      $0.0070 out  460 cw   270 | 
+#### 430 sonnet default r3 unsolved $0.0656
+ t 0 explore    $0.0197 out  159 cw  7201 | cd /oxc/crates/oxc_semantic/src && grep -n "decorator\|fn visit_formal_parameter\|fn visit_function\b" builder r407
+ t 1 explore,explore $0.0043 out  258 cw   346 | /oxc/crates/oxc_semantic/src/builder.rs r2354 || cd /oxc/crates/oxc_semantic/src && grep -n "fn resolve_references_for_current_scope\|fn resolve_reference_ids\ r1955
+ t 2 explore    $0.0089 out  299 cw  1991 | cd /oxc/crates/oxc_semantic/src && grep -n "fn walk_up_resolve_reference" -B3 -A50 builder.rs; grep -n "struct r3448
+ t 3 editS      $0.0169 out 1167 cw  1662 | cd /oxc/crates/oxc_semantic/src && python3 - <<'E' s=open('builder.rs').read() s=s.replace('''    /// Try to r r689
+ t 4 test       $0.0066 out  149 cw  1553 | cd /oxc && cargo test -q -p oxc_semantic 2>&1 | tail -8 r351
+ t 5 test       $0.0034 out  119 cw   303 | cd /oxc && cargo test -q -p oxc_semantic --lib --tests --features cfg 2>&1 | tail -8; git status --short r309
+ t 6 FINAL      $0.0057 out  362 cw   255 | 

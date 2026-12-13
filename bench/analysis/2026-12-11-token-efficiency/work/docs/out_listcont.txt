@@ -1,0 +1,18 @@
+('opus', 'candidate') 2nd+ listing calls/run 0.58, issuing-turn out+read $ 0.66%, their results 2.97%
+('opus', 'codemode') 2nd+ listing calls/run 0.11, issuing-turn out+read $ 0.13%, their results 0.42%
+('opus', 'default') 2nd+ listing calls/run 0.56, issuing-turn out+read $ 0.59%, their results 2.59%
+('sonnet', 'candidate') 2nd+ listing calls/run 0.25, issuing-turn out+read $ 0.54%, their results 1.56%
+('sonnet', 'codemode') 2nd+ listing calls/run 0.03, issuing-turn out+read $ 0.07%, their results 0.26%
+('sonnet', 'default') 2nd+ listing calls/run 0.22, issuing-turn out+read $ 0.52%, their results 1.54%
+(25, 1, "cd /app; find . -not -path '*/node_modules*' -type f | wc -l; find . -type f | sed -n '100,400p'; ls output 2>&1")
+(32, 1, 'cd /app && find . -path ./node_modules -prune -o -type f -print | tail -n +101; ls -la output 2>&1')
+(34, 1, 'cd /app; find . -type f | grep -v route_logs | grep -v audit_exports | sort; ls data/route_logs | wc -l; cat tools/*.py | head -80; ls /app/output 2>&')
+(39, 1, "cd /app; find . -type f -not -path '*/node_modules/*' | tail -n +101; ls /app/output 2>&1")
+(50, 1, 'cd /app; find . -type f | grep -v node_modules | tail -n +101; ls -la output 2>&1; cat tools/inspect_bundle.py; cd data; for f in mail/marta*.eml mail')
+(57, 1, 'cd /app; find . -type f | grep -v node_modules | tail -n +101; mkdir -p output')
+(111, 1, "cd /app; find . -not -path '*/node_modules*' -not -path '*/.git/*' | sed -n '100,400p'; ls -la /app/output 2>&1")
+(115, 1, 'cd /app; find . -type f | grep -v node_modules | tail -n +101; ls -la output 2>/dev/null')
+(120, 1, 'cd /app; find . -type f | grep -v node_modules | grep -v route_logs | grep -v audit_exports; ls data/route_logs | wc -l; ls -la output 2>&1; cat tools')
+(122, 1, "cd /app && find . -type f -not -path '*/node_modules/*' -not -path '*/.git/*' | tail -n +101; ls -la output 2>&1")
+(124, 1, "cd /app && find . -type f -not -path '*/node_modules/*' -not -path '*/.git/*' | tail -n +101; ls -la /app /app/output 2>&1")
+(140, 1, 'cd /app; find . -type f | grep -v node_modules | tail -n +101; ls -la output 2>&1')

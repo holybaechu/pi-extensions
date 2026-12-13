@@ -1,0 +1,90 @@
+{
+ "summary": "I re-derived the main numbers from edge3.db with my own scripts in D:/Projects/epsilon/.audit/edge3/work/refute-mcp-waste/ (ctx.py, lib2.py, dup2.py, plus inline scripts). I priced results at the measured chars per token from the per-turn context-growth fit (Opus 2.08, Sonnet 2.02), with one cache write plus a read on each later turn.\n\nMost of the analyst's measurements reproduce:\n- Shellmode AutomationBench cost is $0.1450/run (Opus) and $0.0431/run (Sonnet), 48 runs each.\n- The turn-1 bash redeclaration appears only in Shellmode runs: median 498 extra tokens on Opus, 492 on Sonnet, and about 0 in the other arms. Code path confirmed: describeShell returns the base description while there are no groups.\n- The error counts match exactly: 457 guessed spreadsheet ids, 98 find_worksheet calls without a spreadsheet, 14 on Sonnet.\n- Repeated lines are 2.5% / 1.9%, help results 0.7% / 1.1%, and the within-task gap is $0.0233 (16%) / $0.0052 (12%).\n\nThe biggest miss is cache economics. In 45 of 48 Opus runs and 44 of 48 Sonnet runs, the first request reads 1,374 tokens (tool definitions plus system prompt) from a cache shared across runs. The direct arm, whose first request is task-specific, gets 0 such hits in 24 of 24 runs. So putting a task-specific tool list, or a per-task tool count, into the bash description or system prompt turns those 1,374 cached tokens into a cache write on every run. That costs $0.0066/run (4.5%) on Opus and $0.0033/run (7.6%) on Sonnet. E3 as proposed is therefore a net loss of about 2.5% (Opus) and 5% (Sonnet) in this benchmark. The eager-connect plus list architecture (4.4/6.0% bound) also fails unless the list goes after the cache breakpoint, for example appended to the first user message.\n\nE2 needs the same care. Its fix pays off only if the first-request section is identical across tasks (no tool count). If it is, the net saving is closer to gross (about 2% / 3%), because the section itself would be read from the shared cache.\n\nE1 is slightly overstated. 0.8 points of the 8.0% Opus write-result cost is read output inside four mixed read+write calls, and the id-only ack's saving formula strips those reads too. Pure write results are 6.3-7.2% (Opus) and 7.1-7.2% (Sonnet). The codemode comparison does not show trimming: codemode scripts often return the full escaped write record.\n\nOpus Shellmode is cheaper than every other arm on 8 of 8 tasks, not 7 of 8. Sonnet sales-4 is cheaper in both default and codemode, not only default.\n\nOverall the levers rank lower than reported. The safe ones are write-echo drop (about 3.5%), a stable first-request section for E2 (about 2-3%), list compaction (about 1-1.7%) and the envelope rule (about 1-1.5%). The list-in-prompt lever is negative unless it is placed after the cached prefix.",
+ "verdicts": [
+  {
+   "id": "E1",
+   "verdict": "corrected",
+   "how_checked": "Classified pure-write calls myself: every `shellmode zapier <tool>` in the command is a send/create/update/add tool. Priced results by chars at the fitted chars per token: Opus 62 calls, write results $0.439 = 6.3%; Sonnet 51 calls, $0.150 = 7.2%. Ran the analyst's own attribution split by label: Opus pure write 7.2% + read+write 0.8% = 8.0%; Sonnet 7.1% + 0.3%. Read write_echo.py: its option-B saving (result_chars - 60 per success) is applied to read+write calls too, which also strips their read output. Checked by eye: gmail_send_email results echo body_plain, body_html and snippet. `| head -3` cuts nothing because the JSON is one line: Opus 15 of 18 head-piped writes over 400 chars, Sonnet 6 of 6. In codemode runs 65 and 508, the scripts and direct calls return the full escaped write record.",
+   "corrected": "Write results: Opus 6.3-7.2% (not 8.0%), Sonnet 7.1-7.2%. B (id-only ack) about 5.5-6.4% Opus and 6.3-6.7% Sonnet. I accept A (echo drop) at about 3.5% for both models but did not re-derive it line by line.",
+   "implication": "partly",
+   "why": "Echo drop A is real and low-risk: ids are kept, and almost no later turn uses echoed values. The codemode comparison does not show realized trimming ($0.0088 vs $0.0104/run, only about 1.1%), because codemode often returns the full record as well. So there is no arm-level evidence of what the model does when it loses the echo. B could trigger verification reads, which no arm measures. Cache writes are 45% of cost, so most of this saving is the one-time cache write and holds regardless of run length."
+  },
+  {
+   "id": "E2",
+   "verdict": "confirmed",
+   "how_checked": "ctx.py fits each turn's context growth minus the previous output against the previous result chars. Turn-1 residual for Shellmode: Opus median 498 tok (p10 459, p90 651), Sonnet 492 (433-589). default/codemode about 0-43, direct median about 0. Read src/index.ts prepareLoadout and command.ts describeShell: it returns base when tools and groups are empty, and groups appear only after the MCP connect. Turn-1 cache_read still includes the full prefix (run 61: 567+1141=1708), so the redeclaration goes into messages and does not break the cache.",
+   "corrected": "Gross 2.3-2.4% Opus, 3.0-3.5% Sonnet. If the section is stable across tasks, the net is closer to gross (about 2% / 3%), because it is read from the cross-run cache; the analyst's 1.2-1.8% is too low.",
+   "implication": "partly",
+   "why": "The saving holds only if the first-request section is identical across all tasks: list groups by name without a tool count. The eager-connect variant prints 'zapier (N tools)', where N differs by task (5-12). That breaks the cross-run cache hit worth 1,374 tok × (w−r) = 4.5% Opus / 7.6% Sonnet, which would turn this into a net loss in this benchmark. Solve effect: plausibly none; not tested."
+  },
+  {
+   "id": "E3",
+   "verdict": "corrected",
+   "how_checked": "Turn-0 cost in runs whose only turn-0 call is `shellmode zapier --list`: Opus 36/48 runs, median turn-0 output 100 tok; Sonnet 41/48 runs, 78 tok. The saving is turn-0 output plus one prefix read, about 2.0% / 2.5%, which matches the analyst. Then checked turn-0 cache_read across arms: Shellmode 1,374 tok in 45/48 (Opus) and 44/48 (Sonnet) runs, codemode about 2,944, default about 3,195, direct 0 in 24/24 (task-specific tool schemas).",
+   "corrected": "The list's content differs per task. Placed in the bash description (the tools block, cached first) or in the system prompt, it destroys the 1,374-token cross-run hit: +$0.0066/run (4.5%) Opus, +$0.0033/run (7.6%) Sonnet. Net as proposed: Opus about -2.5%, Sonnet about -5%. Appended after the cache breakpoint (first user message), the net is +2.0% / +2.5%.",
+   "implication": "fails",
+   "why": "The analyst said the cross-run hit 'shrinks slightly'. The direct arm shows it vanishes entirely when the prefix is task-specific. This benchmark scores cost on these cache economics, so the change as written raises cost. It works only with placement after the shared prefix (via a context hook), which the analyst did not propose."
+  },
+  {
+   "id": "E4",
+   "verdict": "corrected",
+   "how_checked": "Placeholder and bracket syntax (` <str>`, ` <json>`, `[`, `]`) is 25.1% of `--list` result chars over all candidate list calls. Median list is 1,876 chars on Opus, 1,722 on Sonnet. Its cost of about 900 tok × (w + r × later turns) gives a list-content share of about 4.0% (Opus) and 6.7% (Sonnet), consistent with the analyst.",
+   "corrected": "Compaction about 25% of list content: Opus about 1.0%, Sonnet about 1.7%. This is the low end of the analyst's range; 40% is not supported.",
+   "implication": "partly",
+   "why": "The syntax overhead removable is about 25% of chars (tokens unknown, no tokenizer). Folding aliases adds about 0.2%. The solve effect is unknown, since flag syntax steers calls; it is a guess-level saving."
+  },
+  {
+   "id": "E5",
+   "verdict": "confirmed",
+   "how_checked": "dup2.py: lines of 25+ chars already printed earlier in the same run, priced as results. Opus 2.5% (sales-4 $0.058, marketing $0.043), Sonnet 1.9%. Top repeats are text_format_* cell-format lines, the mock drive 'sample_old_file' row, a constant invocation_id/response_uuid, and (on Sonnet) repeated --help flag lines. My exact repeat-invocation count is looser (52/623 Opus, 17/467 Sonnet) but still small.",
+   "corrected": "Upper bound 2.5% Opus / 1.9% Sonnet.",
+   "implication": "partly",
+   "why": "A registry keyed by record id would not catch text_format_* lines, envelope uuids or repeated help text, which make up a large part of the repeats. Most of the rest is a mock-server artifact (the same 9 canned files). A realistic saving is about 1% or less on both models, and below that on real servers."
+  },
+  {
+   "id": "E6",
+   "verdict": "corrected",
+   "how_checked": "Counted `shellmode zapier <tool> --help`: Opus 35 in 16 runs, Sonnet 36 in 16 runs (matches). Help-text result cost: Opus 0.7%, Sonnet 1.1%. Checked by eye in run 322: help calls are batched with real calls in the same command (`--help; gmail_find_email ...`), and almost all are on google_sheets_* tools while the model hunts for a spreadsheet id.",
+   "corrected": "Removable cost is about the help-result share only: 0.7% Opus, 1.1% Sonnet. The output share the analyst adds (1.0/1.7) is turn thinking about the task, not caused by help. Net of a fuller list (+0.4/0.7%): about 0.3% / 0.4%.",
+   "implication": "partly",
+   "why": "Help shares turns with real calls, so removing it saves no turn. Sheets help is driven by the missing spreadsheet id, which a fuller list does not supply."
+  },
+  {
+   "id": "E7",
+   "verdict": "corrected",
+   "how_checked": "Priced envelope lines (success: true, result_count, output_format, invocation_id, response_uuid, total_rows, has_more: false, total_matched, range, count): Opus 1.6%, Sonnet 1.4%. The metadata upper bound was not re-derived.",
+   "corrected": "Envelope 1.1-1.6% Opus, 0.9-1.4% Sonnet, depending on which fields count as envelope.",
+   "implication": "holds",
+   "why": "These are success-type constants and the exit code carries success, so the solve risk is negligible. --fields stays opt-in and about 0-1%."
+  },
+  {
+   "id": "E8",
+   "verdict": "confirmed",
+   "how_checked": "Regex counts on results reproduce the analyst's: Opus guessed ids 457 (hr-5058 163, marketing-1135 294), worksheet-without-spreadsheet 98, worksheet guesses 46, empty id 7; Sonnet 5 / 14 / 3. Checked by eye in runs 70, 77 and 156: the 'not found in spreadsheet \"\"' calls are deliberate guess loops over worksheet titles, omitting --spreadsheet on purpose. In run 70, get_many_rows without a spreadsheet returns `success: true rows: []`, a silent empty success.",
+   "corrected": "Fixable part well under 2.5%: the worksheet-without-spreadsheet calls are guessing, not a flag mistake. Realistic about 0.5% Opus (SOQL plus a clearer error), about 1% Sonnet.",
+   "implication": "partly",
+   "why": "An error naming the missing required flag would end these loops sooner, but the model would then guess spreadsheet ids instead (task-inherent). The silent empty success from get_many_rows is the clearer fix and should become an error; the solve effect could be positive on hr-5058, where Opus Shellmode solved 2/6 against 3/3 in codemode and default."
+  },
+  {
+   "id": "E9",
+   "verdict": "corrected",
+   "how_checked": "Per-task mean costs and solved counts from the runs table, Shellmode pooled over E1+E2 (6 runs per task), other arms 3 runs per task.",
+   "corrected": "Opus: Shellmode is cheaper than codemode, default and direct on 8 of 8 tasks (not 7). Sonnet: cheaper on 7 of 8 vs codemode and default, 8 of 8 vs direct; on sales-4 both default (0.028) and codemode (0.042) beat Shellmode (0.047). Per-run means confirmed: Opus 0.145 / 0.180 / 0.181 / 0.215, Sonnet 0.043 / 0.054 / 0.052 / 0.0725. Opus solves: Shellmode 6 (E1) and 11 (E2) of 24, codemode 11, default 10, direct 8.",
+   "implication": "n/a",
+   "why": "Context. The main solve gap is Opus hr-5058 (Shellmode 2/6 against 3/3 for codemode and default)."
+  },
+  {
+   "id": "E10",
+   "verdict": "confirmed",
+   "how_checked": "Recomputed the dearest-3 minus cheapest-3 gap per task: Opus mean $0.0233/run (16%), sum $0.187; Sonnet $0.0052 (12%), sum $0.041. Did not re-derive the 58/32/47/23% attribution.",
+   "implication": "n/a",
+   "why": "The spread is small. The attribution is unverified."
+  }
+ ],
+ "missed": [
+  "Cross-run prompt cache: the Shellmode first request reads 1,374 cached tokens (tool definitions plus system prompt) in 45/48 Opus and 44/48 Sonnet AutomationBench runs, and the direct arm's task-specific prefix gets 0/24. Any task-dependent text in the bash description or system prompt (the tool list, the 'zapier (N tools)' count) converts those reads into cache writes: +$0.0066/run = 4.5% Opus, +$0.0033/run = 7.6% Sonnet. This outweighs E3 and the eager-connect architecture idea. Task-specific content has to go after the cache breakpoint (for example appended to the first user message via a context hook). Measured.",
+  "Cost structure: cache writes are 45% (Opus) and 49% (Sonnet) of Shellmode AutomationBench cost; cache reads are only 10% and 8%. A result token costs mainly its one-time write (Opus $5/M against $0.2/M per later read, about 8 later turns), so cutting results pays about the same early or late in a run. Measured.",
+  "Silent empty successes: google_sheets_get_many_rows called without --spreadsheet returns `success: true, rows: []` instead of an error (run 70, hr-5058 guess loops). A deterministic check of required flags before the call ('(required)' in the schema description) would turn these into errors. It is part of the 98 Opus worksheet guesses and is the in-scope piece of the hr-5058 solve gap: Opus Shellmode 2/6 against codemode 3/3 and default 3/3. Cost effect under 1%; solve effect possibly positive; untested.",
+  "`| head -N` on a write: the model pipes writes to head to trim them (Opus 18 of 62 pure-write calls, Sonnet 6 of 51), but the single-line JSON passes through whole and is then expanded by the compact view. Printing JSON multi-line into pipes, or rendering the view before the pipe, would honour this intent. It is a subset of the E1 saving, not additional, but it is a concrete in-scope bug with zero solve risk."
+ ]
+}

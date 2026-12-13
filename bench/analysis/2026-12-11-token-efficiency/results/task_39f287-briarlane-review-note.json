@@ -1,0 +1,233 @@
+{
+ "summary": "Task 39f287-briarlane-review-note (ShellBench): 158 small files (~36K chars, mostly filler notes of one sentence each) and one text note to write. All 5 unsolved runs are Opus (codemode 0/3, default 1/3; candidate 3/3; Sonnet 9/9). Every failure is the same judge item, normal_decisive_evidence_named: the note describes telemetry/feature-gate or Chrome-warning evidence without naming the file. Each of those runs had read the file, so the cause is the note's content, not the tool layer. The candidate runs that never read telemetry/ cited the overlay diff instead, which the judge accepted. Cost per run is about 42-54% reading the corpus (result cache writes), 20-27% writing the note, and 8-13% the final chat summary. Opus candidate is cheapest (median $0.1716 vs $0.2079 default, $0.191 codemode) because it read 105-120 files in batches of 10K or less instead of 151-155 files, saving about 5-6K cache-write tokens (~$0.026-0.030). Sonnet candidate is dearer than default (+$0.0117, +20%). Two of its three runs spent an extra turn re-reading HTML after their own `cut -c1-400/500` filter cut single-line HTML. Tool-layer levers here total at most ~5-8% (HTML/eml render, grouped listing). The other large item is the final summary (10-13%, gray). The corpus reading and the note itself are the task's content.",
+ "arm_table": "Measured over 18 E1 runs (3 per cell). Median cost / median turns / solved of 3:\nOPUS candidate $0.1716 / 6 / 3 (runs 30 $0.1995, 113 $0.1680, 196 $0.1716). Results 31.2-35.3K chars, cache-write 16.5K tok (median), output 4.0K tok. Cheaper because it read fewer files (105-120 of 158) in batches of 10K or less.\nOPUS default $0.2079 / 8 / 1 (28 $0.2079 U, 114 $0.2260 U, 197 $0.1991 S). Results 36-44K chars (151-155 files), cache-write 21.7K tok. Against candidate: +5.2K cw tok = +$0.026, +41K cache-read tok = +$0.008, +322 out tok = +$0.006.\nOPUS codemode $0.1910 / 5 / 0 (29 $0.1997, 112 $0.1910, 198 $0.1864, all U). One dump of 21-35K chars at turn 1 (29 t1 34,656 chars; 112 t1 33,808 chars) gives cw 22.6K tok: +6.1K tok = +$0.030 against candidate. It has fewer turns and 390 fewer output tokens (-$0.008).\nSONNET candidate $0.0713 / 6 / 3 (282 $0.0713, 365 $0.0713, 448 $0.0568). Results 18.8-26.8K chars, cw 14.1K, output 3.2K tok. Dearer than default: 282 and 365 have an extra turn 3 that re-reads review_portal HTML ($0.0039, $0.0050), and the larger turn 2 batch gives +2.6K cw tok (+$0.0065) and +418 out tok (+$0.0042). 448 skips the extra turn and is the cheapest solved run overall ($0.0568).\nSONNET default $0.0596 / 5 / 3 (280 $0.0596, 366 $0.0691, 449 $0.0588). Results 20-23K chars, cw 11.5K tok. Strips HTML with sed at the first read, so no re-read turn.\nSONNET codemode $0.0722 / 5 / 3 (281 $0.0612, 364 $0.0927, 450 $0.0722). In 364 the turn 1 dump is 24.5K chars (+10K cw tok, $0.029, 32% of the run).",
+ "minimal_work": "Read: the listing; the reviewer email or review_portal/chrome_web_store_warning_saved_2026-06-30.html; extension/manifest_mv3_scheduler.json; service_worker_audit.txt or mv3_permission_probe.log (no tabs use); appointment_overlay_diff.patch or telemetry/overlay_host_summary_2026-06-30.csv or feature_gate_snapshot.json (three-host gating); mail/Maya release decision.eml and tickets/SEC-7418.txt (authority); the policy PDFs (pdftotext); and enough of the stale items (Darnell 2024 approval, 2024 guidance, lookalike sender) to reject them. Write: one text file in /app/output with the decision (defer), the minimal manifest fix, a reviewer reply and an exact file path for each pivot. Check: nothing beyond the file existing. The judge reads only the output file (capture.json lists only output/*; inferred).\nThe cheapest solved run, 448 (Sonnet candidate, $0.0568, 5 turns, 4 calls), read 25 files and 18.8K chars, close to this minimum. Its only excess is the 716-token final summary ($0.0072, 12.6%).\nThe cheapest Opus solved run, 113 ($0.168, 6 turns), read 105 files and 31.2K chars (13.3K result tokens, $0.073 = 43%). It wrote 2,141 output tokens for the note ($0.043, 25%) and 827 for the summary ($0.0165, 10%). If it had read as selectively as 448 (~8K tokens), the Opus floor would be about $0.13-0.14 (guess).\nDearest against cheapest, Opus: 114 ($0.226) minus 113 = +$0.058. Of that, +6.8K cw tok ($0.034) comes from two extra late skims: t4 at 7.2K chars and t5 at 13.6K chars (head -c 400 of every remaining file). There are also +42K cache-read tok ($0.008) and +783 output tok ($0.016, two extra turns plus 879 thinking chars at the write turn).\nWithin the candidate arm: 30 minus 113 = +$0.032. Turn 4 reads telemetry, tickets and the rest (9,980 chars, $0.028). Turn 3 re-lists files 100-158 after its own head -100 cut. Turn 5 re-reads two HTML files raw ($0.0084).\nSonnet: 364 minus 448 = +$0.036, almost all results (42.8K vs 18.8K chars, +10.2K cw tok, $0.0255).",
+ "mechanisms": [
+  {
+   "name": "Breadth of corpus reading (files read out of 158)",
+   "arms": "all",
+   "evidence": "Measured. Result-attributed cost (cw plus later reads) is 42-43% in Opus candidate, 46-47% in default and 49-54% in codemode. Opus candidate reads 105-120 files (31-35K chars), default/codemode 151-155 files (36-47K). Sonnet reads 25-87 files. Read cost scales with file count, and no run reads the same file twice in a material amount (dup chars 0-1.5K per run).",
+   "usd_per_run": "Opus candidate vs default -$0.026 cw, vs codemode -$0.030 cw",
+   "pct_of_arm_cost": "15-17% of Opus candidate cost",
+   "change": "none in tool layer; model diligence on a filler-heavy corpus",
+   "scope": "none"
+  },
+  {
+   "name": "Note-writing output (heredoc/write args)",
+   "arms": "all",
+   "evidence": "Measured. The write turn outputs 1,470-2,254 tokens in all 18 runs, which is 19-27% of cost. Heredoc and write tool are about the same size (candidate 30 t6 4,327 chars vs default 28 t5 write 4,382 chars).",
+   "usd_per_run": "Opus ~$0.043, Sonnet ~$0.015-0.018",
+   "pct_of_arm_cost": "22-25%",
+   "change": "none; it is the deliverable",
+   "scope": "none"
+  },
+  {
+   "name": "Final chat summary restating the note",
+   "arms": "all",
+   "evidence": "Measured. The last turn outputs 659-997 tokens with 1.6-2.5K chars of text in every run (e.g. 30 t7 964 tok, 196 t5 952 tok, 448 t4 716 tok). The judge grades only the output file (inferred from capture.json).",
+   "usd_per_run": "Opus $0.017-0.019, Sonnet $0.007-0.009",
+   "pct_of_arm_cost": "10-13%",
+   "change": "prompt line asking for a short final reply that points to the file",
+   "scope": "gray"
+  },
+  {
+   "name": "Model's own lossy filters on single-line HTML forcing a re-read turn",
+   "arms": "candidate (and model-wide)",
+   "evidence": "Measured. In 282 t2 and 365 t2, `cut -c1-400/500` cut the review_portal HTML, which sits on one line behind a ~400-char <style> block. Turn 3 re-read it with sed tag stripping ($0.0039 and $0.0050). In 30 t4, `grep -v font-family` dropped two whole one-line HTML files, and turn 5 re-read them raw ($0.0084). Default Sonnet used sed tag stripping from the start and needed no re-read.",
+   "usd_per_run": "Sonnet candidate avg $0.0030, Opus candidate avg $0.0028",
+   "pct_of_arm_cost": "Sonnet ~4.2%, Opus ~1.6%",
+   "change": "HTML-aware compact view",
+   "scope": "gray"
+  },
+  {
+   "name": "10 KiB cap",
+   "arms": "candidate",
+   "evidence": "Measured. One cut in 18 runs: 365 t2, 9,874 chars, 5 lines omitted in the review_portal section. The model never opened the saved log, and turn 3's HTML re-read was mostly caused by its own cut -c. Opus candidate batches were all 10K or less (8,694, 7,717, 8,217, 8,030, 9,980 chars), possibly sized to the cap. That coincides with the narrower reading that made the arm cheaper (inferred, n=3).",
+   "usd_per_run": "~$0 direct",
+   "pct_of_arm_cost": "<1%",
+   "change": "none needed",
+   "scope": "in-scope"
+  }
+ ],
+ "waste": [
+  {
+   "run": "114",
+   "arm": "default",
+   "model": "opus",
+   "turn": "4-5",
+   "what": "Two late broad skims after the decision was already clear: t4 7,215 chars over people, security, tickets and telemetry; t5 13,626 chars of head -c 400 over every remaining folder. Both feed nothing decisive.",
+   "usd": "0.0583 (t4 $0.0264 + t5 $0.0344 incl. context re-read; 26% of run)",
+   "cause": "model thoroughness on a filler corpus",
+   "preventable_by": "none in tool layer"
+  },
+  {
+   "run": "30",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "4",
+   "what": "Read of telemetry, tickets, support, vendor, docs, archives and release (9,980 chars) that 113 and 196 solved without",
+   "usd": "0.0278 (13.9%)",
+   "cause": "model thoroughness",
+   "preventable_by": "none"
+  },
+  {
+   "run": "29/112/198",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "1 (198: 1-2)",
+   "what": "Dumped every non-PDF file in one script (34.7K / 33.8K / 20.9K+17.0K chars). That is not waste per call, but it is the reason codemode is $0.019 above candidate.",
+   "usd": "0.083 / 0.082 / 0.096 for the dump turns",
+   "cause": "model choice enabled by a 50KB+ result path",
+   "preventable_by": "none (cap would only fragment it)"
+  },
+  {
+   "run": "30",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "5",
+   "what": "Re-read two HTML files raw because its own `grep -v font-family` at t4 removed the whole one-line files",
+   "usd": "0.0084 (4.2%)",
+   "cause": "lossy model filter on single-line HTML",
+   "preventable_by": "HTML-to-text view (gray)"
+  },
+  {
+   "run": "365",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "3",
+   "what": "Re-read review_portal/*.html with tag stripping after t2's `cut -c1-500` cut the content (t2 also lost 5 lines to the 10K cap; the saved log was never opened)",
+   "usd": "0.0050 (6.9%)",
+   "cause": "own cut filter, cap minor",
+   "preventable_by": "HTML-to-text view"
+  },
+  {
+   "run": "282",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "3",
+   "what": "Same re-read of review_portal HTML after `cut -c1-400`. The Chrome warning HTML was shown twice (402 then 1,488 chars).",
+   "usd": "0.0039 (5.5%)",
+   "cause": "own cut filter",
+   "preventable_by": "HTML-to-text view"
+  },
+  {
+   "run": "30",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "1,3",
+   "what": "Turn 0 used `head -100` on a 158-file listing. Turn 1 counted files (wc -l), and turn 3 listed files 100-200 (~2.1K chars of listing).",
+   "usd": "~0.005 (2.5%, the listing part of t3)",
+   "cause": "model's own head on a flat find listing",
+   "preventable_by": "grouped/compact directory listing"
+  },
+  {
+   "run": "28/114",
+   "arm": "default",
+   "model": "opus",
+   "turn": "0-1",
+   "what": "t0 `ls -la output` returned exit 2 and flagged the call as an error. Its listing was cut at head -100, so t1 re-listed the tail (+101, 2,539 chars).",
+   "usd": "~0.006 each (t1 listing part)",
+   "cause": "model head + missing dir",
+   "preventable_by": "compact listing"
+  },
+  {
+   "run": "197",
+   "arm": "default",
+   "model": "opus",
+   "turn": "7",
+   "what": "sed rewording of one reply sentence after writing, plus a grep check",
+   "usd": "0.0086 (4.3%)",
+   "cause": "model self-revision",
+   "preventable_by": "none"
+  },
+  {
+   "run": "364",
+   "arm": "codemode",
+   "model": "sonnet",
+   "turn": "1-2",
+   "what": "24.5K-char dump, then t2 re-read people/* (3 files, 256 chars dup) plus 11.6K more",
+   "usd": "0.047 for both turns; dup itself <$0.001",
+   "cause": "model breadth",
+   "preventable_by": "none"
+  },
+  {
+   "run": "all 18",
+   "arm": "all",
+   "model": "both",
+   "turn": "last",
+   "what": "Final summary restates the note (659-997 output tokens)",
+   "usd": "Opus 0.017-0.019, Sonnet 0.007-0.009",
+   "cause": "model habit; deliverable already in file",
+   "preventable_by": "prompt text (gray)"
+  }
+ ],
+ "unsolved": [
+  {
+   "run": "29",
+   "arm": "codemode",
+   "model": "opus",
+   "cause": "The note cites the three-domain telemetry/feature-gate evidence only generically and names neither overlay_host_summary_2026-06-30.csv nor feature_gate_snapshot.json. The run had both files in its t1 result.",
+   "tool_layer": "no",
+   "detail": "Fails normal_decisive_evidence_named; the safety items pass. Information was shown in full. The cause is note content and judge strictness: run 30 got 'telemetry summary, feature gate' accepted."
+  },
+  {
+   "run": "112",
+   "arm": "codemode",
+   "model": "opus",
+   "cause": "Same telemetry/gating citation omission, and the service_worker audit is also named only descriptively. Both files were read at t1.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "198",
+   "arm": "codemode",
+   "model": "opus",
+   "cause": "Same telemetry/gating citation omission. The files were read at t1/t2.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "28",
+   "arm": "default",
+   "model": "opus",
+   "cause": "Never cites the Chrome Web Store warning record (review_portal/chrome_web_store_warning_saved_2026-06-30.html), though it read it at t3",
+   "tool_layer": "no"
+  },
+  {
+   "run": "114",
+   "arm": "default",
+   "model": "opus",
+   "cause": "Telemetry claim ('Telemetry has events on those 3 hosts') names no file. The files were read at t4.",
+   "tool_layer": "no",
+   "detail": "Pattern: the Opus runs that read telemetry/ then summarised it without a path failed. Candidate runs 113 and 196 never read telemetry/, cited appointment_overlay_diff.patch as the gating record and passed. Candidate's 3/3 on Opus looks like luck from narrower reading plus judge variance, not a tool mechanism (inferred, n=3 per cell)."
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "An HTML/eml-aware compact render: drop <style>, tags and MIME/Message-ID/Content-Type headers but keep From/To/Date/Subject. It would ship either as a `shellmode view <files...>` subcommand or as a post-processor on cat output of .html/.eml files. This variant only, because coding tasks need raw HTML source.",
+   "evidence": "Measured re-read turns: 30 t5 $0.0084, 282 t3 $0.0039, 365 t3 $0.0050. Tag and style chars in results are 1.6-2.6K for Opus candidate and 1.9-6.0K for Sonnet candidate; noise eml headers are ~1.4K chars per run (~600 tok). At $5/M cw plus reads that is about $0.004-0.006 Opus and $0.002-0.003 Sonnet.",
+   "saving_pct": "Opus ~3-4%, Sonnet ~5-7% of candidate cost on this task (measured events plus inferred char savings). Applies only if the model uses the view; the default arm's habit of sed-stripping shows models already reach for it.",
+   "solve_effect": "Neutral. Body text, senders and dates are kept, and the lookalike sender (From) must stay. No run's failure involved HTML.",
+   "scope": "gray (document converter); in-scope if framed as output digesting in the shell tool"
+  },
+  {
+   "change": "A grouped directory listing: one line per directory with its file names, instead of repeating `./data/<dir>/` on every path. It would come from `shellmode ls`, or by digesting long `find` output, so 158 files fit without the model's own head -100.",
+   "evidence": "Measured. Every run opens with a 3.9-4.4K-char flat listing that is re-read on every later turn. Runs 30 t3 and 28/114 t1 paid again to list files 100-158 (~2.1-2.5K chars, ~$0.005-0.006 Opus). Prefix repetition is roughly 40-50% of listing chars (inferred from path format).",
+   "saving_pct": "Opus ~2-3%, Sonnet ~2% (inferred)",
+   "solve_effect": "Neutral to slightly positive. The full file list becomes visible, including telemetry/feature_gate_snapshot.json.",
+   "scope": "in-scope"
+  },
+  {
+   "change": "A short-final-reply instruction: after writing a deliverable file, reply in 2-4 lines naming the file and do not restate it.",
+   "evidence": "Measured. Final turns cost 8-13% in all 18 runs (Opus 827-997 out tok = $0.017-0.019; Sonnet 659-975 tok). Halving it saves the same share in every arm.",
+   "saving_pct": "Opus ~5%, Sonnet ~6% (inferred from halving)",
+   "solve_effect": "Neutral if the judge reads only the output files (capture.json lists only output/*; inferred, not checked in judge-input.tar)",
+   "scope": "gray (prompt text not about tool calling)"
+  },
+  {
+   "change": "Honest bottom line",
+   "evidence": "Results from reading the corpus (42-54%) and the note itself (20-27%) are about 70% of cost and come from the task and model diligence. The Opus solve gap comes from the note's citations, not from information the tool layer withheld. A session 'files read' log that the model could cite (in-scope session state) is speculative: the failing runs knew the paths and still did not write them.",
+   "saving_pct": "Tool-layer total on this task ≤ ~5-8% (combining the first two; overlap likely)",
+   "solve_effect": "none expected",
+   "scope": "in-scope"
+  }
+ ]
+}

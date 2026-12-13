@@ -1,0 +1,75 @@
+{
+ "summary": "I re-derived the analyst's numbers from edge3.db with my own scripts in D:/Projects/epsilon/.audit/edge3/work/refute-exec/ (cls.py, ts.py, refilt.py, plus inline scripts) and read transcripts with tl.py. The money conclusions hold: build and test levers are worth about 1% or less of the Shellmode arm on both models.\n- **Result cost:** with my own runner classifier at 2.4 chars/token, build/test results cost $0.0076/run on Opus (2.2% of $0.348) and $0.0018/run on Sonnet (2.2% of $0.080). None was cut by the 10 KiB cap. Noise is 38-40% of that output.\n- **Cache misses:** I found the same 3/2/3 Sonnet cache misses (1.73/1.32/2.71%). Opus warming is $0.0029/run.\n- **Wall-clock story is overstated.** \"The Opus gap is 100% one stalled run\" depends on dropping the slowest run from the candidate arm only. Drop the slowest run from every arm and Opus takes 481 s in the candidate arm, 406 in default and 324 in codemode. Means of per-task medians are 581/421/338. The candidate's median is higher than default's on 7 of 8 tasks. It is slow on hugegraph even without run 187 (1128 and 1909 s) and on fallow.\n- **Codemode is not faster because of host load.** The same `cargo build --bin fallow` takes 213-273 s in every arm. Codemode's fallow runs simply chose package-scoped clippy and tests (191-229 s) where candidate and default ran `cargo clippy --workspace` (416-606 s). This is time only, not money.\n- **The re-filter count was low.** Opus candidate has 2 events, not 1: run 104 turns 15 to 16 is a second re-filter. More importantly, lever (b) mostly saves seconds, not dollars: the model still spends the re-filter turn, so only part of that turn's cost is saved.\n- **Missed hugegraph pattern:** 6 of 9 Opus hugegraph runs in all three arms (including both default runs and one codemode run) are unsolved with the same 3,325-character verifier output and no parsed tests. This looks like a verifier or test-run failure that arm comparisons on this task should account for.",
+ "verdicts": [
+  {
+   "id": "E1",
+   "verdict": "corrected",
+   "how_checked": "ts.py: summed turns.model_ms and calls.tool_ms per run and trimmed the slowest run in every arm. Read run 187's turns and calls, the tail of pi.txt (last line is message_start with stopReason 'pending' at about 09:01:33) and exception.txt (AgentTimeoutError at 3000 s). Listed every call over 60 s on fallow, hugegraph and kubernetes per arm with its command.",
+   "corrected": "Run 187 is confirmed: a stalled stream, agent 3171 s, model 48 s, tools 11 s. Without it the candidate averages 481/92/384 s (agent/model/tool), as the analyst says. But default without its own slowest run (105, 2003 s) is 406 s, and codemode without 189 is 324 s. So with outliers trimmed the same way in every arm, Opus candidate is still about 75 s (18%) slower. Means of per-task medians are 581/421/338 s. Candidate median is above default on 7 of 8 tasks (sign test p about 0.07). Hugegraph candidate runs 21 and 104 take 1128 and 1909 s against default's 596 and 1029 s, with 2003 s as default's outlier. Codemode's lower time is not host load. `cargo build --bin fallow` takes 213-273 s in all arms. Codemode's fallow runs 13 and 182 ran package-scoped `cargo clippy -p ...` and tests (191-209 s), while candidate runs 14 and 97 and default run 98 ran `cargo clippy --workspace --all-targets` (416-606 s). The difference is which commands the model chose, from 3 runs per arm. Sonnet hugegraph is confirmed: 3/3 solved for candidate against 1/3 for default, with tool time 686 against 317 s.",
+   "implication": "partly",
+   "why": "No dollar effect either way: model time does not bill, and warming is about 0.8% in both candidate and default. A watchdog is still out of scope. But 'Shellmode is not slower once run 187 is excluded' is not supported. It holds for means only when one arm is trimmed. Medians and symmetric trimming leave Opus candidate slower, mainly on hugegraph and fallow, where it runs more and broader builds. Calling codemode's speed a host effect is wrong: it is choice of command scope."
+  },
+  {
+   "id": "E2",
+   "verdict": "confirmed",
+   "how_checked": "Read pi-ai dist/cache-warming.js: CACHE_WARMING_MINIMUM_EXPECTED_SAVINGS = 0.05, missCost = write - read. On Sonnet that means warming only for prompts of 20.8k tokens or more; on Opus, about 10.4k or more. Counted my own misses: a turn's cache_read below 50% of the previous read+write. Read runs.c_warm.",
+   "corrected": "Sonnet SWE misses: candidate 3 (runs 259, 345, 428, after 337-380 s calls) = $0.033 = 1.73%; default 2 = 1.32%; codemode 3 = 2.71%. Opus 0 misses; ShellBench 0. Opus warming per run: candidate $0.00286 (0.82%), default $0.00314 (0.86%), codemode $0.00057.",
+   "implication": "partly",
+   "why": "The numbers match. Misses happen at the same rate in every arm and are tied to long first-time compiles, such as Go tests on the kubernetes task. A background-job runner would need polling turns, at about $0.01 per Sonnet turn, to save about $0.011 per miss. Net is about zero. The only clean fix is a Pi warming threshold or long retention, which are out of scope."
+  },
+  {
+   "id": "E3",
+   "verdict": "confirmed",
+   "how_checked": "Wrote my own runner regex in cls.py (mvn/gradle/cargo test|build|check|clippy|run, go test|build|vet, pytest, npm/pnpm test|build|lint, tsc, make, tox), with heredocs stripped, and costed each result as cache write plus later reads at 2.4 chars/token. Searched results for Shellmode's own cut marker 'omitted. Full output'. Read the analyst's classify.py and q1_stats.py and found no double counting. Its result_cost formula, which writes once and re-reads in later turns minus one, matches mine.",
+   "corrected": "Opus build/test calls per run: candidate 3.1 / 364 s / 3.1 kchar / $0.0076 (2.2%); default 3.2 / 371 s / 5.9 kchar / $0.0138 (3.8%); codemode 3.4 / 266 s / 7.5 kchar / $0.0172 (4.7%). Sonnet: candidate 2.1 / 176 s / 1.5 kchar / $0.0018 (2.2%); default 1.8%; codemode 1.9%. Build/test share of tool time: 99% on Opus candidate, 95% on Sonnet candidate. Cap cuts on build/test calls: 0, while the cap cut other SWE results 24 times on Opus and 6 on Sonnet. Reading logs or surefire reports afterwards: Opus candidate $0.0015/run (0.44%), default $0.0049, codemode $0.0037.",
+   "implication": "holds",
+   "why": "The other arms are a natural experiment. Opus default and codemode carry about twice the test output plus about 3x the log-read cost, roughly $0.010/run more than the candidate, about 3%. Yet the three arms cost the same on SWE (R 1.005 and 0.992). So the candidate has already taken this saving and it does not show above noise. The 2.2% ceiling is right."
+  },
+  {
+   "id": "E4",
+   "verdict": "confirmed",
+   "how_checked": "Used my own line categories over the full text of build/test results: duplicate lines, download or compile lines, plain [INFO] lines, warnings or JVM notices, pass lines, stack frames, and the rest as signal.",
+   "corrected": "Candidate noise: Opus 39.6% (pass 12.2, INFO 10.3, duplicate 9.4, warnings 5.5, compile 1.4, frames 0.8). Sonnet 37.8% (INFO 13.5, warnings 7.7, frames 6.5, pass 6.1, duplicate 4.0). Using the analyst's 31% for Sonnet is slightly low. Noise is about 0.85% of the arm on Opus and 0.8% on Sonnet, given 2.2% total.",
+   "implication": "holds",
+   "why": "The ceiling is under 1%. The digest would act on output that has already been through grep or tail. Run 104 turn 15 shows the risk in both directions: checkstyle INFO lines that matched the model's own grep 'expected' filled head -30 and hid the result. A digest that drops INFO would have helped there, but one that drops lines the model asked for would cost a turn of about $0.025, more than a whole run's noise saving of about $0.003."
+  },
+  {
+   "id": "E5",
+   "verdict": "corrected",
+   "how_checked": "refilt.py: found later calls in the same run with the same normalised build/test command and no edit in between. Read every hit with tl.py (runs 19, 20, 104, 105, 188, 189, 191, 428 and 439). Most of mine were legitimate: stash-and-rerun checks, or an edit in between. Counted exit codes in calls.exit_code, where None means 0.",
+   "corrected": "Opus candidate has 2 true re-filters, not 1. Run 104 turn 16 (157 s, turn cost $0.028) re-ran the turn-15 command, whose grep 'expected' plus head -30 had been filled by checkstyle INFO lines; the model added -Dcheckstyle.skip. Run 104 turn 23 (158 s, $0.024) is the one the analyst found. Together about $0.052 = $0.0022/run = 0.62% and 315 s. Sonnet run 439 turns 7-8 is confirmed (362 s). Exit codes: 21 of 22 Opus candidate build/test calls whose text shows a failure exited 0; Sonnet 7 of 7, a similar pattern. All 1071 candidate coding calls are confirmed, with 50 non-zero exits.",
+   "implication": "fails",
+   "why": "On dollars the lever is close to zero. Answering a re-filter from a saved log still needs the model to spend the same turn issuing the re-filter, and the result size is similar. Only the 150-180 s of rebuild time would be saved. A dollar saving needs the first result to have been good enough, for example a '[pipeline status: mvn=1]' line or a failure-first digest. Even then the bound is 0.6% on Opus and 0.65% on Sonnet, from 3 events in 48 runs."
+  },
+  {
+   "id": "E6",
+   "verdict": "confirmed",
+   "how_checked": "My own patterns for JDK, offline, not-found, network, permission and timeout errors, applied only to error-looking lines, counted per arm on SWE and ShellBench. Checked that run 187's curl to GitHub succeeded, so the network is not dead.",
+   "corrected": "Opus SWE hits: JDK errors 5 in candidate (3 runs), 3 in default, 3 in codemode; offline 2/2/3; timeouts 1/1/0. Sonnet SWE JDK errors 7/5/5; timeouts 1/4/0. 'Command not found' on ShellBench: Opus 2/3/4 and Sonnet 3/1/2 (candidate/default/codemode). The analyst ignored ShellBench, but it is small. Rates are similar in all arms. The real-waste figures of 0.7% and 1.7% are inferences that I could not check precisely.",
+   "implication": "partly",
+   "why": "A hint that fires only on failure costs nothing when it does not fire. But every arm got past the helidon JDK mismatch in 2-4 cheap turns, and no unsolved run traces to environment friction, so the saving is at most the dead-end turns, under 1-2%. The pattern list would have to be general, not tuned to helidon and hugegraph, which caps it further. An always-on toolchain summary adds prefix cost on every task, including ShellBench."
+  },
+  {
+   "id": "E7",
+   "verdict": "unverifiable",
+   "how_checked": "Did not re-derive the turn split by edit and test. Checked related figures: turns containing a build/test call are 3.08/run on Opus candidate against 3.25 default and 3.42 codemode, and 2.08 against 1.67 and 1.88 on Sonnet. The analyst's dollar figure (269 output tokens plus about 40k cache-read tokens, about $0.013 per Opus turn) is internally consistent.",
+   "corrected": "",
+   "implication": "holds",
+   "why": "Auto-testing after every edit adds a result and 6-600 s to about 5 edits per run. The tool cannot pick the right test target. Models already combine edit and test in one call. Codemode batches more and is not cheaper on SWE. Net zero or negative is right, whatever the exact upper bound."
+  },
+  {
+   "id": "E8",
+   "verdict": "confirmed",
+   "how_checked": "Ran my build/test classifier on ShellBench. The only hits are 8 codemode false positives ('make' and 'tsc' inside strings); the candidate has 0.",
+   "corrected": "",
+   "implication": "holds",
+   "why": "ShellBench has no long commands, so nothing in this focus area applies there."
+  }
+ ],
+ "missed": [
+  "Opus hugegraph verifier pattern: 6 of 9 Opus hugegraph runs are unsolved. Five of them (candidate 21 and 104, default 105 and 188, codemode 189) have the same 3,325-character verifier/test-stdout.txt, ending in 'SWE-rebench results: FAILED', with all target tests NOT_FOUND and 0 parsed. The sixth, run 187, has no verifier output because of the stall. The test JVM starts and shuts down after about 6 s without reporting. Sonnet default 440 shows the same. Opus candidate's 0/3 on hugegraph (against default 1/3 and codemode 2/3) is therefore 1 stall plus 2 runs that fail the same way as other arms. It is not evidence of a tool effect, and the cause (an agent change that breaks the suite, or the verifier) needs checking before solve counts on this task are compared.",
+  "Wall-clock is still not settled. With trimming applied equally to every arm, Opus candidate takes 481 s against 406 for default and 324 for codemode. Means of per-task medians are 581/421/338 s, and the candidate median is above default on 7 of 8 tasks. On fallow and hugegraph the candidate ran broader commands (workspace-wide clippy at 416-606 s; 8 long mvn runs in run 104). Time does not bill, but the 'one stalled run' story does not explain it.",
+  "The natural experiment the analyst did not use as a closing argument: Opus default and codemode spend about $0.010/run (about 3%) more than the candidate on build/test results and log reads ($0.0187 and $0.0209 against $0.0091). Yet SWE arm costs are equal (R 1.005 and 0.992). A larger digest-type saving than the candidate already has would likewise disappear in run-to-run variance.",
+  "Lever (b) saves time, not money: answering a same-command re-filter from a saved log still costs the turn that issues it. Only a better first result, such as a pipeline status line or failure-first ordering, can save dollars, and that is bounded at 0.6% on Opus and 0.65% on Sonnet (3 events in 48 runs)."
+ ]
+}

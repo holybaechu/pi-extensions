@@ -1,0 +1,326 @@
+{
+ "summary": "langchain4j-5315 (18 runs). The fix is about 15 lines in DeclarativeUtil: the 4-arg configureAgent must not re-run the declarative suppliers, because the AgentBuilder constructor (line 141) already ran them. The hidden test ToolProviderSupplierConfigurationTest checks that the @ToolProviderSupplier method is invoked exactly once. All 3 unsolved runs (Sonnet 338 candidate, 253 and 339 default) cleared the providers and added them again. That removes the duplicate tool but still calls the supplier twice (AtomicInteger 2, expected 1). The cause is the model's design choice, not the tool layer. Opus solved 9/9; Sonnet: candidate 2/3, codemode 3/3, default 1/3. Medians: Opus candidate $0.275 is the cheapest Opus arm (the 10KB cap kept the batched first read small; default read the whole 17.9K-char file). Sonnet candidate $0.099 is the dearest Sonnet arm because 2 of its 3 runs took dead-end detours into ToolService/Skills (model path). Opus cost is about 44% exploration and about 34% writing and debugging its own regression test. Tool-layer levers I measured are small: re-runs of a silent `mvn -q` filter about 1.8% (Opus), re-fetching capped content about 1.2% (Opus), greps on the wrong file about 1.5% (Sonnet). The tool layer has little to give on this task.",
+ "arm_table": "Measured from edge3.db, 3 runs per cell.\nOpus candidate: median $0.2749 (0.2676/0.2749/0.2822), 13 turns (13/13/16), 3/3 solved. Exploration ~$0.121 in every run (43-45%). The first batched sed read was cut at 10KB (t1: 10.2K chars) and cost $0.032-0.035, against $0.055-0.061 for default's full-file read. Prefix ~2.7K tokens vs 3.7K (default) and 4.3K (codemode), worth about $0.007/run. Phase after the fix (test write plus mvn) $0.092-0.109 (34-38%).\nOpus codemode: median $0.2852 (0.2316/0.2852/0.3385), 13 turns (10/13/16), 3/3. Run 2 is the cheapest Opus run: small reads (t1 4.8K chars) and a test that reproduced on the first try. Run 85 t1 was an uncut 16.0K-char batched sed ($0.047). Run 171 lost $0.086 (25%) in a test-debug loop.\nOpus default: median $0.3109 (0.2732/0.3109/0.4461), 13 turns (12/13/21), 3/3. Every run used `read` on all of AgenticServices.java at t1 (17.9K chars, $0.055-0.061, 20% of the run). Run 170 adds a $0.097 test-debug loop.\nSonnet candidate: median $0.0989 (0.1077/0.0510/0.0989), 11 turns (14/8/11), 2/3. Dearest Sonnet arm because of model detours into ToolService/Skills: run 255 t5-10 $0.044 (41%), run 421 t5-6 $0.019 (20%). Those 2 runs also ran mvn tests. The unsolved run 338 is the cheapest.\nSonnet codemode: median $0.0534 (0.0485/0.1396/0.0534), 7 turns (6/16/7), 3/3. Runs 254 and 423 went straight to the fix. Run 337 lost $0.071 (51%) on a detour.\nSonnet default: median $0.0662 (0.0662/0.0584/0.0663), 9 turns each, 1/3. Same path every time; 2 runs chose the clear-and-re-add fix.",
+ "mechanisms": [
+  {
+   "name": "10KB cap on the first batched multi-file sed read",
+   "arms": "Opus candidate vs default/codemode",
+   "evidence": "Candidate t1 results were cut to 10.2K chars in runs 3 (68 lines omitted), 86 (114) and 169 (77, plus 15 more at t2); cost $0.032-0.035 each. Default runs 1/87/170 t1 `read` returned the full 17.9K chars ($0.055/$0.061/$0.061 including later cache reads). Codemode run 85 t1 was an uncut 16.0K chars ($0.047). Measured.",
+   "usd_per_run": "-0.015 to -0.025 vs default (saving)",
+   "pct_of_arm_cost": "5-9% of Opus candidate",
+   "scope": "in-scope",
+   "change": "Already in place. It is net positive here even counting the re-fetches below."
+  },
+  {
+   "name": "Smaller fixed prefix",
+   "arms": "candidate vs default vs codemode, both models",
+   "evidence": "Turn-0 cache write plus cache read: candidate 2323+378 tokens, default 3736, codemode 2862+1459. About 1.0K fewer tokens than default, re-read on every one of ~13 turns. Measured tokens, inferred dollars.",
+   "usd_per_run": "Opus ~-0.007, Sonnet ~-0.003",
+   "pct_of_arm_cost": "~2.5% Opus, ~3% Sonnet",
+   "scope": "in-scope"
+  },
+  {
+   "name": "Opus writes and debugs its own regression test",
+   "arms": "all Opus arms",
+   "evidence": "Phase after the fix costs $0.064-0.244: 34% of candidate cost (runs 3/86/169: $0.109/$0.094/$0.092). Test-file write arguments are 2.6-6.2K chars. Runs 170 t12-18 ($0.097) and 171 t8-14 ($0.086) were loops where the test did not reproduce because a non-capturing lambda ToolProvider is a JVM singleton and ToolService's LinkedHashSet dedupes it. Measured.",
+   "usd_per_run": "0.09-0.24",
+   "pct_of_arm_cost": "34% (Opus candidate)",
+   "scope": "out-of-scope",
+   "change": "Model behaviour, not tool calling. Sonnet never wrote tests and solved 6/9; Opus always wrote tests and solved 9/9. This does not prove the tests caused the solves: every Opus fix design invoked the supplier once before any test ran."
+  },
+  {
+   "name": "Sonnet dead-end exploration of ToolService/Skills/AiServices",
+   "arms": "Sonnet candidate (255, 421), codemode (337)",
+   "evidence": "These runs grepped configureAgent only in AgenticServices.java or declarative/, so they missed AgentBuilder.java:141 `configureAgent(agentServiceClass, this)`, then went into the core module. Run 255 t5-10 $0.044, 421 t5-6 $0.019, 337 t5-13 $0.071. Measured.",
+   "usd_per_run": "candidate mean $0.021",
+   "pct_of_arm_cost": "~21% of Sonnet candidate median",
+   "scope": "gray",
+   "change": "A call-site or definition index (repository map) might shorten this. Unproven."
+  },
+  {
+   "name": "Fix design decides solve",
+   "arms": "Sonnet only",
+   "evidence": "Hidden test asserts supplier AtomicInteger==1. All unsolved runs (338 t6, 253 t7, 339 t7) added clear/replaceToolProviders and re-invoked the supplier. All solved runs skipped the supplier on the second pass. No unsolved run ran a test, but a symptom-level test would have passed anyway. Measured from verifier/test-stdout.txt.",
+   "scope": "none"
+  }
+ ],
+ "minimal_work": "Read: AgenticServices.java 298-345 (createAgenticSystem; the configureAgent call at 338) and 584-601 (createSubagent call at 598); DeclarativeUtil.java 40-80 (configureAgent overloads, the ToolProviderSupplier branch at 68-72) and roughly 140-160 (chat-model fallback, listener); AgentBuilder.java 130-145 (the constructor calls configureAgent) and 380-395 (toolProvider appends). That is about 250 lines, ~10K chars. Change: make the public 4-arg configureAgent apply only the chat-model fallback and the configurator (or skip the ToolProviderSupplier/ToolsSupplier/listener suppliers), so each supplier runs once. The createAgenticSystem(Class, AgentConfigurator) overload in the Interface section already exists. Check: compile, optionally the module's unit tests.\n\nCheapest solved run, 254 (Sonnet codemode, $0.0485, 6 turns): 12.8K result chars, one edit at t4, compile, done. That is at the minimum; it is ~2x cheaper than the Sonnet candidate median only because of path variance. Cheapest Opus solve, run 2 ($0.2316, 10 turns): exploration $0.107 (4 batched reads, 31K result chars in the run), fix $0.035, test write plus 2 mvn runs $0.064 (27%), final $0.026. A minimum without a test would be ~$0.16 (inferred).\n\nDearest vs cheapest, Opus run 170 ($0.446) vs run 2 ($0.232), +$0.214:\n- t1 full-file read of 17.9K chars: $0.061 vs $0.015.\n- t12-18 test-debug loop: $0.097. The test returned one shared lambda instance, so the old code did not fail; the run then went through a stash re-run, a clean build, a jar check and stack-trace prints.\n- Test write 6.2K vs 2.6K chars.\n- Thinking 5.0K vs 2.8K chars.\n- 21 vs 10 turns, so cache reads of $0.088 vs $0.022.\n\nSonnet run 337 ($0.140) vs 254 ($0.0485): +$0.071 is the t5-13 detour into ToolService, Skills and AiServices.",
+ "waste": [
+  {
+   "run": "170",
+   "arm": "default",
+   "model": "opus",
+   "turn": "12-18",
+   "what": "Regression test passed without the fix; stash re-run without -q, clean rebuild, ~/.m2 jar check, stack-trace print, then the test rewritten to make a new provider per call",
+   "usd": "0.097",
+   "cause": "Model test design: a non-capturing lambda is a singleton, so ToolService's LinkedHashSet dedupes it",
+   "preventable_by": "none (reasoning)"
+  },
+  {
+   "run": "171",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "8-14",
+   "what": "Same non-reproducing-test loop: re-run without -q, stash plus touch plus clean build, git checkout, ToolService reads, then the test rewritten",
+   "usd": "0.086",
+   "cause": "Same lambda-singleton test design",
+   "preventable_by": "none"
+  },
+  {
+   "run": "170",
+   "arm": "default",
+   "model": "opus",
+   "turn": "1",
+   "what": "`read` of all of AgenticServices.java, 17.9K chars (mostly irrelevant workflow builders)",
+   "usd": "0.061",
+   "cause": "Default arm's read tool with no range; the batched grep at t0 already gave line numbers",
+   "preventable_by": "candidate's 10KB cap already halves this (candidate t1 $0.032-0.035)"
+  },
+  {
+   "run": "87",
+   "arm": "default",
+   "model": "opus",
+   "turn": "1-2",
+   "what": "Full-file reads: AgenticServices 17.9K chars, then DeclarativeUtil 4.2K and the AgenticServices remainder 8.2K",
+   "usd": "0.091 (whole turns; about half avoidable)",
+   "cause": "Unranged reads",
+   "preventable_by": "n/a in candidate"
+  },
+  {
+   "run": "1",
+   "arm": "default",
+   "model": "opus",
+   "turn": "1",
+   "what": "Full-file `read` of AgenticServices, 17.9K chars",
+   "usd": "0.055",
+   "cause": "Unranged read",
+   "preventable_by": "n/a in candidate"
+  },
+  {
+   "run": "85",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "1",
+   "what": "Uncut 16.0K-char batched sed (AgenticServices 270-420 and 570-720)",
+   "usd": "0.047",
+   "cause": "Over-broad ranges, and codemode has no cap",
+   "preventable_by": "a cap like Shellmode's"
+  },
+  {
+   "run": "337",
+   "arm": "codemode",
+   "model": "sonnet",
+   "turn": "5-13",
+   "what": "Detour into ToolService, Skills, AiServices and AgentBuilder.build after missing AgentBuilder:141",
+   "usd": "0.071",
+   "cause": "An earlier grep for configureAgent was limited to AgenticServices.java and declarative/*.java, so the model never saw the constructor call",
+   "preventable_by": "gray: a call-site index; the model's own grep -rn would have done"
+  },
+  {
+   "run": "255",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "5-10",
+   "what": "Detour into ToolService, AiServices, Skills, git log",
+   "usd": "0.044",
+   "cause": "Same missed call site (t3 grep of configureAgent only in AgenticServices)",
+   "preventable_by": "gray"
+  },
+  {
+   "run": "421",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "5-6",
+   "what": "ToolService read 6.9K chars, then Skills and activate_skill grep",
+   "usd": "0.019",
+   "cause": "Same",
+   "preventable_by": "gray"
+  },
+  {
+   "run": "86",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "4 (partial)",
+   "what": "Re-fetch with `sed -n 575,600p AgenticServices.java` of lines omitted by the t1 cap (114 lines cut)",
+   "usd": "~0.004 (whole turn $0.0195; the re-fetched part is ~1K of 5.0K chars)",
+   "cause": "Cap cut the middle segment of a 3-command batch",
+   "preventable_by": "per-segment cut with omitted file:line ranges named"
+  },
+  {
+   "run": "169",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "3, 5 (partial)",
+   "what": "Re-fetch of createSubagent 584-601 (cut at t1) and DeclarativeUtil 126-142 (cut at t2)",
+   "usd": "~0.006 (whole turns $0.0094+$0.0088)",
+   "cause": "Cap cut batched reads",
+   "preventable_by": "per-segment cut / naming the omitted file ranges"
+  },
+  {
+   "run": "3",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "13-14",
+   "what": "`mvn -q test | grep 'Tests run:'` printed '(no output)' because -q suppresses those lines; next turn re-read the surefire reports",
+   "usd": "0.0057",
+   "cause": "Output filter mismatch; the pipe hides mvn's exit status",
+   "preventable_by": "print per-stage pipeline exit status (PIPESTATUS) when output is empty"
+  },
+  {
+   "run": "87",
+   "arm": "default",
+   "model": "opus",
+   "turn": "10-11",
+   "what": "Same silent mvn -q plus grep, then a surefire report check",
+   "usd": "0.0033",
+   "cause": "Same",
+   "preventable_by": "same"
+  },
+  {
+   "run": "86",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "11",
+   "what": "After `mvn -q | tail -40` showed only JVM warnings, re-read the surefire reports and re-ran the test with the fix stashed",
+   "usd": "0.0088 (part was a deliberate fail-without-fix check)",
+   "cause": "Same",
+   "preventable_by": "same (partly)"
+  },
+  {
+   "run": "169",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "11",
+   "what": "Full unit-test re-run (42 s) without -q to see counts after a -q tail run",
+   "usd": "0.0078",
+   "cause": "Filter choice",
+   "preventable_by": "same (partly)"
+  },
+  {
+   "run": "171",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "8",
+   "what": "Re-run without -q after `-q | tail -40` showed only warnings",
+   "usd": "included in the 171 loop",
+   "cause": "Same",
+   "preventable_by": "same"
+  },
+  {
+   "run": "253",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "1, 3",
+   "what": "grep for configureAgent in AgenticServices.java returned exit 1; grep of a non-existent internal/AgentBuilder.java",
+   "usd": "0.0018 + part of 0.0074",
+   "cause": "Wrong file guess (configureAgent is a static import from DeclarativeUtil)",
+   "preventable_by": "on a zero-match grep in a named file, show matches from the surrounding tree"
+  },
+  {
+   "run": "338",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "1",
+   "what": "Same failed grep (exit 1)",
+   "usd": "0.0018",
+   "cause": "Same",
+   "preventable_by": "same"
+  },
+  {
+   "run": "255",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "1",
+   "what": "Same failed grep (exit 1)",
+   "usd": "0.0020",
+   "cause": "Same",
+   "preventable_by": "same"
+  },
+  {
+   "run": "422",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "1-2",
+   "what": "Two failed greps in AgenticServices.java",
+   "usd": "0.0038",
+   "cause": "Same",
+   "preventable_by": "same"
+  },
+  {
+   "run": "339",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "4",
+   "what": "grep of non-existent AgentBuilder.java paths, no output",
+   "usd": "0.0017",
+   "cause": "Wrong path guess",
+   "preventable_by": "a 'no such file' hint with the real path (find)"
+  },
+  {
+   "run": "1",
+   "arm": "default",
+   "model": "opus",
+   "turn": "5",
+   "what": "Python edit reported exit=1, but only the trailing grep failed; the edit applied. No retry was made, so nothing was lost.",
+   "usd": "0",
+   "cause": "Misleading combined exit code",
+   "preventable_by": "none needed"
+  }
+ ],
+ "unsolved": [
+  {
+   "run": "338",
+   "arm": "candidate",
+   "model": "sonnet",
+   "cause": "Fix design: added AgentBuilder.clearToolProviders() and called it before re-adding the provider in DeclarativeUtil. The @ToolProviderSupplier method is still invoked twice; the hidden tests (should_apply_declarative_tool_provider_supplier_once_*, should_register_multiple_tools_from_single_provider*) fail with 'Expecting AtomicInteger(2) to have value 1'. It only compiled and never ran a test, though its own test of the symptom would have passed anyway.",
+   "tool_layer": "no",
+   "detail": "The model saw the double call correctly at t4-t6. The issue text ('registering non-dynamic ToolProvider instances multiple times') does not say that the supplier must run once. That part is task content and model reasoning."
+  },
+  {
+   "run": "253",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "Same design: replaceToolProviders() re-invokes the supplier; same 4 hidden failures",
+   "tool_layer": "no",
+   "detail": "All information was shown, and the edit applied and compiled."
+  },
+  {
+   "run": "339",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "Same design: clearToolProviders() before toolProvider(); same 4 hidden failures",
+   "tool_layer": "no",
+   "detail": "Its final text even notes that ToolsSupplier may still apply twice. Reasoning, not the tool layer."
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "When a pipeline prints nothing (or only noise), append each stage's exit status, e.g. '[exit: mvn=0 grep=1]', from PIPESTATUS in the Shellmode shell wrapper",
+   "evidence": "Opus runs 3 t13-14, 86 t10-11, 169 t10-11 (candidate), plus 87 t10-11 and 171 t7-8 in other arms: a `mvn -q ... | grep/tail` returned '(no output)' or only JVM warnings, and the model spent a turn re-reading surefire reports or re-running tests. Measured $0.003-0.009 per event; about 1 event per Opus candidate run, inferred to average ~$0.005. The model would instead read 'mvn=0' and move on. Sonnet runs 255 t12 and 421 t9 accepted the silence, so nothing to save there.",
+   "saving_pct": "~1.8% of Opus candidate ($0.005 of $0.275); ~0% Sonnet",
+   "solve_effect": "Neutral. It only adds information.",
+   "scope": "in-scope"
+  },
+  {
+   "change": "When the output cap cuts a batched multi-command read, cut per segment (keep head and tail of each sed/cat segment) and name the omitted file:line ranges instead of one global middle cut",
+   "evidence": "Cuts in 3/3 Opus candidate runs (3 t1, 86 t1, 169 t1-2). Cut content was later re-fetched in 86 t4 (sed 575,600) and 169 t3 (sed 584,601) and t5 (sed 126,142): measured ~$0.004-0.006 per affected run. Each cut also saved ~$0.009-0.012 compared with the uncut 16-18K reads in codemode run 85 and default runs 1/87/170. The model would instead see the omitted ranges and skip re-reading irrelevant ones, or keep the relevant segment ends.",
+   "saving_pct": "~1.2% of Opus candidate; 0% Sonnet (no Sonnet result exceeded 10KB here)",
+   "solve_effect": "Neutral",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Zero-match grep in a named file: append a bounded tree-wide match list (e.g. 'no match in AgenticServices.java; matches under .: declarative/DeclarativeUtil.java:46,51,...')",
+   "evidence": "Failed single-file greps for configureAgent or ToolProvider in Sonnet runs 338 t1, 255 t1, 253 t1/t3, 422 t1-2, 339 t4: $0.0017-0.0038 each, measured. The model would get the definition site in the same turn and save one ~$0.002 turn. It would NOT fix the larger Sonnet detours (255, 421, 337), which came from greps that did match but were too narrow.",
+   "saving_pct": "~1.5% of Sonnet candidate ($0.0013 of $0.099); ~0% Opus",
+   "solve_effect": "Neutral",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Honest bottom line: where the cost actually is",
+   "evidence": "Opus candidate: exploration $0.121 (44%), its own test write plus mvn plus debugging $0.09-0.11 (34%), fix edit $0.03, final $0.025. Sonnet's spread comes from model detours (255 41%, 337 51%) and the fix design decides solves. All three in-scope levers together come to about 3% on Opus and 1.5% on Sonnet. Larger levers are gray or out of scope: a call-site index (gray, up to ~20% of Sonnet candidate if it prevented the detours, unproven), and prompt changes to test writing (gray or out of scope, ~34% of Opus, but with unknown effect on solves).",
+   "saving_pct": "in-scope total ~3% Opus / ~1.5% Sonnet",
+   "solve_effect": "No in-scope change touches the 3 unsolved runs (reasoning)",
+   "scope": "gray/out-of-scope for the big items"
+  }
+ ]
+}

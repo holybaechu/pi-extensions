@@ -1,0 +1,147 @@
+
+== ('opus', 'candidate', 'shellbench') runs=36 $/run=0.275
+  all results: chars/run=45385 $/run=0.1132 = 41.1%
+  cat             calls/run= 3.39 chars/run=  20507 write$=0.0427 read$=0.0085 tot%= 18.6 mixed=52
+  list            calls/run= 1.39 chars/run=   6545 write$=0.0136 read$=0.0041 tot%=  6.4 mixed=0
+  sed_range       calls/run= 1.08 chars/run=   5658 write$=0.0118 read$=0.0021 tot%=  5.0 mixed=13
+  convert         calls/run= 0.53 chars/run=   3271 write$=0.0068 read$=0.0012 tot%=  2.9 mixed=9
+  cat_multi       calls/run= 0.75 chars/run=   2532 write$=0.0053 read$=0.0006 tot%=  2.1 mixed=23
+  py_convert      calls/run= 0.44 chars/run=   2002 write$=0.0042 read$=0.0006 tot%=  1.7 mixed=7
+  test            calls/run= 0.22 chars/run=   1168 write$=0.0024 read$=0.0005 tot%=  1.1 mixed=8
+  py_read         calls/run= 0.19 chars/run=    600 write$=0.0013 read$=0.0002 tot%=  0.5 mixed=4
+  headtail        calls/run= 0.17 chars/run=    539 write$=0.0011 read$=0.0003 tot%=  0.5 mixed=5
+  noop            calls/run= 0.06 chars/run=    556 write$=0.0012 read$=0.0002 tot%=  0.5 mixed=0
+  grep            calls/run= 0.22 chars/run=    551 write$=0.0011 read$=0.0002 tot%=  0.5 mixed=5
+  py_write        calls/run= 0.28 chars/run=    575 write$=0.0012 read$=0.0000 tot%=  0.4 mixed=8
+  setup           calls/run= 0.08 chars/run=    383 write$=0.0008 read$=0.0001 tot%=  0.3 mixed=3
+
+== ('opus', 'candidate', 'swe-rebench') runs=24 $/run=0.348
+  all results: chars/run=35430 $/run=0.1016 = 29.2%
+  sed_range       calls/run= 4.12 chars/run=  19298 write$=0.0402 read$=0.0170 tot%= 16.4 mixed=69
+  cat             calls/run= 0.71 chars/run=   5746 write$=0.0120 read$=0.0057 tot%=  5.1 mixed=16
+  grep            calls/run= 1.79 chars/run=   2496 write$=0.0052 read$=0.0023 tot%=  2.2 mixed=18
+  test            calls/run= 3.17 chars/run=   2996 write$=0.0062 read$=0.0011 tot%=  2.1 mixed=63
+  grep_ctx        calls/run= 0.67 chars/run=   1385 write$=0.0029 read$=0.0008 tot%=  1.1 mixed=8
+  git_diff        calls/run= 0.29 chars/run=   1140 write$=0.0024 read$=0.0001 tot%=  0.7 mixed=1
+  edit            calls/run= 0.50 chars/run=    935 write$=0.0019 read$=0.0003 tot%=  0.6 mixed=11
+  py_write        calls/run= 1.17 chars/run=    710 write$=0.0015 read$=0.0003 tot%=  0.5 mixed=25
+
+== ('opus', 'codemode', 'shellbench') runs=36 $/run=0.269
+  all results: chars/run=54087 $/run=0.1265 = 47.0%
+  cat             calls/run= 1.97 chars/run=  28213 write$=0.0588 read$=0.0072 tot%= 24.6 mixed=53
+  list            calls/run= 1.14 chars/run=   9959 write$=0.0207 read$=0.0033 tot%=  9.0 mixed=7
+  convert         calls/run= 0.50 chars/run=   4085 write$=0.0085 read$=0.0008 tot%=  3.5 mixed=10
+  py_convert      calls/run= 0.17 chars/run=   3310 write$=0.0069 read$=0.0008 tot%=  2.9 mixed=4
+  test            calls/run= 0.33 chars/run=   2633 write$=0.0055 read$=0.0005 tot%=  2.2 mixed=12
+  sed_range       calls/run= 0.17 chars/run=   2562 write$=0.0053 read$=0.0004 tot%=  2.1 mixed=5
+  py_read         calls/run= 0.19 chars/run=   1241 write$=0.0026 read$=0.0003 tot%=  1.1 mixed=3
+  headtail        calls/run= 0.06 chars/run=    660 write$=0.0014 read$=0.0003 tot%=  0.6 mixed=2
+  setup           calls/run= 0.06 chars/run=    412 write$=0.0009 read$=0.0001 tot%=  0.4 mixed=2
+
+== ('opus', 'codemode', 'swe-rebench') runs=24 $/run=0.363
+  all results: chars/run=42439 $/run=0.1128 = 31.0%
+  sed_range       calls/run= 2.54 chars/run=  15945 write$=0.0332 read$=0.0114 tot%= 12.3 mixed=47
+  cat             calls/run= 0.46 chars/run=   6844 write$=0.0143 read$=0.0036 tot%=  4.9 mixed=11
+  test            calls/run= 3.21 chars/run=   7164 write$=0.0149 read$=0.0015 tot%=  4.5 mixed=64
+  grep            calls/run= 1.25 chars/run=   4069 write$=0.0085 read$=0.0033 tot%=  3.2 mixed=19
+  cat_n           calls/run= 0.08 chars/run=   1820 write$=0.0038 read$=0.0011 tot%=  1.4 mixed=2
+  grep_ctx        calls/run= 0.62 chars/run=   1460 write$=0.0030 read$=0.0009 tot%=  1.1 mixed=12
+  noop            calls/run= 0.04 chars/run=   1676 write$=0.0035 read$=0.0001 tot%=  1.0 mixed=0
+  edit            calls/run= 1.50 chars/run=   1301 write$=0.0027 read$=0.0004 tot%=  0.9 mixed=32
+  list            calls/run= 0.04 chars/run=    967 write$=0.0020 read$=0.0010 tot%=  0.8 mixed=1
+  grep_files      calls/run= 0.38 chars/run=    826 write$=0.0017 read$=0.0008 tot%=  0.7 mixed=8
+
+== ('opus', 'default', 'shellbench') runs=36 $/run=0.270
+  all results: chars/run=50481 $/run=0.1202 = 44.5%
+  cat             calls/run= 3.19 chars/run=  27700 write$=0.0577 read$=0.0085 tot%= 24.5 mixed=49
+  list            calls/run= 1.50 chars/run=   7320 write$=0.0152 read$=0.0034 tot%=  6.9 mixed=0
+  convert         calls/run= 0.28 chars/run=   4685 write$=0.0098 read$=0.0008 tot%=  3.9 mixed=5
+  sed_range       calls/run= 0.36 chars/run=   3594 write$=0.0075 read$=0.0007 tot%=  3.0 mixed=7
+  py_convert      calls/run= 0.25 chars/run=   2152 write$=0.0045 read$=0.0002 tot%=  1.7 mixed=3
+  test            calls/run= 0.28 chars/run=   1741 write$=0.0036 read$=0.0008 tot%=  1.6 mixed=7
+  cat_multi       calls/run= 0.39 chars/run=   1444 write$=0.0030 read$=0.0003 tot%=  1.2 mixed=11
+  py_read         calls/run= 0.19 chars/run=    506 write$=0.0011 read$=0.0001 tot%=  0.4 mixed=3
+  setup           calls/run= 0.08 chars/run=    490 write$=0.0010 read$=0.0001 tot%=  0.4 mixed=2
+  noop            calls/run= 0.03 chars/run=    378 write$=0.0008 read$=0.0000 tot%=  0.3 mixed=0
+
+== ('opus', 'default', 'swe-rebench') runs=24 $/run=0.364
+  all results: chars/run=42381 $/run=0.1195 = 32.8%
+  pi_read_range   calls/run= 1.29 chars/run=  13195 write$=0.0275 read$=0.0133 tot%= 11.2 mixed=0
+  sed_range       calls/run= 1.92 chars/run=   8667 write$=0.0181 read$=0.0063 tot%=  6.7 mixed=31
+  cat             calls/run= 0.71 chars/run=   7228 write$=0.0151 read$=0.0049 tot%=  5.5 mixed=15
+  test            calls/run= 3.17 chars/run=   5862 write$=0.0122 read$=0.0014 tot%=  3.7 mixed=53
+  grep            calls/run= 2.21 chars/run=   3321 write$=0.0069 read$=0.0033 tot%=  2.8 mixed=25
+  grep_ctx        calls/run= 1.08 chars/run=   2316 write$=0.0048 read$=0.0013 tot%=  1.7 mixed=19
+  git_diff        calls/run= 0.33 chars/run=   1011 write$=0.0021 read$=0.0001 tot%=  0.6 mixed=2
+
+== ('sonnet', 'candidate', 'shellbench') runs=36 $/run=0.088
+  all results: chars/run=30364 $/run=0.0358 = 40.5%
+  cat             calls/run= 1.50 chars/run=  10584 write$=0.0110 read$=0.0013 tot%= 14.0 mixed=34
+  list            calls/run= 1.08 chars/run=   5038 write$=0.0052 read$=0.0010 tot%=  7.1 mixed=5
+  cat_multi       calls/run= 1.06 chars/run=   4877 write$=0.0051 read$=0.0005 tot%=  6.3 mixed=32
+  sed_range       calls/run= 0.47 chars/run=   2920 write$=0.0030 read$=0.0005 tot%=  4.0 mixed=5
+  convert         calls/run= 0.36 chars/run=   2371 write$=0.0025 read$=0.0002 tot%=  3.1 mixed=5
+  setup           calls/run= 0.19 chars/run=   1090 write$=0.0011 read$=0.0002 tot%=  1.5 mixed=7
+  test            calls/run= 0.14 chars/run=   1027 write$=0.0011 read$=0.0001 tot%=  1.3 mixed=5
+  py_write        calls/run= 0.17 chars/run=    560 write$=0.0006 read$=0.0001 tot%=  0.7 mixed=5
+  edit            calls/run= 1.03 chars/run=    471 write$=0.0005 read$=0.0001 tot%=  0.7 mixed=21
+  py_convert      calls/run= 0.08 chars/run=    467 write$=0.0005 read$=0.0001 tot%=  0.6 mixed=1
+  headtail        calls/run= 0.08 chars/run=    379 write$=0.0004 read$=0.0000 tot%=  0.5 mixed=0
+  grep            calls/run= 0.03 chars/run=    286 write$=0.0003 read$=0.0000 tot%=  0.4 mixed=0
+
+== ('sonnet', 'candidate', 'swe-rebench') runs=24 $/run=0.080
+  all results: chars/run=17878 $/run=0.0222 = 27.6%
+  sed_range       calls/run= 2.21 chars/run=  10450 write$=0.0109 read$=0.0019 tot%= 15.9 mixed=33
+  cat             calls/run= 0.33 chars/run=   2591 write$=0.0027 read$=0.0008 tot%=  4.3 mixed=8
+  grep_ctx        calls/run= 0.62 chars/run=   1434 write$=0.0015 read$=0.0003 tot%=  2.2 mixed=8
+  grep            calls/run= 1.00 chars/run=   1324 write$=0.0014 read$=0.0003 tot%=  2.1 mixed=3
+  test            calls/run= 2.04 chars/run=   1385 write$=0.0014 read$=0.0001 tot%=  2.0 mixed=39
+  py_write        calls/run= 0.33 chars/run=    479 write$=0.0005 read$=0.0001 tot%=  0.8 mixed=8
+
+== ('sonnet', 'codemode', 'shellbench') runs=36 $/run=0.087
+  all results: chars/run=33057 $/run=0.0377 = 43.5%
+  cat             calls/run= 0.83 chars/run=  10078 write$=0.0105 read$=0.0009 tot%= 13.1 mixed=21
+  list            calls/run= 0.92 chars/run=   6595 write$=0.0069 read$=0.0010 tot%=  9.0 mixed=0
+  headtail        calls/run= 0.31 chars/run=   3770 write$=0.0039 read$=0.0004 tot%=  5.0 mixed=3
+  convert         calls/run= 0.25 chars/run=   2766 write$=0.0029 read$=0.0002 tot%=  3.5 mixed=7
+  sed_range       calls/run= 0.25 chars/run=   2479 write$=0.0026 read$=0.0002 tot%=  3.2 mixed=2
+  test            calls/run= 0.17 chars/run=   2277 write$=0.0024 read$=0.0002 tot%=  3.0 mixed=4
+  cat_multi       calls/run= 0.33 chars/run=   2080 write$=0.0022 read$=0.0002 tot%=  2.8 mixed=11
+  pi_read         calls/run= 0.08 chars/run=   1094 write$=0.0011 read$=0.0001 tot%=  1.4 mixed=0
+  grep            calls/run= 0.06 chars/run=    563 write$=0.0006 read$=0.0000 tot%=  0.7 mixed=1
+  grep_files      calls/run= 0.08 chars/run=    512 write$=0.0005 read$=0.0001 tot%=  0.7 mixed=3
+  py_convert      calls/run= 0.03 chars/run=    497 write$=0.0005 read$=0.0001 tot%=  0.7 mixed=0
+
+== ('sonnet', 'codemode', 'swe-rebench') runs=24 $/run=0.092
+  all results: chars/run=20592 $/run=0.0252 = 27.5%
+  sed_range       calls/run= 1.54 chars/run=   9299 write$=0.0097 read$=0.0018 tot%= 12.6 mixed=28
+  cat             calls/run= 0.50 chars/run=   6182 write$=0.0064 read$=0.0011 tot%=  8.2 mixed=12
+  grep            calls/run= 0.88 chars/run=   1935 write$=0.0020 read$=0.0003 tot%=  2.6 mixed=5
+  test            calls/run= 1.88 chars/run=   1422 write$=0.0015 read$=0.0001 tot%=  1.7 mixed=41
+  grep_ctx        calls/run= 0.46 chars/run=   1076 write$=0.0011 read$=0.0002 tot%=  1.5 mixed=5
+  grep_files      calls/run= 0.17 chars/run=    240 write$=0.0003 read$=0.0001 tot%=  0.3 mixed=0
+  edit            calls/run= 0.25 chars/run=    241 write$=0.0003 read$=0.0000 tot%=  0.3 mixed=4
+
+== ('sonnet', 'default', 'shellbench') runs=36 $/run=0.088
+  all results: chars/run=33669 $/run=0.0384 = 43.6%
+  cat             calls/run= 0.92 chars/run=   8093 write$=0.0084 read$=0.0008 tot%= 10.5 mixed=24
+  list            calls/run= 1.00 chars/run=   6262 write$=0.0065 read$=0.0009 tot%=  8.4 mixed=2
+  cat_multi       calls/run= 1.22 chars/run=   6516 write$=0.0068 read$=0.0006 tot%=  8.4 mixed=38
+  py_convert      calls/run= 0.22 chars/run=   5666 write$=0.0059 read$=0.0004 tot%=  7.1 mixed=5
+  test            calls/run= 0.11 chars/run=   1378 write$=0.0014 read$=0.0001 tot%=  1.8 mixed=4
+  headtail        calls/run= 0.11 chars/run=   1285 write$=0.0013 read$=0.0001 tot%=  1.7 mixed=0
+  setup           calls/run= 0.14 chars/run=   1260 write$=0.0013 read$=0.0001 tot%=  1.6 mixed=5
+  convert         calls/run= 0.22 chars/run=   1194 write$=0.0012 read$=0.0001 tot%=  1.5 mixed=7
+  sed_range       calls/run= 0.17 chars/run=   1040 write$=0.0011 read$=0.0001 tot%=  1.3 mixed=2
+  headtail_multi  calls/run= 0.11 chars/run=    624 write$=0.0006 read$=0.0001 tot%=  0.8 mixed=4
+
+== ('sonnet', 'default', 'swe-rebench') runs=24 $/run=0.075
+  all results: chars/run=15908 $/run=0.0191 = 25.4%
+  sed_range       calls/run= 2.04 chars/run=   8428 write$=0.0088 read$=0.0012 tot%= 13.2 mixed=36
+  cat             calls/run= 0.29 chars/run=   2713 write$=0.0028 read$=0.0007 tot%=  4.6 mixed=6
+  grep            calls/run= 0.96 chars/run=   1343 write$=0.0014 read$=0.0002 tot%=  2.2 mixed=4
+  grep_ctx        calls/run= 0.62 chars/run=   1219 write$=0.0013 read$=0.0002 tot%=  2.0 mixed=3
+  test            calls/run= 1.54 chars/run=    983 write$=0.0010 read$=0.0001 tot%=  1.5 mixed=31
+  pi_read_range   calls/run= 0.17 chars/run=    439 write$=0.0005 read$=0.0000 tot%=  0.7 mixed=0
+  edit            calls/run= 0.33 chars/run=    278 write$=0.0003 read$=0.0001 tot%=  0.5 mixed=6
+  py_write        calls/run= 0.29 chars/run=    294 write$=0.0003 read$=0.0000 tot%=  0.4 mixed=7

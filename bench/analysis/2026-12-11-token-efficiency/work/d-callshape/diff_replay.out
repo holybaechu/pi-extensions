@@ -1,0 +1,3 @@
+('opus', 'swe-rebench') runs 24 diff calls 12 (in last 3 turns 9) status calls 19 diff chars/run 2119 | diff results 1.26% | plus restated 16623/20862 chars -> 0.40% | ctx/minus already seen 0.33%
+('sonnet', 'swe-rebench') runs 24 diff calls 2 (in last 3 turns 2) status calls 4 diff chars/run 184 | diff results 0.24% | plus restated 0/487 chars -> 0.00% | ctx/minus already seen 0.00%
+('opus', 'swe-rebench') runs 24 diff calls 8 (in last 3 turns 5) status calls 17 diff chars/run 1036 | diff results 0.60% | plus restated 5066/9859 chars -> 0.12% | ctx/minus already seen 0.10%

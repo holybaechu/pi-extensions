@@ -1,0 +1,114 @@
+run 253: confirm-sonnet-5-5-stock-pi sonnet default langchain4j__langchain4j-5315 (swe-rebench) rep 1 unsolved  cost $0.0662  turns 9 calls 8 agent_sec 40
+  cost split: output $0.0251 cache-read $0.0062 cache-write $0.0348 warm $0.0000
+  trial_dir C:/Users/holybaechu/.t3/worktrees/epsilon/t3-1c2a0151-9d2eed2df218e3cc/bench/runs/confirm-sonnet-5-5-stock-pi/attempts/swe-rebench-langchain4j__langchain4j-5315-default-r1-claude-sonnet-5-5/1/job/langchain4j__langchain4j-5315__jhnGeDg
+  session C:/Users/holybaechu/.t3/worktrees/epsilon/t3-1c2a0151-9d2eed2df218e3cc/bench/runs/confirm-sonnet-5-5-stock-pi/attempts/swe-rebench-langchain4j__langchain4j-5315-default-r1-claude-sonnet-5-5/1/job/langchain4j__langchain4j-5315__jhnGeDg/agent/pi/sessions/2026-12-10T03-26-48-050Z_01a25dfd-40f1-7706-830e-39f8cb12d5f0.jsonl
+
+== turn 0  out 137 tok | cache write 3736 | cache read 0 | $0.0107 | model 2287 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (test) args 174 chars, result 3789 chars, 11 ms 
+    $ cd /langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "createAgenticSystem" -A40 AgenticServices.java | head -150
+    > 298:    public static <T> T createAgenticSystem(Class<T> agentServiceClass) {
+      299:        return createAgenticSystem(agentServiceClass, declarativeChatModel(agentServiceClass));
+      300-    }
+      301-
+      302-    /**
+      303-     * Creates an instance of an agentic system defined t …[3389 chars]…  (loopMethod.isPresent()) {
+      370-            return buildLoopAgent(agentServiceClass, loopMethod.get(), chatModel, agentConfigurator);
+      
+
+== turn 1  out 159 tok | cache write 1547 | cache read 3736 | $0.0058 | model 1502 ms | thinking 0 chars | text 71 chars
+  TEXT: The overload already exists; look at configureAgent for tool providers.
+  CALL[0] bash (search) args 181 chars, result 39 chars, 6 ms ERROR exit=1
+    $ cd /langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "ToolProvider\|static.* void configureAgent" AgenticServices.java
+    > (no output)
+      
+      Command exited with code 1
+
+== turn 2  out 137 tok | cache write 183 | cache read 5283 | $0.0024 | model 1192 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (search) args 173 chars, result 841 chars, 10 ms 
+    $ cd /langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -rn "ToolProviderSupplier\|void configureAgent" . | head -20
+    > ./declarative/ToolProviderSupplier.java:22: *         @ToolProviderSupplier
+      ./declarative/ToolProviderSupplier.java:32:public @interface ToolProviderSupplier {
+      ./declarative/DeclarativeUtil.java:46:    public static void configureAgent(Class<?> agentType, AgentBuild …[441 chars]… r agentConfigurator) {
+      ./declarative/DeclarativeUtil.java:68:        getAnnotatedMethodOnClass(agentType, ToolProviderSupplier.class)
+      
+
+== turn 3  out 167 tok | cache write 523 | cache read 5466 | $0.0035 | model 1304 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (test) args 225 chars, result 6183 chars, 8 ms 
+    $ cd /langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 40,140p declarative/DeclarativeUtil.java; grep -n "toolProvider" -B3 -A15 internal/AgentBuilder.java | head -80
+    > public class DeclarativeUtil {
+      
+          private static final List<ChatSupplierParameterResolver> chatSupplierParameterResolvers = new CopyOnWriteArrayList<>();
+      
+          private DeclarativeUtil() { }
+      
+          public static void configureAgent(Class<?> agentType, AgentBuilder<?,  …[5783 chars]… uilder.chatModel(chatModel);
+                                              }));
+      grep: internal/AgentBuilder.java: No such file or directory
+      
+
+== turn 4  out 259 tok | cache write 2121 | cache read 5989 | $0.0085 | model 1874 ms | thinking 194 chars | text 0 chars
+  THINK: I'm checking whether agentBuilder(Class) already calls configureAgent, since I'm about to call configureAgent after it in createAgenticSystem. If it does, the agent would get registered twice.
+
+
+  CALL[0] bash (test) args 278 chars, result 1461 chars, 9 ms 
+    $ cd /langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "AgentBuilder<T, ?> agentBuilder\|AgentBuilder<Object, ?> agentBuilder" -A22 AgenticServices.java | head -80; grep -rn "toolProvider(" --include=*.java . | head
+    > 278:        AgentBuilder<T, ?> agentBuilder();
+      279-    }
+      280-
+      281:    public record DefaultDeclarativeAgentCreationContext<T>(Class<T> agentServiceClass, AgentBuilder<T, ?> agentBuilder)
+      282-            implements DeclarativeAgentCreationContext<T> {}
+      283-
+      284-    p …[1061 chars]… lProvider toolProvider() {
+      ./declarative/DeclarativeUtil.java:72:                    agentBuilder.toolProvider(invokeStatic(method));
+      
+
+== turn 5  out 188 tok | cache write 845 | cache read 8110 | $0.0048 | model 1430 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (search) args 274 chars, result 4343 chars, 10 ms 
+    $ cd /langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 340,420p agent/AgentBuilder.java; grep -n "static.*agentBuilder(Class" -A25 AgenticServices.java; grep -n "toolProvider\|toolService" agent/AgentBuilder.java
+    >         return (B) this;
+          }
+      
+          public B streamingChatModel(Function<AgenticScope, StreamingChatModel> streamingChatModelProvider) {
+              this.streamingChatModelProvider = streamingChatModelProvider;
+              return (B) this;
+          }
+      
+          public B chatMemory(Cha …[3943 chars]… lProviders);
+      392:    public B toolProviders(ToolProvider... toolProviders) {
+      393:        return toolProviders(asList(toolProviders));
+      
+
+== turn 6  out 165 tok | cache write 1989 | cache read 8955 | $0.0075 | model 1396 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (search) args 219 chars, result 4869 chars, 13 ms 
+    $ cd /langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 125,200p agent/AgentBuilder.java; sed -n 290,310p agent/AgentBuilder.java; grep -n "configureAgent" -r . 
+    >     private Executor concurrentToolsExecutor;
+          private ToolArgumentsErrorHandler toolArgumentsErrorHandler;
+          private ToolExecutionErrorHandler toolExecutionErrorHandler;
+      
+          AgentListener agentListener;
+      
+          public AgentBuilder(Class<T> agentServiceClass) {
+        …[4469 chars]… tModel chatModel, boolean allowNullChatModel, AgentBuilder<?, ?> agentBuilder, AgenticServices.AgentConfigurator agentConfigurator) {
+      
+
+== turn 7  out 848 tok | cache write 2093 | cache read 10944 | $0.0148 | model 5725 ms | thinking 724 chars | text 0 chars
+  THINK: I'm weighing where the second configure call comes from, since it runs after the constructor already did. Making the providers a de-duplicated set looks simplest, but two static calls create distinct instances, so identity won't catch the duplicate. I'm also considering clearing the providers inside the private configureAgent, though DeclarativeUtil sits in a different package and can't touch the  …[124 chars]… nes, since at configure time only declarative providers exist. That needs a public method on AgentBuilder, and the subagent path around line 598 probably uses the same builder, so I'll check it too.
+
+
+  CALL[0] bash (edit) args 967 chars, result 61 chars, 17433 ms 
+    $ cd /langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic; python3 - <<'E'
+      p='agent/AgentBuilder.java'
+      s=open(p).read()
+      s=s.replace("""    public B toolProviders(Collection<ToolProvider> toolProviders) {""","""    /** Replaces any previously configured tool providers (used to avoid duplicate registration). */
+          public B replaceToolProviders(ToolProvider... toolProviders) {
+             …[303 chars]… vider(invokeStatic(method));","agentBuilder.replaceToolProviders((ToolProvider) invokeStatic(method));")
+      open(p,'w').write(s)
+      E
+      cd /langchain4j/langchain4j-agentic && mvn -q -o compile 2>&1 | tail -15
+    > Picked up _JAVA_OPTIONS: -Djava.net.preferIPv6Addresses=true
+      
+
+== turn 8  out 455 tok | cache write 890 | cache read 13037 | $0.0081 | model 3726 ms | thinking 0 chars | text 1280 chars
+  TEXT: Fixed and compiling.
+
+**Cause:** `new AgentBuilder(Class)` already applies the declarative annotations, including `@ToolProviderSupplier`, in its constructor. `createAgenticSystem` then called `config …[980 chars]… efore `configureAgent` runs would be dropped. In the code paths I read, nothing adds one that early.

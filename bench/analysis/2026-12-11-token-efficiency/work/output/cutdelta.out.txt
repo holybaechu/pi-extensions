@@ -1,0 +1,8 @@
+opus swe-rebench nocut tasks 4 dOut vs def +996 tok/run ($+0.0199), vs code +79, dCalls +1.1, dCost +0.0174, dResultChars -3887
+opus swe-rebench cut tasks 4 dOut vs def -277 tok/run ($-0.0055), vs code -354, dCalls -1.6, dCost -0.0482, dResultChars -10014
+opus shellbench cut tasks 5 dOut vs def +590 tok/run ($+0.0118), vs code +847, dCalls +3.3, dCost +0.0146, dResultChars -8218
+opus shellbench nocut tasks 7 dOut vs def +305 tok/run ($+0.0061), vs code +675, dCalls +0.9, dCost -0.0013, dResultChars -2866
+sonnet swe-rebench nocut tasks 7 dOut vs def +163 tok/run ($+0.0016), vs code -438, dCalls -0.1, dCost +0.0032, dResultChars +2428
+sonnet swe-rebench cut tasks 1 dOut vs def +1375 tok/run ($+0.0138), vs code -783, dCalls +2.0, dCost +0.0184, dResultChars -1234
+sonnet shellbench nocut tasks 8 dOut vs def +37 tok/run ($+0.0004), vs code +298, dCalls +0.2, dCost -0.0037, dResultChars -2399
+sonnet shellbench cut tasks 4 dOut vs def +520 tok/run ($+0.0052), vs code +468, dCalls +2.4, dCost +0.0079, dResultChars -5118

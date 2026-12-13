@@ -1,0 +1,641 @@
+{
+ "59": {
+  "model": "opus",
+  "arm": "candidate",
+  "rep": 1,
+  "status": "solved",
+  "cost": 0.9416952000000001,
+  "lab": {
+   "explore": 0.5050440284414539,
+   "prefix": 0.13773955515509348,
+   "turn_overhead_input": 0.0002400000000000001,
+   "deadend": 0.026027900166897322,
+   "edit": 0.1987276040897808,
+   "test": 0.014995624285096942,
+   "verify": 0.03596048786167731,
+   "final": 0.02296
+  },
+  "pterm": {
+   "out_args": 0.17340762218688593,
+   "out_think": 0.11682708000000001,
+   "out_text": 0.020805297813114042,
+   "cache_write": 0.36975499999999994,
+   "cache_read": 0.2606442,
+   "input": 0.00025600000000000004
+  },
+  "fix": 23,
+  "nk": {
+   "explore": 17,
+   "deadend": 3,
+   "edit+deadend": 1,
+   "test": 2,
+   "edit+test": 1,
+   "edit": 4,
+   "edit+verify": 1,
+   "verify": 3
+  },
+  "nT": 31
+ },
+ "130": {
+  "model": "opus",
+  "arm": "candidate",
+  "rep": 2,
+  "status": "unsolved",
+  "cost": 0.775168,
+  "lab": {
+   "explore": 0.45101960121513046,
+   "prefix": 0.12780355676965147,
+   "turn_overhead_input": 0.00020800000000000007,
+   "edit": 0.13820791923215528,
+   "test": 0.02029463888436274,
+   "deadend": 0.010740331203962793,
+   "verify": 0.02689395269473785
+  },
+  "pterm": {
+   "out_args": 0.17128812,
+   "out_think": 0.09580187999999999,
+   "out_text": 0.00571,
+   "cache_write": 0.2998349999999999,
+   "cache_read": 0.20230900000000004,
+   "input": 0.00022400000000000008
+  },
+  "fix": 19,
+  "nk": {
+   "explore": 18,
+   "edit+deadend": 1,
+   "test": 2,
+   "deadend": 1,
+   "edit+test": 1,
+   "edit": 2,
+   "verify": 4
+  },
+  "nT": 27
+ },
+ "204": {
+  "model": "opus",
+  "arm": "candidate",
+  "rep": 3,
+  "status": "solved",
+  "cost": 0.8592858,
+  "lab": {
+   "explore": 0.36248445581249067,
+   "prefix": 0.13291291918761786,
+   "turn_overhead_input": 0.00021600000000000007,
+   "edit": 0.2737385157311918,
+   "test": 0.020053551088080032,
+   "deadend": 0.0010419272325039096,
+   "verify": 0.04667843094811582,
+   "final": 0.02216
+  },
+  "pterm": {
+   "out_args": 0.19402846,
+   "out_think": 0.10978154,
+   "out_text": 0.02237,
+   "cache_write": 0.32147499999999996,
+   "cache_read": 0.2113988,
+   "input": 0.00023200000000000008
+  },
+  "fix": 19,
+  "nk": {
+   "explore": 15,
+   "edit": 4,
+   "edit+deadend": 1,
+   "test": 2,
+   "edit+test": 2,
+   "edit+verify": 3,
+   "verify": 3
+  },
+  "nT": 28
+ },
+ "60": {
+  "model": "opus",
+  "arm": "codemode",
+  "rep": 1,
+  "status": "solved",
+  "cost": 0.8837628000000001,
+  "lab": {
+   "explore": 0.5017325995062394,
+   "prefix": 0.14344721827651258,
+   "turn_overhead_input": 0.00020000000000000006,
+   "deadend": 0.014822132359938147,
+   "test": 0.017039942397555113,
+   "edit": 0.14263521380158875,
+   "verify": 0.04266569365816575,
+   "final": 0.02122
+  },
+  "pterm": {
+   "out_args": 0.1822516001306582,
+   "out_think": 0.08628860000000002,
+   "out_text": 0.019599799869341752,
+   "cache_write": 0.36501500000000003,
+   "cache_read": 0.23039180000000006,
+   "input": 0.00021600000000000007
+  },
+  "fix": 19,
+  "nk": {
+   "explore": 15,
+   "deadend": 2,
+   "test": 2,
+   "edit+test": 1,
+   "edit": 1,
+   "edit+verify": 2,
+   "verify": 2
+  },
+  "nT": 26
+ },
+ "131": {
+  "model": "opus",
+  "arm": "codemode",
+  "rep": 2,
+  "status": "solved",
+  "cost": 0.8351098,
+  "lab": {
+   "explore": 0.4843723575900985,
+   "prefix": 0.12394690239931178,
+   "turn_overhead_input": 0.00017600000000000005,
+   "edit": 0.15661162863603528,
+   "deadend": 0.0016707945867202381,
+   "test": 0.014576356067463552,
+   "verify": 0.03291576072037102,
+   "final": 0.02084
+  },
+  "pterm": {
+   "out_args": 0.16362239999999995,
+   "out_think": 0.0888426,
+   "out_text": 0.013815,
+   "cache_write": 0.36592499999999994,
+   "cache_read": 0.20271280000000003,
+   "input": 0.00019200000000000006
+  },
+  "fix": 16,
+  "nk": {
+   "explore": 15,
+   "edit+deadend": 1,
+   "edit+test": 1,
+   "test": 1,
+   "edit": 1,
+   "edit+verify": 3,
+   "verify": 1
+  },
+  "nT": 23
+ },
+ "202": {
+  "model": "opus",
+  "arm": "codemode",
+  "rep": 3,
+  "status": "solved",
+  "cost": 1.0731126,
+  "lab": {
+   "explore": 0.6425484742818306,
+   "prefix": 0.14727817546902416,
+   "turn_overhead_input": 0.0002400000000000001,
+   "deadend": 0.019737693176342178,
+   "test": 0.015468963082388843,
+   "edit": 0.18016015547331718,
+   "verify": 0.044479138517096485,
+   "final": 0.0232
+  },
+  "pterm": {
+   "out_args": 0.20822159088354258,
+   "out_think": 0.11825600000000003,
+   "out_text": 0.02114240911645742,
+   "cache_write": 0.41109,
+   "cache_read": 0.31414659999999994,
+   "input": 0.00025600000000000004
+  },
+  "fix": 21,
+  "nk": {
+   "explore": 17,
+   "deadend": 2,
+   "test": 1,
+   "edit+test": 1,
+   "edit": 4,
+   "verify": 4,
+   "edit+verify": 1
+  },
+  "nT": 31
+ },
+ "58": {
+  "model": "opus",
+  "arm": "default",
+  "rep": 1,
+  "status": "solved",
+  "cost": 1.0508148,
+  "lab": {
+   "explore": 0.5630149903425969,
+   "prefix": 0.17335205483200994,
+   "turn_overhead_input": 0.00031999999999999986,
+   "deadend": 0.01656092639384173,
+   "edit": 0.19965779779341564,
+   "test": 0.02848997568303478,
+   "verify": 0.04987905495510082,
+   "final": 0.01954
+  },
+  "pterm": {
+   "out_args": 0.21794986430349134,
+   "out_think": 0.10664219999999999,
+   "out_text": 0.015447935696508618,
+   "cache_write": 0.3500100000000001,
+   "cache_read": 0.3604288,
+   "input": 0.0003359999999999998
+  },
+  "fix": 21,
+  "nk": {
+   "explore": 20,
+   "deadend": 1,
+   "edit": 7,
+   "edit+deadend": 1,
+   "test": 4,
+   "edit+test": 1,
+   "verify": 4,
+   "edit+verify": 2
+  },
+  "nT": 41
+ },
+ "132": {
+  "model": "opus",
+  "arm": "default",
+  "rep": 2,
+  "status": "solved",
+  "cost": 1.1161226,
+  "lab": {
+   "explore": 0.6135050473347461,
+   "prefix": 0.1685455796326238,
+   "turn_overhead_input": 0.00028799999999999995,
+   "edit": 0.16009630261770968,
+   "deadend": 0.0071217491821730155,
+   "test": 0.027589137824004836,
+   "verify": 0.11657678340874156,
+   "final": 0.0224
+  },
+  "pterm": {
+   "out_args": 0.22413439999999996,
+   "out_think": 0.09957560000000001,
+   "out_text": 0.022789999999999998,
+   "cache_write": 0.40545000000000003,
+   "cache_read": 0.36386859999999993,
+   "input": 0.0003039999999999999
+  },
+  "fix": 23,
+  "nk": {
+   "explore": 23,
+   "edit": 5,
+   "deadend": 1,
+   "test": 3,
+   "verify": 9
+  },
+  "nT": 37
+ },
+ "203": {
+  "model": "opus",
+  "arm": "default",
+  "rep": 3,
+  "status": "solved",
+  "cost": 0.841132,
+  "lab": {
+   "explore": 0.3768343951772423,
+   "prefix": 0.13682110051811255,
+   "turn_overhead_input": 0.00021600000000000007,
+   "edit": 0.21001629452561352,
+   "test": 0.036724093760685424,
+   "deadend": 0.0010899414874459702,
+   "verify": 0.059130174530899575,
+   "final": 0.0203
+  },
+  "pterm": {
+   "out_args": 0.1921278242370337,
+   "out_think": 0.09911700000000004,
+   "out_text": 0.020335175762966312,
+   "cache_write": 0.30832,
+   "cache_read": 0.22100000000000003,
+   "input": 0.00023200000000000008
+  },
+  "fix": 13,
+  "nk": {
+   "explore": 15,
+   "edit+deadend": 1,
+   "test": 2,
+   "edit+test": 1,
+   "verify": 5,
+   "edit+verify": 2,
+   "edit": 4
+  },
+  "nT": 28
+ },
+ "275": {
+  "model": "sonnet",
+  "arm": "candidate",
+  "rep": 1,
+  "status": "solved",
+  "cost": 0.2828302,
+  "lab": {
+   "explore": 0.17658444703495293,
+   "prefix": 0.05484673157201496,
+   "turn_overhead_input": 7.200000000000002e-05,
+   "edit": 0.034954656617235,
+   "test": 0.006492661891254747,
+   "deadend": 0.0009197683480599173,
+   "verify": 0.00306993453648259,
+   "final": 0.00589
+  },
+  "pterm": {
+   "out_args": 0.05165445,
+   "out_think": 0.03231055,
+   "out_text": 0.003865,
+   "cache_write": 0.13526000000000002,
+   "cache_read": 0.059660200000000004,
+   "input": 8.000000000000002e-05
+  },
+  "fix": 16,
+  "nk": {
+   "explore": 14,
+   "edit+deadend": 1,
+   "test": 1,
+   "edit+test": 1,
+   "verify": 1
+  },
+  "nT": 19
+ },
+ "346": {
+  "model": "sonnet",
+  "arm": "candidate",
+  "rep": 2,
+  "status": "solved",
+  "cost": 0.4418145,
+  "lab": {
+   "explore": 0.2562455771011888,
+   "prefix": 0.06492619595579052,
+   "turn_overhead_input": 0.00010800000000000004,
+   "edit": 0.08714369418314544,
+   "test": 0.011996206728757548,
+   "deadend": 0.0006910378068380119,
+   "verify": 0.013683788224279729,
+   "final": 0.00702
+  },
+  "pterm": {
+   "out_args": 0.0728027,
+   "out_think": 0.0614823,
+   "out_text": 0.005275,
+   "cache_write": 0.18542249999999996,
+   "cache_read": 0.11671600000000001,
+   "input": 0.00011600000000000004
+  },
+  "fix": 24,
+  "nk": {
+   "explore": 15,
+   "edit": 3,
+   "edit+deadend": 1,
+   "test": 3,
+   "edit+test": 3,
+   "edit+verify": 1,
+   "verify": 1
+  },
+  "nT": 28
+ },
+ "420": {
+  "model": "sonnet",
+  "arm": "candidate",
+  "rep": 3,
+  "status": "solved",
+  "cost": 0.4273525,
+  "lab": {
+   "explore": 0.2317470248586396,
+   "prefix": 0.06506120583845702,
+   "turn_overhead_input": 0.00010400000000000003,
+   "edit": 0.09510895007046243,
+   "deadend": 0.00759888899662232,
+   "test": 0.017315631454062685,
+   "verify": 0.003616798781756128,
+   "final": 0.0068
+  },
+  "pterm": {
+   "out_args": 0.06339190000000001,
+   "out_think": 0.0761006,
+   "out_text": 0.0046575,
+   "cache_write": 0.17391250000000003,
+   "cache_read": 0.10917800000000001,
+   "input": 0.00011200000000000004
+  },
+  "fix": 18,
+  "nk": {
+   "explore": 16,
+   "edit": 2,
+   "deadend": 1,
+   "test": 2,
+   "edit+test": 3,
+   "edit+verify": 2,
+   "verify": 1
+  },
+  "nT": 27
+ },
+ "276": {
+  "model": "sonnet",
+  "arm": "codemode",
+  "rep": 1,
+  "status": "solved",
+  "cost": 0.3457743,
+  "lab": {
+   "explore": 0.20753858068329772,
+   "prefix": 0.06451719269373378,
+   "turn_overhead_input": 8.000000000000002e-05,
+   "deadend": 0.023666252486034142,
+   "test": 0.010361245453728627,
+   "edit": 0.029209483000300254,
+   "verify": 0.0032015456829056115,
+   "final": 0.0072
+  },
+  "pterm": {
+   "out_args": 0.045439,
+   "out_think": 0.053015999999999994,
+   "out_text": 0.004785,
+   "cache_write": 0.16092,
+   "cache_read": 0.08152630000000001,
+   "input": 8.800000000000002e-05
+  },
+  "fix": 18,
+  "nk": {
+   "explore": 12,
+   "deadend": 3,
+   "test": 2,
+   "edit+test": 2,
+   "verify": 1
+  },
+  "nT": 21
+ },
+ "347": {
+  "model": "sonnet",
+  "arm": "codemode",
+  "rep": 2,
+  "status": "solved",
+  "cost": 0.3043619,
+  "lab": {
+   "explore": 0.15969423244389472,
+   "prefix": 0.05939393070386626,
+   "turn_overhead_input": 8.000000000000002e-05,
+   "edit": 0.054580142053667784,
+   "deadend": 0.00410459692337292,
+   "test": 0.007622276856037363,
+   "verify": 0.012446721019161036,
+   "final": 0.00644
+  },
+  "pterm": {
+   "out_args": 0.05322236,
+   "out_think": 0.039880139999999994,
+   "out_text": 0.0044075,
+   "cache_write": 0.13709249999999998,
+   "cache_read": 0.06967140000000001,
+   "input": 8.800000000000002e-05
+  },
+  "fix": 13,
+  "nk": {
+   "explore": 11,
+   "edit+deadend": 1,
+   "edit+test": 2,
+   "deadend": 1,
+   "test": 1,
+   "edit+verify": 3,
+   "verify": 1
+  },
+  "nT": 21
+ },
+ "418": {
+  "model": "sonnet",
+  "arm": "codemode",
+  "rep": 3,
+  "status": "solved",
+  "cost": 0.3460457,
+  "lab": {
+   "explore": 0.20209885369759806,
+   "prefix": 0.05774833564417087,
+   "turn_overhead_input": 7.600000000000002e-05,
+   "edit": 0.0670271108115694,
+   "test": 0.007979767381324944,
+   "deadend": 0.001530412916658767,
+   "verify": 0.003295219548677979,
+   "final": 0.00629
+  },
+  "pterm": {
+   "out_args": 0.0610941,
+   "out_think": 0.054005900000000016,
+   "out_text": 0.00426,
+   "cache_write": 0.15425,
+   "cache_read": 0.07235169999999999,
+   "input": 8.400000000000002e-05
+  },
+  "fix": 15,
+  "nk": {
+   "explore": 13,
+   "edit+deadend": 1,
+   "test": 2,
+   "edit+test": 1,
+   "edit+verify": 1,
+   "verify": 1
+  },
+  "nT": 20
+ },
+ "274": {
+  "model": "sonnet",
+  "arm": "default",
+  "rep": 1,
+  "status": "unsolved",
+  "cost": 0.4373128,
+  "lab": {
+   "explore": 0.23629365572663774,
+   "prefix": 0.07458300240450877,
+   "turn_overhead_input": 0.00011600000000000004,
+   "edit": 0.09754015469789373,
+   "test": 0.01974314948149553,
+   "deadend": 0.0025096510500330804,
+   "verify": 0.006527186639431047
+  },
+  "pterm": {
+   "out_args": 0.08798624,
+   "out_think": 0.050948759999999996,
+   "out_text": 7.5e-05,
+   "cache_write": 0.17229750000000005,
+   "cache_read": 0.12588130000000003,
+   "input": 0.00012400000000000003
+  },
+  "fix": 21,
+  "nk": {
+   "explore": 16,
+   "edit": 4,
+   "edit+deadend": 1,
+   "test": 4,
+   "edit+test": 2,
+   "edit+verify": 2,
+   "verify": 1
+  },
+  "nT": 30
+ },
+ "348": {
+  "model": "sonnet",
+  "arm": "default",
+  "rep": 2,
+  "status": "solved",
+  "cost": 0.4332955,
+  "lab": {
+   "explore": 0.25807847808899,
+   "prefix": 0.06601068398171987,
+   "turn_overhead_input": 9.200000000000003e-05,
+   "edit": 0.08050947834940285,
+   "test": 0.016811355437280955,
+   "deadend": 0.0011368707284397429,
+   "verify": 0.004046633414166478,
+   "final": 0.00661
+  },
+  "pterm": {
+   "out_args": 0.07249275999999999,
+   "out_think": 0.07660224,
+   "out_text": 0.004285,
+   "cache_write": 0.17730999999999997,
+   "cache_read": 0.10250549999999999,
+   "input": 0.00010000000000000003
+  },
+  "fix": 21,
+  "nk": {
+   "explore": 15,
+   "edit+deadend": 1,
+   "test": 3,
+   "edit+test": 4,
+   "verify": 1
+  },
+  "nT": 24
+ },
+ "419": {
+  "model": "sonnet",
+  "arm": "default",
+  "rep": 3,
+  "status": "solved",
+  "cost": 0.395428,
+  "lab": {
+   "explore": 0.24036730338227463,
+   "prefix": 0.06832897907503048,
+   "turn_overhead_input": 0.00010800000000000004,
+   "edit": 0.05265171933995418,
+   "test": 0.012475475163327922,
+   "deadend": 0.005514181656291293,
+   "verify": 0.009762341383121476,
+   "final": 0.00622
+  },
+  "pterm": {
+   "out_args": 0.06266207999999998,
+   "out_think": 0.05792292000000002,
+   "out_text": 0.004025,
+   "cache_write": 0.16112000000000007,
+   "cache_read": 0.10958200000000001,
+   "input": 0.00011600000000000004
+  },
+  "fix": 19,
+  "nk": {
+   "explore": 20,
+   "edit+deadend": 1,
+   "test": 2,
+   "deadend": 2,
+   "edit+test": 1,
+   "edit+verify": 2,
+   "verify": 2
+  },
+  "nT": 28
+ }
+}

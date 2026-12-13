@@ -1,0 +1,11 @@
+('opus', 'shellbench') n 36 within=0.45% sess=0.46% within_code=0.01% sess_code=0.02%
+('opus', 'swe-rebench') n 24 within=0.03% sess=0.06% within_code=0.40% sess_code=0.53%
+('sonnet', 'shellbench') n 36 within=0.56% sess=0.47% within_code=0.00% sess_code=0.01%
+('sonnet', 'swe-rebench') n 24 within=0.00% sess=0.16% within_code=0.18% sess_code=0.25%
+(97, 21, 'cd /fallow && id -u; git stash push crates/graph -q && cargo test -p fallow-cli ', ' M crates/core/tests/integration_test.rs')
+(104, 15, 'cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P unit-tes', "[ERROR] 'dependencies.dependency.systemPath' for com.jrockit.mc:com.jrockit.mc.c")
+(185, 12, 'ls /opt/java; cd /helidon/webserver/webserver && mvn -q -o test -Dmaven.compiler', 'Picked up _JAVA_OPTIONS: -Djava.net.preferIPv6Addresses=true')
+(268, 8, "cd /helidon/webserver/webserver && mvn -o -q test -Dtest='ServerListener*Test' -", 'Picked up _JAVA_OPTIONS: -Djava.net.preferIPv6Addresses=true')
+(354, 8, "cd /helidon/webserver/webserver && mvn -o -q test -Dtest='ServerListener*Test' -", 'Picked up _JAVA_OPTIONS: -Djava.net.preferIPv6Addresses=true')
+(437, 8, 'java -version 2>&1; cd /helidon/webserver/webserver; mvn -q -o test -Dmaven.comp', 'Picked up _JAVA_OPTIONS: -Djava.net.preferIPv6Addresses=true')
+(437, 9, 'cd /helidon/webserver/webserver; grep -rn "<maven.compiler.release>\\|<maven.comp', 'Picked up _JAVA_OPTIONS: -Djava.net.preferIPv6Addresses=true')

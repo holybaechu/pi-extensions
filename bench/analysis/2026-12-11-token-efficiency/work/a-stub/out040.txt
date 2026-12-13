@@ -1,0 +1,47 @@
+== ('opus', 'shellbench') runs=36 cost $9.913 ($0.2754/run)
+  all  X>= 300 stubs= 64 runs=36 notlast=0 gross= 3.44 deps=1 net_ex= 3.34 net_lo= 3.34 finalreq= 2.86 last2= 3.20 endw= 0.67
+  file X>= 300 stubs= 40 runs=30 notlast=0 gross= 2.95 deps=0 net_ex= 2.95 net_lo= 2.95 finalreq= 2.73 last2= 2.95 endw= 0.28
+  all  X>=1000 stubs= 44 runs=35 notlast=0 gross= 3.31 deps=1 net_ex= 3.21 net_lo= 3.21 finalreq= 2.81 last2= 3.15 endw= 0.51
+  file X>=1000 stubs= 35 runs=30 notlast=0 gross= 2.93 deps=0 net_ex= 2.93 net_lo= 2.93 finalreq= 2.70 last2= 2.93 endw= 0.28
+  all  X>=2000 stubs= 33 runs=30 notlast=0 gross= 2.98 deps=0 net_ex= 2.98 net_lo= 2.98 finalreq= 2.62 last2= 2.98 endw= 0.41
+  file X>=2000 stubs= 32 runs=30 notlast=0 gross= 2.85 deps=0 net_ex= 2.85 net_lo= 2.85 finalreq= 2.62 last2= 2.85 endw= 0.28
+  all  X>=4000 stubs= 20 runs=19 notlast=0 gross= 2.14 deps=0 net_ex= 2.14 net_lo= 2.14 finalreq= 1.76 last2= 2.14 endw= 0.14
+  file X>=4000 stubs= 19 runs=18 notlast=0 gross= 2.01 deps=0 net_ex= 2.01 net_lo= 2.01 finalreq= 1.76 last2= 2.01 endw= 0.14
+== ('opus', 'swe-rebench') runs=24 cost $8.360 ($0.3483/run)
+  all  X>= 300 stubs= 60 runs=23 notlast=0 gross= 5.30 deps=12 net_ex= 3.16 net_lo= 2.84 finalreq= 0.31 last2= 1.20 endw= 3.17
+  file X>= 300 stubs= 12 runs=12 notlast=0 gross= 1.29 deps=4 net_ex= 0.50 net_lo= 0.34 finalreq= 0.04 last2= 0.25 endw= 0.00
+  all  X>=1000 stubs= 49 runs=23 notlast=0 gross= 5.15 deps=12 net_ex= 3.00 net_lo= 2.68 finalreq= 0.29 last2= 1.17 endw= 2.53
+  file X>=1000 stubs= 12 runs=12 notlast=0 gross= 1.29 deps=4 net_ex= 0.50 net_lo= 0.34 finalreq= 0.04 last2= 0.25 endw= 0.00
+  all  X>=2000 stubs= 37 runs=21 notlast=0 gross= 4.64 deps=10 net_ex= 2.77 net_lo= 2.45 finalreq= 0.21 last2= 1.11 endw= 1.87
+  file X>=2000 stubs= 11 runs=11 notlast=0 gross= 1.27 deps=4 net_ex= 0.47 net_lo= 0.32 finalreq= 0.04 last2= 0.25 endw= 0.00
+  all  X>=4000 stubs= 18 runs=10 notlast=0 gross= 3.01 deps=7 net_ex= 1.67 net_lo= 1.35 finalreq= 0.10 last2= 0.71 endw= 1.20
+  file X>=4000 stubs=  4 runs= 4 notlast=0 gross= 0.64 deps=4 net_ex=-0.16 net_lo=-0.31 finalreq= 0.02 last2= 0.00 endw= 0.00
+== ('sonnet', 'shellbench') runs=36 cost $3.179 ($0.0883/run)
+  all  X>= 300 stubs= 56 runs=36 notlast=2 gross= 4.09 deps=2 net_ex= 3.84 net_lo= 3.84 finalreq= 3.80 last2= 3.89 endw= 0.39
+  file X>= 300 stubs= 39 runs=32 notlast=0 gross= 3.48 deps=0 net_ex= 3.48 net_lo= 3.48 finalreq= 3.47 last2= 3.48 endw= 0.00
+  all  X>=1000 stubs= 40 runs=33 notlast=0 gross= 3.83 deps=1 net_ex= 3.69 net_lo= 3.69 finalreq= 3.72 last2= 3.79 endw= 0.06
+  file X>=1000 stubs= 36 runs=30 notlast=0 gross= 3.45 deps=0 net_ex= 3.45 net_lo= 3.45 finalreq= 3.43 last2= 3.45 endw= 0.00
+  all  X>=2000 stubs= 31 runs=29 notlast=0 gross= 3.43 deps=0 net_ex= 3.43 net_lo= 3.43 finalreq= 3.40 last2= 3.43 endw= 0.00
+  file X>=2000 stubs= 29 runs=27 notlast=0 gross= 3.15 deps=0 net_ex= 3.15 net_lo= 3.15 finalreq= 3.12 last2= 3.15 endw= 0.00
+  all  X>=4000 stubs=  9 runs= 9 notlast=0 gross= 1.25 deps=0 net_ex= 1.25 net_lo= 1.25 finalreq= 1.27 last2= 1.25 endw= 0.00
+  file X>=4000 stubs=  7 runs= 7 notlast=0 gross= 0.97 deps=0 net_ex= 0.97 net_lo= 0.97 finalreq= 0.98 last2= 0.97 endw= 0.00
+== ('sonnet', 'swe-rebench') runs=24 cost $1.930 ($0.0804/run)
+  all  X>= 300 stubs= 40 runs=23 notlast=2 gross= 4.12 deps=2 net_ex= 3.69 net_lo= 3.69 finalreq= 1.76 last2= 2.35 endw= 0.98
+  file X>= 300 stubs=  3 runs= 3 notlast=0 gross= 0.48 deps=0 net_ex= 0.48 net_lo= 0.48 finalreq= 0.02 last2= 0.00 endw= 0.00
+  all  X>=1000 stubs= 25 runs=18 notlast=1 gross= 3.68 deps=1 net_ex= 3.42 net_lo= 3.42 finalreq= 1.52 last2= 2.08 endw= 0.63
+  file X>=1000 stubs=  3 runs= 3 notlast=0 gross= 0.48 deps=0 net_ex= 0.48 net_lo= 0.48 finalreq= 0.02 last2= 0.00 endw= 0.00
+  all  X>=2000 stubs= 17 runs=11 notlast=1 gross= 3.09 deps=0 net_ex= 3.09 net_lo= 3.09 finalreq= 1.31 last2= 1.69 endw= 0.53
+  file X>=2000 stubs=  3 runs= 3 notlast=0 gross= 0.48 deps=0 net_ex= 0.48 net_lo= 0.48 finalreq= 0.02 last2= 0.00 endw= 0.00
+  all  X>=4000 stubs=  4 runs= 3 notlast=0 gross= 1.10 deps=0 net_ex= 1.10 net_lo= 1.10 finalreq= 0.78 last2= 1.10 endw= 0.00
+  file X>=4000 stubs=  0 runs= 0 notlast=0 gross= 0.00 deps=0 net_ex= 0.00 net_lo= 0.00 finalreq= 0.00 last2= 0.00 endw= 0.00
+deps X>=2000 all:
+  ('opus', 'swe-rebench', 12, 'unsolved', 4, 6, '"GEMINI_FORCE_OAUTH",')
+  ('opus', 'swe-rebench', 14, 'solved', 5, 6, 'let mut root = PathBuf::new();')
+  ('opus', 'swe-rebench', 95, 'unsolved', 4, 6, '"GEMINI_FORCE_OAUTH",')
+  ('opus', 'swe-rebench', 102, 'solved', 7, 12, '// do not actually schedule, so no real-time behavior is involved')
+  ('opus', 'swe-rebench', 104, 'unsolved', 12, 13, 'public void testWhereOrWithMultiStepChildCountIsZero() {')
+  ('opus', 'swe-rebench', 104, 'unsolved', 12, 18, 'public void testNegativeBoundsStillNotOptimizedToNot() {')
+  ('opus', 'swe-rebench', 174, 'solved', 6, 7, 'getTableViewHTMLAttributes(this.editor, this.name, this.options.HTMLAt')
+  ('opus', 'swe-rebench', 178, 'unsolved', 3, 5, '"GEMINI_FORCE_OAUTH",')
+  ('opus', 'swe-rebench', 183, 'solved', 7, 9, 'ResolveResult::NpmPackage(declared_npm_package_name(')
+  ('opus', 'swe-rebench', 185, 'solved', 9, 10, 'assertThat(timer.scheduled, is(empty()));')

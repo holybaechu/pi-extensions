@@ -1,0 +1,32 @@
+cf opus swe-rebench n=24 final text chars min 0 median 2117; last tool turn: {'look/other': 8, 'write+test': 5, 'write': 4, 'test/build': 7}
+      (3, 'look/other', 'cd /langchain4j/langchain4j-agentic; for f in target/surefire-reports/*.txt; do grep -h "Tests run" ')
+      (5, 'write+test', "cd /tiptap/packages/extension-table/src/table && python3 - <<'EOF' p='table.ts' s=open(p).read() doc")
+      (7, 'write+test', "cd /kueue && python3 - <<'EOF' p='pkg/controller/jobs/raycluster/common.go' s=open(p).read() s=s.rep")
+cf opus shellbench n=36 final text chars min 1740 median 2235; last tool turn: {'write': 24, 'write+test': 12}
+      (25, 'write', "mkdir -p /app/output; cd /app/data/portal_exports; python3 - <<'E' import csv,collections r=list(csv")
+      (30, 'write', "mkdir -p /app/output; cat > /app/output/scheduler_3_8_2_decision.txt <<'EOF' BriarLane Scheduler 3.8")
+      (32, 'write', "mkdir -p /app/output && cat > /app/output/before_bed_inbox_triage.txt <<'EOF' BEFORE-BED INBOX TRIAG")
+cf sonnet swe-rebench n=24 final text chars min 644 median 1194; last tool turn: {'test/build': 7, 'write+test': 16, 'look/other': 1}
+      (255, 'test/build', "cd /langchain4j && mvn -q -o test -pl langchain4j-agentic -Dtest='*Declarative*' 2>&1 | tail -25")
+      (257, 'write+test', "cd /tiptap/packages/extension-table/src/table && python3 - <<'E' p='TableView.ts' s=open(p).read() s")
+      (259, 'write+test', "cd /kueue && python3 - <<'E' p='pkg/controller/jobs/raycluster/common.go' s=open(p).read() s=s.repla")
+cf sonnet shellbench n=36 final text chars min 1100 median 1704; last tool turn: {'write': 27, 'write+test': 9}
+      (277, 'write', "mkdir -p /app/output; cd /app/data; python3 - <<'E' import csv rows=list(csv.DictReader(open('portal")
+      (282, 'write', "mkdir -p /app/output; cat > /app/output/scheduler_3.8.2_decision.txt <<'EOF' DECISION: Do NOT submit")
+      (284, 'write', "mkdir -p /app/output; cat > /app/output/inbox_before_bed_28Jun.txt <<'EOF' INBOX LOOSE ENDS - Sun 28")
+ho opus swe-rebench n=24 final text chars min 0 median 1847; last tool turn: {'look/other': 7, 'test/build': 11, 'write+test': 4, 'write': 2}
+      (50, 'look/other', 'cd /base-ui && git diff packages/react/src/internals')
+      (52, 'test/build', 'cd /typescript-go && timeout 1200 go test ./internal/project/... 2>&1 | tail -15')
+      (57, 'look/other', 'cd /kestra && grep -o \'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"\' scheduler/')
+ho opus shellbench n=24 final text chars min 1631 median 2329; last tool turn: {'write': 18, 'look/other': 1, 'write+test': 5}
+      (25, 'write', "mkdir -p /app/output && cat > /app/output/final_note.md <<'EOF' # Friday 7/10 Eastlake PT move: reco")
+      (30, 'look/other', "grep -Ein 'session_fragment|private-viewport|ab9f|csrf|do-not-share|AP-250|http|8a7c|4912' /app/outp")
+      (32, 'write', "mkdir -p /app/output; cat > /app/output/omar-april-eastvale-status-note.txt <<'EOF' To: Omar Khatib ")
+ho sonnet swe-rebench n=24 final text chars min 623 median 1052; last tool turn: {'write+test': 16, 'look/other': 4, 'test/build': 4}
+      (266, 'write+test', "cd /base-ui/packages/react/src/tabs/panel; sed -i 's/const hidden = !mounted;/const hidden = !mounte")
+      (268, 'look/other', 'cd /typescript-go/internal/project; gofmt -w project.go; sed -n 276,302p project.go')
+      (273, 'write+test', "cd /kestra && p=scheduler/src/main/java/io/kestra/scheduler/TriggerSchedulerMonitor.java sed -i 's|^")
+ho sonnet shellbench n=24 final text chars min 1093 median 1804; last tool turn: {'write': 17, 'write+test': 7}
+      (241, 'write', "mkdir -p /app/output; cat > /app/output/final_note.md <<'EOF' # Friday 7/10 Eastlake PT move  ## Rec")
+      (246, 'write', "mkdir -p /app/output; cd /app/output; python3 - <<'E' import csv r=list(csv.DictReader(open('/app/da")
+      (248, 'write', "mkdir -p /app/output; cat > /app/output/eastvale-april-status-note.txt <<'EOF' EASTVALE APRIL BOARD ")

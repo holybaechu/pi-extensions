@@ -1,0 +1,870 @@
+[
+[
+3,
+1,
+"cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 280,440p AgenticServices.java; sed -n 570,680p Agen",
+"reread_same",
+"cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 30,130p declarative/DeclarativeUtil.java; grep -n \""
+],
+[
+12,
+1,
+"cd /harbor && sed -n 640,839p src/harbor/agents/installed/codex.py && cat tests/unit/agents/installed/test_codex_auth.py",
+"reread_same",
+"cd /harbor && sed -n 95,132p src/harbor/agents/installed/gemini_cli.py && sed -n 590,715p src/harbor/agents/installed/ge"
+],
+[
+12,
+2,
+"cd /harbor && sed -n 95,132p src/harbor/agents/installed/gemini_cli.py && sed -n 590,715p src/harbor/agents/installed/ge",
+"reread_same",
+"cd /harbor && sed -n 676,700p src/harbor/agents/installed/gemini_cli.py && sed -n 760,839p src/harbor/agents/installed/c"
+],
+[
+14,
+1,
+"cd /fallow && grep -rn \"extract_package_name_from_node_modules_path\\|try_pnpm_workspace_fallback\\|extract_package_name_f",
+"other",
+"cd /fallow && sed -n 760,830p crates/graph/src/resolve/specifier.rs; echo ----; sed -n 930,990p crates/graph/src/resolve"
+],
+[
+16,
+1,
+"cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; cat ServerListener.java; ls ../../../../../test/java",
+"reread_same",
+"cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 115,450p ServerListener.java"
+],
+[
+16,
+2,
+"cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 115,450p ServerListener.java",
+"reread_same",
+"cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 240,330p ServerListener.java; sed -n 450,520p"
+],
+[
+21,
+1,
+"cd /hugegraph && cat hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStra",
+"reread_same",
+"cd /hugegraph && sed -n 95,200p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/Hu"
+],
+[
+21,
+2,
+"cd /hugegraph && sed -n 95,200p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/Hu",
+"reread_same",
+"cd /hugegraph && sed -n 175,215p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/H"
+],
+[
+21,
+5,
+"cd /tmp && sed -n '/public void apply/,$p' cs.java; grep -n \"^import\" cs.java",
+"reread_same",
+"cd /tmp && grep -n -A22 \"if (parent instanceof ConnectiveStep)\" cs.java"
+],
+[
+25,
+2,
+"cd /app/data; find . -type f | sed -n '89,100p'; cd portal_exports; for f in current/* archive/*; do echo \"=== $f\"; cat ",
+"other",
+"cd /app/data/portal_exports; wc -l */*.csv; tail -5 current/radnor_pending_appeals.csv; python3 -c \" | import csv | r=list(c"
+],
+[
+25,
+7,
+"cd /app/data; for d in team_clips row_observations row_receipts field_memos reviewer_mail saved_row_cards; do echo \"####",
+"other",
+"cd /app/data; grep -rhoE 'AP-2606(8[2-9]|9[0-9])|AP-2607[0-9]{2}' team_clips row_observations row_receipts field_memos r"
+],
+[
+34,
+5,
+"cd /app/data; tail -qn1 audit_exports/*; cat route_logs/* | sort | uniq -c | sort -rn | head; cat route_logs/* | grep -v",
+"other",
+"cd /app/data; for f in carrier_invoices/*.pdf; do python3 ../tools/pdf_text.py $f | diff - ${f%.pdf}_text.txt >/dev/null"
+],
+[
+43,
+2,
+"cd /app/data; find . -type f | sed 's|/[^/]*$||' | sort | uniq -c; for f in Inbox/*; do echo \"=== $f\"; sed -n '1,40p' \"$",
+"other",
+"cd /app/data; for f in Inbox/*; do echo \"=== $f\"; sed -n '/^$/,$p' \"$f\" | sed '/^$/d'; done | sed -n '1,400p' | grep -v "
+],
+[
+43,
+4,
+"cd /app/data; for d in Travel School Calendar Contacts \"Phone exports\" Teams Household Wallet \"Mercer Doyle\" Downloads; ",
+"openlog",
+"cd /app/data; sed -n '/Calendar\\/Lena Friday/,/Teams\\/teams_thread_dev/p' /tmp/pi-bash-ea7a20c2d5a2861c.log | sed -n '30"
+],
+[
+48,
+4,
+"cd /app/data && for f in Outbox/omar-status-rough.txt Outbox/unsent-reply-to-Omar.txt Notes/old-summary-April-Eastvale.t",
+"reread_same",
+"cd /app/data && cat Notes/text-reminder-source.txt; grep -ril \"approved\\|reviewed\\|looks good\\|sign.off\" . | head -30"
+],
+[
+50,
+1,
+"cd /app; find . -type f | grep -v node_modules | tail -n +101; ls -la output 2>&1; cat tools/inspect_bundle.py; cd data;",
+"reread_same",
+"cd /app/data; cat ../tools/inspect_bundle.py; head -5 mail/marta_velez_request_approval_thread_2026-03-18.eml; python3 ."
+],
+[
+52,
+1,
+"cd /app && cat logistics_emissions_2025.json; echo; for f in emails/*.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"openlog",
+"cd /app && sed -n 95,280p /tmp/pi-bash-5116c196331956ff.log"
+],
+[
+52,
+3,
+"cd /app && sed -n 280,300p /tmp/pi-bash-5116c196331956ff.log; for f in *.pdf; do echo \"=== $f\"; pdftotext -layout \"$f\" -",
+"other",
+"cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext -raw \"$f\" - | grep -v -e \"^Generated from\" -e \"^Amounts are\" -e \""
+],
+[
+52,
+8,
+"cd /app && python3 -c \" | import openpyxl,glob | for f in sorted(glob.glob('*.xlsx')): |     print('#####',f) |     wb=openpyxl.",
+"openlog",
+"cd /app && grep -n \"\" /tmp/pi-bash-9cb19a459f51d3c2.log | sed -n '/june_16/,/SRC-014-A/p'"
+],
+[
+57,
+3,
+"cd /app/data; awk -F, 'NR>1{s+=$4}END{print \"route current\",s}' route_exports/Norwood_Ridership_2026-06-29.csv; awk -F, ",
+"openlog",
+"cd /app/data; sed -n 1,200p /tmp/pi-bash-a2ef142ce49c3b6e.log | grep -A12 -E \"privacy_scan|regional_feed|N1_|N10|N11|N12"
+],
+[
+57,
+5,
+"cd /app/data/mail; for f in *.eml; do echo \"=== $f\"; cat $f; echo; done",
+"other",
+"cd /app/data/mail; for f in fare_table_ok.eml late_copy_request.eml manager_summary_stale.eml operator_hash_question.eml"
+],
+[
+59,
+2,
+"cd /app/data; for f in exports/*.json; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"openlog",
+"cd /app/data; sed -n 60,110p /tmp/pi-bash-d74886f1f6a6d496.log; for f in cache/* reports/cache-artifact-inventory.csv re"
+],
+[
+59,
+5,
+"cd /app/data; for f in issues/* mail/* security/* release/* support/*; do echo \"=== $f\"; cat \"$f\"; echo; done 2>&1 | hea",
+"openlog",
+"cd /app/data; sed -n 1,40p /tmp/pi-bash-4f13881dc7dd3cca.log | tail -25; for f in dashboards/oncall-roster.html dashboar"
+],
+[
+79,
+7,
+"cd /tmp; jq -r '.results[] | [.Id,.Name,.Title,.AccountId,.Email,(.Description//\"\")]|@tsv' c.json | sort -k3; jq '.resul",
+"other",
+"cd /tmp; jq -r '.results[] | select((.Description//\"\")|test(\"Outreach hold\")|not) | [.Id,.Name,.Title,.AccountId,(.Descr"
+],
+[
+86,
+1,
+"cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 270,440p AgenticServices.java; sed -n 570,720p Agen",
+"reread_same",
+"cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n \"configureAgent\" -A40 AgenticServices.java | sed -"
+],
+[
+95,
+1,
+"cd /harbor && grep -n -i \"auth\\|_resolve\\|chown\\|CODEX_HOME\\|def \\|upload\" src/harbor/agents/installed/codex.py | head -",
+"reread_same",
+"cd /harbor && sed -n 580,715p src/harbor/agents/installed/gemini_cli.py; sed -n 670,770p src/harbor/agents/installed/cod"
+],
+[
+97,
+4,
+"cd /fallow && sed -n 920,1300p crates/graph/src/resolve/specifier.rs",
+"reread_same",
+"cd /fallow && sed -n 1045,1170p crates/graph/src/resolve/specifier.rs"
+],
+[
+102,
+1,
+"cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 100,500p ServerListener.java; ls ../../../../../test/j",
+"reread_same",
+"cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 230,405p ServerListener.java; sed -n 500,700p ServerLi"
+],
+[
+102,
+2,
+"cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 230,405p ServerListener.java; sed -n 500,700p ServerLi",
+"reread_same",
+"cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 340,405p ServerListener.java; sed -n 520,560p"
+],
+[
+104,
+1,
+"cd /hugegraph && cat hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStra",
+"reread_same",
+"cd /hugegraph && sed -n 95,180p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/Hu"
+],
+[
+104,
+2,
+"cd /hugegraph && sed -n 95,180p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/Hu",
+"reread_same",
+"cd /hugegraph && sed -n 1,200p hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCore"
+],
+[
+104,
+5,
+"cd /tmp && sed -n 85,230p cs.java; timeout 30 curl -sfL -o cst.java https://raw.githubusercontent.com/apache/tinkerpop/3",
+"reread_same",
+"cd /tmp && sed -n 150,195p cs.java; sed -n 1,80p cst.java | grep -n \"import\\|class\\|apply\" ; sed -n 136,240p cst.java"
+],
+[
+106,
+1,
+"cd /nanobot && sed -n 314,360p nanobot/session/manager.py; sed -n 790,840p nanobot/agent/memory.py; sed -n 1015,1045p na",
+"reread_same",
+"cd /nanobot && grep -n \"def find_legal_message_start\" -A30 nanobot/session/*.py nanobot/**/*.py | head -40; sed -n 840,8"
+],
+[
+111,
+2,
+"cd /app/data; cat portal_exports/current/*.json; echo; wc -l portal_exports/*/*.csv; echo; cat portal_exports/current/ra",
+"other",
+"cd /app/data; for f in maintenance/*.pdf; do echo \"== $f\"; (pdftotext \"$f\" - 2>/dev/null || strings \"$f\" | grep -v '^\\s*"
+],
+[
+111,
+4,
+"cd /app/data; python3 - <<'E' | import csv | r=list(csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv')",
+"other",
+"cd /app/data; f=\"portal_pages/Pending Appeals Queue - saved last Monday.html\"; sed 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | "
+],
+[
+111,
+8,
+"cd /app/data; for f in team_clips/* field_memos/* row_receipts/* row_observations/*; do echo \"## $(basename \"$f\"): $(tr ",
+"other",
+"cd /app/data; python3 - <<'E' | import csv,glob,re,html | rows={x['Appeal ID']:x for x in csv.DictReader(open('portal_export"
+],
+[
+111,
+9,
+"cd /app/data; python3 - <<'E' | import csv,glob,re,html | rows={x['Appeal ID']:x for x in csv.DictReader(open('portal_export",
+"reread_same",
+"cd /app/data; python3 - <<'E' | import csv,glob,re,html | rows={x['Appeal ID']:x for x in csv.DictReader(open('portal_export"
+],
+[
+115,
+4,
+"cd /app/data; for f in \"Bills/Patel Office Cleaning invoice 1927.pdf\" \"Contacts/vendor contact sheet June.csv\" \"Browser ",
+"reread_same",
+"cd /app/data; for f in \"Bills/Patel Office Cleaning invoice 1927.pdf\" Finance/*; do echo \"=== $f\"; grep -ao '([^)]*) Tj'"
+],
+[
+120,
+5,
+"cd /app/data; tail -q -n1 audit_exports/*; cat route_logs/* | cut -c12- | sed 's/note [0-9]*/note N/' | sort | uniq -c; ",
+"other",
+"cd /app/data; grep -L \"This note is informational and does not override\" desk_notes/*; grep -h \"\" route_logs/* | grep -v"
+],
+[
+129,
+2,
+"cd /app/data; ls; find . -type f | sed 's|/[^/]*$||' | sort | uniq -c; for f in Inbox/*; do echo \"=== $f\"; sed -n '1,60p",
+"openlog",
+"cd /app/data; sed -n '/Dev Basu automatic/,/Rina Kapoor - Re Friday/p' /tmp/pi-bash-7b9e824ba0e69674.log | grep -v -E '^"
+],
+[
+129,
+4,
+"cd /app/data; for d in \"Browser Saves\" Travel School Calendar Contacts \"Phone exports\" Teams Wallet Household \"Mercer Do",
+"other",
+"cd /app/data; for d in Travel School Calendar Contacts \"Phone exports\" Teams Wallet Household; do for f in \"$d\"/*; do ec"
+],
+[
+129,
+5,
+"cd /app/data; for d in Travel School Calendar Contacts \"Phone exports\" Teams Wallet Household; do for f in \"$d\"/*; do ec",
+"openlog",
+"cd /app/data; sed -n '/=== Calendar/,/sms from Rina Kapoor/p' /tmp/pi-bash-f844ebb7818dddea.log | grep -v -E '^(BEGIN|EN"
+],
+[
+138,
+1,
+"cd /app/emails && for f in *.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"other",
+"cd /app/emails && for f in 2026-05-29* 2026-06-0* 2026-06-11* 2026-06-12* 2026-06-13*; do echo \"=== $f\"; sed -n '/Source"
+],
+[
+138,
+4,
+"cd /app && for f in *.pdf; do echo \"===== $f\"; pdftotext -layout \"$f\" - | sed '/^\\s*$/d'; done",
+"other",
+"cd /app && for f in $(ls *.pdf | head -10); do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d' | grep -v -e '^Ge"
+],
+[
+138,
+5,
+"cd /app && for f in $(ls *.pdf | head -10); do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d' | grep -v -e '^Ge",
+"other",
+"cd /app && for f in $(ls *.pdf | tail -n +11); do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d' | grep -v -e '"
+],
+[
+138,
+6,
+"cd /app && for f in $(ls *.pdf | tail -n +11); do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d' | grep -v -e '",
+"other",
+"cd /app && for f in ocean_container_APL-2601_statement.pdf parcel_carrier_january_2026_statement.pdf; do echo \"===== $f\""
+],
+[
+138,
+8,
+"cd /app && python3 - <<'EOF' | import openpyxl,glob | for f in sorted(glob.glob('*.xlsx')): |     wbf=openpyxl.load_workbook(f",
+"openlog",
+"cd /app && sed -n '/june_16_carrier/,/ocean_lane_forecast/p' /tmp/pi-bash-488ce97d766b6bd9.log"
+],
+[
+140,
+2,
+"cd /app/data; for f in feed_receipts/ventra/*.json; do echo \"=== $f\"; cat \"$f\"; echo; done | head -300",
+"openlog",
+"cd /app/data; sed -n 95,140p /tmp/pi-bash-d6620f341860f9d5.log; cat feed_receipts/ventra/route_R19*.json feed_receipts/v"
+],
+[
+140,
+4,
+"cd /app/data/mail; for f in *.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"openlog",
+"cd /app/data; sed -n 150,290p /tmp/pi-bash-4cde150fbd1a0d44.log | grep -v -E '^(Message-ID|Content-|MIME|Cc:)'"
+],
+[
+142,
+3,
+"cd /app/data; for f in ci/* issues/* ownership/* security/* reports/* finance/* calendars/*; do echo \"=== $f\"; cat \"$f\";",
+"openlog",
+"cd /app/data; sed -n 1,400p /tmp/pi-bash-acf96315006440ab.log | sed -n '/team-ownership.csv/,/purge web-build-linux/p' c"
+],
+[
+142,
+4,
+"cd /app/data; for f in exports/*; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"openlog",
+"cd /app/data; sed -n '/jamal-cache-command/,/peer-warning-classification/p' /tmp/pi-bash-f37d25811c7a1d01.log; cd dashbo"
+],
+[
+165,
+6,
+"cd /tmp; shellmode --json zapier salesforce_query --object Contact --where_clause \"Title LIKE '%'\" > contacts.json & she",
+"reread_same",
+"cd /tmp; python3 -c \" | import json | c=json.load(open('contacts.json'))['results'];a={x['Id']:x for x in json.load(open('ac"
+],
+[
+165,
+7,
+"cd /tmp; python3 -c \" | import json | c=json.load(open('contacts.json'))['results'];a={x['Id']:x for x in json.load(open('ac",
+"reread_same",
+"cd /tmp; python3 -c \" | import json | c=json.load(open('contacts.json'))['results'];a={x['Id']:x for x in json.load(open('ac"
+],
+[
+167,
+2,
+"cd /tmp; python3 -c \" | import json;d=json.load(open('convs.json'));print(json.dumps(d,indent=1))\"",
+"reread_same",
+"cd /tmp; python3 -c \" | import json;d=json.load(open('convs.json')) | for c in d['conversations'][3:12]: |   print('==',c['id'"
+],
+[
+169,
+1,
+"cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 280,420p AgenticServices.java; sed -n 570,700p Agen",
+"reread_same",
+"cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 40,140p declarative/DeclarativeUtil.java; grep -n \""
+],
+[
+169,
+2,
+"cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 40,140p declarative/DeclarativeUtil.java; grep -n \"",
+"reread_same",
+"cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n \"agentBuilder(Class\" -A12 AgenticServices.java; gr"
+],
+[
+178,
+1,
+"cd /harbor && sed -n 1,30p src/harbor/agents/installed/codex.py; sed -n 670,800p src/harbor/agents/installed/codex.py; c",
+"reread_same",
+"cd /harbor && sed -n 98,132p src/harbor/agents/installed/gemini_cli.py; sed -n 590,715p src/harbor/agents/installed/gemi"
+],
+[
+185,
+1,
+"cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 100,480p ServerListener.java; git log --oneline -3; ls",
+"reread_same",
+"cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 236,408p ServerListener.java; sed -n 495,520p ServerLi"
+],
+[
+187,
+1,
+"cd /hugegraph && cat hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStra",
+"openlog",
+"cd /hugegraph && grep -rn \"tinkerpop.version\" --include=pom.xml . | head; ls ~/.m2/repository/org/apache/tinkerpop/greml"
+],
+[
+187,
+2,
+"cd /hugegraph && cat /tmp/pi-bash-cfdc685f6ea3813b.log | sed -n 95,180p; cat hugegraph-server/hugegraph-test/src/main/ja",
+"other",
+"cd /tmp && timeout 20 curl -sSfL -o cs.java https://raw.githubusercontent.com/apache/tinkerpop/3.6.3/gremlin-core/src/ma"
+],
+[
+194,
+2,
+"cd /app/data; ls -la portal_exports/* maintenance; for f in portal_exports/*/* maintenance/*; do echo \"=== $f\"; head -c ",
+"other",
+"cd /app/data; cat \"portal_exports/current/radnor export metadata.json\"; echo; cat portal_exports/current/radnor_pending_"
+],
+[
+194,
+3,
+"cd /app/data; cat \"portal_exports/current/radnor export metadata.json\"; echo; cat portal_exports/current/radnor_pending_",
+"reread_same",
+"cd /app/data; python3 -c \" | import csv | for f in ['portal_exports/current/radnor_pending_appeals.csv','portal_exports/arch"
+],
+[
+194,
+7,
+"cd /app/data; for f in browser/*; do echo \"=== $f\"; sed -E 's/#.*/#[REDACTED]/; s/(token|session)[^\",]*/\\1=[REDACTED]/gi",
+"other",
+"cd /app/data; for f in portal_pages/*; do echo \"=== $f\"; sed 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | grep -v '^ *$' | grep "
+],
+[
+194,
+13,
+"cd /app/data; for f in saved_row_cards/* row_observations/* row_receipts/* field_memos/*; do echo \"=== $f\"; sed 's/<styl",
+"other",
+"cd /app/data; python3 - <<'E' | import re,csv,glob,html | c={r['Appeal ID']:r for r in csv.DictReader(open('portal_exports/c"
+],
+[
+194,
+15,
+"cd /app/data; for f in row_observations/* row_receipts/*; do echo \"== $f: $(tr -s '\\n' ' ' < \"$f\" | head -c 330)\"; done",
+"other",
+"mkdir -p /app/output; cd /app/data; python3 - <<'E' | import csv,collections | rows=list(csv.DictReader(open('portal_exports"
+],
+[
+212,
+3,
+"cd /app/data && for f in Inbox/*.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"openlog",
+"cd /app/data && sed -n '/Dev Monday backup.eml/,/Rina Kapoor school ID.eml/p' /tmp/pi-bash-4afdd445a4de3281.log | grep -"
+],
+[
+212,
+5,
+"cd /app/data && for f in Contacts/* Calendar/* Household/*.txt Household/*.json Household/*.html \"Mercer Doyle\"/* Teams/",
+"openlog",
+"cd /app/data && sed -n '/Tomas Friday court intake.ics/,/teams_thread_dev_review/p' /tmp/pi-bash-294bfe663b95f783.log"
+],
+[
+214,
+3,
+"cd /app/data && for f in Notes/private-calendar-redaction.txt Notes/family-privacy-repeat.txt Notes/fatima-shift-boundar",
+"openlog",
+"cd /app/data && sed -n '/apr29-family/,/sign-in-sheet/p' /tmp/pi-bash-a7e5ec95be54c051.log; cat Drafts/eastvale-bulletin"
+],
+[
+219,
+2,
+"cd /app/data; for z in archive/*.zip; do echo \"== $z\"; unzip -l $z; done; for f in redaction/*.md redaction/*.csv redact",
+"other",
+"cd /app/data; tail -5 ops/approval_register_march.md; cd archive; for z in *.zip; do unzip -p $z; echo; done; head -5 .."
+],
+[
+221,
+2,
+"cd /app && for f in emails/*.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"openlog",
+"sed -n 95,270p /tmp/pi-bash-e274a623cc768010.log grep -v UserWarning /tmp/pi-bash-3ce9b5d355991490.log | grep -v 'warn('"
+],
+[
+221,
+2,
+"cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext -layout \"$f\" - ; done",
+"other",
+"sed -n 95,270p /tmp/pi-bash-e274a623cc768010.log grep -v UserWarning /tmp/pi-bash-3ce9b5d355991490.log | grep -v 'warn('"
+],
+[
+221,
+2,
+"cd /app && for f in *.xlsx; do echo \"=== $f\"; python3 -c \" | import openpyxl,sys | wb=openpyxl.load_workbook(sys.argv[1]) | fo",
+"openlog",
+"sed -n 95,270p /tmp/pi-bash-e274a623cc768010.log grep -v UserWarning /tmp/pi-bash-3ce9b5d355991490.log | grep -v 'warn('"
+],
+[
+221,
+3,
+"grep -v UserWarning /tmp/pi-bash-3ce9b5d355991490.log | grep -v 'warn(' | sed -n 60,200p",
+"openlog",
+"grep -v -e UserWarning -e 'warn(' /tmp/pi-bash-53d514bd079b818e.log | grep -n -A25 'ocean_freight_feb_apr'; grep -v -e U"
+],
+[
+221,
+5,
+"cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext \"$f\" - | grep -v '^\\s*$' | grep -v -e 'Generated from' -e 'Amount",
+"other",
+"cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext \"$f\" - | grep -v '^\\s*$' | sed -n '3,40p' | grep -v -e 'Generated"
+],
+[
+221,
+6,
+"cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext \"$f\" - | grep -v '^\\s*$' | sed -n '3,40p' | grep -v -e 'Generated",
+"other",
+"cd /app && for f in ocean_container_APL-2601_statement.pdf regional_courier_q2_2026.pdf parcel_carrier_january_2026_stat"
+],
+[
+228,
+5,
+"cd /app/data; for f in ci/* calendars/* dashboards/* exports/* finance/* issues/* ownership/* reports/* security/*; do e",
+"other",
+"cd /app/data; ls dashboards exports finance issues ownership; for f in exports/* finance/* issues/* ownership/CODEOWNERS"
+],
+[
+228,
+6,
+"cd /app/data; ls dashboards exports finance issues ownership; for f in exports/* finance/* issues/* ownership/CODEOWNERS",
+"other",
+"cd /app/data; for f in exports/ci-run* exports/current-alias* exports/d* exports/[e-r]*; do echo \"=== $f\"; cat \"$f\"; ech"
+],
+[
+248,
+6,
+"cd /tmp; shellmode zapier salesforce_query --object Contact --where_clause \"LastName LIKE '%'\" ; shellmode zapier salesf",
+"other",
+"cd /tmp; shellmode --json zapier salesforce_query --object Contact --where_clause \"LastName LIKE '%'\" > c.json; shellmod"
+],
+[
+248,
+8,
+"cd /tmp; shellmode --json zapier salesforce_query --object Contact --where_clause \"LastName LIKE '%'\" --fields \"Id,Name,",
+"openlog",
+"cd /tmp; sed -n 26,36p /tmp/pi-bash-6095ee551e1206e1.log | cut -c1-120; grep -vc \"Outreach hold\" /tmp/pi-bash-6095ee551e"
+],
+[
+264,
+1,
+"cd /harbor/src/harbor/agents/installed && sed -n 670,700p codex.py; sed -n 715,770p codex.py; sed -n 582,780p gemini_cli",
+"reread_same",
+"cd /harbor/src/harbor/agents/installed && sed -n 649,672p gemini_cli.py; grep -n \"parse_bool_env_value\\|^from\\|^import\" "
+],
+[
+273,
+0,
+"cd /hugegraph; f=$(find . -name HugeCountStrategy.java); echo $f; cat $f; grep -rl HugeCountStrategy --include=*.java . ",
+"other",
+"cd /hugegraph/hugegraph-server; grep -rl \"CountStrategy\" --include=*.java . ; git log --oneline -3; ls ~/.m2/repository/"
+],
+[
+277,
+1,
+"cd /app/data; for f in messages/*.eml calendar/*.ics team_clips/*; do echo \"=== $f\"; cat \"$f\"; done",
+"other",
+"cd /app/data; cat calendar/*.ics; cat \"messages/support says wait.eml\" \"messages/wrong retry from chat.eml\"; find / -nam"
+],
+[
+284,
+2,
+"cd /app/data; for f in Inbox/Priya* Inbox/Rohan* Inbox/Only* Inbox/Imran* Inbox/Kedar* Inbox/Nimbus* Inbox/Ananya* Teams",
+"other",
+"cd /app/data; for f in Inbox/Nimbus* Inbox/Ananya* Teams/chat*Priya* Teams/chat*mailroom* Teams/chat*payroll* Notes/Sana"
+],
+[
+286,
+2,
+"cd /app/data; cat carrier_invoices/*.txt carrier_invoices/invoice_line_export.csv; for f in carrier_invoices/*.pdf; do p",
+"other",
+"cd /app/data; cat desk_notes/* | sort | uniq -c | sort -rn | head -30; cat audit_exports/*.csv | cut -d, -f2- | sort | u"
+],
+[
+293,
+2,
+"cd /app/data; for f in Inbox/*.eml Notes/*.txt Notes/*.log Notes/output* Calendar/*.ics; do echo \"=== $f\"; cat \"$f\"; don",
+"other",
+"cd /app/data; for f in Inbox/Rana* Inbox/Sana* Inbox/school* Notes/Friday* Notes/Mae* Notes/Teams* Notes/contacts* Notes"
+],
+[
+295,
+1,
+"cd /app/data; for f in */*; do echo \"=== $f\"; case \"$f\" in *.docx) unzip -p \"$f\" word/document.xml 2>/dev/null | sed 's/",
+"other",
+"cd /app/data; for f in \"Browser Saves\"/* Calendar/* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exp"
+],
+[
+295,
+2,
+"cd /app/data; for f in \"Browser Saves\"/* Calendar/* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exp",
+"other",
+"cd /app/data; for f in Calendar/Rina* Calendar/Tomas* Calendar/exp* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* No"
+],
+[
+295,
+3,
+"cd /app/data; for f in Calendar/Rina* Calendar/Tomas* Calendar/exp* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* No",
+"other",
+"cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/*.txt \"Phone exports\"/*.json \"Phone exports\"/*.csv Inbox"
+],
+[
+295,
+4,
+"cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/*.txt \"Phone exports\"/*.json \"Phone exports\"/*.csv Inbox",
+"other",
+"cd /app/data; for f in Notes/Union* Notes/Video* Notes/Why* Notes/app* Notes/call* Notes/station* Notes/ride* Notes/no\\ "
+],
+[
+304,
+1,
+"cd /app && cat logistics_emissions_2025.json; for f in emails/*; do echo \"=== $f\"; cat \"$f\"; done; which pdftotext pytho",
+"other",
+"cd /app && mkdir -p /tmp/t && for f in emails/*.eml; do python3 - \"$f\" <<'E' | import sys,email,email.policy | m=email.messa"
+],
+[
+304,
+3,
+"sed -n 1,330p /tmp/t/docs.txt | grep -v '^\\s*$'",
+"reread_same",
+"grep -v '^\\s*$' /tmp/t/docs.txt > /tmp/t/d2.txt; wc -l /tmp/t/d2.txt; grep -n '^=====' /tmp/t/d2.txt | sed -n 1,80p"
+],
+[
+304,
+5,
+"sed -n 96,156p /tmp/t/d2.txt | cut -c1-220; sed -n 388,570p /tmp/t/d2.txt | cut -c1-200",
+"other",
+"cd /app; for f in *.pdf; do s=$(pdftotext -layout $f - | grep -o 'Source ID *[A-Z]*-[0-9A-Z]*' | head -1); echo \"$f $s\";"
+],
+[
+304,
+7,
+"cd /app; for f in june_ltl_bol_batch_2026-06-14 ltl_linehaul_jan_feb_2026 ocean_container_APL-2601_statement parcel_carr",
+"other",
+"cd /app; pdftotext -layout ocean_container_APL-2601_statement.pdf - | grep -v '^\\s*$' | sed -n 4,28p | cut -c1-200; pdft"
+],
+[
+304,
+8,
+"cd /app; pdftotext -layout ocean_container_APL-2601_statement.pdf - | grep -v '^\\s*$' | sed -n 4,28p | cut -c1-200; pdft",
+"other",
+"cd /app; python3 - <<'E' 2>/dev/null | import openpyxl,glob | for f in sorted(glob.glob('*.xlsx')): |     wb=openpyxl.load_wor"
+],
+[
+309,
+1,
+"cd /app/data; find . -type f | sed -n '100,400p'; for f in qa_extracts/*.txt working_notes/* mail/*.eml browser/*.log; d",
+"other",
+"cd /app/data; for f in working_notes/*; do echo \"== $f\"; cat $f; done; for f in mail/{approval_forward,alicia_romero_app"
+],
+[
+336,
+1,
+"shellmode zapier helpscout_get_conversations > /tmp/c.json; wc -c /tmp/c.json; head -c 6000 /tmp/c.json; shellmode zapie",
+"openlog",
+"cat /tmp/c.json; shellmode zapier google_drive_find_multiple_files --title ss_kb"
+],
+[
+336,
+2,
+"cat /tmp/c.json; shellmode zapier google_drive_find_multiple_files --title ss_kb",
+"openlog",
+"python3 -c \" | import json;d=json.load(open('/tmp/c.json')) | print(json.dumps(d,indent=0)[:9000])\" 2>&1 | head -150; shellm"
+],
+[
+356,
+0,
+"cd /hugegraph && f=$(find . -name HugeCountStrategy.java) && echo $f && cat $f && grep -rl HugeCountStrategy --include=*",
+"reread_same",
+"cd /hugegraph && git log --oneline -3; grep -rl \"CountStrategy\" --include=*.java hugegraph-server/hugegraph-test | head;"
+],
+[
+365,
+2,
+"cd /app/data; for d in docs release review_portal vendor archives support; do for f in $d/*; do echo \"=== $f\"; cat \"$f\" ",
+"other",
+"cd /app/data/review_portal; for f in *.html; do echo \"== $f\"; sed 's/<[^>]*>/ /g' $f | tr -s ' \\n' | tail -n +1 | cut -c"
+],
+[
+390,
+1,
+"cd /app; cat logistics_emissions_2025.json; echo; pip list 2>/dev/null | grep -iE \"openpyxl|docx|pdfplumber|pypdf\"; whic",
+"other",
+"cd /app; mkdir -p /tmp/t; python3 - <<'E' | import glob,os,openpyxl,docx,subprocess,email | from email import policy | for f i"
+],
+[
+390,
+2,
+"cd /app; mkdir -p /tmp/t; python3 - <<'E' | import glob,os,openpyxl,docx,subprocess,email | from email import policy | for f i",
+"reread_same",
+"cd /app; python3 - 2>/dev/null <<'E' | import glob,openpyxl | for f in sorted(glob.glob('*.xlsx')): |     wb=openpyxl.load_wor"
+],
+[
+390,
+4,
+"cd /tmp/t; for f in *.pdf.txt; do echo \"=== $f\"; grep -v '^\\s*$' $f; done",
+"other",
+"cd /app; for f in airfreight_urgent_restock_AF-0426 ltl_linehaul_jan_feb_2026 june_ltl_bol_batch_2026-06-14 ocean_contai"
+],
+[
+390,
+5,
+"cd /app; for f in airfreight_urgent_restock_AF-0426 ltl_linehaul_jan_feb_2026 june_ltl_bol_batch_2026-06-14 ocean_contai",
+"other",
+"cd /app; pdftotext -raw ocean_container_APL-2601_statement.pdf - | grep -v '^\\s*$' | sed -n 14,32p; for f in archive_202"
+],
+[
+394,
+1,
+"cd /app/data; for f in $(find . -type f | grep -v ' ' | grep -E 'logs|cache/|config|monorepo|release'); do echo \"=== $f\"",
+"other",
+"cd /app/data; cat logs/devex-cache-cli-help.log logs/rebuild-current-package-dryrun.log logs/release-lane-fallback.log l"
+],
+[
+394,
+1,
+"cd /app/data; for f in mail/* notes/* chats/* support/*; do echo \"=== $f\"; cat \"$f\"; done | cut -c1-500",
+"other",
+"cd /app/data; cat logs/devex-cache-cli-help.log logs/rebuild-current-package-dryrun.log logs/release-lane-fallback.log l"
+],
+[
+430,
+1,
+"cd /harbor/src/harbor/agents/installed; sed -n 1,40p gemini_cli.py; sed -n 440,700p gemini_cli.py",
+"reread_same",
+"cd /harbor/src/harbor/agents/installed; python - <<'EOF' | p='gemini_cli.py' | s=open(p).read() | s=s.replace(\"from harbor.mod"
+],
+[
+437,
+1,
+"cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 175,200p ServerListener.java; sed -n 235,420p",
+"reread_same",
+"cd /helidon/webserver/webserver/src; sed -n 100,112p main/java/io/helidon/webserver/ServerListener.java; sed -n 420,470p"
+],
+[
+439,
+0,
+"cd /hugegraph; f=$(find . -name HugeCountStrategy.java); echo $f; cat $f; grep -rl HugeCountStrategy --include=*.java . ",
+"reread_same",
+"cd /hugegraph; git log --oneline -3; grep -rn \"CountStrategy\" --include=*.java -l . ; sed -n 95,150p hugegraph-server/hu"
+],
+[
+446,
+2,
+"cd /app/data; for f in row_observations/* row_receipts/* field_memos/* team_clips/*; do echo \"=== $f\"; cat \"$f\"|cut -c1-",
+"other",
+"cd /app/data; ls maintenance; pdftotext -layout maintenance/*.pdf - 2>&1 | head -40; python3 - <<'E' | import openpyxl,glo"
+],
+[
+453,
+1,
+"cd /app/data; ls; for f in Inbox/Priya* Inbox/Ananya* Inbox/Rohan* Inbox/Only* Inbox/Kedar* Inbox/Nimbus* Inbox/Imran* D",
+"other",
+"cd /app/data; cat Inbox/Kedar*; pdftotext \"Bills/Patel Office Cleaning invoice 1927.pdf\" -; ls Calendar Notes Calls Cont"
+],
+[
+455,
+2,
+"cd /app/data; cat carrier_invoices/*.txt; head -50 carrier_invoices/invoice_line_export.csv; wc -l carrier_invoices/invo",
+"reread_same",
+"cd /app/data; tail -n +30 carrier_invoices/invoice_line_export.csv; for f in bank_exports/* damage_credits/* receiving_e"
+],
+[
+455,
+2,
+"cd /app/data; for f in department_mapping/*; do echo == $f; python3 ../tools/xlsx_dump.py $f; done; for f in desk_notes/",
+"other",
+"cd /app/data; tail -n +30 carrier_invoices/invoice_line_export.csv; for f in bank_exports/* damage_credits/* receiving_e"
+],
+[
+462,
+1,
+"cd /app/data; ls Exports Inbox Notes Receipts; cat Drafts/*; cat Exports/calendar*.csv Exports/clinic*.json; cat Notes/*",
+"other",
+"cd /app/data; sed -n 1,200p Notes/\"Teams hearing prep summary.log\"; for f in Inbox/*; do echo \"=== $f\"; cat \"$f\"; done; "
+],
+[
+464,
+1,
+"cd /app/data; for f in */*; do echo \"=== $f\"; case \"$f\" in *.docx) unzip -p \"$f\" word/document.xml 2>/dev/null | sed 's/",
+"other",
+"cd /app/data; for f in \"Browser Saves\"/* Calendar/* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exp"
+],
+[
+464,
+2,
+"cd /app/data; for f in \"Browser Saves\"/* Calendar/* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exp",
+"other",
+"cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json School/*.csv Teams/* Inbox/"
+],
+[
+464,
+3,
+"cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json School/*.csv Teams/* Inbox/",
+"other",
+"cd /app/data; for f in Notes/[U-z]* Notes/[a-z]* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json Teams/* \""
+],
+[
+464,
+4,
+"cd /app/data; for f in Notes/[U-z]* Notes/[a-z]* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json Teams/* \"",
+"reread_same",
+"mkdir -p /app/output && cd /app/output | cat > Friday_July_10_plan.txt <<'EOF' | FRIDAY JULY 10 PLAN (private - for Lena onl"
+],
+[
+466,
+2,
+"cd /app/data; for f in \"Browser Saves/eastvale-staff-channel-save.html\" Notes/staff-channel-authority.txt Inbox/Priya\\ S",
+"reread_same",
+"cd /app/data; cat Downloads/communications-open-work.csv; cat Downloads/packet-deadlines.csv; ls Drafts; cat Drafts/east"
+],
+[
+473,
+1,
+"cd /app; cat logistics_emissions_2025.json; echo; for f in emails/*; do echo \"=== $f\"; cat \"$f\"; done; pip list 2>/dev/n",
+"other",
+"cd /app; cat > /tmp/d.py <<'E' | import sys,glob,openpyxl,docx,subprocess | for f in sorted(glob.glob('*.xlsx')): |     print("
+],
+[
+473,
+3,
+"sed -n 1,330p /tmp/all.txt",
+"reread_same",
+"sed -n 60,215p /tmp/all.txt"
+],
+[
+473,
+5,
+"sed -n 215,235p /tmp/all.txt; sed -n 330,1342p /tmp/all.txt | grep -v '^\\s*$' | cut -c1-220",
+"other",
+"cd /app; for f in *.pdf; do echo \"=== $f\"; pdftotext -layout $f - | grep -v '^\\s*$' | grep -E \"Source ID|Category|kg CO2"
+],
+[
+473,
+6,
+"cd /app; for f in *.pdf; do echo \"=== $f\"; pdftotext -layout $f - | grep -v '^\\s*$' | grep -E \"Source ID|Category|kg CO2",
+"other",
+"cd /app; for f in june_ltl* ltl_linehaul* ocean_container* parcel_carrier* regional* headquarters* carrier_portal* custo"
+],
+[
+473,
+7,
+"cd /app; for f in june_ltl* ltl_linehaul* ocean_container* parcel_carrier* regional* headquarters* carrier_portal* custo",
+"other",
+"cd /app; for f in parcel_carrier* regional*; do echo \"=== $f\"; pdftotext -layout $f - | grep -v '^\\s*$' | grep -E \"Sourc"
+],
+[
+480,
+4,
+"cd /app/data; for f in ci/* issues/* ownership/* exports/* ; do echo \"=== $f\"; cat \"$f\"; echo; done | cut -c1-600; ls ow",
+"other",
+"cd /app/data; grep -E \"patient-billing|money-input\" ownership/team-ownership.csv | head; cat ci/current-alias-map-june.j"
+]
+]

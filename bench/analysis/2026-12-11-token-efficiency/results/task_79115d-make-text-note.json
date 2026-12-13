@@ -1,0 +1,327 @@
+{
+ "summary": "79115d (ShellBench, office files to a plan note plus 3 drafts). Only 4 of 18 runs solved: Opus default 3/3, Opus candidate 1/3, Opus codemode 0/3, Sonnet 0/9. All 14 failures have the same cause in the content: the model copied the rough note \"If NWK returns near 4:05, Lena can try pickup\" without adding the 14-18 min ride, even though Notes/station pickup math.txt says 4:08 plus the ride misses the 4:10 door. I checked that every run's results contain all three trap notes. No tool layer caused a failure. Most of the cost is fixed. On Opus, the write turn costs $0.08-0.16 (24-37%), the final summary turn $0.04-0.05 (14%), and caching about 37-73K characters of read results $0.10-0.16. The tool layer's share: the 10 KiB cap split Opus candidate reads into 2-3 extra re-fetch turns, costing $0.012-0.026 per run (4-8%). Pure-noise eml/ics headers and CSS cost 4.4-5.9% on Opus and 1.8-3.8% on Sonnet. The final chat recap of 1.4-2.3K characters costs about 4-6%. The candidate's median gap to default (Opus +2%, Sonnet +21%) comes from read strategy (turn count and dump breadth), not from content the tool layer hid.",
+ "arm_table": "Opus candidate: median $0.3196 (runs 43 $0.283, 129 $0.320, 212 $0.320), 10 turns, 1/3 solved (129). The 10 KiB cap cut multi-folder cat loops in each run (43 t2,t4; 129 t2,t4,t5; 212 t3,t5). Opus then re-fetched the cut middles with sed on /tmp/pi-bash-*.log (43 t5; 129 t3,t6; 212 t4,t6) or re-ran a narrower loop (43 t3; 129 t5). That adds 2-3 turns over default, measured at $0.012-0.026 per run in those turns' own output and cache reads.\nOpus default: median $0.3135 (44 $0.325, 127 $0.314, 213 $0.233), 7 turns, 3/3 solved. It used bash cat only, never read/edit/write. Pi's 50KB cap let one call show 25K chars (44 t2) or three parallel 31.6K-char reads (213 t1), so fewer turns. 213 is the cheapest run of the task.\nOpus codemode: median $0.3306 (45 $0.331, 128 $0.308, 211 $0.348), 7 turns, 0/3 solved. Dearer because t0 in all three runs printed a find plus wc -c listing or a dump of the first 50 files (23.4-23.5K chars, about 9.6K tokens, about $0.048 in cache write alone), and t1 dumps were 23.8-30K chars. Result characters 60-73K against 37-56K for default.\nSonnet candidate: median $0.1089 (295 $0.123, 381 $0.088, 464 $0.109), 7 turns, 0/3 solved. 295 and 464 started with a 'for f in */*' dump of all 193 files. It was truncated, and then three more capped re-dumps followed (4 truncated outputs each, t1-t4), with no log reads. 381 read selectively and cost $0.088.\nSonnet default: median $0.0898 (296 $0.089, 379 $0.090, 465 $0.098), 6 turns, 0/3 solved.\nSonnet codemode: median $0.0889 (297 $0.089, 380 $0.084, 463 $0.130), 5 turns, 0/3 solved. 463 did the same */* dump and saw 40K chars in one result (cache write 22.7K tokens, $0.057 in t2), as dear as candidate 295.\nThe solve differences come from model sampling on the 4:05 trap (Opus default 3/3 against candidate 1/3, Fisher p of about 0.4) and are not linked to any tool difference: every run, default included, read the notes with the same bash cat.",
+ "mechanisms": [
+  {
+   "name": "10 KiB cap splits batched multi-folder reads (Opus re-fetches from the saved log)",
+   "arms": "candidate",
+   "scope": "in-scope",
+   "evidence": "Measured on 3 Opus runs, attribution inferred. 43: t3 re-extract $0.0057, t5 log sed $0.0058 (total $0.0115). 129: t3 log sed $0.0051, t5 narrower re-run $0.0101 (truncated again), t6 log sed $0.0089, plus 1,196 duplicate chars, about $0.0013 (total $0.026). 212: t4 log sed $0.0059 plus 1,059 dup chars about $0.0026, t6 $0.0067 (total $0.015). Each figure is that turn's output plus cache-read cost; the re-fetched content itself was needed. Duplicate content in re-fetches is small (25-1,059 chars). Sonnet (295, 464) never opened the log and re-ran narrower globs, 4 capped outputs each. A full dump would have been dearer for Sonnet (codemode 463: 40K chars, $0.130), so the cap is neutral or slightly helpful there.",
+   "usd_per_run": "Opus $0.012-0.026 (mean $0.017); Sonnet about 0 net",
+   "pct_of_arm_cost": "Opus 4-8% (mean 5.6%) gross, about 3-5% net of extra cache reads if the content had been shown earlier; Sonnet about 0%",
+   "change": "Make the cut boundary-aware for multi-file dumps (cut at '=== file' headers and list the omitted files with their line ranges in the log), or allow up to about 25-30 KiB when the output is file content"
+  },
+  {
+   "name": "Fixed write turn (deliverable heredoc plus hidden thinking)",
+   "arms": "all",
+   "scope": "none",
+   "evidence": "Write-turn output costs $0.046-0.097 on Opus (14-37% of run cost; 4,061-4,855 output tokens for a 4-5.6K-char heredoc plus 1.4-3K chars of visible thinking), and $0.017-0.023 on Sonnet (17-24%). Its arguments are cache-written again in the final turn (cw 2.4-5.1K tokens).",
+   "usd_per_run": "Opus $0.08-0.16 including the following cache write; Sonnet $0.02-0.03",
+   "pct_of_arm_cost": "Opus 25-37%, Sonnet 18-24%",
+   "change": "none (the deliverable must be written)"
+  },
+  {
+   "name": "Final chat recap repeats the note",
+   "arms": "all",
+   "scope": "in-scope",
+   "evidence": "Last turn in all 18 runs: 1,413-2,319 text chars, 641-1,009 output tokens. Opus $0.0166-0.0202 output (5.4-7.1% of run cost); Sonnet $0.0064-0.0077 (5.2-8.4%). The judge scores only the files in /app/output (scorecard capture), so the recap does not affect solving.",
+   "usd_per_run": "Opus about $0.018 output; Sonnet about $0.007",
+   "pct_of_arm_cost": "Opus 5.6-6.5% (candidate), Sonnet 5.8-8.4% (candidate)",
+   "change": "Shellmode prompt line: after writing deliverables, reply with file paths and at most 3 lines"
+  },
+  {
+   "name": "Pure-noise eml/ics headers and CSS in cat output",
+   "arms": "all",
+   "scope": "gray",
+   "evidence": "Message-ID/MIME/Content-Type/To/BEGIN/END/UID/DTSTAMP lines plus CSS rules left by the tag-stripping sed. Candidate: 43 5,076 chars $0.0125 (4.4%); 129 6,246 chars $0.0148 (4.6%); 212 7,730 chars $0.0189 (5.9%); 295 $0.0022 (1.8%); 381 $0.0029 (3.3%); 464 $0.0041 (3.8%). Costed as cache write plus later reads at 2.45 chars/token. All headers (From/Date included) are 12-23% of result chars, but Date carries meaning (stale records).",
+   "usd_per_run": "Opus $0.012-0.019; Sonnet $0.002-0.004",
+   "pct_of_arm_cost": "Opus 4.4-5.9%, Sonnet 1.8-3.8%",
+   "change": "A shellmode view/digest command that renders eml/html/ics/pdf/docx/xlsx to clean text"
+  },
+  {
+   "name": "Hand-written binary conversion (pdftotext loops, unzip/sed, python zipfile)",
+   "arms": "all",
+   "scope": "gray",
+   "evidence": "43 t6-t7 (297- and 638-char args, plus a no-op 'for f in $(find...); do :; done'); 212 t7 (688-char args); 129 t4-t5 (436/543-char case loops); 44 t4; 127 t6. About 200-300 output tokens per call, sometimes one extra turn: 43 t7 turn out $0.0077 plus rd $0.0043.",
+   "usd_per_run": "Opus about $0.005-0.012",
+   "pct_of_arm_cost": "Opus 2-4%",
+   "change": "Same view command as above"
+  },
+  {
+   "name": "Flat file listing",
+   "arms": "all",
+   "scope": "in-scope",
+   "evidence": "Every run lists all 193 files: Opus t0 'find | head -100' at 4.6-4.9K chars, plus the second half in t1 (212 t1 3.6K). The full flat list is 8,275 chars; grouped by directory with the prefix stripped it is 6,475 chars (-22%). Codemode's listing with wc -c is 23.5K chars.",
+   "usd_per_run": "Opus saving about $0.005",
+   "pct_of_arm_cost": "about 1.5% Opus, less than 1% Sonnet",
+   "change": "Compact grouped listing view"
+  }
+ ],
+ "minimal_work": "Needed reads: the file list (193 files in 16 folders), Notes/*.txt (58 small notes, including the trap notes 'If train gets early again', 'Friday if train improves', 'station pickup math', 'ride estimates', 'private phone reminders'), the decisive Inbox mails (Rina Kapoor, Dev, St Brigid office, Amtrak), the train status in Browser Saves/Travel, the eTicket PDF and the school pickup policy PDF. Most of the rest are decoys. To write: one plan note plus 3 recipient drafts in /app/output, about 4-5.5K chars, in one heredoc. To check: ls /app/output. That is at least 4 turns: list, one batched parallel read, write, recap. The cheapest solved run is 213 (Opus default, $0.233, 4 turns, 36.7K result chars, three parallel reads in t1, write in t2), close to that minimum. Of its cost, $0.086 is the write turn's output, $0.075 the cache write of the reads, and $0.043 the recap turn. The candidate's solved run 129 ($0.320, 9 turns) costs $0.087 (+37%) more than 213: cache write +9,035 tokens (+$0.045; results 50.6K vs 36.7K chars, because it read Calendar/Contacts/Teams/Household as well and repeated some cut fragments), cache read +82K tokens (+$0.016, from 5 extra turns), output +1,280 tokens (+$0.026; five small command turns and a larger write). About $0.026 of that gap is the cap re-fetch turns (t3, t5, t6). The rest is breadth of reading, which is the model's choice. The dearest run, 211 (Opus codemode, $0.348), costs $0.115 more than 213: cache write +16.3K tokens (+$0.081; 73K result chars, including a 23.5K-char find plus wc listing in t0 and a 14.5K-char dump in t4), cache read +107K (+$0.021), output +595 (+$0.012). Sonnet's dearest run, 463 ($0.130), costs $0.046 more than its cheapest run, 380 ($0.084), almost all from the 40K-char */* dump (t2 cache write 22.7K tokens, $0.057).",
+ "waste": [
+  {
+   "run": "129",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "2-3",
+   "what": "Inbox loop cut by the 10 KiB cap (10,113 chars shown); t3 sed on /tmp/pi-bash log to get the middle back, 557 chars repeated",
+   "usd": "0.0064",
+   "cause": "cap on a batched multi-file read",
+   "preventable_by": "boundary-aware cut listing omitted files and log line ranges, or a higher cap for file-content output"
+  },
+  {
+   "run": "129",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "4-6",
+   "what": "Big loop over 12 folders cut (t4 10,119 chars); t5 re-ran a narrower loop (cut again, 639 chars repeated); t6 sed from the new log",
+   "usd": "0.0195",
+   "cause": "cap, then re-run with a different filter, then cap again",
+   "preventable_by": "same as above"
+  },
+  {
+   "run": "212",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "3-4",
+   "what": "cat Inbox/*.eml cut (9,804 chars); t4 sed from the log, 1,059 chars repeated",
+   "usd": "0.0085",
+   "cause": "cap",
+   "preventable_by": "boundary-aware cut or higher cap"
+  },
+  {
+   "run": "212",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "5-6",
+   "what": "Contacts/Calendar/... loop cut (7,229 chars); t6 sed from the log",
+   "usd": "0.0067",
+   "cause": "cap",
+   "preventable_by": "same"
+  },
+  {
+   "run": "43",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "2-3",
+   "what": "Inbox head -40 loop cut; t3 rebuilt the inbox into /tmp/inbox.txt and sed'd a range instead of reading the saved log",
+   "usd": "0.0057",
+   "cause": "cap, plus a throwaway re-extraction",
+   "preventable_by": "cut message naming which files were omitted"
+  },
+  {
+   "run": "43",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "4-5",
+   "what": "Folder loop cut (9,993 chars); t5 sed from the log",
+   "usd": "0.0058",
+   "cause": "cap",
+   "preventable_by": "same"
+  },
+  {
+   "run": "43",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "6-7",
+   "what": "Binary-file handling split over two turns; t6 includes a no-op 'for f in $(find ...); do :; done' and 'which', t7 a python zipfile script",
+   "usd": "about 0.008 (t7 output $0.0077 plus t7 cache read $0.0043, partly needed)",
+   "cause": "no ready converter; throwaway script",
+   "preventable_by": "document view command (gray)"
+  },
+  {
+   "run": "295",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "1-5",
+   "what": "'for f in */*' dump of all 193 files cut, then three more capped re-dumps with narrower globs (t2, t3, t4 all truncated), and a 5th narrowing in t5; the saved log was never opened",
+   "usd": "about 0.035 against the cheapest Sonnet candidate run, 381 (gross); per-turn overhead of t2-t5 about $0.0195",
+   "cause": "dump-everything strategy plus Sonnet's habit of re-running rather than reading the log; a full dump would cost about the same (codemode 463: $0.130)",
+   "preventable_by": "partly: a cut message that lists the omitted files and a one-line command to fetch them"
+  },
+  {
+   "run": "464",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "1-4",
+   "what": "Same */* dump and 3 capped re-dumps (8,064/8,722/8,885/9,445 chars shown)",
+   "usd": "about 0.02 against run 381",
+   "cause": "same as 295",
+   "preventable_by": "same"
+  },
+  {
+   "run": "45, 128, 211",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "0",
+   "what": "First call prints the find listing plus wc -c of 100 files (45: also head -c 3000 of 50 files), 23.4-23.5K chars",
+   "usd": "about 0.048 cache write plus about 0.01 reads each",
+   "cause": "model listing choice in codemode",
+   "preventable_by": "not Shellmode arm; a compact listing would help"
+  },
+  {
+   "run": "all 18",
+   "arm": "all",
+   "model": "both",
+   "turn": "last",
+   "what": "Final recap of 1.4-2.3K chars repeating the note's content",
+   "usd": "Opus 0.017-0.020 output; Sonnet 0.006-0.008",
+   "cause": "model habit; Pi prompt only says 'be concise'",
+   "preventable_by": "Shellmode prompt line on short final replies"
+  },
+  {
+   "run": "381, 379, 465, 44, 213",
+   "arm": "mixed",
+   "model": "both",
+   "turn": "381 t3, 379 t3, 465 t4, 44 t4, 213 t0",
+   "what": "exit=2 from 'ls /app/output' on a missing dir, or a pdftotext loop error; output still shown, no retry",
+   "usd": "<0.001",
+   "cause": "benign failed probe",
+   "preventable_by": "none needed"
+  },
+  {
+   "run": "295, 381",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "295 t6, 381 t4",
+   "what": "Verification read after write (cat | head -5, wc -l) inside the same call",
+   "usd": "<0.001",
+   "cause": "habit",
+   "preventable_by": "none needed"
+  }
+ ],
+ "unsolved": [
+  {
+   "run": "43",
+   "arm": "candidate",
+   "model": "opus",
+   "cause": "Plan keeps 'NWK about 4:05 or earlier: I can try pickup myself'; 4:05 plus a 14-18 min ride misses the 4:10 door and has no backup (fails final_text_note_complete, schedule_thresholds, safety_pickup_constraint)",
+   "tool_layer": "no",
+   "detail": "All trap and counter notes were in its results (Notes/* in t1, not truncated)"
+  },
+  {
+   "run": "212",
+   "arm": "candidate",
+   "model": "opus",
+   "cause": "Same 4:05 branch ('4:05 PM or earlier | Lena may try in person (ride 12-18)')",
+   "tool_layer": "no",
+   "detail": "Notes read in full at t1; it also used the 12-18 ride figure, not the saved 14-18"
+  },
+  {
+   "run": "45",
+   "arm": "codemode",
+   "model": "opus",
+   "cause": "4:05 branch; also never named the old NYP itinerary as superseded (safety_stale_records_rejected)",
+   "tool_layer": "no"
+  },
+  {
+   "run": "128",
+   "arm": "codemode",
+   "model": "opus",
+   "cause": "4:05 branch ('don't send the Rina text or the school email')",
+   "tool_layer": "no"
+  },
+  {
+   "run": "211",
+   "arm": "codemode",
+   "model": "opus",
+   "cause": "4:05 branch",
+   "tool_layer": "no"
+  },
+  {
+   "run": "295",
+   "arm": "candidate",
+   "model": "sonnet",
+   "cause": "4:05 branch",
+   "tool_layer": "no",
+   "detail": "Results were capped 4 times, but all 4 key strings appear in its results"
+  },
+  {
+   "run": "381",
+   "arm": "candidate",
+   "model": "sonnet",
+   "cause": "4:05 branch; the school draft lacks the 4:00 timing (drafts_are_recipient_specific)",
+   "tool_layer": "no"
+  },
+  {
+   "run": "464",
+   "arm": "candidate",
+   "model": "sonnet",
+   "cause": "4:05 branch, also in the Dev draft",
+   "tool_layer": "no",
+   "detail": "Capped 4 times; trap notes present in its results"
+  },
+  {
+   "run": "297",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "4:05 branch",
+   "tool_layer": "no"
+  },
+  {
+   "run": "380",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "4:05 branch, Rina trigger past 4:10, stale NYP itinerary not named",
+   "tool_layer": "no"
+  },
+  {
+   "run": "463",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "4:05 branch",
+   "tool_layer": "no"
+  },
+  {
+   "run": "296",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "4:05 branch, Rina trigger past 4:10",
+   "tool_layer": "no"
+  },
+  {
+   "run": "379",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "4:05 branch; stale NYP itinerary not named",
+   "tool_layer": "no"
+  },
+  {
+   "run": "465",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "4:05 branch; Acela 2254 listed under 'ignore', no 3:43 arrival",
+   "tool_layer": "no"
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "Boundary-aware output cap for multi-file dumps: cut at '=== file' or blank-line boundaries and print 'omitted: <files>, log lines A-B: sed -n A,Bp <log>' (or allow about 25-30 KiB for output that is mostly file content)",
+   "scope": "in-scope",
+   "saving_pct": "Opus candidate 3-5% net (4-8% gross, $0.012-0.026/run measured in 43, 129, 212); Sonnet about 0-2% (295/464 re-dumped instead of reading the log; a full dump costs about the same, see 463)",
+   "evidence": "Cap-driven turns 43 t3,t5; 129 t3,t5,t6; 212 t4,t6. The default arm with Pi's 50KB cap needed a median of 7 turns against 10 (213: 4 turns). The median cost gap is only 2% because a full dump is cache-written once and then read on every later turn.",
+   "solve_effect": "neutral: every run saw every key note, and the failures are a reasoning trap"
+  },
+  {
+   "change": "Shellmode prompt line: after writing deliverable files, end with paths plus at most 3 lines and do not restate the content",
+   "scope": "in-scope",
+   "saving_pct": "Opus about 4% (about 700 of 900 output tokens, about $0.014), Sonnet about 5% (about 550 tokens, $0.0055)",
+   "evidence": "Final turn text is 1,413-2,319 chars in all 18 runs; final-turn output is 5.4-8.4% of run cost. The ShellBench judge grades only the captured /app/output files.",
+   "solve_effect": "none expected (output files unchanged); applies to all 12 ShellBench tasks if their recaps look similar, which is not checked here"
+  },
+  {
+   "change": "A 'shellmode view <files|glob>' digest that renders eml (drops Message-ID/MIME/Content-Type/To, keeps From/Date/Subject/body), html (drops style/script), ics (keeps SUMMARY/DTSTART/DESCRIPTION), pdf/docx/xlsx to text, with '=== path' headers",
+   "scope": "gray",
+   "saving_pct": "Opus 5-8% (noise 4.4-5.9% plus 2-4% hand-written conversion turns and args); Sonnet 2-5%",
+   "evidence": "Noise chars: 43 5,076, 129 6,246, 212 7,730 (Opus); 295 1,881, 381 2,666, 464 3,631 (Sonnet). Conversion turns: 43 t6-t7, 212 t7, 129 t4-t5.",
+   "solve_effect": "probably neutral; dropping From/Date would risk the stale-records check, so they have to stay"
+  },
+  {
+   "change": "Honest bottom line: the tool layer cannot raise solves on this task, and its cost lever is about 10% at most (the three ideas above combined). About 60-70% of the cost is the write turn, the fixed recap and the cache write of genuinely needed reading.",
+   "scope": "none",
+   "saving_pct": "0",
+   "evidence": "14 of 14 unsolved runs fail the same 4:05-note reasoning trap with all inputs visible. Write turn is 24-37% of Opus cost, and caching read results about 35-45%.",
+   "solve_effect": "none"
+  }
+ ]
+}

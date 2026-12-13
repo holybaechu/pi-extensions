@@ -1,0 +1,8 @@
+opus   24 mix    (T=24) median reps for 80%: 3%: 25 reps | 5%: 8 reps | 10%: 3 reps
+opus   24 mix    (T=24) mean   reps for 80%: 3%: 12 reps | 5%: 5 reps | 10%: 3 reps
+opus   16 coding (T=16) median reps for 80%: 3%: 60 reps | 5%: 15 reps | 10%: 3 reps
+opus   16 coding (T=16) mean   reps for 80%: 3%: 25 reps | 5%: 10 reps | 10%: 3 reps
+sonnet 24 mix    (T=24) median reps for 80%: 3%: >60 reps | 5%: >60 reps | 10%: 8 reps
+sonnet 24 mix    (T=24) mean   reps for 80%: 3%: 40 reps | 5%: 15 reps | 10%: 4 reps
+sonnet 16 coding (T=16) median reps for 80%: 3%: >60 reps | 5%: >60 reps | 10%: 25 reps
+sonnet 16 coding (T=16) mean   reps for 80%: 3%: >60 reps | 5%: 40 reps | 10%: 10 reps

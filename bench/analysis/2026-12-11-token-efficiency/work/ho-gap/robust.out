@@ -1,0 +1,8 @@
+ho opus raw           code-min 1.193  code-med 1.250  code-geo 1.300  defa-min 1.073  defa-med 1.101  defa-geo 1.169
+ho opus mech-removed  code-min 1.069  code-med 1.167  code-geo 1.206  defa-min 1.037  defa-med 1.039  defa-geo 1.113
+ho sonnet raw           code-min 1.048  code-med 1.230  code-geo 1.116  defa-min 1.015  defa-med 1.215  defa-geo 1.127
+ho sonnet mech-removed  code-min 0.858  code-med 1.069  code-geo 0.971  defa-min 0.952  defa-med 1.134  defa-geo 1.080
+cf opus raw           code-min 0.956  code-med 0.992  code-geo 0.962  defa-min 0.989  defa-med 1.005  defa-geo 0.965
+cf opus mech-removed  code-min 0.908  code-med 0.936  code-geo 0.916  defa-min 0.945  defa-med 0.955  defa-geo 0.926
+cf sonnet raw           code-min 1.107  code-med 0.976  code-geo 0.933  defa-min 1.039  defa-med 1.070  defa-geo 1.048
+cf sonnet mech-removed  code-min 1.023  code-med 0.981  code-geo 0.916  defa-min 1.225  defa-med 1.121  defa-geo 1.112

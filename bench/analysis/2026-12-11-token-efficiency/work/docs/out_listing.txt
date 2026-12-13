@@ -1,0 +1,24 @@
+('opus', 'candidate') runs 36
+  path lines/run 188 chars/run 8640 $/run 0.0249 (9.0%); ls-l/unzip/total $/run 0.0017 (0.6%)
+  used 46.3% of path$ (3187), globbed-later 22.9% (1611), never-used 30.8% (1987) -> never-used = 2.8% of run cost
+  grouping by dir: chars 8640 -> 6384 (26% cut), saves $/run 0.0065 = 2.4% of run cost
+('opus', 'codemode') runs 36
+  path lines/run 178 chars/run 8505 $/run 0.0225 (8.4%); ls-l/unzip/total $/run 0.0016 (0.6%)
+  used 51.9% of path$ (3353), globbed-later 17.8% (1279), never-used 30.4% (1784) -> never-used = 2.5% of run cost
+  grouping by dir: chars 8505 -> 6172 (27% cut), saves $/run 0.0062 = 2.3% of run cost
+('opus', 'default') runs 36
+  path lines/run 180 chars/run 8680 $/run 0.0241 (8.9%); ls-l/unzip/total $/run 0.0011 (0.4%)
+  used 55.1% of path$ (3686), globbed-later 11.5% (804), never-used 33.4% (1995) -> never-used = 3.0% of run cost
+  grouping by dir: chars 8680 -> 6392 (26% cut), saves $/run 0.0065 = 2.4% of run cost
+('sonnet', 'candidate') runs 36
+  path lines/run 164 chars/run 7206 $/run 0.0094 (10.7%); ls-l/unzip/total $/run 0.0010 (1.1%)
+  used 29.8% of path$ (1785), globbed-later 24.3% (1254), never-used 45.9% (2875) -> never-used = 4.9% of run cost
+  grouping by dir: chars 7206 -> 5728 (21% cut), saves $/run 0.0020 = 2.2% of run cost
+('sonnet', 'codemode') runs 36
+  path lines/run 152 chars/run 7149 $/run 0.0092 (10.6%); ls-l/unzip/total $/run 0.0013 (1.5%)
+  used 26.2% of path$ (1439), globbed-later 17.8% (983), never-used 56.0% (3035) -> never-used = 5.9% of run cost
+  grouping by dir: chars 7149 -> 5143 (28% cut), saves $/run 0.0026 = 3.0% of run cost
+('sonnet', 'default') runs 36
+  path lines/run 165 chars/run 7175 $/run 0.0093 (10.5%); ls-l/unzip/total $/run 0.0005 (0.6%)
+  used 31.5% of path$ (1892), globbed-later 15.6% (879), never-used 52.9% (3173) -> never-used = 5.6% of run cost
+  grouping by dir: chars 7175 -> 5701 (21% cut), saves $/run 0.0019 = 2.2% of run cost

@@ -1,0 +1,276 @@
+run 337: confirm-sonnet-5-5-stock-pi sonnet codemode langchain4j__langchain4j-5315 (swe-rebench) rep 2 solved  cost $0.1396  turns 16 calls 15 agent_sec 76
+  cost split: output $0.0501 cache-read $0.0215 cache-write $0.0679 warm $0.0000
+  trial_dir C:/Users/holybaechu/.t3/worktrees/epsilon/t3-1c2a0151-9d2eed2df218e3cc/bench/runs/confirm-sonnet-5-5-stock-pi/attempts/swe-rebench-langchain4j__langchain4j-5315-codemode-r2-claude-sonnet-5-5/1/job/langchain4j__langchain4j-5315__9xdCFTP
+  session C:/Users/holybaechu/.t3/worktrees/epsilon/t3-1c2a0151-9d2eed2df218e3cc/bench/runs/confirm-sonnet-5-5-stock-pi/attempts/swe-rebench-langchain4j__langchain4j-5315-codemode-r2-claude-sonnet-5-5/1/job/langchain4j__langchain4j-5315__9xdCFTP/agent/pi/sessions/2026-12-10T05-10-35-252Z_01a25e5c-45f3-722e-b58f-edaead62fe80.jsonl
+
+== turn 0  out 160 tok | cache write 2133 | cache read 2188 | $0.0072 | model 1678 ms | thinking 0 chars | text 0 chars
+  CALL[0] codemode (test) args 273 chars, result 3053 chars, 155 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "createAgenticSystem" -A25 AgenticServices.java | head -150; grep -rn "toolProvider\\|ToolProvider" AgenticServices.java | head -60`});return r.output
+    > Script completed
+      Wall time 0.2 seconds
+      Output:
+      298:    public static <T> T createAgenticSystem(Class<T> agentServiceClass) {
+      299:        return createAgenticSystem(agentServiceClass, declarativeChatModel(agentServiceClass));
+      300-    }
+      301-
+      302-    /**
+      303-     * Cre …[2653 chars]…                              && method.getParameterCount() == 0)
+      355-                .map(method -> (ChatModel) invokeStatic(method))
+      
+
+== turn 1  out 149 tok | cache write 1263 | cache read 4321 | $0.0051 | model 2069 ms | thinking 0 chars | text 52 chars
+  TEXT: The overload already exists; look at configureAgent.
+  CALL[0] codemode (test) args 209 chars, result 601 chars, 111 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -rn "ToolProviderSupplier\\|toolProvider(" --include=*.java . | head -30`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      ./agent/AgentBuilder.java:382:    public B toolProvider(ToolProvider toolProvider) {
+      ./declarative/ToolProviderSupplier.java:22: *         @ToolProviderSupplier
+      ./declarative/ToolProviderSupplier.java:23: *         stat …[201 chars]… oolProviderSupplier.class)
+      ./declarative/DeclarativeUtil.java:72:                    agentBuilder.toolProvider(invokeStatic(method));
+      
+
+== turn 2  out 195 tok | cache write 419 | cache read 5584 | $0.0036 | model 2999 ms | thinking 0 chars | text 0 chars
+  CALL[0] codemode (test) args 332 chars, result 4705 chars, 109 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 370,400p agent/AgentBuilder.java; grep -n "configureAgent" -B2 -A40 AgenticServices.java | sed -n 1,200p | grep -n "static void configureAgent" ; sed -n 40,110p declarative/DeclarativeUtil.java`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      
+          public B tools(Map<ToolSpecification, ToolExecutor> toolsMap) {
+              this.toolsMap = toolsMap;
+              return (B) this;
+          }
+      
+          public B tools(Map<ToolSpecification, ToolExecutor> toolsMap, Set<String> immedi …[4305 chars]…                            return invokeStatic(method, new Object[method.getParameterCount()]);
+                                          }
+      
+
+== turn 3  out 240 tok | cache write 1955 | cache read 6003 | $0.0079 | model 3424 ms | thinking 268 chars | text 0 chars
+  THINK: I'm wondering whether the toolProvider gets invoked twice, since it's only added once here. Maybe configureAgent runs twice, or the agentBuilder gets configured somewhere else too. I'll check how AgenticServices.configureAgent and the AgentBuilder use toolProviders.
+
+
+  CALL[0] codemode (test) args 262 chars, result 1735 chars, 69 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "toolProviders\\|toolProvider" agent/AgentBuilder.java; grep -n "configureAgent" AgenticServices.java declarative/*.java`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      121:    private final List<ToolProvider> toolProviders = new ArrayList<>();
+      304:        if (!toolProviders.isEmpty()) {
+      305:            aiServices.toolProviders(toolProviders);
+      382:    public B toolProvider(ToolProvider …[1335 chars]… tModel chatModel, boolean allowNullChatModel, AgentBuilder<?, ?> agentBuilder, AgenticServices.AgentConfigurator agentConfigurator) {
+      
+
+== turn 4  out 178 tok | cache write 988 | cache read 7958 | $0.0050 | model 3516 ms | thinking 175 chars | text 0 chars
+  THINK: I'm looking at line 338, which configures the agent, and wondering whether the agentBuilder call on agentServiceClass already handles that configuration. I'll need to check.
+
+
+  CALL[0] codemode (search) args 222 chars, result 1952 chars, 67 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "agentBuilder(Class" -A22 AgenticServices.java; sed -n 585,605p AgenticServices.java`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      120:    public static <T> AgentBuilder<T, AgentBuilder<T, ?>> agentBuilder(Class<T> agentServiceClass) {
+      121-        return new AgentBuilder<>(agentServiceClass);
+      122-    }
+      123-
+      124-    /**
+      125-     * Creates a builder  …[1552 chars]…       return createBuiltInAgentExecutor(agentServiceClass, declarativeChatModel(agentServiceClass), AgentConfigurator.empty());
+          }
+      
+
+== turn 5  out 349 tok | cache write 970 | cache read 8946 | $0.0068 | model 4582 ms | thinking 479 chars | text 0 chars
+  THINK: Next I'm checking whether createComposedAgent also does any building or configuration, probably returning null for non-composed agents. I want to look at AgentBuilder.build around line 304 and how the toolProvider gets invoked on each call. The error shows up at invoke time in ToolService.createContextFromStaticToolsAndProviders, where I suspect duplicate tools are coming from multiple non-dynamic providers, possibly the skills toolProvider, so I'll start with ToolService.
+
+
+  CALL[0] codemode (test) args 377 chars, result 7025 chars, 93 ms 
+    $ const r=await tools.bash({command:`cd langchain4j; sed -n 325,410p src/main/java/dev/langchain4j/service/tool/ToolService.java; grep -n "toolProvider\\|ToolProvider" src/main/java/dev/langchain4j/service/tool/ToolService.java | head -40; cd ../langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 285,315p agent/AgentBuilder.java`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+          public ToolExecutionErrorHandler executionErrorHandler() {
+              return getOrDefault(executionErrorHandler, DEFAULT_TOOL_EXECUTION_ERROR_HANDLER);
+          }
+      
+          /**
+           * @since 1.12.0
+           */
+          public void toolSe …[6625 chars]… y) {
+                  if (concurrentToolsExecutor != null) {
+                      aiServices.executeToolsConcurrently(concurrentToolsExecutor);
+      
+
+== turn 6  out 296 tok | cache write 3033 | cache read 9916 | $0.0115 | model 3424 ms | thinking 389 chars | text 0 chars
+  THINK: I'm guessing the provider gets called just once as a static method, and that getAnnotatedMethodOnClass might be what finds it. Each call to the supplier makes a fresh ToolProvider, so the set only dedupes by identity, which means registering it twice would create two entries. That makes me wonder whether the AgentBuilder constructor already sets this up, so I'll check the constructor.
+
+
+  CALL[0] codemode (test) args 359 chars, result 1919 chars, 864 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "ToolProvider\\|Skill\\|toolProvider" agent/AgentBuilder.java declarative/DeclarativeUtil.java; grep -n "createComposedAgent" -A40 AgenticServices.java | sed -n 1,10p; git log --oneline | head -3; git status --short`});return r.output
+    > Script completed
+      Wall time 0.9 seconds
+      Output:
+      agent/AgentBuilder.java:52:import dev.langchain4j.service.tool.ToolProvider;
+      agent/AgentBuilder.java:121:    private final List<ToolProvider> toolProviders = new ArrayList<>();
+      agent/AgentBuilder.java:304:        if (!t …[1519 chars]… ");
+      fa4b4cc42 fix: make AgentMonitor thread-safe under concurrent invocations (#5297)
+      b2df847b0 fixing ITs
+      338586d55 fixing flaky ITs
+      
+
+== turn 7  out 130 tok | cache write 1132 | cache read 12949 | $0.0054 | model 1941 ms | thinking 170 chars | text 0 chars
+  THINK: Only one registration shows up here, so the duplicate probably comes from the Skills provider exposing multiple tools. I'll check how the Skills toolProvider is set up.
+
+
+  CALL[0] codemode (test) args 122 chars, result 734 chars, 115 ms 
+    $ const r=await tools.bash({command:`grep -rln "activate_skill" --include=*.java . | head; `});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      ./experimental/langchain4j-experimental-skills-shell/src/test/java/dev/langchain4j/skills/shell/ShellSkillsIT.java
+      ./langchain4j-skills/src/main/java/dev/langchain4j/skills/Skills.java
+      ./langchain4j-skills/src/main/java …[334 chars]… in4j/skills/SkillsStreamingTest.java
+      ./langchain4j-skills/src/test/java/dev/langchain4j/skills/SkillsWithToolSearchStreamingTest.java
+      
+
+== turn 8  out 341 tok | cache write 494 | cache read 14081 | $0.0061 | model 3841 ms | thinking 252 chars | text 0 chars
+  THINK: I'm trying to figure out where the registration happens twice. It could be getAnnotatedMethodOnClass, or setupTools getting called twice on the agent, or createComposedAgent. I'll check AgentBuilder.build and how AgenticServices handles toolProvider.
+
+
+  CALL[0] codemode (test) args 454 chars, result 3150 chars, 82 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -rn "setupTools\\|ToolProvider" --include=*.java . | grep -v "^./declarative/ToolProv\\|import"; sed -n 300,345p /langchain4j/langchain4j-skills/src/main/java/dev/langchain4j/skills/Skills.java; grep -n "toolProvider\\|activate" /langchain4j/langchain4j-skills/src/main/java/dev/langchain4j/skills/Skills.java`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      ./agent/AgentBuilder.java:121:    private final List<ToolProvider> toolProviders = new ArrayList<>();
+      ./agent/AgentBuilder.java:197:        setupTools(aiServices);
+      ./agent/AgentBuilder.java:293:    private void setupToo …[2750 chars]… ToolConfig(ActivateSkillToolConfig activateSkillToolConfig) {
+      281:            this.activateSkillToolConfig = activateSkillToolConfig;
+      
+
+== turn 9  out 276 tok | cache write 1580 | cache read 14575 | $0.0082 | model 2370 ms | thinking 146 chars | text 0 chars
+  THINK: I'm checking whether the skills tool provider is static, looking at lines 160-205, and wondering if it might actually return a dynamic provider.
+
+
+  CALL[0] codemode (test) args 400 chars, result 6911 chars, 58 ms 
+    $ const r=await tools.bash({command:`sed -n 110,205p /langchain4j/langchain4j-skills/src/main/java/dev/langchain4j/skills/Skills.java; cd /langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "getAnnotatedMethodOnClass" -A15 declarative/DeclarativeUtil.java | grep -n "static" ; grep -rn "Optional<Method> getAnnotatedMethodOnClass" -A20 .`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+          }
+      
+          private ToolProvider createToolProvider(Builder builder) {
+              Map<String, Skill> skillsByName = new LinkedHashMap<>();
+              skills.forEach(skill -> skillsByName.put(skill.name(), skill));
+      
+              Map …[6511 chars]… nternal/AgentUtil.java-175-        return Stream.of(method.getParameters())
+      ./internal/AgentUtil.java-176-                .map(p -> {
+      
+
+== turn 10  out 180 tok | cache write 2895 | cache read 16155 | $0.0107 | model 4098 ms | thinking 250 chars | text 0 chars
+  THINK: I'm wondering who ends up registering twice, and my guess is that createComposedAgent is handling plain agents too, the ones without subagents, and applying configuration to them on a second pass. I should look at createComposedAgent to check that.
+
+
+  CALL[0] codemode (search) args 187 chars, result 3044 chars, 53 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "T createComposedAgent" -A60 AgenticServices.java`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      359:    private static <T> T createComposedAgent(
+      360-            Class<T> agentServiceClass,
+      361-            ChatModel chatModel,
+      362-            AgentConfigurator agentConfigurator) {
+      363-        Optional<Method> sequ …[2644 chars]… er.description(description);
+      417-        }
+      418-        if (!isNullOrBlank(outputKey)) {
+      419-            builder.outputKey(outputKey);
+      
+
+== turn 11  out 308 tok | cache write 1426 | cache read 19050 | $0.0086 | model 4518 ms | thinking 307 chars | text 0 chars
+  THINK: I'm checking whether the bug lives in a different place than the single registration path. The interface already says it resolves the default chat model, so I'm suspecting ToolProviderSupplier gets invoked again somewhere later in configureAgent, and I want to read the rest of DeclarativeUtil to confirm.
+
+
+  CALL[0] codemode (search) args 271 chars, result 3337 chars, 93 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 106,150p declarative/DeclarativeUtil.java; grep -n "class AgentConfigurator\\|interface AgentConfigurator" -A40 AgenticServices.java`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+                                      Function<AgenticScope, ChatModel> scopeFunction = agenticScopeFunctionWithChatSupplierParameterResolver(agentType, method, ChatModel.class);
+                                      Function<Agent …[2937 chars]…     });
+      
+              agentConfigurator.configurator().accept(new DefaultDeclarativeAgentCreationContext(agentType, agentBuilder));
+          }
+      
+      
+
+== turn 12  out 202 tok | cache write 1219 | cache read 20476 | $0.0071 | model 4333 ms | thinking 285 chars | text 0 chars
+  THINK: Still no luck, so I'm wondering whether AgentBuilder's constructor or build method is duplicating something. I'll check AgentBuilder.build around line 190 and look for anywhere toolProviders gets added to aiServices twice, such as build() or setupTools() being called more than once.
+
+
+  CALL[0] codemode (read) args 167 chars, result 5611 chars, 61 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 150,285p agent/AgentBuilder.java`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      
+              this.outputKey = AgentUtil.outputKey(agent.outputKey(), agent.typedOutputKey());
+      
+              this.async = agent.async();
+              this.optional = agent.optional();
+              if (agent.summarizedContext() != null && a …[5211 chars]… es != null) {
+                  aiServices.outputGuardrailClasses(outputGuardrailClasses);
+              }
+              if (inputGuardrails != null) {
+      
+
+== turn 13  out 450 tok | cache write 2304 | cache read 21695 | $0.0124 | model 5237 ms | thinking 538 chars | text 0 chars
+  THINK: I'm checking where the duplicate registration could come from: the AiServices builder and its build call look like they run once, so I'm considering the AgentBuilder constructor and the DefaultAiServices context creation around line 260. I'm also wondering whether the toolProviders(Collection) path in AiServices adds tools a second time.
+
+I'm going to look at the toolProviders path in AiServices and the ToolService around line 97, since the Skills provider returning a LinkedHashSet might be where the extra registration comes from.
+
+
+  CALL[0] codemode (test) args 405 chars, result 7184 chars, 68 ms 
+    $ const r=await tools.bash({command:`cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 118,150p agent/AgentBuilder.java; grep -n "toolProvider" -B3 -A12 /langchain4j/langchain4j/src/main/java/dev/langchain4j/service/AiServices.java | sed -n 1,90p; grep -rn "AgentBuilder\\b" --include=*.java . | grep -v "^./agent/AgentBuilder\\|import" | head -20`});return r.output
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+          private Object[] objectsWithTools;
+          private Map<ToolSpecification, ToolExecutor> toolsMap;
+          private Set<String> immediateReturnToolNames;
+          private final List<ToolProvider> toolProviders = new ArrayList<>(); …[6784 chars]… r,
+      ./declarative/DeclarativeUtil.java:46:    public static void configureAgent(Class<?> agentType, AgentBuilder<?, ?> agentBuilder) {
+      
+
+== turn 14  out 962 tok | cache write 3418 | cache read 23999 | $0.0206 | model 7496 ms | thinking 670 chars | text 0 chars
+  THINK: I'm weighing where the duplicate tool provider registration should be stopped, since the constructor has already applied the annotations. One idea is to have the private configureAgent skip tools on the second pass, but the first pass has already registered them, so I'd need a flag or a dedupe step that still works with distinct provider instances.
+
+I'm deciding whether the 4-argument public confi …[70 chars]…  constructor has already applied them. The other settings like the listener and memory get overwritten anyway, and the tools assignment is harmless, so skipping those two for both paths seems right.
+
+
+  CALL[0] codemode (edit) args 1552 chars, result 2269 chars, 10955 ms 
+    $ const p='langchain4j-agentic/src/main/java/dev/langchain4j/agentic/declarative/DeclarativeUtil.java';
+      let s=(await tools.read({path:p}));
+      const fs=null;
+      await tools.bash({command:`python3 - <<'EOF'
+      p='${p}'
+      s=open(p).read()
+      s=s.replace("configureAgent(agentType, null, true, agentBuilder, AgenticServices.AgentConfigurator.empty());","configureAgent(agentType, null, true, true, agentBuilder, Agentic …[893 chars]… n                });\\n        }\\n",1)
+      open(p,'w').write(s)
+      EOF
+      git diff --stat; cd langchain4j-agentic && mvn -q -o compile 2>&1 | tail -15`});
+      return (await tools.bash({command:`git diff`})).output
+    > Script completed
+      Wall time 11.0 seconds
+      Output:
+      diff --git a/langchain4j-agentic/src/main/java/dev/langchain4j/agentic/declarative/DeclarativeUtil.java b/langchain4j-agentic/src/main/java/dev/langchain4j/agentic/declarative/DeclarativeUtil.java
+      index d99aded95..8020 …[1869 chars]… );
+      +        }
+       
+               getAnnotatedMethodOnClass(agentType, ContentRetrieverSupplier.class)
+                       .ifPresent(method -> {
+      
+
+== turn 15  out 590 tok | cache write 1943 | cache read 27417 | $0.0135 | model 5001 ms | thinking 0 chars | text 1575 chars
+  TEXT: I fixed the duplicate registration, but I haven't run any tests or your reproduction. `mvn -q -o compile` on `langchain4j-agentic` printed no errors.
+
+**Cause:** the tool provider was registered twice …[1275 chars]… tive agent with a `Skills` `@ToolProviderSupplier` and calls `createAgenticSystem` would cover this.

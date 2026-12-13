@@ -1,0 +1,382 @@
+run 205: ab-heldout-opus-5-5-codemode-default opus default Soju06__codex-lb-744 (swe-rebench) rep 3 solved  cost $0.2745  turns 10 calls 10 agent_sec 136
+  cost split: output $0.1504 cache-read $0.0231 cache-write $0.1009 warm $0.0000
+  trial_dir D:/Projects/epsilon/bench/runs/ab-heldout-opus-5-5-codemode-default/attempts/swe-rebench-Soju06__codex-lb-744-default-r3-claude-opus-5-5/1/job/Soju06__codex-lb-744__LxZyqGF
+  session D:/Projects/epsilon/bench/runs/ab-heldout-opus-5-5-codemode-default/attempts/swe-rebench-Soju06__codex-lb-744-default-r3-claude-opus-5-5/1/job/Soju06__codex-lb-744__LxZyqGF/agent/pi/sessions/2026-12-08T07-37-59-475Z_01a25496-81b3-715b-942b-0a9ee0d9e000.jsonl
+
+== turn 0  out 163 tok | cache write 4245 | cache read 1431 | $0.0248 | model 2740 ms | thinking 39 chars | text 0 chars
+  THINK: Let me take a look at the code first.
+
+
+  CALL[0] bash (git) args 238 chars, result 4097 chars, 21 ms 
+    $ cat app/core/clients/codex_version.py; grep -rn "model_registry_client_version\|codex_version" app --include=*.py | grep -v "^app/core/clients/codex_version.py"; ls openspec/specs; git log --oneline -3
+    > from __future__ import annotations
+      
+      import logging
+      import re
+      import time
+      
+      import aiohttp
+      import anyio
+      
+      from app.core.config.settings import get_settings
+      
+      logger = logging.getLogger(__name__)
+      
+      _GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      _FETCH_TIMEOUT_SECONDS = 10.0
+      _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
+      
+      
+      class CodexVersionCache:
+          def __init__(self, *, ttl_seconds: float = 3600.0) -> None:
+              if ttl_seconds <= 0:
+                  raise ValueError("ttl_seconds must be positive")
+         …[3297 chars]… t
+      runtime-portability
+      sticky-session-operations
+      usage-refresh-policy
+      fc64da1 refactor(proxy): extract affinity routing helpers (#742)
+      28c2430 fix(proxy): add HTTP bridge keepalive backstop and prewarm timeout (#736)
+      505a208 docs: backfill missing contributors (#741)
+      
+
+== turn 1  out 291 tok | cache write 1635 | cache read 5676 | $0.0151 | model 4561 ms | thinking 312 chars | text 0 chars
+  THINK: I'm weighing a few options for the fallback chain: GitHub first, then the npm registry, then stale cache, then the settings default, with the default bumped to 0.130.0. I'm also considering a disk cache under the settings data directory, so I need to check the settings and the tests and specs that touch this.
+
+
+  CALL[0] bash (search) args 245 chars, result 2281 chars, 55 ms 
+    $ grep -rln "codex_version\|client_version\|0\.101\.0" tests openspec/specs | head -20; sed -n 190,215p app/core/config/settings.py; grep -n "data_dir\|DATA_DIR\|var/lib" app/core/config/settings.py | head
+    > tests/conftest.py
+      tests/e2e/test_openai_sdk_compat.py
+      tests/e2e/conftest.py
+      tests/e2e/test_v1_responses_openai_sdk.py
+      tests/unit/test_model_refresh_scheduler.py
+      tests/unit/test_proxy_utils.py
+      tests/unit/test_model_registry_lock.py
+      tests/unit/test_codex_version.py
+      tests/unit/test_model_fetcher.py
+      tests/unit/test_model_registry.py
+      tests/unit/test_graceful_degradation.py
+      tests/integration/test_v1_models.py
+      tests/integration/test_proxy_transcriptions.py
+      tests/integration/test_api_keys_api.py
+          image_inline_allowed_hosts: Annotate …[1481 chars]… firewall_ip_cache_ttl_seconds: int = Field(default=30, gt=0)
+          dashboard_auth_mode: DashboardAuthMode = DashboardAuthMode.STANDARD
+          dashboard_auth_proxy_header: str = "Remote-User"
+      20:DOCKER_DATA_DIR = Path("/var/lib/codex-lb")
+      30:        return DOCKER_DATA_DIR
+      
+
+== turn 2  out 176 tok | cache write 1299 | cache read 7311 | $0.0115 | model 2399 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (search) args 276 chars, result 7351 chars, 9 ms 
+    $ cat tests/unit/test_codex_version.py; sed -n 15,45p app/core/config/settings.py; grep -n "data_dir\|BASE_DIR\|_default_home\|encryption_key_file" app/core/config/settings.py | head; grep -rn "client_version\|0.101" openspec/specs | head
+    > from __future__ import annotations
+      
+      import time
+      from unittest.mock import AsyncMock, MagicMock, patch
+      
+      import aiohttp
+      import pytest
+      
+      from app.core.clients.codex_version import CodexVersionCache
+      
+      
+      def _mock_response(*, status: int = 200, json_data: object = None) -> MagicMock:
+          resp = MagicMock()
+          resp.status = status
+          resp.json = AsyncMock(return_value=json_data)
+          resp.__aenter__ = AsyncMock(return_value=resp)
+          resp.__aexit__ = AsyncMock(return_value=False)
+          return resp
+      
+      
+      def _mock_session(response: MagicMock) …[6551 chars]… 
+      177:    encryption_key_file: Path = DEFAULT_ENCRYPTION_KEY_FILE
+      285:    @field_validator("encryption_key_file", mode="before")
+      287:    def _expand_encryption_key_file(cls, value: str | Path) -> Path:
+      292:        raise TypeError("encryption_key_file must be a path")
+      
+
+== turn 3  out 415 tok | cache write 3320 | cache read 8610 | $0.0266 | model 4478 ms | thinking 646 chars | text 0 chars
+  THINK: I'm laying out a three-step plan: bump the default version to 0.130.0, add an npm registry fallback, and then work out where to persist a disk cache for the last-known version. I'm weighing whether the cache file should sit beside the encryption key file or under the default home directory, and whether to add a dedicated setting for its path.
+
+I'm checking the conftest to see what environment the tests set for the home directory, since a disk cache under the home dir could end up written during test runs. I'm also adding a rule that the returned version is never lower than the configured default, which guards against a stale cache file.
+
+
+  CALL[0] bash (search) args 263 chars, result 1549 chars, 174 ms 
+    $ grep -n "client_version\|0.101\|HOME\|ENCRYPTION\|environ" tests/conftest.py | head -20; sed -n 170,185p app/core/config/settings.py; grep -rn "0\.101\.0" tests app openspec --include=* | grep -v test_codex_version | head
+    > 16:os.environ["CODEX_LB_DATABASE_URL"] = os.environ.get(
+      19:os.environ["CODEX_LB_UPSTREAM_BASE_URL"] = "https://example.invalid/backend-api"
+      20:os.environ["CODEX_LB_USAGE_REFRESH_ENABLED"] = "false"
+      21:os.environ["CODEX_LB_MODEL_REGISTRY_ENABLED"] = "false"
+      22:os.environ["CODEX_LB_STICKY_SESSION_CLEANUP_ENABLED"] = "false"
+      23:os.environ["CODEX_LB_HTTP_RESPONSES_SESSION_BRIDGE_ENABLED"] = "false"
+      91:    monkeypatch.setenv("CODEX_LB_ENCRYPTION_KEY_FILE", str(key_path))
+          http_responses_session_bridge_queue_limit: int = Field(de …[749 chars]… log_proxy_service_tier_trace: bool = False
+          log_upstream_request_summary: bool = False
+          log_upstream_request_payload: bool = False
+          conversation_archive_enabled: bool = False
+      app/core/config/settings.py:206:    model_registry_client_version: str = "0.101.0"
+      
+
+== turn 4  out 473 tok | cache write 1164 | cache read 11930 | $0.0177 | model 5105 ms | thinking 529 chars | text 0 chars
+  THINK: I'm weighing whether to skip the disk cache to keep the scope tight, since the issue says any one of the fixes would help. I'll go with the default bump and the npm fallback, and make sure it never drops below the configured floor. One edge case worth handling is a user setting CODEX_LB_MODEL_REGISTRY_CLIENT_VERSION to 0.
+
+Applying the configured version as a floor seems right, since an explicitly set value is meant to be honored even when the fetch succeeds. I'll check the spec for that capability before implementing it.
+
+
+  CALL[0] bash (search) args 163 chars, result 11 chars, 6 ms 
+    $ grep -rln "GitHub\|codex version\|client version" openspec/specs | head; grep -rn -i "github" openspec/specs/*/spec.md | head
+    > (no output)
+  CALL[1] bash (search) args 134 chars, result 753 chars, 8 ms 
+    $ ls openspec/changes | head -30; grep -rln -i "model registry\|model_registry" openspec/specs | head
+    > add-api-key-account-cost-donut
+      add-beta-release-channel
+      add-request-log-cost-breakdown
+      apply-codex-model-visibility-allowlist
+      archive
+      bound-http-bridge-startup-waits
+      clamp-selector-retry-hint
+      fix-api-key-reservation-budget
+      fix-chat-json-mode-instruction-roles
+      fix-codex-review-label-token
+      fix-enforced-service-tier-default
+      fix-model-refresh-http-client-recovery
+      fix-upstream-terminal-timeouts
+      fix-weekly-credit-pace
+      fix-ws-precreated-heartbeat
+      reallocate-sticky-thread-budget-pressure
+      report-v1-model-full-context
+      show-credits-as-fraction
+      openspec/specs/audio-transcriptions-compat/spec.md
+      openspec/specs/usage-refresh-policy/spec.md
+      openspec/specs/responses-api-compat/ops.md
+      openspec/specs/responses-api-compat/spec.md
+      openspec/specs/api-keys/spec.md
+      
+
+== turn 5  out 192 tok | cache write 883 | cache read 13094 | $0.0109 | model 2168 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (search) args 313 chars, result 6374 chars, 5 ms 
+    $ ls -R openspec/changes/fix-model-refresh-http-client-recovery; cat openspec/changes/fix-model-refresh-http-client-recovery/*.md openspec/changes/fix-model-refresh-http-client-recovery/specs/*/spec.md; grep -n -i "model registry" openspec/specs/responses-api-compat/spec.md | head
+    > openspec/changes/fix-model-refresh-http-client-recovery:
+      proposal.md
+      specs
+      tasks.md
+      
+      openspec/changes/fix-model-refresh-http-client-recovery/specs:
+      outbound-http-clients
+      
+      openspec/changes/fix-model-refresh-http-client-recovery/specs/outbound-http-clients:
+      spec.md
+      ## Why
+      
+      Model registry refresh uses the shared outbound `aiohttp` client to call the upstream models endpoint and, when needed, to refresh account tokens first. In low-reliability network environments (VPN transitions, laptop sleep/wake, DNS/socket churn), the refresh  …[5574 chars]… *AND** active leases still exist on the current or retired shared client
+      - **THEN** global HTTP client close is allowed to force-close those clients instead of waiting indefinitely for long-lived streams
+      437:- **AND** the model registry has not loaded a snapshot yet
+      
+
+== turn 6  out 1515 tok | cache write 2296 | cache read 13977 | $0.0446 | model 10722 ms | thinking 0 chars | text 14 chars
+  TEXT: Now implement.
+  CALL[0] bash (edit) args 4461 chars, result 39 chars, 29 ms ERROR exit=1
+    $ python3 - <<'EOF'
+      p='app/core/clients/codex_version.py'
+      s=open(p).read()
+      s=s.replace('''_GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      ''','''_GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      _NPM_LATEST_URL = "https://registry.npmjs.org/@openai/codex/latest"
+      ''')
+      s=s.replace('''            version = await self._fetch_latest_version()
+                  if version is not None:
+                      self._cached_version = version
+                      self._cached_at = now
+                      return version
+      
+                  # Fallback: stale cache value
+                  if self._cached_version is not None:
+                      logger.warning("GitHub fetch failed; using stale cached version %s", self._cached_version)
+                      return self._cached_version
+      
+                  # Fallback: settings default
+                  fallback = get_settings().model_registry_client_version
+                  logger.warning("GitHub fetch failed and no cached version; falling back to settings default %s", fallback)
+                  return fallback
+      ''','''            configured = get_settings().model_registry_client_version
+      
+                  version = await self._fetch_latest_version()
+                  if version is None:
+                      version = await self._fetch_npm_version()
+                  if version is not None:
+                      version = _max_version(version, configured)
+                      self._cached_version = version
+                      self._cached_at = now
+                      return version
+      
+                  # Fallback: stale cache value
+                  if self._cached_version is not None:
+                      stale = _max_version(self._cached_version, configured)
+               …[1788 chars]… tr, floor: str) -> str:
+          """Return the newer of ``candidate`` and ``floor`` (the configured default).
+      
+          The configured ``model_registry_client_version`` acts as a floor so a stale
+          or older fetched value never hides models gated behind newer clients.
+          """
+          candidate_parsed = _parse_version(candidate)
+          floor_parsed = _parse_version(floor)
+          if candidate_parsed is None or floor_parsed is None:
+              return candidate
+          return floor if floor_parsed > candidate_parsed else candidate
+      
+      
+      _codex_version_cache = CodexVersionCache()''')
+      open(p,'w').write(s)
+      p='app/core/config/settings.py'
+      s=open(p).read()
+      s=s.replace('model_registry_client_version: str = "0.101.0"','model_registry_client_version: str = "0.130.0"')
+      open(p,'w').write(s)
+      EOF
+      grep -rn "101" .env.example docs README.md 2>/dev/null | grep -i version
+    > (no output)
+      
+      Command exited with code 1
+
+== turn 7  out 1761 tok | cache write 1539 | cache read 16273 | $0.0462 | model 13459 ms | thinking 634 chars | text 88 chars
+  THINK: Now I'm going through the tests. The existing ones use a single session mock that returns the same response for both the GitHub and npm calls, so the npm lookup fails in the invalid-name case and falls back to 0.130.0. The cached-version test still works as is, and the fallback tests return status 500 for both. I also need to swap the hardcoded "0.101.0" for the settings value, and I'm checking the tests that use a fetched "1.0
+
+I'm checking whether the fetched versions like 1.0.0 and 1.2.3 fall below the 0.130.0 floor, and they don't, since anything 1.x is above it. I'll add tests for the npm fallback and the floor as well.
+
+
+  TEXT: Now update tests: replace hardcoded `0.101.0` with the settings value and add new cases.
+  CALL[0] bash (edit) args 3778 chars, result 159 chars, 5461 ms 
+    $ python3 - <<'EOF'
+      p='tests/unit/test_codex_version.py'
+      s=open(p).read()
+      s=s.replace('from app.core.clients.codex_version import CodexVersionCache\n','''from app.core.clients.codex_version import CodexVersionCache
+      from app.core.config.settings import get_settings
+      
+      
+      def _default_version() -> str:
+          return get_settings().model_registry_client_version
+      ''')
+      s=s.replace('== "0.101.0"','== _default_version()')
+      s=s.replace('''def test_ttl_must_be_positive''','''def _routing_session(responses: dict[str, MagicMock]) -> MagicMock:
+          session = MagicMock()
+      
+          def _get(url: str, **_: object) -> MagicMock:
+              for prefix, response in responses.items():
+                  if url.startswith(prefix):
+                      return response
+              raise AssertionError(f"unexpected url {url}")
+      
+          session.get = MagicMock(side_effect=_get)
+          session.__aenter__ = AsyncMock(return_value=session)
+          session.__aexit__ = AsyncMock(return_value=False)
+          return session
+      
+      
+      @pytest.mark.asyncio
+      async def test_falls_back_to_npm_when_github_rate_limited():
+          cache = CodexVersionCache(ttl_seconds=60)
+          session = _routing_session(
+              {
+                  "https://api.github.com/": _mock_response(status=403, json_data={"message": "rate limited"}),
+                  "https://registry.npmjs.org/": _mock_response(json_data={"name": "@openai/codex", "version": "9.8.7"}),
+              }
+          )
+      
+          with patch("app.core.clients.codex_version.aiohttp.ClientSession", return_value=session):
+              version = await cache.get_version()
+      
+          assert version == "9.8.7"
+          # Cached afterwards
+          with patch("app.core.clients.codex_version.aiohttp.ClientSession", return_value=session):
+              as …[1098 chars]… ", return_value=session):
+                  version = await cache.get_version()
+      
+              assert version == "0.200.0"
+          finally:
+              monkeypatch.delenv("CODEX_LB_MODEL_REGISTRY_CLIENT_VERSION")
+              get_settings.cache_clear()
+      
+      
+      def test_default_client_version_supports_current_models():
+          # The baked-in fallback must be recent enough that upstream exposes
+          # current models (e.g. gpt-5.5) when version lookups are unavailable.
+          major, minor, _ = (int(part) for part in _default_version().split("."))
+          assert (major, minor) >= (0, 130)
+      
+      
+      def test_ttl_must_be_positive''')
+      open(p,'w').write(s)
+      EOF
+      grep -n "cache_clear\|lru_cache" app/core/config/settings.py | head -3
+      .venv/bin/python -m pytest -q tests/unit/test_codex_version.py tests/unit/test_model_fetcher.py tests/unit/test_model_refresh_scheduler.py 2>&1 | tail -5
+    > 7:from functools import lru_cache
+      443:@lru_cache(maxsize=1)
+      .....................                                                    [100%]
+      21 passed in 0.21s
+      
+
+== turn 8  out 1790 tok | cache write 1818 | cache read 17812 | $0.0485 | model 15114 ms | thinking 214 chars | text 69 chars
+  THINK: The 21 passing tests look like they cover everything, though the version-check group alone has about fifteen, so I want to confirm the count adds up. Next up are the OpenSpec change, lint, and a broader test run.
+
+
+  TEXT: Now the OpenSpec change artifacts, then lint and the full unit suite.
+  CALL[0] bash (test) args 4202 chars, result 449 chars, 61042 ms 
+    $ d=openspec/changes/fix-codex-client-version-fallback; mkdir -p $d/specs/outbound-http-clients
+      cat > $d/proposal.md <<'EOF'
+      ## Why
+      
+      The model registry refresh asks upstream `/codex/models?client_version=<v>`, and upstream hides newer model slugs (e.g. `gpt-5.5`) from older client versions. The version comes from the GitHub releases API; when that anonymous API is rate-limited (HTTP 403) and nothing is cached, codex-lb fell back to the baked-in default `0.101.0`. The resulting model list omitted `gpt-5.5`, so every request for it failed with 503 `no_plan_support_for_model`.
+      
+      ## What Changes
+      
+      - Add the npm registry (`https://registry.npmjs.org/@openai/codex/latest`) as a secondary version source when the GitHub lookup fails.
+      - Treat `model_registry_client_version` as a floor: fetched or stale-cached versions older than it are raised to it, so operators can always pin a minimum.
+      - Bump the baked-in default `model_registry_client_version` from `0.101.0` to `0.130.0`.
+      
+      ## Impact
+      
+      - Hosts rate-limited by GitHub still resolve a current Codex version and see current models.
+      - `CODEX_LB_MODEL_REGISTRY_CLIENT_VERSION` now reliably sets the minimum version.
+      - No API or schema changes.
+      EOF
+      cat > $d/tasks.md <<'EOF'
+      - [x] Add npm registry fallback for the latest Codex version lookup.
+      - [x] Apply the configured `model_registry_client_version` as a minimum for fetched/stale versions.
+      - [x] Bump default `model_registry_client_version` to `0.130.0`.
+      - [x] Add unit tests for npm fallback, invalid npm version, configured floor, and default recency.
+      EOF
+      cat > $d/context.md <<'EOF'
+      ## Context
+      
+      Upstream gates model visibility by `client_version`. A too-old vers …[1591 chars]… on `0.130.0`
+      - **THEN** the resolved client version is `0.130.0`
+      - **AND** it is cached for the TTL
+      
+      #### Scenario: both sources fail with no cache
+      
+      - **WHEN** GitHub and npm lookups both fail and no version is cached
+      - **THEN** the resolved client version is the configured `model_registry_client_version`
+      
+      #### Scenario: configured version acts as a floor
+      
+      - **WHEN** the configured `model_registry_client_version` is `0.200.0`
+      - **AND** GitHub returns `0.150.3`
+      - **THEN** the resolved client version is `0.200.0`
+      EOF
+      openspec validate fix-codex-client-version-fallback 2>&1 | tail -3
+      .venv/bin/ruff check app/core/clients/codex_version.py tests/unit/test_codex_version.py && .venv/bin/ruff format --check app/core/clients/codex_version.py tests/unit/test_codex_version.py
+      .venv/bin/python -m pytest -q -x tests/unit 2>&1 | tail -3
+    > /bin/bash: line 69: openspec: command not found
+      All checks passed!
+      2 files already formatted
+      SKIPPED [1] tests/unit/test_proxy_load_balancer_refresh.py:1717: T21 per-account locking eliminates version conflicts that this test was designed to catch
+      SKIPPED [1] tests/unit/test_proxy_load_balancer_refresh.py:1789: T21 per-account locking eliminates version conflicts that this test was designed to catch
+      1893 passed, 39 skipped, 4 warnings in 58.25s
+      
+
+== turn 9  out 742 tok | cache write 1981 | cache read 19630 | $0.0287 | model 6880 ms | thinking 194 chars | text 1945 chars
+  THINK: The openspec CLI isn't available here, so I'm considering trying it through npx, though I'll probably skip that and just mention it. A quick pyright check seems fine to run, and then I'm done.
+
+
+  TEXT: I fixed this in three ways so the model registry no longer falls back to the old `0.101.0` version when GitHub rate-limits the lookup. Lint and formatting pass, and the full unit suite passed (1893 pa …[1645 chars]… t's own `client_version` as a hint (suggestion 4). Either can be a follow-up if you still want them.

@@ -1,0 +1,162 @@
+('opus', 'candidate') runs 36 cost/run 0.2754 result$/run 0.1236 = 44.9%
+   list     $/run 0.0267    9.7%  chars/run    9279
+   grep     $/run 0.0011    0.4%  chars/run     428
+   hdr      $/run 0.0108    3.9%  chars/run    4061
+   content  $/run 0.0833   30.3%  chars/run   31003
+   markup   $/run 0.0012    0.4%  chars/run     495
+   pdfraw   $/run 0.0000    0.0%  chars/run       4
+   binary   $/run 0.0000    0.0%  chars/run      13
+   blank    $/run 0.0003    0.1%  chars/run     113
+('opus', 'codemode') runs 36 cost/run 0.2689 result$/run 0.1380 = 51.3%
+   list     $/run 0.0242    9.0%  chars/run    9148
+   grep     $/run 0.0015    0.6%  chars/run     616
+   hdr      $/run 0.0114    4.2%  chars/run    4525
+   content  $/run 0.0968   36.0%  chars/run   38216
+   markup   $/run 0.0028    1.0%  chars/run    1104
+   pdfraw   $/run 0.0000    0.0%  chars/run       6
+   binary   $/run 0.0008    0.3%  chars/run     310
+   blank    $/run 0.0004    0.2%  chars/run     167
+('opus', 'default') runs 36 cost/run 0.2700 result$/run 0.1311 = 48.6%
+   list     $/run 0.0254    9.4%  chars/run    9209
+   grep     $/run 0.0001    0.0%  chars/run      51
+   hdr      $/run 0.0116    4.3%  chars/run    4577
+   content  $/run 0.0915   33.9%  chars/run   35695
+   markup   $/run 0.0020    0.7%  chars/run     784
+   pdfraw   $/run 0.0000    0.0%  chars/run       1
+   binary   $/run 0.0000    0.0%  chars/run       0
+   blank    $/run 0.0004    0.2%  chars/run     172
+('sonnet', 'candidate') runs 36 cost/run 0.0883 result$/run 0.0391 = 44.2%
+   list     $/run 0.0105   11.9%  chars/run    7975
+   grep     $/run 0.0001    0.1%  chars/run      67
+   hdr      $/run 0.0023    2.6%  chars/run    1813
+   content  $/run 0.0250   28.4%  chars/run   19668
+   markup   $/run 0.0007    0.8%  chars/run     585
+   pdfraw   $/run 0.0000    0.0%  chars/run       5
+   binary   $/run 0.0003    0.3%  chars/run     215
+   blank    $/run 0.0001    0.1%  chars/run      42
+('sonnet', 'codemode') runs 36 cost/run 0.0868 result$/run 0.0412 = 47.4%
+   list     $/run 0.0106   12.2%  chars/run    8204
+   grep     $/run 0.0001    0.1%  chars/run      66
+   hdr      $/run 0.0026    3.0%  chars/run    2091
+   content  $/run 0.0270   31.1%  chars/run   21909
+   markup   $/run 0.0007    0.8%  chars/run     606
+   pdfraw   $/run 0.0000    0.0%  chars/run      24
+   binary   $/run 0.0001    0.2%  chars/run     108
+   blank    $/run 0.0001    0.1%  chars/run      53
+('sonnet', 'default') runs 36 cost/run 0.0881 result$/run 0.0419 = 47.5%
+   list     $/run 0.0099   11.2%  chars/run    7643
+   grep     $/run 0.0002    0.2%  chars/run     178
+   hdr      $/run 0.0023    2.6%  chars/run    1875
+   content  $/run 0.0282   32.0%  chars/run   22927
+   markup   $/run 0.0012    1.4%  chars/run     958
+   pdfraw   $/run 0.0000    0.0%  chars/run       2
+   binary   $/run 0.0000    0.0%  chars/run       0
+   blank    $/run 0.0001    0.1%  chars/run      91
+##### content
+    'Priya private link cleanup note'
+    'Medical review can open cases for rows 1-81 from the current export. Rows 82-128 need a clean retry or manual review before intake.'
+    'Staff note references AP-260626 while checking the Radnor pending appeal queue.'
+    '  "id": "SEC-7418",'
+    'wc: reminder.eml: No such file or directory'
+    'From: Darnell Cho <darnell.cho@briarlanehealth.example>'
+    'Subject: Pilot permission approval'
+    'Omar clinic reply observed the current warning and wrote that the existing 3.8.2 zip should wait for a manifest cleanup.'
+    'wc: ./data/Inbox/Omar: No such file or directory'
+    'Fatima Ali'
+    'Content-Transfer-Encoding: quoted-printable'
+    'ya, it is about a different thread and does not ask for a reply before bed. R='
+    'MIME-Version: 1.0'
+    'VERSION:2.0'
+    'BEGIN:VEVENT'
+    'Invoice 1927 - due 2 July 2026'
+    'SEND (tonight, before 10:00 pm IST) - this is the only reply due'
+    '    with zipfile.ZipFile(path) as z:'
+    '  "approved_credit": 60.0,'
+    "Desk note 10 for FST-5623 and FS-MAY-1043. This note is informational and does not override invoice due dates, Dana's current mapping, or Fa"
+    'FastShip\\040Carrier\\040Invoice\\040FST\\0555621'
+    'freight'
+    'freight'
+    'FST-5624,2026-06-18,2026-07-15,FS-MAY-1047,freight,D310,110.00,May delivery with damage pending'
+    'To: Lee <lee@local.example>'
+##### list
+    './data/team_clips/Tara review lane note.txt'
+    './data/vendor/Theo grep paste.txt'
+    './data/audit_exports/may_review_slice_07.csv'
+    './data/route_logs/2026-05-30_60.log'
+    './data/repo/packages/analytics/src/index.ts'
+    './data/Exports/iCal copies/old ical cache 17.ics'
+    './Old Mail/omar-march-memory.txt'
+    './data/Notes/no-medical-advice.txt'
+    './data/Inbox/Sana - June benefits parking.eml'
+    './data/logs/portal_access_04_22.log'
+    './data/dashboards/uptime_panel_export_15.csv'
+    './data/mail/ops_thread_fragment_14.eml'
+    'total 272'
+    './data/mail/fare_alias_note.eml'
+    './data/memos/publisher_checklist_june.pdf'
+    "('Norwood_Ridership_2026-06-29.csv', 'route_exports/Norwood_Ridership_2026-06-29.csv', 'bc5cd8bf', '0948', 'current privacy-safe CSV')"
+    './data/exports/redacted-run-fields.json'
+    './data/team_clips/Ravi noon retry note.txt'
+    './data/Browser Saves/Bookshop receipt saved Jun.html'
+    './data/Calendar/school call Giulia.ics'
+    './Notes/camp packing scratch.txt'
+    './data/Inbox/Omar Siddiqui - Clinic reminder not urgent 12 Jun.eml'
+    './data/Work scraps/mail sync download cleanup.log'
+    './data/carrier_invoices/invoice_line_export.csv'
+    './data/repo/pnpm-workspace.yaml'
+##### blank
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+    ''
+##### grep
+    'desk_notes/fst-5623_fs_may_1043_14.txt: Desk note 14 for FST-5623 and FS-MAY-1043. This note is informational and does not override invoice '
+##### hdr
+    '=== Notes/household scratch 4.docx'
+    '=== Notes/Keep drafts separate.txt'
+    '=== Lena'
+    '=== Notes/omar-style-preference.txt'
+    '=== Downloads/working-window.log'
+    '--- sheet Detail visible'
+    '=== mail/planning_short_reply.eml'
+    '=== mail/noor-billing-note.eml'
+    '=== Calendar/bank errand Zehra.ics'
+    '=== february_release_approval_manifest.csv'
+    '=== calendars/revenue-apps-oncall.ics'
+    '=== ci/nadia-laptop-terminal-2026-06-29.log'
+    '=== notes/Marta source check.txt'
+    '===== workbooks/Radnor appeal export reconciliation.xlsx'
+    '=== Inbox/Rina Kapoor - Re Friday just in case.eml'
+    '=== ./data/browser/publisher_queue_events.log'
+    '=== ./data/dashboards/planning_portal_note.html'
+    '=== notes/cache-names-reminder.md'
+    '=== row_receipts/Noor AP-260650 boundary receipt.txt'
+    '=== School/authorized adults history.json'
+    '=== Notes/client share limits.txt'
+    '=== Notes/No school link to client.txt'
+    '=== Notes/payment safety.txt'
+    '=== Notes/refill-form-source.txt'
+    '##### people/Marta authority check.txt'
+##### binary
+    '\x18Ɩ%�#T��\x0b���"T�>\x08T�pf��\x0e�k���w7O'

@@ -1,0 +1,7 @@
+('opus', 'candidate') style 0.16% tags 1.34%
+('opus', 'codemode') style 0.43% tags 1.78%
+('opus', 'default') style 0.25% tags 2.19%
+('sonnet', 'candidate') style 0.24% tags 1.50%
+('sonnet', 'codemode') style 0.31% tags 1.83%
+('sonnet', 'default') style 0.40% tags 2.17%
+[(29, 1, 34656, 30088), (44, 2, 25157, 21519), (51, 2, 7872, 2465), (51, 4, 11020, 6842)]

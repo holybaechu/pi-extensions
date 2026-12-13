@@ -1,0 +1,74 @@
+{
+ "summary": "I re-derived the numbers from edge3.db with my own scripts in D:/Projects/epsilon/.audit/edge3/work/refute-docs/ (e1.py, cpt.py, lst.py, lst2.py, cap.py, pertask.py, steps.py, boil.py, unused.py) and checked samples by eye. 36 runs per arm and model on ShellBench.\n\nConfirmed:\n- Totals: Opus $0.2754/run, Sonnet $0.0883.\n- Characters per token in tool results: 2.19 (Opus) and 2.23 (Sonnet), measured from cache-write deltas.\n- Output share 43/45%. Cut counts 49 in 21 runs (Opus) and 37 in 18 runs (Sonnet).\n- Sonnet opens the saved log after 0 of 37 cuts.\n- Per-task R splits 1.061/0.992 (Opus) and 1.098/0.962 (Sonnet).\n- Within-task solved rates with and without cuts: 6/9 vs 3/6 (Opus), 8/15 vs 6/12 (Sonnet).\n- Repeated lines 1.50/1.49% against 0.67/0.42%. Document routes and their counts.\n- The judge reads only context/, output/, request.md and rubric.json.\n\nTwo classifier errors:\n- E3: the analyst's 'html tags' figure is mostly `<name@domain>` email addresses, which a text view would keep. They are 1.17 of the 1.34 points on Opus and 1.05 of 1.50 on Sonnet. Real tags are 0.13% and 0.30%.\n- E2: the analyst's path classifier (`common.line_class`) counts prose containing slashes, csv rows and script output as path lines. This inflates Sonnet's listing cost (10.7% claimed, 8.7% with a strict './' or '/app/' classifier). Opus barely moves (9.0% to 8.7%).\n\nImplications:\n- E1, the closing message, is real and the largest item. But Pi's rules already say 'Be concise', and across all 108 Opus ShellBench runs the shortest final message is 1,685 chars (Sonnet's is 1,100). The 300-char target has no evidence behind it. A realistic gain is 2-4%, and it needs an A/B.\n- E4's per-file cut ceiling (2.8% Opus, 4.3% Sonnet) assumes the cut-heavy tasks drop to the R of the uncut group, which is below parity with default. Both natural experiments say otherwise: PR #14's 32 KiB cap lost its A/B, and default's 50 KB limit costs the same.\n- The bash description states the 256-line/10 KB limit up front. The models then cut their own output in advance (`find | head -100`), so part of the extra turns comes from that sentence, not from actual cuts.\n\nMissed: about 75% of the content in multi-file dumps comes from files whose name never appears again in the run. That is 22.9% of cost on Opus and 18.8% on Sonnet, and the default arm is the same (24.9/19.8%). It is the largest pool on ShellBench, but every arm uses the same read-everything strategy and the tasks plant decoy files, so there is no evidence the tool layer can cut it safely. Combined in-scope ceiling: about 3-5% net with the closing message counted, about 2-3% without it. The analyst said 4-6%.",
+ "verdicts": [
+  {
+   "id": "E1",
+   "verdict": "confirmed",
+   "how_checked": "e1.py: summed the trailing no-call turns per run and split their c_output by text vs thinking characters. Output text measures 2.56 chars/token (Opus) and 2.54 (Sonnet) on text-only no-call turns. Listed the judge-input.tar of run 25 and read the judge prompt ('This judge sees only the files described above'). Checked the system prompt rules and the length distribution of final messages over all 216 ShellBench runs.",
+   "corrected": "Whole final turn output (text plus thinking): Opus 6.8% ($0.0187/run), Sonnet 8.0% ($0.0071). The text part matches the analyst's 6.4%. SWE final turns are 4.6% (Opus) and 6.1% (Sonnet) including thinking. Default 6.8% and codemode 7.1% on Opus ShellBench. Final message length on Opus: min 1,685, p10 1,844, median 2,262, p90 2,858 chars. Sonnet: min 1,100, median 1,694. No run in any arm is under 1,100 chars.",
+   "implication": "partly",
+   "why": "The judge never reads the closing text, so cutting it carries no risk to ShellBench solves. But Pi's own rules already include 'Be concise in your responses' and Opus still writes 1,700-2,900 chars in every run. A more specific Shellmode line ('name the output file in 1-2 lines, do not restate it') may shrink it, but nothing in the data shows a model going down to 300 chars. If text halves to about 1,100 chars: about $0.009/run, 3.4% Opus ShellBench (a guess). Sonnet is similar at about 4%. That is a prompt-behaviour change, not a tool-layer one. Gray is the right tag even though the line sits in in-scope prompt text."
+  },
+  {
+   "id": "E2",
+   "verdict": "corrected",
+   "how_checked": "lst.py: my own strict path classifier (whole line is a path with path characters), costed as 1 cache write plus reads on later turns at 2.2 chars/token, with grouping by directory re-implemented. lst2.py: ran the analyst's common.line_class and split its 'list' lines by whether the command was a find/ls and whether the line starts with ./ or /app/; read 25 random samples by eye. Checked run 446 by hand.",
+   "corrected": "Opus candidate: 180 path lines/run, 8,378 chars, $0.0241 (8.7%); grouping saves $0.0058 (2.1%). Sonnet: 124 lines/run, 5,819 chars, $0.0077 (8.7%, not 10.7%); grouping saves $0.0018 (2.0%). Under the analyst's classifier, lines that don't start with ./ or /app/ make up 1.97 points on Opus and 4.34 on Sonnet. Some of that is legitimate ls output. Much of it is prose ('feature/copay-rounding-mobile failed...'), csv rows, script output tables and diff headers. The Sonnet 'never used ≤4.9%' upper bound is inflated by these.",
+   "implication": "partly",
+   "why": "A grouped listing saves about 2% on both models. It is measured in characters; tokens may save less because repeated './data/dir/' prefixes tokenize efficiently (unverified). The natural experiments don't help: codemode lists in fewer calls (0.83-0.94/run) at the same or higher listing cost. Run 446 is confirmed (head -100, never saw portal_exports/, unsolved), but it is one anecdote. The `head -100` habit plausibly comes from the bash description announcing the 256-line limit, so the description wording is a cheaper lever to test alongside."
+  },
+  {
+   "id": "E3",
+   "verdict": "corrected",
+   "how_checked": "boil.py: my own regexes for eml headers (Message-ID, Content-*, MIME, X-*, Received, In-Reply-To, References, boundaries), ics boilerplate keys, json indentation, and html style/script and tags. I then re-ran the analyst's TAG regex `<[^>]{1,400}>` and split its matches into email addresses, real tags and other.",
+   "corrected": "The analyst's 'html tags' 1.34% (Opus) is 1.17% `<x@y>` email addresses, 0.13% real tags and 0.10% PDF dictionaries and `<==` headers. Sonnet's 1.50% is 1.05% email, 0.30% real tags and 0.23% other. Real boilerplate on Opus candidate: eml headers 1.52%, ics 0.34%, json indent 0.29%, style 0.16%, tags 0.21%, about 2.5% gross. Sonnet: 1.49 + 0.28 + 0.27 + 0.24 + 0.47, about 2.7% gross (my regex). Subtracting the misread html points from the analyst's own totals gives about 2.4-2.5% for both models. Default carries more (3.8/3.9%) because it doesn't strip html.",
+   "implication": "partly",
+   "why": "The gross pool is about 2.5%, not 3.5-4.0%. With the analyst's own adoption assumption (about half the dumps go through a view), net is about 0.5-1%. From/To addresses must be kept, which is exactly what the regex miscounted. Adoption is unproven: no arm shows models choosing a viewer over `cat`."
+  },
+  {
+   "id": "E4",
+   "verdict": "confirmed",
+   "how_checked": "cap.py: cut marker 'lines omitted. Full output:', next call after each cut, and calls over 10,240 chars in the other arms. pertask.py: per-task median R and cuts/run. Within-task solve rates with and without cuts. Grepped 79115d results for the 12-18/14-18 min ride facts and read run 43's scorecard. Read the bash tool description in the system rows.",
+   "corrected": "49 cuts in 21 runs (Opus), 47 of them multi-file dumps. The next call reads the saved log after 20 cuts; 29 go elsewhere. Sonnet: 37 cuts in 18 runs, 0 saved-log reads. Default has 53 calls over 10 KiB, 51% of its result chars. R split confirmed: 1.061 (5 tasks) vs 0.992 (7) on Opus, 1.098 (4) vs 0.962 (8) on Sonnet. Within-task solves confirmed: 6/9 vs 3/6, 8/15 vs 6/12. Correction to the ruled_out claim that '79115d fails in every arm': on Opus, default solved 3/3, candidate 1/3, codemode 0/3. Every inspected run, both arms, saw the ride facts, and the judge failed run 43 on a feasibility reasoning error. So the 'not hidden data' part holds.",
+   "implication": "fails",
+   "why": "The 2.8%/4.3% ceiling assumes the 4-5 cut-heavy tasks fall to the uncut group's R, which is below parity. Those tasks are the large-document ones, so that is selection, not cause. Two natural experiments say lifting cuts doesn't pay: default's 50 KB limit costs the same as the candidate on ShellBench (0.270 vs 0.275 Opus; 0.088 vs 0.088 Sonnet), and PR #14's 32 KiB cap lost its A/B and its Opus solved gate (PR result from project memory, not re-checked). A per-file cut keeps each file's head but hides its tail, so the model must still re-read cut files: saved-log reads become per-file re-reads. Also, the bash description announces '256 lines or 10KB' up front, so the models batch small in advance (`head -100`). Some of the extra turns would remain with any cut shape. Realistic value 0-1%, sign unknown."
+  },
+  {
+   "id": "E5",
+   "verdict": "confirmed",
+   "how_checked": "steps.py: my own call classes (saved-log if the command names /tmp/pi-bash; listing if more than 60% of lines start with ./ or /app/ and there are more than 10 lines; write by heredoc to output or the write tool; else read). Means per run and characters per call.",
+   "corrected": "Opus candidate / default / codemode: listing 1.58 / 1.53 / 0.83 calls. Read 7.00 / 5.58 / 3.78 calls at 5.0k / 7.7k / 12.8k chars per call. Saved-log 0.58 / 0 / 0. Sonnet read 4.69 / 3.94 / 2.56 at 5.4k / 7.4k / 10.2k. Same picture as the analyst's: +1.4 read calls plus 0.58 saved-log reads on Opus.",
+   "implication": "holds",
+   "why": "The breakdown holds. Attributing it to the cap partly holds: the extra read calls also follow the description's advance warning of the limit, not only actual cuts. Counting it on top of E4 would be double counting, as the analyst says."
+  },
+  {
+   "id": "E6",
+   "verdict": "confirmed",
+   "how_checked": "Regexes over commands for pdftotext, strings, openpyxl, python-docx, unzip, zipfile, pypdf and tools/*.py. Failure patterns: strings not found, ModuleNotFoundError, pdftotext usage text, binary character density. Listed every failing candidate call by eye.",
+   "corrected": "Route counts match (Opus pdftotext 31, strings 14, openpyxl 15, tools 12, unzip 8, docx 4, zipfile 3, pypdf 2). No missing python modules. Whole-call result cost of failing calls: Opus 0.27%. Sonnet 1.88% as a loose upper bound, because the 2 binary docx dumps sit inside larger */* loops; 7 failing calls: 2 binary, 2 strings missing, 3 pdftotext given a glob. Default and codemode show the same small failure rates.",
+   "implication": "holds",
+   "why": "Small, and converters are gray. Every arm has the same pdftotext/openpyxl routes, so nothing here is specific to Shellmode."
+  },
+  {
+   "id": "E7",
+   "verdict": "confirmed",
+   "how_checked": "My own count of lines of 25 or more chars already shown in an earlier call of the same run, costed per call.",
+   "corrected": "Exact match: Opus 1.50% (candidate), 0.67% (default), 0.81% (codemode); saved-log share 0.57%. Sonnet 1.49% / 0.42% / 0.51%.",
+   "implication": "partly",
+   "why": "The excess over default is 0.8-1.1%. Replacing repeats with a reference only helps if the model doesn't re-fetch them. The repeats come from re-reads after cuts, so they overlap E4 and can't be added on top."
+  },
+  {
+   "id": "E8",
+   "verdict": "confirmed",
+   "how_checked": "My own write detector (write tool, or a heredoc or redirect into output/ with arguments over 800 chars). Argument sizes, the first write turn's output share, and runs with write calls in more than one turn.",
+   "corrected": "My detector finds fewer writes (Opus 0.75/run vs 1.03) because it misses python-written files. Sizes match (Opus 5,054 chars; Sonnet 3,782). First write turn's output: 13.8% (Opus) and 14.3% (Sonnet) on my subset. No candidate run wrote in more than one turn.",
+   "implication": "holds",
+   "why": "The deliverable is irreducible output and is written once in every arm."
+  }
+ ],
+ "missed": [
+  "The largest pool on ShellBench is dumped content from files whose name never appears again in the run, whether in thinking, text, later commands or the deliverable. Opus candidate: 84 file blocks/run, 72 unreferenced, 22.9% of cost (used blocks 7.1%). Sonnet: 41 blocks, 35 unreferenced, 18.8%. Default is the same or higher (24.9% / 19.8%), so the read-everything `for f in */*; cat` strategy belongs to the model, not the arm. 'Unreferenced' overstates waste: the tasks plant decoy files that must be read to reject, and a fact can be used without naming its file. No arm shows a cheaper strategy that keeps its solves, so this is a ceiling the tool layer cannot safely reach. It is the main reason ShellBench content volume sets cost (unused.py, measured; usefulness inferred).",
+  "Call arguments are about 29% of Opus candidate cost against 26.7% for default, by a character split of turn output. Within that, python scripts over 400 chars outside the deliverable cost 4.3% (candidate) against 1.7% (default) on Opus, concentrated in 446234, a2439e and 127933 (task computation such as reconciliation). On Sonnet it is reversed: 2.6% vs 3.9%. Likely task-solving noise, not a tool lever, but it is as large as E2.",
+  "The bash description itself says 'Output over 256 lines or 10KB keeps only its start and end'. The models answer with self-truncation in advance (`find ... | head -100`, then `sed -n '100,400p'` or `tail -n +101` follow-ups, plus small read batches). Rewording or dropping that sentence is the cheapest in-scope test of the extra-turn gap (+1.6 turns Opus, +0.75 Sonnet). Project memory already lists that limit sentence as unmeasured. Run 446 (Sonnet, unsolved) shows the solve risk of this self-truncation."
+ ]
+}

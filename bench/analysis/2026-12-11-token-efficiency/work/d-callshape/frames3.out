@@ -1,0 +1,22 @@
+('opus', 'bash', 'null') 25 [79, 79, 80, 85, 90, 96, 98, 99, 99, 100, 100, 102]
+     79 'cd /helidon && git diff' None
+     79 'cd /helidon && git diff' None
+     80 'cd /harbor && git status --short' None
+     85 'cd /nanobot && git diff nanobot/' None
+('opus', 'bash', 'num') 21 [78, 82, 91, 92, 97, 104, 104, 105, 105, 105, 107, 107]
+     78 'shellmode zapier --list' 60
+     82 'cd /tmp; cat convs.json' 60
+     91 'find /root/.pi -type f | head; env | grep -i PI_' 20
+     92 'cd /tmp; cat convs.json | python3 -m json.tool' 60
+('opus', 'codemode', '-') 1 [71]
+     71 'const ns = await describeNamespace("mcp__zapier"); return ns;' -
+('sonnet', 'bash', 'num') 110 [78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78]
+     78 'shellmode zapier --list' 60
+     78 'shellmode zapier --list' 60
+     78 'shellmode zapier --list' 60
+     78 'shellmode zapier --list' 60
+('sonnet', 'codemode', '-') 4 [71, 80, 83, 86]
+     71 'const r = ALL_TOOLS.map(t=>t.name); return r;' -
+     80 'return ALL_TOOLS.map(t=>t.name+": "+t.description.slice(0,100));' -
+     83 'return ALL_TOOLS.map(t=>t.name+": "+(t.description||"").slice(0,100))' -
+     86 'return ALL_TOOLS.map(t=>t.name+": "+t.description.slice(0,100)).join("\\n");' -

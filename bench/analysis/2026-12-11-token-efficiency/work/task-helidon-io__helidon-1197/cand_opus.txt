@@ -1,0 +1,110 @@
+=== RUN 102 ('opus', 'candidate', 'solved', 0.3863776, 17, 9828, 26245, 292243, 0.19655999999999998, 0.131225, 0.05844860000000001)
+ T0 out161 cw1217 cr567 $0.0094 th0 tx0
+   C0 bash a235 r3992 err0 exNone tr0 :: cd webserver/webserver/src/main/java/io/helidon/webserver; grep -n "IdleTimeout\|idle\|void stop\|void suspend\|void start\|private.*;$" ServerListener.java | head -60; cat IdleTimeoutHandler.java
+      => se an idle connection", t); |             } |         } |         Thread.currentThread().setName(name); |     } |  |     void start() { |         timer.schedule(this, period.toMillis(), period.toMillis()); |     } | } | 
+ T1 out192 cw1671 cr1784 $0.0126 th0 tx0
+   C0 bash a312 r10162 err0 exNone tr1 :: cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 100,500p ServerListener.java; ls ../../../../../test/java/io/helidon/webserver/; grep -rn "new ServerListener\|idleConnectionTimer" --include=*.java /helidon/webserver | grep -v "^.*ServerListen
+      =>                         new ServerListener(name, | /helidon/webserver/webserver/src/main/java/io/helidon/webserver/LoomServer.java:112:                                               idleConnectionTimer,
+ T2 out370 cw3696 cr3455 $0.0266 th0 tx0
+   C0 bash a310 r8621 err0 exNone tr1 :: cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 230,405p ServerListener.java; sed -n 500,700p ServerListener.java; cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver/; wc -l ServerListener*Test.java; sed -n 1,200p ServerListen
+      =>  static void closeQuietly(Socket socket) { |         if (socket == null) { |             return; |         } |         try { |             socket.close(); |         } catch (Exception ignored) { |         } |     } | }
+   C1 bash a260 r8001 err0 exNone tr0 :: cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver/; cat ServerListenerLifecycleTest.java | head -150; cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; grep -n "cancel\|idle" LoomServer.java
+      => ean cancelled; | 539:        private ListenerFuture(ServerListener listener, AtomicBoolean cancelled) { | 541:            this.cancelled = cancelled; | 572:                cancelStartFutures(startFutures); | 
+ T3 out558 cw6349 cr7151 $0.0443 th637 tx0
+   C0 bash a291 r4602 err0 exNone tr0 :: cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 340,405p ServerListener.java; sed -n 520,560p ServerListener.java; grep -n "listenerThreadState" -A8 LoomServer.java; git -C /helidon status --short; git -C /helidon log --oneline -3
+      =>  | b23639c6f5 Enable security Javadoc fail on warning (#11973) | f05909fdb4 Enable scheduling Javadoc fail on warning (#11971) | e675016d93 Enable Javadoc fail-on-warning for config modules (27.x) (#11965) | 
+ T4 out677 cw2154 cr13500 $0.0270 th723 tx0
+   C0 bash a241 r1676 err0 exNone tr0 :: cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; grep -n "private void rollbackFailedStart" -A25 ServerListener.java; grep -n "suppressCleanupFailure" -A12 ServerListener.java | tail -14
+      => 16-    private void closeServerSocketOnFailure() { | 517-        ServerSocketChannel localServerSocket = serverSocket; | 518-        if (localServerSocket == null) { | 519-            return; | 520-        } | 
+ T5 out2212 cw1323 cr15654 $0.0540 th0 tx14
+   C0 bash a6130 r153 err0 exNone tr0 :: cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; python3 - <<'EOF' | p='ServerListener.java' | s=open(p).read() | def rep(a,b): |     global s |     assert s.count(a)==1,a |     s=s.replace(a,b) | rep("""    private final Set<ConnectionHandl
+      => 269-        return listener == null ? null : listener.idleTimeoutHandler(); | 270-    } | 271- | 272:    Thread.State listenerThreadState(String socketName) { | 
+ T6 out605 cw2275 cr16977 $0.0269 th671 tx0
+   C0 bash a332 r129 err0 exNone tr0 :: cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -i 's/^    public boolean cancel() {/    public synchronized boolean cancel() {/; s/^    void start() {$/    synchronized void start() {/' IdleTimeoutHandler.java; grep -n synchronized Idl
+      => IdleTimeoutHandler.java:70:    public synchronized boolean cancel() { | IdleTimeoutHandler.java:82:    synchronized void start() { | 
+ T7 out2040 cw667 cr19252 $0.0480 th0 tx10
+   C0 bash a5395 r742 err0 exNone tr0 :: cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver; cat > IdleTimeoutHandlerLifecycleTest.java <<'EOF' | /* |  * Copyright (c) 2026 Oracle and/or its affiliates. |  * |  * Licensed under the Apache License, Version 2.0 (the "License"); |  * you
+      => RROR]  | [ERROR] For more information about the errors and possible solutions, please read the following articles: | [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException | 
+ T8 out126 cw2376 cr19919 $0.0184 th0 tx0
+   C0 bash a126 r290 err1 ex2 tr0 :: java -version 2>&1; ls /usr/lib/jvm /opt 2>/dev/null; ls ~/.sdkman/candidates/java 2>/dev/null
+      => -04-21 LTS | OpenJDK Runtime Environment Temurin-25.0.3+9 (build 25.0.3+9-LTS) | OpenJDK 64-Bit Server VM Temurin-25.0.3+9 (build 25.0.3+9-LTS, mixed mode, sharing) | /opt: | java |  |  | Command exited with code 2
+ T9 out111 cw310 cr22295 $0.0082 th0 tx0
+   C0 bash a109 r8 err0 exNone tr0 :: ls /opt/java; find / -maxdepth 4 -name "jdk-26*" -type d 2>/dev/null | head
+      => openjdk | 
+ T10 out306 cw121 cr22605 $0.0113 th140 tx96
+   C0 bash a349 r1221 err0 exNone tr0 :: cd /helidon/webserver/webserver && grep -rn "<release>\|maven.compiler.release\|version.java" /helidon/pom.xml /helidon/parent/pom.xml 2>/dev/null | head; mvn -q -o test -Dmaven.compiler.release=25 -Dtest='IdleTimeoutHandlerLifecycleTest,ServerListener*Test' -
+      => RROR]  | [ERROR] For more information about the errors and possible solutions, please read the following articles: | [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException | 
+ T11 out216 cw824 cr22726 $0.0130 th0 tx0
+   C0 bash a287 r2040 err0 exNone tr0 :: cd /helidon/webserver/webserver && mvn -q -o test -Dversion.java=25 -Denforcer.skip -Dcheckstyle.skip -Dtest='IdleTimeoutHandlerLifecycleTest,ServerListener*Test' -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -v "^\s*at \|DEBUG\|INFO" | tail -40
+      => RROR]  | [ERROR] For more information about the errors and possible solutions, please read the following articles: | [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException | 
+ T12 out744 cw1225 cr23550 $0.0257 th844 tx0
+   C0 bash a814 r11 err0 exNone tr0 :: cd /helidon/webserver/webserver && python3 - <<'EOF' | p='src/test/java/io/helidon/webserver/IdleTimeoutHandlerLifecycleTest.java' | s=open(p).read() | s=s.replace("""            scheduled.incrementAndGet(); |             // do not actually schedule, so no rea
+      => (no output)
+ T13 out261 cw753 cr24775 $0.0139 th0 tx0
+   C0 bash a390 r435 err0 exNone tr0 :: cd /helidon/webserver/webserver && grep -h "tests=" target/surefire-reports/TEST-*.xml | sed 's/.*name="\([^"]*\)".*tests="\([0-9]*\)".*failures="\([0-9]*\)".*/\1 \2 \3/' ; grep -ho 'testsuite [^>]*' target/surefire-reports/TEST-*.xml | grep -o 'name="[^"]*"\|
+      => ors="0"	failures="0" | name="io.helidon.webserver.ServerListenerLifecycleTest"	tests="21"	errors="0"	failures="0" | name="io.helidon.webserver.ServerListenerSuspendTest"	tests="1"	errors="0"	failures="0" | 
+ T14 out261 cw495 cr25528 $0.0128 th170 tx66
+   C0 bash a264 r390 err0 exNone tr0 :: cd /helidon/webserver/webserver && mvn -q -o test -Dversion.java=25 -Denforcer.skip 2>&1 | grep -E "Tests run:|FAIL|ERROR\]" | tail -15; mvn -q -o checkstyle:check -Dversion.java=25 2>&1 | tail -10; git -C /helidon status --short
+      => /webserver/LoomServer.java |  M webserver/webserver/src/main/java/io/helidon/webserver/ServerListener.java | ?? webserver/webserver/src/test/java/io/helidon/webserver/IdleTimeoutHandlerLifecycleTest.java | 
+ T15 out182 cw459 cr26023 $0.0111 th110 tx0
+   C0 bash a207 r274 err0 exNone tr0 :: cd /helidon/webserver/webserver && cat target/surefire-reports/*.txt | grep "Tests run" | awk -F'[:,]' '{t+=$2;f+=$4;e+=$6} END {print t, f, e}'; git -C /helidon diff --stat
+      => ++++++- |  .../main/java/io/helidon/webserver/LoomServer.java |  6 +++ |  .../java/io/helidon/webserver/ServerListener.java  | 49 +++++++++++++++++++--- |  3 files changed, 83 insertions(+), 7 deletions(-) | 
+ T16 out806 cw330 cr26482 $0.0231 th125 tx2124
+=== RUN 185 ('opus', 'candidate', 'solved', 0.3968234, 19, 9328, 28730, 332267, 0.18656, 0.14364999999999997, 0.06645340000000001)
+ T0 out167 cw1217 cr567 $0.0096 th0 tx0
+   C0 bash a251 r5289 err0 exNone tr0 :: cd webserver/webserver/src/main/java/io/helidon/webserver; grep -n "IdleTimeout\|idle\|void stop\|void suspend\|void start\|Timer\|private \|volatile" ServerListener.java | head -80; cat IdleTimeoutHandler.java
+      => se an idle connection", t); |             } |         } |         Thread.currentThread().setName(name); |     } |  |     void start() { |         timer.schedule(this, period.toMillis(), period.toMillis()); |     } | } | 
+ T1 out201 cw2192 cr1784 $0.0153 th167 tx0
+   C0 bash a210 r10099 err0 exNone tr1 :: cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 100,480p ServerListener.java; git log --oneline -3; ls ../../../../../test/java/io/helidon/webserver/ | head -80
+      => andlerTest.java | http | http1 | ListenerConfigTest.java | ProxyProtocolHandlerTest.java | ServerListenerLifecycleTest.java | ServerListenerSuspendTest.java | ThreadPerTaskExecutorTest.java | WebServerConfigTest.java
+ T2 out281 cw3633 cr3976 $0.0246 th0 tx0
+   C0 bash a163 r6932 err0 exNone tr0 :: cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 236,408p ServerListener.java; sed -n 495,520p ServerListener.java
+      => ; |         } |     } |  |     private void closeServerSocketOnFailure() { |         ServerSocketChannel localServerSocket = serverSocket; |         if (localServerSocket == null) { |             return; |         } | 
+   C1 bash a225 r6777 err0 exNone tr0 :: cd webserver/webserver/src/test/java/io/helidon/webserver; cat ServerListenerSuspendTest.java; grep -n "new ServerListener\|@Test\|void \|Timer" ServerListenerLifecycleTest.java | head -50
+      => InterruptedException { | 880:        public void configureSocket(SocketChannel socket) { | 936:        private void release() { | 1021:        private void release() { | 1073:        private void release() { | 
+ T3 out198 cw5357 cr7609 $0.0323 th149 tx0
+   C0 bash a234 r4620 err0 exNone tr0 :: cd webserver/webserver/src; sed -n 590,660p test/java/io/helidon/webserver/ServerListenerLifecycleTest.java; grep -n "Timer\|listener(\|ServerListener" main/java/io/helidon/webserver/LoomServer.java
+      => vate final Map<String, ServerListener> listeners; | 551:        private ServerShutdownHandler(Map<String, ServerListener> listeners, | 564:            for (ServerListener listener : listeners.values()) { | 
+ T4 out142 cw1843 cr12966 $0.0147 th0 tx0
+   C0 bash a186 r1514 err0 exNone tr0 :: cd webserver/webserver/src; sed -n 180,200p main/java/io/helidon/webserver/LoomServer.java; sed -n 260,275p main/java/io/helidon/webserver/LoomServer.java
+      => verConfig serverConfig, Set<String> namedListeners) { |         var routingNames = serverConfig.namedRoutings() |                 .keySet(); |  |         List<String> invalidRoutingNames = new ArrayList<>(); | 
+ T5 out549 cw648 cr14809 $0.0172 th776 tx0
+   C0 bash a143 r489 err0 exNone tr0 :: cd webserver/webserver/src; grep -n "idleConnectionTimer\|\.cancel()" main/java/io/helidon/webserver/*.java
+      => rverListener.java:107:                   Timer idleConnectionTimer, | main/java/io/helidon/webserver/ServerListener.java:184:        IdleTimeoutHandler ith = new IdleTimeoutHandler(idleConnectionTimer, | 
+ T6 out2121 cw754 cr15457 $0.0493 th301 tx0
+   C0 bash a5449 r199 err0 exNone tr0 :: cd webserver/webserver/src/main/java/io/helidon/webserver; python3 - <<'EOF' | p='IdleTimeoutHandler.java' | s=open(p).read() | s=s.replace("""import java.util.TimerTask; | ""","""import java.util.TimerTask; | import java.util.concurrent.atomic.AtomicBoolean; 
+      =>  .../io/helidon/webserver/IdleTimeoutHandler.java   | 21 ++++++++++ |  .../java/io/helidon/webserver/ServerListener.java  | 46 +++++++++++++++++++--- |  2 files changed, 61 insertions(+), 6 deletions(-) | 
+ T7 out556 cw2229 cr16211 $0.0255 th724 tx0
+   C0 bash a506 r2815 err1 ex2 tr0 :: cd webserver/webserver/src; sed -n 95,125p main/java/io/helidon/webserver/LoomServer.java; grep -rn "static.*Router empty\|static.*create()" main/java/io/helidon/webserver/Router.java; grep -n "static.*create" /helidon/http/media/media/src/main/java/io/helidon
+      => g/src/main/java/io/helidon/http/encoding/ContentEncodingContext.java:65:    static ContentEncodingContext create(Consumer<ContentEncodingContextConfig.Builder> consumer) { |  |  | Command exited with code 2
+ T8 out194 cw1583 cr18440 $0.0155 th0 tx0
+   C0 bash a309 r729 err0 exNone tr0 :: cd webserver/webserver/src; grep -n "^import" main/java/io/helidon/webserver/LoomServer.java | grep -i "direct\|Context;"; sed -n 30,50p main/java/io/helidon/webserver/Router.java; grep -n "Router\.\|ListenerConfig.builder" test/java/io/helidon/webserver/*.jav
+      => ng |      * @param defaultValue default value to use if the routing is not defined in this router |      * @param <T>          type of routing |      * @return routing defined or default value if not found | 
+ T9 out2486 cw454 cr20023 $0.0560 th0 tx103
+   C0 bash a6717 r11 err0 exNone tr0 :: cd webserver/webserver/src/test/java/io/helidon/webserver; cat > ServerListenerIdleTimeoutTest.java <<'EOF' | /* |  * Copyright (c) 2026 Oracle and/or its affiliates. |  * |  * Licensed under the Apache License, Version 2.0 (the "License"); |  * you may not us
+      => (no output)
+ T10 out435 cw2495 cr20477 $0.0253 th105 tx0
+   C0 bash a732 r742 err0 exNone tr0 :: cd webserver/webserver/src/test/java/io/helidon/webserver; python3 - <<'EOF' | p='ServerListenerIdleTimeoutTest.java' | s=open(p).read() | start=s.index("    @Test\n    void failedStartCancelsIdleTimeoutTask") | end=s.index("    private static final class Reco
+      => RROR]  | [ERROR] For more information about the errors and possible solutions, please read the following articles: | [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException | 
+ T11 out134 cw771 cr22972 $0.0111 th0 tx0
+   C0 bash a146 r578 err0 exNone tr0 :: ls /usr/lib/jvm /opt 2>/dev/null; java -version 2>&1; ls ~/.sdkman/candidates/java 2>/dev/null; env | grep -i java
+      => :/usr/local/mvnd/bin:/usr/local/mvnd/bin:/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin | _JAVA_OPTIONS=-Djava.net.preferIPv6Addresses=true | JAVA_VERSION=jdk-25.0.3+9 | 
+ T12 out264 cw523 cr23743 $0.0127 th210 tx88
+   C0 bash a225 r750 err0 exNone tr0 :: ls /opt/java; cd /helidon/webserver/webserver && mvn -q -o test -Dmaven.compiler.release=25 -Dtest='ServerListener*Test' -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip 2>&1 | tail -40
+      => RROR]  | [ERROR] For more information about the errors and possible solutions, please read the following articles: | [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException | 
+ T13 out141 cw605 cr24266 $0.0107 th0 tx0
+   C0 bash a187 r886 err0 exNone tr0 :: cd /helidon; grep -rn "26</" pom.xml applications/parent/pom.xml 2>/dev/null | head; grep -n "<release>\|version.java\|maven.compiler" pom.xml | head
+      =>                 <release>${version.java}</release> | 244:                        <source>${version.java}</source> | 884:                    <requiredJavaVersion>[${version.java}.0,)</requiredJavaVersion> | 
+ T14 out196 cw486 cr24871 $0.0113 th0 tx0
+   C0 bash a255 r701 err0 exNone tr0 :: cd /helidon/webserver/webserver && mvn -q -o test -Dversion.java=25 -Denforcer.skip -Dtest='ServerListener*Test' -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip 2>&1 | grep -v "^\s*at \|DEBUG\|INFO" | tail -40
+      => ting this to the maintainers of class net.bytebuddy.dynamic.loading.ClassInjector$UsingUnsafe$Dispatcher$CreationAction | WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release | 
+ T15 out107 cw552 cr25357 $0.0100 th0 tx0
+   C0 bash a118 r379 err0 exNone tr0 :: cd /helidon/webserver/webserver && grep -h "Tests run" target/surefire-reports/*.txt
+      => Time elapsed: 10.32 s - in io.helidon.webserver.ServerListenerLifecycleTest | Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.283 s - in io.helidon.webserver.ServerListenerSuspendTest | 
+ T16 out322 cw321 cr25909 $0.0132 th176 tx66
+   C0 bash a360 r69 err0 exNone tr0 :: cd /helidon/webserver/webserver && mvn -q -o verify -Dversion.java=25 -Denforcer.skip -Dmaven.javadoc.skip 2>&1 | grep -E "ERROR|FAIL|Tests run:.*Fail" | head -20; grep -h "Tests run" target/surefire-reports/*.txt | awk '{s+=$3; f+=$5; e+=$7} END {print s, f, 
+      => 133 0 0 | Picked up _JAVA_OPTIONS: -Djava.net.preferIPv6Addresses=true | 
+ T17 out79 cw370 cr26230 $0.0087 th0 tx0
+   C0 bash a55 r6687 err0 exNone tr0 :: cd /helidon && git diff
+      => ilure, this::closeServerSocketOnFailure); |          suppressCleanupFailure(startupFailure, this::shutdownReaderExecutor); |          suppressCleanupFailure(startupFailure, this::shutdownSharedExecutor); | 
+ T18 out755 cw2697 cr26600 $0.0339 th0 tx2087

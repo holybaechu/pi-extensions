@@ -1,0 +1,233 @@
+{
+ "summary": "fallow-824 (Rust resolver fix: credit the import name, not the pnpm store dir name). 17 of 18 runs solved. The one failure (265, Sonnet codemode) was the model's own over-broad wrapper, which broke 2 existing npm:-scheme tests, plus checking with `cargo check` only. Not the tool layer. Cost depends on the model's choices, not the tool interface. Opus spends 21-34% writing a regression test nobody asked for, 6-13% on a pnpm repro (4-min build) and 2-9% on full-workspace test and clippy runs plus a root-permission test failure. Reads are 23-28% of cost and equal across arms (result chars 48-50K Opus in all arms). Opus candidate median $0.525 vs default $0.432 and codemode $0.474. The gap is rep variance: default 181 wrote a 2-turn unit test, while all 3 candidate runs wrote tests in 4-7 turns. Sonnet candidate is cheapest ($0.078) and solved 3/3. Shellmode-specific waste: one cap cut (97 t4→t5) costing about $0.006 net. Three tool-layer levers together come to about 2-5% of the Shellmode arm. Codemode's tools.read cut the 50KB file and the script wrote the cut text back, corrupting it in 3 of 6 codemode runs. The Shellmode arm is immune to this because python3 reads the whole file.",
+ "arm_table": "All numbers measured from edge3.db (3 runs per cell).\nOpus candidate: median $0.5254 (mean 0.522), turns 21 (17/23/21), solved 3/3. Dearer because all 3 runs did a repro build, a regression test (14: unit test 4 turns $0.101; 97/183: integration test 7 turns $0.152/$0.145), workspace or 3-crate test runs and a root-permission failure check ($0.015-0.019). Mean output 11252 tok ($0.225), cache-write 37.6K ($0.188), cache-read 488K ($0.098), warm $0.011.\nOpus default: median $0.4315 (0.351-0.594), turns 17, solved 3/3. Cheaper median only because 181 wrote a 2-turn unit test ($0.054) and had no extra checks. 98 (integration test, 22 turns) is the dearest run of all 18. Output 9457 tok ($0.189), cr 407K ($0.081).\nOpus codemode: median $0.4744 (0.379-0.502), turns 14, solved 3/3. Fewer turns (scripts chain edit, build and repro). Tool-layer loss in 13 t6: tools.read cut the file and writing it back corrupted it ($0.05). Warm $0.002 (shorter scoped tests). Output 9672 tok.\nSonnet candidate: median $0.0780 (0.065-0.084), turns 9, solved 3/3. No repro and no test writing: grep, sed, one python edit plus `cargo test -p fallow-graph`. Prefix is 22-26% of cost. Output 2315 tok ($0.023), cw 17.4K ($0.043).\nSonnet default: median $0.0899 (0.073-0.100), turns 9, solved 3/3. 350 lost a turn to missing `rg` (t0-1) and read the wrong area (unused_deps.rs, 5.8K chars). 433 re-ran tests with a different filter (t6). Output 2719 tok.\nSonnet codemode: median $0.0783 (0.071-0.100), turns 7, solved 2/3. tools.read cut the file and the write-back corrupted it in 351 t5 and 434 t4 (lost 31% and 25% of those runs). 351 t4 also hit a `require is not defined` error. 265 unsolved (model reasoning).",
+ "minimal_work": "The fix is a ~10-line change in crates/graph/src/resolve/specifier.rs, in the resolve_specifier canonical/.pnpm branch (lines ~1130-1200, where extract_package_name_from_node_modules_path(&canonical) becomes NpmPackage). For a bare specifier whose store name differs, credit extract_package_name(specifier) (path_info.rs:70). It must NOT rewrite `npm:`-scheme specifiers: the existing tests resolve::tests::specifier_npm_scheme_{scoped,unscoped}_credits_package catch that. The verifier's fail-to-pass tests are 2 hidden resolver unit tests (pnpm_{jsr_,}package_source_alias_preserves_declared_import_name), plus 91 pass-to-pass tests. No repro, no new test and no workspace-wide run is needed.\nMinimal work:\n- Reads: 1 grep for the call sites, 1 read of the ~80-line canonical branch.\n- Change: 1 edit.\n- Check: `cargo test -p fallow-graph`, whose output must show the lib binary's 472 results, not only the last binary.\nThat is about 4 turns, roughly $0.04 on Sonnet (inferred: the prefix turn alone is $0.017) and roughly $0.12-0.15 on Opus.\nCheapest solved run: 266 (Sonnet candidate), $0.0654 in 8 turns.\n- Breakdown: prefix t0 $0.0168 (26%), five search/read turns t1-t5 $0.0330 (50%), edit+test t6 $0.0083, final t7 $0.0073.\n- Excess over the minimum: about $0.02 (1.5x), from 3 surplus search hops (t1 .pnpm grep, t2 call-site grep, t5 extract_package_name grep).\n- 266's `| tail -8` showed only the last test binary (48 tests) and hid the 472 lib tests. It passed by luck of a correct fix.\nDearest run: 98 (Opus default), $0.594, 9.1x the cheapest. The extra cost:\n- Model price is 2x per token.\n- 22 turns vs 8. Output 11549 vs 2035 tok ($0.231 vs $0.020). Cache reads 645K tok.\n- Phase split: explore $0.223 (8 turns incl. 13K-char read t5), repro build $0.037, fix $0.119 (edit tool + python + verify read t11 + rebuild t12), regression test $0.164 (7 turns), verify $0.014, final $0.027.\nWithin Opus, 98 vs the cheapest Opus run 181 ($0.351) differs by $0.243:\n- test phase +$0.110 (7 turns vs 2)\n- exploration +$0.077\n- fix +$0.065",
+ "mechanisms": [
+  {
+   "name": "Regression-test authoring (model choice)",
+   "arms": "Opus all arms; Sonnet none",
+   "evidence": "Phase sums from turn costs. 14 t10-13 $0.101 (21%); 97 t12-18 $0.152 (27%); 183 t10-16 $0.145 (28%); 15 t8-13 $0.126 (29%); 98 t13-19 $0.164 (28%); 181 t7-8 $0.054 (15%); 13 t8-15 $0.171 (34%); 99 t7-12 $0.149 (31%); 182 t6-11 $0.128 (34%). None of this is needed by the verifier: every Sonnet run without a test solved. Project CLAUDE.md lists `cargo test --workspace` and clippy, which Opus follows.",
+   "usd_per_run": "Opus candidate mean $0.133",
+   "pct_of_arm_cost": "25% Opus candidate (measured)",
+   "scope": "out-of-scope",
+   "change": "none in the tool layer; a prompt telling the model not to write tests is gray and risks quality"
+  },
+  {
+   "name": "Reproduction build of a pnpm-symlink fixture",
+   "arms": "Opus all arms; Sonnet only 267 (no node_modules, did not reproduce)",
+   "evidence": "Repro turn: 14 t9 $0.033; 97 t7 $0.041 (273s build); 183 t5 $0.034; 15 t4 $0.057; 98 t7 $0.037; 181 t6 $0.041; 13 t4 $0.035; 99 t5 $0.041; 182 t5 $0.038.",
+   "usd_per_run": "Opus candidate $0.036",
+   "pct_of_arm_cost": "7% (measured)",
+   "scope": "out-of-scope",
+   "change": "none"
+  },
+  {
+   "name": "Exploration reads/searches (grep, then sed line ranges)",
+   "arms": "all",
+   "evidence": "Read/search result cache cost (est. 2.6 chars/tok; measured 2.7-2.9 on 97 t4 and 349 t4): Opus candidate 23-28% (14 $0.111, 97 $0.157, 183 $0.130); Sonnet candidate 29-38%. Result chars are equal across arms (Opus means 50.3K candidate, 48.1K default, 48.7K codemode), so the read/edit tool interface does not change read volume.",
+   "usd_per_run": "Opus $0.13, Sonnet $0.025",
+   "pct_of_arm_cost": "25% Opus, 33% Sonnet",
+   "scope": "in-scope",
+   "change": "only hop reduction (see opportunities); volume is chosen by the model"
+  },
+  {
+   "name": "Fixed first request (prefix)",
+   "arms": "all",
+   "evidence": "Turn 0 cost: Opus candidate $0.035-0.0375 (7%); Sonnet candidate $0.0168-0.0171 (22-26%). Default prefix is 171 tok larger (6399 vs 6228 cache write); 267 got no cache hit (7830 written, $0.021).",
+   "usd_per_run": "Opus $0.036, Sonnet $0.017",
+   "pct_of_arm_cost": "7% Opus, 22% Sonnet",
+   "scope": "gray",
+   "change": "shorter project/Pi prompt (gray); Shellmode's own text is already minimal"
+  },
+  {
+   "name": "Full-workspace tests and the root read-only-permission failure",
+   "arms": "Opus candidate 3/3, default 1/3 (15), codemode 0/3 (they scoped tests to 2 crates)",
+   "evidence": "fix_batch_aborts_when_a_target_directory_is_read_only fails as root. Follow-up turns: 14 t15 $0.018 (240s), 97 t21 $0.015, 183 t18 $0.020, 15 t15 $0.014. Workspace runs over 5 min also trigger cache-warm calls: candidate warm $0.007-0.014 per run vs codemode $0-0.006.",
+   "usd_per_run": "Opus candidate $0.018 recheck + $0.011 warm",
+   "pct_of_arm_cost": "5.5% (measured)",
+   "scope": "out-of-scope",
+   "change": "environment and model choice; a hint like 'running as root' would be tuned to this task"
+  },
+  {
+   "name": "Shellmode output cap (10KB/256 lines)",
+   "arms": "candidate",
+   "evidence": "2 cuts in 6 candidate runs. 97 t4 (`sed -n 920,1300p specifier.rs`, 128 lines omitted, which were exactly the fix region) led to a re-read of 1045-1170 in t5. 14 t1 cut 31 lines and they were never re-fetched. Sonnet: no cuts.",
+   "usd_per_run": "gross $0.039 / net ~$0.006 for 97; ~$0.001 per Opus candidate run averaged",
+   "pct_of_arm_cost": "0.2% Opus (inferred)",
+   "scope": "in-scope",
+   "change": "for one contiguous file view, omit by file line numbers or raise the cap"
+  },
+  {
+   "name": "Codemode tools.read 50KB truncation written back to the file",
+   "arms": "codemode only (13, 351, 434)",
+   "evidence": "specifier.rs is 1509 lines and over 50KB. tools.read returns the content plus a '[Showing lines 1-1455 of 1509 (50.0KB limit)...]' footer. The script edits that and writes it back, which gives an unclosed-delimiter compile error and a git checkout plus redo. Losses: 13 t6 $0.050; 351 t4+t5 $0.031; 434 t4 $0.021. The Shellmode arm's python3 open().read() edits never corrupted a file (0/6 runs).",
+   "usd_per_run": "codemode mean Opus $0.017, Sonnet $0.017",
+   "pct_of_arm_cost": "Sonnet codemode 21%, Opus codemode 3.5%",
+   "scope": "none",
+   "change": "evidence for Shellmode's shell-native editing; nothing to change in Shellmode"
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "Cargo/test-output digest. When a command runs cargo test/build/clippy, Shellmode keeps every binary's 'test result' line, the names of failing tests, the first panic line and compile errors, and drops Compiling/ok lines. This applies even when the model pipes through tail/grep, which needs command rewriting or a wrapper.",
+   "evidence": "Cargo output cost in candidate runs is 2.4-3.1% Opus (14 $0.011, 97 $0.017, 183 $0.016) and 0.5-2.0% Sonnet. Re-runs with a different filter happened in the default arm only (433 t6 $0.0065; 15 t7 repro re-filter $0.018). In the candidate arm, 266 and 435 used `tail -8` and saw only the 48-test last binary. 349's first attempt broke 2 lib tests, which were visible only because the panic text lands at the end.",
+   "saving_pct": "~1-1.5% Opus candidate, ~0.5% Sonnet candidate (inferred)",
+   "solve_effect": "Neutral to positive. It cannot hide failures and guards against tail hiding the lib-test binary (risk in 266/435). It would not have saved 265: that was codemode, ran cargo check only, and never ran tests.",
+   "scope": "in-scope"
+  },
+  {
+   "name": "x",
+   "change": "Grep hits that show their enclosing function, or a `view <file> <symbol>` subcommand, to cut a grep-then-sed hop during exploration.",
+   "evidence": "Exploration is 29-34% of Opus candidate cost (5-7 turns) and ~50% of Sonnet (266 t0-t5 $0.033 against an estimated minimum of 2 turns). The typical chain is grep for call sites, then sed by line numbers (e.g. 266 t2 to t4; 435 t2, t3, t5). Against this: the default arm's `read` tool and codemode's scripts read the same volume (48-50K chars Opus), so interface changes have not moved volume so far.",
+   "saving_pct": "guess 2-4% Opus, 3-6% Sonnet; low confidence, since extra output in a view may offset it",
+   "solve_effect": "neutral (no evidence)",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Cap behaviour for one contiguous file view (`sed -n A,Bp file`): name the omitted span as file line numbers, or allow up to ~20KB for a single-file range, so the model does not re-read blind.",
+   "evidence": "97 t4 omitted lines ~1048-1175 of specifier.rs, the exact fix site, and t5 re-read them. Net loss ~$0.006 (t5 output 105 tok plus one per-turn read of 16.7K tok); gross $0.039. 1 event in 6 candidate runs.",
+   "saving_pct": "~0.2% Opus candidate, 0% Sonnet (measured)",
+   "solve_effect": "neutral",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Honest bottom line: the tool layer has <5% to give on this task. The cost is in model behaviour: Opus's unrequested regression test (25%), repro build (7%), workspace tests and the root-permission recheck plus cache warming (5.5%), and exploration volume (25%). Sonnet's cost is the prefix (22-26%) and 3 surplus search hops.",
+   "evidence": "Phase sums above. All Sonnet runs that skipped repro and tests still solved, except 265, whose failure was reasoning.",
+   "saving_pct": "a 'no unrequested tests/repro' instruction could save ~30% Opus (gray, Pi prompt), but its solve effect is unknown",
+   "solve_effect": "risky: verification habits may help on other tasks",
+   "scope": "gray"
+  }
+ ],
+ "waste": [
+  {
+   "run": "13",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "6",
+   "what": "tools.read returned specifier.rs cut at 50KB with a footer. The script wrote that back, corrupting the file (unclosed delimiter). t7 ran git checkout and redid the edit.",
+   "usd": "0.050",
+   "cause": "Pi codemode read cap combined with a whole-file write-back",
+   "preventable_by": "codemode read returning the full file for scripts; not applicable to Shellmode, which is immune"
+  },
+  {
+   "run": "351",
+   "arm": "codemode",
+   "model": "sonnet",
+   "turn": "4-5",
+   "what": "t4 hit 'require is not defined' (no tool call ran). t5 hit the same truncated read/write-back corruption. t6 ran git checkout and redid the edit with tools.edit.",
+   "usd": "0.031",
+   "cause": "codemode sandbox, then the read cap",
+   "preventable_by": "codemode-side only"
+  },
+  {
+   "run": "434",
+   "arm": "codemode",
+   "model": "sonnet",
+   "turn": "4",
+   "what": "Truncated read written back gave an unclosed delimiter. t5 ran git checkout and redid the edit via python.",
+   "usd": "0.021",
+   "cause": "codemode read cap",
+   "preventable_by": "codemode-side only"
+  },
+  {
+   "run": "97",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "4->5",
+   "what": "Shellmode cap cut 128 middle lines (the fix region) from `sed -n 920,1300p specifier.rs`. t5 re-read 1045-1170.",
+   "usd": "gross 0.039 / net ~0.006",
+   "cause": "middle-cut of a single requested file range",
+   "preventable_by": "cap naming the omitted file lines, or a higher limit for a single-file view (in-scope)"
+  },
+  {
+   "run": "14, 97, 183, 15",
+   "arm": "candidate x3, default x1",
+   "model": "opus",
+   "turn": "14 t15, 97 t21, 183 t18, 15 t15",
+   "what": "The workspace test run failed fix_batch_aborts_when_a_target_directory_is_read_only (the container runs as root). The model rechecked on stashed code and/or re-ran with --no-fail-fast (14 t15 240s; 183 t18 114s).",
+   "usd": "0.018 / 0.015 / 0.020 / 0.014",
+   "cause": "environment dead end plus cargo fail-fast",
+   "preventable_by": "none general (task/env specific)"
+  },
+  {
+   "run": "97, 13, 182",
+   "arm": "candidate, codemode, codemode",
+   "model": "opus",
+   "turn": "97 t17->18; 13 t11->12-13; 182 t10->11",
+   "what": "New integration test failed to compile (d.package_name instead of d.dep.package_name; 13 also had a wrong mod path, E0583). Each needed a fix-and-retry turn.",
+   "usd": "0.015 / 0.039 / 0.022",
+   "cause": "model guessed the struct shape (183 t15 grepped it first and avoided the error)",
+   "preventable_by": "none (reasoning)"
+  },
+  {
+   "run": "183",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "19",
+   "what": "Read its own `git diff crates/graph` (5.6K chars) before the final answer, after tests had passed.",
+   "usd": "0.024",
+   "cause": "verification read after edits",
+   "preventable_by": "none needed by the tool; a session-kept diff summary could replace it (in-scope, tiny)"
+  },
+  {
+   "run": "98",
+   "arm": "default",
+   "model": "opus",
+   "turn": "11",
+   "what": "Read specifier.rs after a python edit to check the remaining NpmPackage(pkg_name) sites.",
+   "usd": "0.022",
+   "cause": "verification read after edit",
+   "preventable_by": "edit output showing the changed hunks (in-scope)"
+  },
+  {
+   "run": "15",
+   "arm": "default",
+   "model": "opus",
+   "turn": "7",
+   "what": "Re-ran the repro binary with a different grep filter: t6's grep showed only total_issues: 2, not which issues.",
+   "usd": "0.018",
+   "cause": "over-narrow output filter",
+   "preventable_by": "none general"
+  },
+  {
+   "run": "433",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "6",
+   "what": "Re-ran `cargo test -p fallow-graph` grepping for FAILED after t5's `tail -15` showed only the last binary.",
+   "usd": "0.0065",
+   "cause": "tail hides earlier test binaries",
+   "preventable_by": "cargo test digest (in-scope)"
+  },
+  {
+   "run": "350",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "0-1",
+   "what": "`rg: command not found` (Pi's prompt tells the model to use rg). Retried with grep.",
+   "usd": "~0.004 net",
+   "cause": "Pi prompt names a tool that is not installed in the image",
+   "preventable_by": "Shellmode noting missing binaries or shimming rg (in-scope, tiny)"
+  },
+  {
+   "run": "350",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "2",
+   "what": "Read unused_deps.rs 780-900 (5.8K chars), the wrong layer; the fix is in the resolver.",
+   "usd": "~0.012",
+   "cause": "model search choice",
+   "preventable_by": "none"
+  }
+ ],
+ "unsolved": [
+  {
+   "run": "265",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "In t5 the model wrapped all of resolve_specifier so that any NpmPackage whose name differs from extract_package_name(specifier) is renamed. This also rewrites `npm:pkg@x` specifiers, which broke pass-to-pass tests resolve::tests::specifier_npm_scheme_{scoped,unscoped}_credits_package (tests.rs:1304/1317 panicked). It verified only with `cargo check -p fallow-graph` and never ran tests. 349 (candidate) made the same over-broad edit, ran `cargo test -p fallow-graph` in t6, saw the 2 failures and fixed them in t7 by excluding ':' specifiers. Fail-to-pass tests passed in 265.",
+   "detail": "Not a tool-layer cause: the information was one `cargo test` away and the model chose `cargo check`.",
+   "tool_layer": "no"
+  }
+ ]
+}

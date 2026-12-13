@@ -1,0 +1,12 @@
+shellbench ('opus', 'candidate') final text $/run 0.0176 = 6.4%, chars/run 2290; capped at 300 chars saves 5.6%
+shellbench ('opus', 'codemode') final text $/run 0.0181 = 6.7%, chars/run 2341; capped at 300 chars saves 5.9%
+shellbench ('opus', 'default') final text $/run 0.0175 = 6.5%, chars/run 2257; capped at 300 chars saves 5.6%
+shellbench ('sonnet', 'candidate') final text $/run 0.0071 = 8.0%, chars/run 1754; capped at 300 chars saves 6.7%
+shellbench ('sonnet', 'codemode') final text $/run 0.0072 = 8.3%, chars/run 1798; capped at 300 chars saves 7.0%
+shellbench ('sonnet', 'default') final text $/run 0.0069 = 7.8%, chars/run 1714; capped at 300 chars saves 6.5%
+swe-rebench ('opus', 'candidate') final text $/run 0.0100 = 4.3%, chars/run 1369; capped at 300 chars saves 3.7%
+swe-rebench ('opus', 'codemode') final text $/run 0.0106 = 4.4%, chars/run 1466; capped at 300 chars saves 3.8%
+swe-rebench ('opus', 'default') final text $/run 0.0099 = 4.1%, chars/run 1378; capped at 300 chars saves 3.5%
+swe-rebench ('sonnet', 'candidate') final text $/run 0.0032 = 6.0%, chars/run 783; capped at 300 chars saves 4.4%
+swe-rebench ('sonnet', 'codemode') final text $/run 0.0035 = 5.8%, chars/run 863; capped at 300 chars saves 4.4%
+swe-rebench ('sonnet', 'default') final text $/run 0.0032 = 6.4%, chars/run 839; capped at 300 chars saves 4.8%

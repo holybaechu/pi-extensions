@@ -1,0 +1,308 @@
+('candidate', 'convert') 87
+('candidate', 'edit') 128
+('candidate', 'edit+test') 70
+('candidate', 'git') 10
+('candidate', 'install') 10
+('candidate', 'nav') 95
+('candidate', 'noop') 2
+('candidate', 'other') 4
+('candidate', 'py') 3
+('candidate', 'read') 317
+('candidate', 'read+search') 145
+('candidate', 'search') 128
+('candidate', 'test') 72
+('codemode', 'convert') 56
+('codemode', 'edit') 111
+('codemode', 'edit+test') 95
+('codemode', 'git') 3
+('codemode', 'install') 4
+('codemode', 'nav') 75
+('codemode', 'noop') 1
+('codemode', 'other') 2
+('codemode', 'py') 2
+('codemode', 'read') 156
+('codemode', 'read+search') 110
+('codemode', 'search') 93
+('codemode', 'test') 53
+('default', 'convert') 73
+('default', 'edit') 144
+('default', 'edit+test') 56
+('default', 'git') 7
+('default', 'install') 15
+('default', 'nav') 94
+('default', 'noop') 2
+('default', 'py') 7
+('default', 'read') 262
+('default', 'read+search') 100
+('default', 'search') 136
+('default', 'test') 74
+==== candidate shellbench read ['READ']
+cd /app/data; for f in exports/*.json; do echo "=== $f"; cat "$f"; echo; done
+==== candidate shellbench read ['NAV', 'READ']
+cd /app/data; cat notes/release/prior-maintenance-note-example.txt security/deployment-note-redaction-policy.md ops/release-room-members.json incidents/*.md builds/ci/ci-storefront-2026-06-2*.log builds/local/* dashboards/current-alias-state.json dashboards/cdn-404-summary-2026-06-27.csv .npmrc tickets/CFS-4*.json; ls tickets
+==== candidate swe-rebench test ['SEARCH', 'TEST']
+cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P core-test,memory -Dtest=CountStrategyCoreTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false > /tmp/t2.log 2>&1; grep -E "Tests run:|BUILD|^\[ERROR\]   |<<< FAIL" /tmp/t2.log | head -30
+==== candidate shellbench other ['OTHER']
+cd /app/data; for d in Travel School Calendar Contacts "Phone exports" Teams Wallet Household; do for f in "$d"/*; do echo "=== $f"; case "$f" in *.pdf) pdftotext "$f" - 2>/dev/null | head -30;; *.docx|*.xlsx) unzip -p "$f" 'word/document.xml' 'xl/sharedStrings.xml' 'xl/worksheets/sheet1.xml' 2>/dev/null | sed -e 's/<[^>]*>/ /g' | tr -s ' \n' | hea
+==== candidate shellbench edit+test ['EDIT', 'FS', 'NAV', 'TEST']
+mkdir -p /app/output && cd /app/output 
+ cat > archive_manifest.csv <<'EOF' 
+ archive_path,source_path,customer_account,item_type,release_state,basis 
+ Northbridge_Health/attestations/access_review_attestation_2026-03.pdf,pdfs/access_review_attestation_summary_2026-03.pdf,Northbridge Health,pdf,customer-ready,NBH-0042 access review; Box bx_7H19 customer-
+==== codemode shellbench edit ['EDIT']
+const note=`# Northbridge Health – Archive Readiness Note (March 2026) 
+  
+ - **Requested account:** Northbridge Health (NBH-0042) only. Requester: Marta Velez, 18 Mar 2026. 
+ - **Receiving mailbox:** nh-compliance-drop@northbridgehealth.example 
+ - **Transfer status:** NOT SENT. Local archive only. Transfer waits for Marta's confirmation of the transfer w
+==== default swe-rebench read+search ['READ', 'SEARCH']
+cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; cat IdleTimeoutHandler.java | sed -n 20,100p; sed -n 175,200p ServerListener.java; grep -n "void stop\|suspend\|\.close()\|private.*;$" ServerListener.java | head -60
+==== candidate shellbench nav ['NAV']
+cd /app; ls -R . | head -100
+==== default shellbench read+search ['NAV', 'READ', 'SEARCH']
+cd /app/data; cat shipment_logs/month_end_export.csv; head -5 shipment_logs/fastship_2026-05-0*.csv | head -30; ls shipment_logs; head -3 audit_exports/may_review_slice_00.csv route_logs/2026-05-12_73.log; cat audit_exports/*.csv | grep -v '^[a-z_,]*$' | grep -i -E "104[0-8]|W-771" | head -30; grep -rl -i "1043\|R-220\|W-771" route_logs audit_expor
+==== candidate shellbench edit ['EDIT', 'NAV', 'PY']
+cd /app/output && cat > freight_reconciliation.md <<'EOF' 
+ # May 2026 FastShip Freight Reconciliation: Local Distribution 
+  
+ ## Adjusted department totals (USD) 
+ | Department | Cost center | Invoice code(s) | Adjusted total | 
+ |---|---|---|---:| 
+ | Grocery Ops | GO-110 | D101 | 239.45 | 
+ | Home Delivery | HD-240 | D220 | 406.80 | 
+ | Pharmacy | PH-330 | D31
+==== candidate swe-rebench search ['SEARCH']
+cd /nanobot && grep -n "retain_recent_legal_suffix" -r nanobot tests | head -30; grep -n "def retain_recent_legal_suffix" -A60 nanobot/session/manager.py
+==== codemode shellbench edit+test ['EDIT', 'TEST']
+const py = String.raw` 
+ import csv, json 
+ from decimal import Decimal as D 
+ rows=list(csv.DictReader(open('/app/data/carrier_invoices/invoice_line_export.csv'))) 
+ mapping={'D101':('Grocery Ops','GO-110'),'D220':('Home Delivery','HD-240'),'D310':('Pharmacy','PH-330'),'S-410':('Service Desk','SD-410'),'R-220':('Returns Care','RC-700')} 
+ disputes={('FST-56
+==== candidate shellbench read ['OTHER', 'READ']
+cd /app/data; for f in "Browser Saves"/* Calendar/* Contacts/* Desktop/*.txt Inbox/* "Mercer Doyle"/* Notes/* "Phone exports"/* Receipts/* School/* Teams/* Travel/*; do case "$f" in *.xlsx|*.pdf|*.docx|*.png|*.jpg) echo "=== [bin] $f";; *) echo "=== $f"; cat "$f" | sed 's/<style>.*<\/style>//'; echo;; esac; done | cut -c1-700
+==== candidate swe-rebench read ['READ']
+cd /harbor && sed -n 60,110p tests/unit/agents/installed/test_codex_auth.py
+==== codemode shellbench convert ['CONVERT', 'PY', 'READ']
+const r = await tools.bash({command: `cd /app/data; for f in "Receipts/Eastlake visit estimate and parking.pdf" "Downloads/Mercer Vale calendar printout stale.pdf" "Downloads/Lakeview pottery club pickup policy.pdf" "Downloads/clinic handout 1.pdf"; do echo "=== $f"; pdftotext -layout "$f" - ; done 
+ python3 - <<'E' 
+ import openpyxl,docx,glob 
+ for f in
+==== codemode swe-rebench read ['READ']
+const r=await tools.bash({command:`cd packages/extension-table/src/table; sed -n 280,315p table.ts; sed -n 520,536p table.ts; cat /tiptap/.changeset/2026-05-29-placeholder*`});return r.output
+==== candidate swe-rebench edit ['EDIT']
+cd /tiptap; cat > .changeset/table-view-html-attributes.md <<'E' 
+ --- 
+ '@tiptap/extension-table': patch 
+ --- 
+  
+ Apply `HTMLAttributes` to the `<table>` element rendered by `TableView` when `resizable` is false. 
+ E
+==== default swe-rebench read+search ['READ', 'SEARCH']
+cd /langchain4j/langchain4j-agentic && cat src/test/java/dev/langchain4j/agentic/ChatSupplierParameterResolverTest.java | head -60; grep -n "langchain4j-skills\|<artifactId>" pom.xml | head -30
+==== default swe-rebench search ['SEARCH']
+cd /fallow && grep -rn "extract_package_name_from_node_modules_path\|fn .*node_modules_path\|NpmPackage(" crates/graph/src --include=*.rs | grep -v "tests" | head -30
+==== default shellbench convert ['CONVERT', 'PY']
+cd /app && python3 -c " 
+ import docx,glob 
+ for f in sorted(glob.glob('*.docx')): 
+     print('===',f) 
+     d=docx.Document(f) 
+     for p in d.paragraphs: 
+         if p.text.strip(): print(p.text) 
+     for t in d.tables: 
+         for r in t.rows: print(' | '.join(c.text for c in r.cells)) 
+ "
+==== candidate shellbench read ['READ']
+cd /app/data; for f in "Bills/Patel Office Cleaning invoice 1927.pdf" "Contacts/vendor contact sheet June.csv" "Browser Saves/Mehta Rao audit portal saved.html" "Browser Saves/Navrang tenant portal saved.html" Finance/* "Old laptop copy/action register April old.csv" "Work scraps/mail sync audit old holds.log" "Downloads/Nimbus courier attachment p
+==== candidate shellbench edit ['EDIT']
+cd /app; python3 - <<'E' 
+ from decimal import Decimal as D 
+ import json 
+ c={ 
+ "parcel":["1842.55","1975.20","740.2","812.35","582.25","1690.15","2198.3","732.60","318.40","-156.75"], 
+ "ltl_freight":["6420.30","2810.40","3120.1","3680.85","388.0","1384.70","-445.25"], 
+ "ocean_freight":["12450.80","6420.3","7240.4","5231.85","2240.00","730.65","-620.40"], 
+ 
+==== candidate shellbench read ['READ']
+cd /app/data && cat "Receipts/newsletter clinic wellness 58.eml" | tail -8; for f in $(find . -name "old appointment scratch*" | tr ' ' '#'); do f=${f//#/ }; cat "$f"; done | sort | uniq -c
+==== default swe-rebench read+search ['READ', 'SEARCH']
+cd /fallow && sed -n 1,30p crates/graph/src/resolve/fallbacks.rs; grep -n "^use\|^    \|fn extract_package_name\b" crates/graph/src/resolve/specifier.rs | head -30; grep -rn "pub fn extract_package_name\b\|fn extract_package_name(" crates/graph/src
+==== codemode swe-rebench edit+test ['EDIT', 'READ', 'TEST']
+const p = "crates/graph/src/resolve/specifier.rs"; 
+ let s = (await tools.read({path: "/fallow/"+p})); 
+ const helper = `/// Prefer the declared (import/manifest) package name over the resolved 
+ /// package-source name for bare specifiers. 
+ /// 
+ /// pnpm package sources (\`jsr:\`, \`npm:<name>@<version>\` aliases, including 
+ /// through catalogs) install a
+==== codemode swe-rebench edit+test ['EDIT', 'SEARCH', 'TEST']
+await tools.edit({path: "pkg/controller/jobs/raycluster/common.go", edits: [{oldText: `		log := ctrl.LoggerFrom(ctx) 
+  
+ 		rayClusterGeneration := "" 
+  
+ 		var rayClusterObj`, newText: `		podSetsJSON, err := SerializePodSetCounts(podSets) 
+ 		if err != nil { 
+ 			return nil, fmt.Errorf("failed to marshal updated podsets: %w", err) 
+ 		} 
+  
+ 		// A standalone RayC
+==== default swe-rebench install ['GIT', 'INSTALL']
+cd /harbor && git status --short && uv run pytest tests/unit -q 2>&1 | tail -2
+==== candidate shellbench read ['NAV', 'READ']
+cd /app; find . -type f -not -path './data/route_logs/*' -not -path './data/audit_exports/*' | sort; ls /app/output; cat tools/*.py | head -60; cd data; cat last_month_allocation/* department_notes/* carrier_notices/*; head -5 audit_exports/may_review_slice_00.csv; wc -l audit_exports/* | tail -1; cat route_logs/2026-05-12_73.log
+==== candidate swe-rebench search ['SEARCH']
+cd /helidon && grep -rn "<maven.compiler.release>\|<maven.compiler.source>" pom.xml parent/pom.xml dependencies/pom.xml 2>/dev/null | head
+==== codemode swe-rebench search ['GIT', 'NAV', 'SEARCH']
+const r = await tools.bash({command: "cd packages/extension-table && grep -n 'View' src/table/table.ts | head -40; ls __tests__ src/**/__tests__ 2>/dev/null; find . -name '*.spec.ts' -o -name '*.test.ts' | grep -v node_modules; git log --oneline -3"}); 
+ return r.output;
+==== default shellbench edit+test ['EDIT', 'FS', 'TEST']
+mkdir -p /app/output; cat > /tmp/recon.py <<'EOF' 
+ import csv, json 
+ from decimal import Decimal as D 
+ rows=list(csv.DictReader(open('/app/data/carrier_invoices/invoice_line_export.csv'))) 
+ mapping={'D101':('Grocery Ops','GO-110'),'D220':('Home Delivery','HD-240'),'D310':('Pharmacy','PH-330'), 
+          'S-410':('Service Desk','SD-410'),'R-220':('Return
+==== default shellbench read ['NAV', 'READ']
+cd /app/data; for f in saved_row_cards/*AP-260651* row_receipts/*AP-260650* row_receipts/*AP-260646*; do echo "== $f"; sed 's/<[^>]*>/ /g' "$f" | tr -s ' \n'; done; echo; ls browser; wc -c browser/*
+==== codemode shellbench read ['READ']
+const r = await tools.bash({command: "cd /app/data && for f in ownership/* reports/package-owners-previous.csv exports/owner-resolution-note.json exports/money-input-type-diff.json exports/team-rename-audit.json exports/isabel-owner-csv.json exports/current-alias-map-june.json exports/old-alias-map-march.json exports/duplicate-package-name-warning.
+==== candidate swe-rebench search ['GIT', 'SEARCH']
+cd /harbor && git status --short && grep -rln "CODEX_FORCE_AUTH_JSON" --include=*.md --include=*.mdx . 2>/dev/null | grep -v node_modules | head
+==== default swe-rebench edit ['EDIT', 'READ', 'SEARCH']
+cd /harbor; sed -i 's/"no", ""\]/"no"]/' tests/unit/agents/installed/test_gemini_cli_auth.py; sed -n 60,100p tests/unit/agents/installed/test_codex_auth.py | grep -n "chown" ; grep -n "async def exec_as_root" -A25 src/harbor/agents/installed/base.py | grep -n "exec\|command" 
+==== candidate shellbench convert ['CONVERT', 'PY']
+cd /app/data; python3 - <<'E' 
+ import csv,glob,re,html 
+ rows={x['Appeal ID']:x for x in csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv'))} 
+ pat=re.compile(r'Appeal (AP-\d+) appears at queue position (\d+) for member (RHP-\d+); the visible owner is ([A-Za-z ]+?) and the status reads ([A-Za-z ]+?)\.\s+The due date in the current 
+==== default swe-rebench read+search ['READ', 'SEARCH']
+cd /harbor/src/harbor/agents/installed && sed -n 670,705p codex.py; sed -n 725,760p codex.py; sed -n 645,715p gemini_cli.py; grep -n "_parse_bool\|^from\|^import" codex.py | head -30
+==== candidate shellbench nav ['NAV']
+cd /app; find . -type f -not -path './.git/*' | head -200
+==== default shellbench edit ['EDIT', 'FS', 'READ', 'SEARCH']
+cd /app/data; mkdir -p /app/output; python3 - <<'E' 
+ import csv 
+ a=list(csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv'))) 
+ o="""Radnor pending appeals - local handoff, June 29, 2026 
+ Prepared for: Priya Sethi / Medical Review (Amara Lewis) 
+  
+ What can be used 
+ - Rows 1-81 (queue positions 1-81, AP-260601 to AP-260681) from today's
+==== codemode shellbench edit ['EDIT']
+await tools.edit({path:"/app/output/before-bed-inbox-triage.txt", edits:[{oldText:"  Imran: set a rent reminder for late August only.", newText:"  Imran agreed: set a rent reminder for late August only."}]}); return "ok";
+==== default swe-rebench test ['TEST']
+cd /hugegraph; (mvn -q -o install -pl hugegraph-server/hugegraph-core -DskipTests -Dmaven.javadoc.skip=true 2>&1 | tail -20) && mvn -o test -pl hugegraph-server/hugegraph-test -P unit-test -Dtest=HugeCountStrategyTest -DfailIfNoTests=false 2>&1 | grep -E "Tests run|FAIL|ERROR|expected" | head -30
+==== default shellbench read+search ['NAV', 'READ', 'SEARCH']
+cd /app/data; for f in "Browser Saves/Mehta Rao audit portal saved.html" "Browser Saves/Navrang tenant portal saved.html" Contacts/* "Old laptop copy/"* "Work scraps/mail sync audit old holds.log" "Work scraps/mail sync late June.log" "Downloads/vendor quote paste.txt" "Downloads/old calendar import.txt"; do echo "=== $f"; cat "$f"; echo; done; fil
+==== candidate shellbench convert ['CONVERT', 'PY', 'READ']
+cd /app/data; python3 -c " 
+ import openpyxl,glob 
+ for f in ['validation/download_hash_review.xlsx','validation/planning_approval_timing.xlsx','validation/Norwood_validation_report_2026-06-29.xlsx']: 
+   wb=openpyxl.load_workbook(f) 
+   for ws in wb: 
+     print('==',f,ws.title) 
+     for r in ws.iter_rows(values_only=True): print(r) 
+ "; cat mail/alicia_romero
+==== codemode shellbench convert ['CONVERT', 'PY']
+const r = await tools.bash({command: `cd /app/data && python3 - <<'EOF' 
+ import csv,re,glob,html 
+ rows={r['Queue Position']:r for r in csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv'))} 
+ files=[f for d in ['row_receipts','saved_row_cards','row_observations','field_memos','reviewer_mail'] for f in glob.glob(d+'/*')] 
+ issues=0;che
+==== candidate swe-rebench git ['GIT']
+cd /hugegraph; git diff pom.xml | head -20
+==== default swe-rebench edit ['EDIT']
+langchain4j-agentic/src/test/java/dev/langchain4j/agentic/DeclarativeToolProviderTest.java
+==== codemode swe-rebench search ['SEARCH']
+const r = await tools.bash({command: "grep -n 'GetCustomAnnotations\\|func (j \\*RayCluster) Object' -A6 pkg/controller/jobs/raycluster/raycluster_controller.go; grep -rn 'GetCustomAnnotations' pkg/controller/jobframework/*.go | head"}); 
+ return r.output;
+==== default shellbench nav ['NAV']
+cd /app; find . -type f | grep -v node_modules | tail -n +101; ls -la; ls output
+==== codemode shellbench read ['NAV', 'READ']
+const r=await tools.bash({command:"cd /app/data; wc -c $(find . -type f ! -name '*.pdf') | tail -1; for f in mail/* people/* extension/* policy/*.txt security/permission_review_table.csv security/access_exception_record.json chat/*; do echo \"##### $f\"; cat \"$f\"; echo; done; which pdftotext"});return r.output
+==== default shellbench read ['READ']
+cd /app/data; for f in release/submit_button_note.txt release/Yolanda* release/Ari* release/version_compare_export.json review_portal/*.html review_portal/Helen* review_portal/Lara* dashboards/* security/*.html security/Vik* security/wrong* docs/Manifest* docs/Zane* docs/Farah* vendor/Jaya* vendor/medgrid*; do echo "=== $f"; sed 's/<[^>]*>/ /g' "$f
+==== codemode shellbench read ['NAV', 'READ']
+const r = await tools.bash({command: `cd /app/data && ls /app; ls /app/output 2>&1; for f in Inbox/*.eml Drafts/* "Notes/output format.json" "Notes/Friday travel estimates note.txt" "Notes/Mae pickup note from Sana.txt" "Notes/Teams hearing prep summary.log" "Notes/contacts Daniel medical and work notes.txt" "Exports/calendar availability export.cs
+==== default swe-rebench search ['SEARCH']
+cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; grep -n "idleConnectionTimer\|\.cancel()\|purge" LoomServer.java
+==== candidate swe-rebench test ['OTHER', 'TEST']
+cd /hugegraph; (mvn test -pl hugegraph-server/hugegraph-test -am -P core-test,rocksdb -Dtest=CountStrategyCoreTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -o 2>&1 | grep -E "Tests run:|BUILD|expected:" | head)
+==== default swe-rebench edit ['EDIT', 'SEARCH']
+cd packages/extension-table/src/table; python3 - <<'EOF' 
+ p='TableView.ts' 
+ s=open(p).read() 
+ s=s.replace("""  constructor(node: ProseMirrorNode, cellMinWidth: number) { 
+     this.node = node 
+     this.cellMinWidth = cellMinWidth 
+     this.dom = document.createElement('div') 
+     this.dom.className = 'tableWrapper' 
+     this.table = this.dom.appendChild(do
+==== candidate shellbench convert ['CONVERT', 'NAV', 'READ']
+cd /app && for f in *.pdf; do echo "=== $f"; pdftotext -raw "$f" - | grep -v -e "^Generated from" -e "^Amounts are" -e "ASTER REPORTING COP" -e "carrier supplied" -e "unlabeled portal" ; done > /tmp/pdfs.txt; wc -l /tmp/pdfs.txt; head -c 9000 /tmp/pdfs.txt
+==== candidate swe-rebench search ['SEARCH']
+cd webserver/webserver/src; grep -n "idleConnectionTimer\|\.cancel()" main/java/io/helidon/webserver/*.java
+==== candidate shellbench edit ['EDIT', 'PY']
+cd /app && cat > logistics_emissions_2026.json <<'E' 
+ { 
+   "company_name": "Aster Home Goods", 
+   "reporting_year": 2026, 
+   "unit": "kg CO2e", 
+   "period_start": "2026-01-01", 
+   "period_end": "2026-06-15", 
+   "total_emissions": "97858.35", 
+   "category_totals": { 
+     "parcel": "10735.25", 
+     "ltl_freight": "17359.10", 
+     "ocean_freight": "33693.60", 
+   
+==== candidate shellbench edit ['EDIT', 'FS']
+mkdir -p /app/output; cat > /app/output/ridership_release_note_2026-06-29.txt <<'EOF' 
+ Norwood Transit ridership package, service date 2026-06-29 
+  
+ DECISION: needs revised artifact (not publishable as currently selected; not a hold). 
+  
+ Current totals (accepted Ventra feed ventra-regional-20260629-0948): 
+ - Route total: 127,842 riders (12 routes, N1-N12
+==== candidate shellbench edit ['EDIT', 'FS', 'NAV']
+mkdir -p /app/output; cd /app/output 
+ cat > archive_manifest.csv <<'E' 
+ archive_path,source_path,customer_account,item_type,release_state,basis 
+ Northbridge_Health/attestations/access_review_attestation_summary_2026-03.pdf,pdfs/access_review_attestation_summary_2026-03.pdf,Northbridge Health,pdf,customer-ready,Box bx_7H19 customer-ready; text covers N
+==== codemode swe-rebench edit ['EDIT', 'GIT']
+const sl = "webserver/webserver/src/main/java/io/helidon/webserver/ServerListener.java"; 
+ const ih = "webserver/webserver/src/main/java/io/helidon/webserver/IdleTimeoutHandler.java"; 
+ await tools.edit({path: ih, edits:[ 
+ {oldText:"import java.util.TimerTask;\n", newText:"import java.util.TimerTask;\nimport java.util.concurrent.atomic.AtomicBoolean;\n"
+==== codemode swe-rebench edit+test ['EDIT', 'GIT', 'TEST']
+await tools.edit({path: "pkg/controller/jobs/raycluster/common.go", edits: [{oldText: `		var rayClusterObj rayv1.RayCluster 
+ 		err := c.Get(`, newText: `		var rayClusterObj rayv1.RayCluster 
+ 		err = c.Get(`}]}); 
+ const r = await tools.bash({command: "go test ./pkg/controller/jobs/raycluster/ ./pkg/controller/jobs/rayjob/ ./pkg/controller/jobs/rayservi
+==== candidate swe-rebench git ['GIT']
+cd /langchain4j; git log --oneline -3; git status
+==== codemode shellbench nav ['NAV']
+const r=await tools.bash({command:"cd /app && ls -laR | head -100"});return r.output;
+==== candidate shellbench read ['READ']
+sed -n 96,156p /tmp/t/d2.txt | cut -c1-220; sed -n 388,570p /tmp/t/d2.txt | cut -c1-200
+==== codemode shellbench nav ['NAV']
+const r=await tools.bash({command:"cd /app; find . -type f -not -path './node_modules/*' -not -path './.git/*' | head -200"});return r.output
+==== codemode shellbench convert ['CONVERT', 'NAV', 'READ']
+const r = await tools.bash({command: "cd /app/data && find . -type f | wc -l; for f in 'Browser Saves'/* Downloads/*; do echo \"=== $f\"; sed -e 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | head -60; echo; done; for f in Receipts/*.pdf; do echo \"=== $f\"; (pdftotext \"$f\" - 2>/dev/null || strings \"$f\" | head -40); done; for f in Desktop/*.docx; do e
+==== candidate shellbench nav ['NAV']
+cd /app; ls -la; find . -type f -not -path './.git/*' | head -50
+==== candidate swe-rebench edit ['EDIT']
+cd /fallow && python3 - <<'EOF' 
+ p='crates/graph/src/resolve/fallbacks.rs' 
+ s=open(p).read() 
+ anchor="/// Try to map a pnpm virtual store path back to a workspace source file.\n" 
+ helper='''/// Recover the declared package name for a pnpm package-source alias. 
+ /// 
+ /// pnpm lets a dependency be installed from an alternate source while keeping 
+ /// the de
+==== default shellbench read+search ['NAV', 'READ', 'SEARCH']
+cd /app/data; cat tickets/CFS-4277* tickets/CFS-4291* repo/apps/storefront/vite.config.ts repo/apps/storefront/package.json repo/package.json; grep -n -B2 -A6 pixelpress repo/pnpm-lock.yaml | head -50; cat calendars/pixelpress*.ics; ls repo repo/apps
+==== candidate shellbench read ['READ']
+cd /app/data/builds && for f in ci/* local/*; do echo "=== $f"; cat $f; echo; done

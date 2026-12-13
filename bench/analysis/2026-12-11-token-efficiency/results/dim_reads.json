@@ -1,0 +1,220 @@
+{
+ "summary": "Results cost 29.2% (Opus SWE), 41.1% (Opus SB), 27.6% (Sonnet SWE) and 40.5% (Sonnet SB) of the Shellmode arm. Cache writes are 70-85% of that; reads on later turns add only 15-30%. File views are the bulk: on SWE, ranged views (sed -n) are 16.5% / 15.9% and whole-file views 5.1% / 4.3%. On ShellBench, whole-file dumps are about 20.5% and listings 6-7%. Searches are only 3.3-4.6% on SWE and under 1% on SB.\n\nNo deterministic read/search lever clears 2% net on both models:\n- Exact-block dedup: 0.4-0.8%.\n- Cutting long output at file boundaries: at most 0.6%.\n- Telling the model the cap is per call (split big reads into parallel calls): at most 1.0-1.6% Opus, 0.6% Sonnet.\n- Grouped path listings: 1.1-2.0% of ShellBench, about 0 on SWE.\n- Grep auto-context: −1.3% to −12.6% (a net loss).\n- Line-number gutters: about −3.5%.\n\nThe 10 KiB cap is about break-even on SWE. On Opus SWE, removing it would change cost by −0.25%. The sweep shows 8K→16K moving cost by −0.6% to +0.8%. On ShellBench a smaller cap only looks cheaper (−1.5% Opus, −2.9% Sonnet at 8K) because the models often do not fetch what was cut, so the solve risk is unknown.\n\nClaim 3 of the earlier pass: the count holds (21 of 24 Opus SWE cuts are followed by a re-read; Sonnet opens the saved file in 0 of 43 cuts). The 'waste' reading does not: 84% of the re-read lines are new, and the whole follow-up costs 1.6%, of which 0.57% is repeated content.\n\nQ5: the '2.5x' comes from the db's regex labels. By my classifier, file-view characters are 29.1K vs 25.0K per run. In means the Shellmode arm is 4.2% cheaper: $0.017 less cache write, offset by +360 output tokens ($0.007), mostly commands that both write test files and run them, plus more turns on fallow, helidon and tiptap.\n\nCeiling: about 43-46% of SWE view characters sit more than 5 lines from any token used later. That makes about 9% of cost unused, but only the model can tell beforehand which part it will need.",
+ "findings": [
+  {
+   "id": "E1",
+   "claim": "Taxonomy (my classifier, call label by priority test>write>whole-view>range-view>search>list), result share of the Shellmode arm cost (cache write + later cache reads). Opus SWE: view-range 16.5% (19.4k chars/run), view-whole 5.1%, search 2.2%, search-with-context 1.1%, test 2.1%, edit echo 1.1%, git 0.7%; all results 29.2% ($0.102/run). Opus SB: view-whole 20.7% (23.0k), list 6.4%, view-range 5.6%, convert (pdftotext, python) 5.2%; all 41.1%. Sonnet SWE: view-range 15.9%, view-whole 4.3%, search 2.4+2.2%, test 2.0%; all 27.6%. Sonnet SB: view-whole 20.3%, list 7.1%, view-range 4.5%, convert 3.8%; all 40.5%. Cache reads are 15-30% of result cost on SWE and about 15% on SB; writes dominate.",
+   "basis": "measured",
+   "evidence": "cls.py+tax.py+family.py (family.out, tax.out); cost model: tokens=chars/2.4 (regression of next-turn cache_write on result chars gave 2.3-2.8), written once, read N-t-2 times; 24 SWE / 36 SB runs per arm. Classifier checked by eye on 45 random calls >2k chars (cmd samples in session); for-loop cat dumps and compound grep;sed;git calls labeled by heaviest segment.",
+   "opus": "SWE results $0.102/run of $0.348; SB $0.113 of $0.275",
+   "sonnet": "SWE $0.022 of $0.080; SB $0.036 of $0.088",
+   "scope": "none",
+   "saving": "n/a (inventory)",
+   "change": ""
+  },
+  {
+   "id": "E2",
+   "claim": "Theoretical ceiling for read precision: on SWE, 43% (Opus) / 46% (Sonnet) of view chars in the Shellmode arm are more than 5 lines from any line holding a rare token (in 3 or fewer result lines) reused later in args, thinking or text. Verbatim-line criterion: only 39.5% / 27.8% of view chars are within ±5 lines of a line quoted verbatim later, and 63% / 51% within ±15. Default arm on Opus SWE is less targeted (verbatim ±5: 20%; token ±5: 42%). ShellBench data dumps are 70-80% near-used by token criterion, so little there is unused.",
+   "basis": "inferred",
+   "evidence": "useful.py (verbatim, ±5/±15) and useful2.py (rare-token) outputs useful.out, useful2.out; all E1 runs.",
+   "opus": "unused view chars ~43% of 21.6% = ~9.3% of SWE cost",
+   "sonnet": "~46% of 20.2% = ~9.3% of SWE cost",
+   "scope": "gray",
+   "saving": "ceiling only, ~9% SWE; not capturable deterministically because the model cannot know what it will use before reading",
+   "solve_effect": "unknown",
+   "change": "none deterministic; see architecture ideas"
+  },
+  {
+   "id": "E3",
+   "claim": "Re-shown content (the same lines shown again in a run, matched by normalized line content: grep prefixes and line-number gutters stripped, lines of 30+ chars or 3-line windows) is 12.9% of Opus SWE result chars (4.6k/run) = 3.74% of cost; Sonnet SWE 10.6% = 2.84%; SB 1.4-1.6%. Default arm: 2.53% / 2.00%. Split for Opus SWE candidate: overlapping exploratory ranges before the first edit 1.46%, after a cap cut 1.45%, view after edit 0.42%, edit echo 0.24%, test reruns 0.17%. Sonnet SWE: before edit 2.12%, after cut 0.34%. But exact-block dedup (runs of 3+ identical raw lines seen earlier, 150+ chars, replaced by a 70-char marker) recovers only 0.77% Opus SWE, 0.47% Sonnet SWE, 0.54% / 0.39% SB (3-line); 0.61% / 0.37% at 5 lines; 0.22% / 0.23% at 10 lines. Most normalized repeats are single lines (a grep hit re-seen inside a later sed range) that cannot be removed without breaking the view.",
+   "basis": "measured",
+   "evidence": "lines.py (lines.out), dedup.py (dedup.out), split script inline; eye check of 10 re-show samples: mostly overlapping sed ranges after a cut (e.g. run 102 sed -n 100,500p cut then 230,405p) and re-viewing the same function in compound commands.",
+   "opus": "gross 3.74% SWE; capturable 0.6-0.8% SWE, 0.4-0.5% SB",
+   "sonnet": "gross 2.84% SWE; capturable 0.4-0.5% SWE, 0.3-0.4% SB",
+   "scope": "in-scope",
+   "saving": "0.4-0.8% Opus, 0.3-0.5% Sonnet (exact-block dedup of output in the extension's result hook)",
+   "solve_effect": "low risk; the elided content is still in context; no evidence either way",
+   "change": "extension keeps a per-session set of 3-line windows of printed output; replaces blocks of 5 or more already-printed lines with '[lines identical to output of call N]'"
+  },
+  {
+   "id": "E4",
+   "claim": "Cap (10 KiB / 256 lines). Cuts: Opus SWE 24 (15 of 24 runs), Opus SB 49 (21 of 36), Sonnet SWE 6, Sonnet SB 37, AutomationBench 8. What was cut: Opus SWE 14 sed ranges (Opus asks for 300-400-line ranges such as sed -n 100,500p) and 10 cats; 14 of 24 were multi-file commands. Opus SB: 24 for-loop cat dumps and 9 pdftotext. Next step: Opus SWE re-read the same file 21/24, opened the saved log 1/24. Opus SB opened the log 20/49, re-read the same file 4, read other files 21, moved on 4. Sonnet: opened the log 0/43 coding cuts; SWE re-read 5/6; SB re-read the same file 5/37 and read other or narrower globs 27. Opus SWE follow-ups fetched 145k chars, of which 81.7k are new lines the cut hid and 15.5k (16%) were already shown. Follow-up cost: turn cache read 0.41% + command 0.61% + overlap 0.57% = 1.59% (Opus SWE), 1.64% (Opus SB), 0.62-0.63% (Sonnet). Claim 3 count confirmed; its 'waste worth 1.5-3%' overturned: that is the gross follow-up cost, which buys needed content, and removing the cap changes Opus SWE by −0.25%.",
+   "basis": "measured",
+   "evidence": "cap.py (cap_events.json), the follow-up classification inline, capsweep.py; marker regex '[... N lines omitted. Full output: path]' from src/output-cap.ts.",
+   "opus": "follow-up overhead 1.6% SWE and SB; avoidable part (turn + overlap) ~1.0-1.6%",
+   "sonnet": "0.6%",
+   "scope": "in-scope",
+   "saving": "see E5/E6",
+   "solve_effect": "within-task solve rate of runs with a cut vs without: Opus 0.79 vs 0.57 (7 tasks), Sonnet 0.59 vs 0.45 (11 tasks); confounded, but no sign the cap loses solves. One Sonnet SB failure (run 284) had a 'moved on' cut, but the judge's reason was a file the command never read.",
+   "change": ""
+  },
+  {
+   "id": "E5",
+   "claim": "Cap-size sweep using the Shellmode arm's own follow-up behaviour (p = share of cuts re-fetched, F = follow-up turn $, f = share of omitted chars re-fetched; Opus SWE p=0.92 f=0.66, Opus SB p=0.49 f=0.52, Sonnet SB p=0.14 f=0.46, Sonnet SWE p=0.83). Cost change vs 10K for caps 4K/6K/8K/16K/20K/unlimited: Opus SWE −1.3/−0.9/−0.6/+0.8/+1.0/+1.6%; Sonnet SWE +1.0/+0.4/0.0/−0.1/−0.1/−0.1%; Opus SB −7.3/−3.8/−1.5/+1.8/+2.6/+4.6%; Sonnet SB −14.3/−7.3/−2.9/+5.0/+6.8/+15.8%. A larger cap is a loss everywhere except Sonnet SWE (−0.1%). A smaller cap 'saves' only because SB models do not fetch what is cut, so it is a solve-risk lever, not an efficiency lever. For SWE, 10K sits at the optimum within ±1%.",
+   "basis": "inferred",
+   "evidence": "capsweep.py; omitted chars estimated as omitted lines × mean chars per shown line; full output sizes of uncut calls are exact.",
+   "opus": "8K: −0.6% SWE, −1.5% SB; 16K: +0.8% / +1.8%",
+   "sonnet": "8K: 0.0% SWE, −2.9% SB; 16K: −0.1% / +5.0%",
+   "scope": "in-scope",
+   "saving": "keep 10K; a smaller SB-only cap is not recommended without an A/B (assumes p stays low)",
+   "solve_effect": "smaller cap on SB: unknown risk (LLM judge needs evidence from the dumped files)",
+   "change": "none; optionally run an A/B of 8K"
+  },
+  {
+   "id": "E6",
+   "claim": "The cap counts per call, so a read split across parallel bash calls in one turn is never cut and needs no follow-up turn. Opus's 300-400-line ranges and multi-file seds are what trigger 22 of 24 Opus SWE cuts. A sentence in the shell description ('the limit is per call; split big reads into parallel calls of up to ~250 lines') would remove the follow-up turn overhead and the overlap.",
+   "basis": "inferred",
+   "evidence": "cap_events.json commands (e.g. runs 102, 185, 97: sed -n 100,500p, 100,480p, 920,1300p); follow-up overhead from E4.",
+   "opus": "upper bound 1.0% (turn+command) + 0.57% overlap = 1.6% SWE; SB 1.6%",
+   "sonnet": "≤0.6%",
+   "scope": "in-scope",
+   "saving": "0.5-1.5% Opus, 0-0.5% Sonnet (assumes about half of the cases comply)",
+   "solve_effect": "neutral: the same content is delivered",
+   "change": "prompt and description text in the extension; alternatively, for single-file views, cut head-only with 'continue: sed -n X,Yp' (Pi-read-style paging) instead of head+tail, which removes the 0.57% overlap"
+  },
+  {
+   "id": "E7",
+   "claim": "Search→read chains: Opus SWE candidate 67 (2.8/run; 61 of them in a turn of their own), Sonnet SWE 39 (1.6/run). 49 / 28 read a range containing a grep hit, 15 / 11 a range without one, 3 / 0 the whole file. Read ranges reach a median 15 lines before and 25 after the hit (Sonnet 12 / 17); median range 71 lines. Only 15% (Opus) / 20% (Sonnet) of ranges fall within ±10 of the hits; ±30: 53% / 71%. Merging the follow-up turn would save at most turn cache read 1.45% + command ≤1.76% = 3.2% Opus SWE, ≤3.1% Sonnet SWE (default arm 1.5% / 4.1%). List→read chains: SB 1.0/run (Opus) and 1.25/run (Sonnet); merge bound 0.9% / 1.6%. Head→rest chains: about 1 per arm, ~0.",
+   "basis": "measured",
+   "evidence": "views.py (range/hit extraction), chains.py (chains.out, chains.json), merge-bound script inline.",
+   "opus": "bound 3.2% SWE, 0.9% SB",
+   "sonnet": "bound 3.1% SWE, 1.6% SB",
+   "scope": "in-scope",
+   "saving": "see E8: a deterministic form loses money",
+   "solve_effect": "n/a",
+   "change": ""
+  },
+  {
+   "id": "E8",
+   "claim": "Counterfactual (a): auto-context on greps (±K lines per hit when there are H or fewer hits) is a net loss on SWE. K=10, H≤3: Opus 43 eligible greps, 0 follow-ups avoided, −1.87%; Sonnet −1.32%. K=30, H≤3: −5.2% / −4.0%. K=30, H≤6: −12.1% / −12.6% (1.6% avoided). The model's follow-up reads are wider than any affordable context and often come after greps with many hits.",
+   "basis": "inferred",
+   "evidence": "grep-context simulation inline (added context = hits×2K×40 chars; avoided = turn cache read + command + follow-up result when the follow-up range lies inside hit±K and is alone in its turn); Shellmode SWE runs.",
+   "opus": "−1.9% to −12%",
+   "sonnet": "−1.3% to −12.6%",
+   "scope": "in-scope",
+   "saving": "negative: rule out",
+   "solve_effect": "none expected",
+   "change": "do not do"
+  },
+  {
+   "id": "E9",
+   "claim": "Q5: the 'default reads 2.5×' figure is a label artifact. The db's regex 'read' gives default 19.6k vs candidate 7.4k chars/run (2.66×) because Shellmode's compound 'sed -n ..; grep ..' calls are labelled 'search'. My classifier: file views default 29.1k (Pi read 13.2k + sed 8.7k + cat 7.2k) vs candidate 25.0k; all results 42.4k vs 35.4k. Means: candidate $0.348 vs $0.364 (−4.2%): cache write −$0.017, cache read −$0.0055, output +$0.0072 (+360 tok/run; arg chars +830/run, of which +1.1k in compound test-file-write-and-run calls, thinking +86 chars), cache warming about equal. The geometric-median R of 1.005 comes from task mix: candidate much cheaper on nanobot (results 18k vs 43.5k chars, default read whole files) and langchain4j and harbor; dearer on fallow (20.3 vs 16.7 turns), helidon and tiptap (more, smaller views: 1.8 views per file vs 1.35; 2.0 files viewed more than once per run vs 0.9).",
+   "basis": "measured",
+   "evidence": "runs table component means; per-task medians and means script inline; perfile.py; db calls.cat sums.",
+   "opus": "candidate −$0.016/run on means (−4.2%)",
+   "sonnet": "Sonnet SWE: candidate $0.080 vs $0.075, results 17.9k vs 15.9k; no read gap to explain",
+   "scope": "none",
+   "saving": "n/a",
+   "change": ""
+  },
+  {
+   "id": "E10",
+   "claim": "Path listings grouped by directory (directory line plus indented basenames) cut find/ls path-list chars by 27% on SB: Opus 7.3k → 5.3k chars/run, 1.9% of cost by chars; Sonnet 1.85%. SWE about 0 (0.06%). Listing calls are 8.7-10.3% of SB cost in total. Repeated path prefixes tokenize compactly, so the token saving is likely 60-100% of the char saving.",
+   "basis": "inferred",
+   "evidence": "listing.py on outputs with 5 or more path lines; chars only, no tokenizer.",
+   "opus": "SB 1.1-1.9%; SWE ~0",
+   "sonnet": "SB 1.1-1.9%; SWE ~0",
+   "scope": "in-scope",
+   "saving": "coding (SWE+SB weighted): Opus 0.6-1.0%, Sonnet 0.7-1.2%",
+   "solve_effect": "low risk; models do not parse listings with tools afterwards (output is shown to the model only)",
+   "change": "result hook: when output is 20+ lines that all look like paths, print them grouped by directory"
+  },
+  {
+   "id": "E11",
+   "claim": "Whole-file views over 6k chars: Opus SWE candidate 0.5/run, 4.2% (default 9.6%, codemode 8.3%); Sonnet SWE 2.2% (default 3.1%). Ranged views of 150+ lines: 4.0% Opus, 5.3% Sonnet. SB whole-file data dumps are 15-17% (task input documents; no outline applies). Outline-first for large code files is bounded by about 45% unused × (4.2+4.0)% ≈ 3.7% Opus SWE, 3.4% Sonnet SWE before the extra turns it forces.",
+   "basis": "inferred",
+   "evidence": "whole-file script inline; usefulness from E2.",
+   "opus": "bound ~3.7% SWE, realistic ≤1-2%",
+   "sonnet": "bound ~3.4% SWE, realistic ≤1-1.5%",
+   "scope": "in-scope",
+   "saving": "≤1-2% SWE, about 0 SB; unmeasured, needs an A/B",
+   "solve_effect": "risk: the Shellmode arm already shows head+tail for big cats; hiding bodies may cost a turn; unknown",
+   "change": "shellmode view/outline subcommand, or render 'cat' of a code file over 256 lines as a symbol outline plus head"
+  },
+  {
+   "id": "E12",
+   "claim": "Pi's read paging in the default arm never paged by force: all 31 Opus SWE reads passed offset+limit (mean 10.2k chars, max 27.8k; limits up to 450 lines, never hitting 2000 lines/50KB). The '[N more lines… Use offset=X]' note appeared 21 times and was followed at that offset only 2 times (7 re-reads elsewhere, 12 moved on). The Shellmode cap is the only forced paging: 24 cuts on Opus SWE.",
+   "basis": "measured",
+   "evidence": "inline script on calls tool='read' in the default arm.",
+   "opus": "n/a",
+   "sonnet": "4 reads only",
+   "scope": "none",
+   "saving": "n/a",
+   "change": ""
+  }
+ ],
+ "ruled_out": [
+  "(b) line-numbered views by default: gutter adds ~7 chars × view lines (598/run Opus SWE, 308/run Sonnet) = +3.5% Opus, +3.9% Sonnet SWE cost; greps confined to already-viewed files (the only lookups numbers could replace) are 1.08/run Opus, 0.29/run Sonnet and usually share a turn with other commands. Net negative.",
+  "(a) grep with ±K context under a hit budget: −1.3% to −12.6% net on SWE (E8).",
+  "(c) cut multi-file output at file boundaries: bound = overlap re-shown after cuts = 0.57% Opus SWE, 0.38% Opus SB, 0.23% Sonnet; capture ≤0.6%.",
+  "(d) exact-block 'already shown' markers: 0.4-0.8% Opus, 0.3-0.5% Sonnet (E3); normalized re-show 2.8-3.7% SWE is mostly single lines that cannot be elided.",
+  "(f) larger cap: +0.8% (16K) to +1.6% (unlimited) Opus SWE, +1.8% to +4.6% Opus SB, +5% to +16% Sonnet SB; −0.1% Sonnet SWE only.",
+  "Head→rest-of-file chains: 1-3 cases per arm in 24-36 runs, about 0%.",
+  "Binary/PDF-object garbage in results (cat of a PDF): ≤0.38% Sonnet SB, 0.09% Opus SB, 0 SWE.",
+  "Claim 3 'Opus re-reads after cuts worth 1.5-3%': gross follow-up cost is 1.6% Opus SWE, but 84% of re-read lines are new content; removing the cap is −0.25%. Recoverable part ≤1.0-1.6% (E6).",
+  "Earlier '2.5× read results' premise for Opus SWE: label artifact (E9); real file-view gap 29.1k vs 25.0k chars/run.",
+  "Cache reads of results on later turns: only 15-30% of result cost; shortening how long a result stays in context (e.g. eviction) has ≤0.5-1.7% of cost to work with (Opus SWE sed_range read$ 0.017/run = 4.9% is the largest single item, and it is needed context)."
+ ],
+ "architecture_ideas": [
+  {
+   "idea": "Read ledger in the extension: track (file, line range, content hash) of everything printed; elide exact repeats; for single-file views over the cap, page head-only with a ready-to-run continuation command instead of head+tail.",
+   "mechanism": "post-call hook over bash output + parse of sed/cat/head commands; per-session state",
+   "bound": "normalized re-show 3.74% Opus SWE, 2.84% Sonnet SWE, 1.4-1.6% SB is the hard upper bound (all repeated lines); exact-block capture 0.4-0.8%; plus head-only paging removes the 0.57% post-cut overlap. Realistic 0.6-1.4% Opus, 0.4-0.7% Sonnet.",
+   "risk": "elided context the model wanted to re-attend; stale ledger after edits (hash invalidation needed)",
+   "scope": "in-scope"
+  },
+  {
+   "idea": "Structure-aware view subcommand (shellmode view FILE --outline / --symbol NAME / --around LINE) and outline-first rendering of large code files.",
+   "mechanism": "deterministic parser (tree-sitter or regex per language) returns a definition list or the enclosing function",
+   "bound": "views of whole files over 6k chars plus ranged views of 150+ lines = 8.2% Opus SWE, 7.5% Sonnet SWE of cost; about 45% of view chars are far from anything reused → ≤3.7% / 3.4% before extra turns. Read ranges extend a median 15-25 lines around grep hits (function-sized), so --symbol fits the observed behaviour better than fixed ±K context.",
+   "risk": "extra turns when the outline is not enough; models may ignore a new command (Shellmode's own prompt must teach it)",
+   "scope": "in-scope"
+  },
+  {
+   "idea": "Teach the per-call nature of the cap and encourage parallel bash calls for large reads.",
+   "mechanism": "description/prompt sentence; Pi already runs parallel tool calls",
+   "bound": "follow-up overhead after cuts: 1.6% Opus SWE and SB, 0.6% Sonnet (turn cache read + command + overlap)",
+   "risk": "none to solves; models may not comply",
+   "scope": "in-scope"
+  },
+  {
+   "idea": "Grouped path listings for find/ls output",
+   "mechanism": "result hook detects pure path lists",
+   "bound": "1.9% of SB cost by chars (27% of path-list chars), ~0 SWE",
+   "risk": "low",
+   "scope": "in-scope"
+  },
+  {
+   "idea": "Any result-side lever on SWE is capped by view content the model never uses",
+   "mechanism": "",
+   "bound": "~9% of SWE cost (≈45% of 20-22% in views) even with perfect foresight; deterministic levers measured here capture ≤2% combined. Larger coding gains must come from outputs (call arguments 27%, thinking 19%) or turn count, not from how results are printed.",
+   "risk": "",
+   "scope": "gray"
+  }
+ ],
+ "scripts": [
+  "D:/Projects/epsilon/.audit/edge3/work/reads/base.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/cls.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/tax.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/family.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/lines.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/dedup.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/cap.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/capsweep.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/views.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/chains.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/useful.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/useful2.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/perfile.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/listing.py",
+  "D:/Projects/epsilon/.audit/edge3/work/reads/binary.py"
+ ],
+ "surprises": [
+  "The Shellmode arm re-shows more than stock Pi on SWE (exact-block 0.77% vs 0.28% Opus), and the cap's head+tail-then-re-read cycle is the cause.",
+  "Opus routinely asks for 300-450-line ranges (sed -n 100,500p; in the default arm Pi read limit=400-450), which is what trips the 256-line cap.",
+  "Opus opens the saved full-output log in 20 of 49 ShellBench cuts but 1 of 24 SWE cuts; Sonnet never does (0/43).",
+  "On Opus SWE the Shellmode arm is 4.2% cheaper in means (results −7k chars/run); per-task medians hide it.",
+  "Pi's 'Use offset=X to continue' note was followed at that offset in only 2 of 21 cases.",
+  "Grep auto-context is strongly negative: the model's reads after a grep are function-sized (median 71 lines) and follow greps with many hits."
+ ]
+}

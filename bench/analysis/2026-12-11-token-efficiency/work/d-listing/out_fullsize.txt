@@ -1,0 +1,18 @@
+task  paths  raw_bytes raw_lines -> digest_bytes digest_lines (fits cap?)  [series off]
+127933-radnor-portal-handoff  155   8453  155 ->   6123  171 fits=True | group-only 6123 B 171 lines  run 193 codemode 'const r = await tools.bash({command: "cd /app && find . -type f -not -path \'*/node_modules'
+39f287-briarlane-review-note  158   6581  158 ->   4852  177 fits=True | group-only 4852 B 177 lines  run 364 codemode 'const r=await tools.bash({command:"cd /app; ls -la; find . -path ./node_modules -prune -o '
+3b2664-inbox-priya-sorting    200   9416  200 ->   5444  170 fits=True | group-only 6825 B 210 lines  run 283 codemode 'const r=await tools.bash({command:"cd /app; find . -path ./node_modules -prune -o -type f '
+446234-fastship-department-c  192   8076  192 ->   4118  160 fits=True | group-only 5068 B 205 lines  run 288 codemode 'const r=await tools.bash({command:"cd /app; find . -path ./node_modules -prune -o -type f '
+507c59-storefront-plugin-dep  200   9157  200 ->   5258  139 fits=True | group-only 7391 B 218 lines  run 458 default 'cd /app/data; find . -type f | grep -v calendars/archive | head -200; cat security/deploym'
+78111f-eastlake-clinic-reply  152   6826  152 ->   3139   91 fits=True | group-only 4771 B 162 lines  run 292 codemode 'const r=await tools.bash({command:"cd /app; find . -type f -not -path \'./node_modules/*\' -'
+79115d-make-text-note         193   8695  193 ->   6565  209 fits=True | group-only 6565 B 209 lines  run 297 codemode 'const r=await tools.bash({command:"cd /app; find . -path ./node_modules -prune -o -type f '
+7a1d9e-eastvale-board-pivot   100   4296  100 ->   3181  110 fits=True | group-only 3181 B 110 lines  run 46 default "cd /app && find . -type f -not -path '*/node_modules/*' -not -path '*/.git/*' | head -100 "
+a2439e-marta-outbound-packet  200   8401  200 ->   3661  106 fits=True | group-only 6161 B 215 lines  run 49 codemode 'const r = await tools.bash({command: "cd /app && find . -type f -not -path \'./node_modules'
+b6e11d-calculate-total-shipp   71   3028   71 ->   2904   73 fits=True | group-only 2904 B 73 lines  run 136 default "cd /app && find . -not -path '*/node_modules*' -not -path '*/.git/*' | head -100"
+bb5136-ridership-publish-hol  174   8012  174 ->   4030  138 fits=True | group-only 5438 B 188 lines  run 308 codemode 'const r=await tools.bash({command:"cd /app; find . -type f -not -path \'./node_modules/*\' -'
+e75ffc-patientbilling-cache-  183   7373  183 ->   5519  202 fits=True | group-only 5519 B 202 lines  run 59 candidate "cd /app; ls -la; find . -type f -not -path '*/node_modules/*' -not -path '*/.git/*' | head"
+('opus', 'candidate') page calls 21 standalone 6 standalone turn out+read $ 0.0163
+('opus', 'codemode') page calls 13 standalone 0 standalone turn out+read $ 0.0
+('opus', 'default') page calls 22 standalone 9 standalone turn out+read $ 0.0254
+('sonnet', 'candidate') page calls 5 standalone 0 standalone turn out+read $ 0.0
+('sonnet', 'default') page calls 6 standalone 0 standalone turn out+read $ 0.0

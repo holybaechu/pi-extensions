@@ -1,0 +1,187 @@
+{
+ "summary": "Fixed and structural costs on coding tasks cannot be a large lever for Shellmode. Shellmode arm cost on coding splits into output 43-48%, cache writes 37-49% and cache reads 6.5-13.5% (Opus SWE 48/37/13.5, Opus SB 43/47/9.2, Sonnet SWE 45/46/8.6, Sonnet SB 45/49/6.5). A tool-result token costs its write once plus 1-9 later reads, so the write is 73-88% of its cost. Shrinking or dropping context mid-run only saves reads, and every edit forces a rewrite of what follows: it pays only if k*R > 24*S (same price ratio on both models). Oracle with perfect foresight: Opus SWE 1.8%, Opus SB 0.8%, Sonnet below 0.1%. Fixed pruning policies lose 1-10%. Dropping old thinking saves 0%. The cache is intact: 0 misses in 2,651 later Opus turns; Sonnet had 8 misses, all from tool calls over 5 min, which Pi does not warm on Sonnet. Shellmode's context hook and the mid-run loadout patch break nothing: 0 of 96 runs. That patch explains the 276 = 252 + 24 system messages. The first request: Shellmode's constant part is already the smallest (1312 tokens, against 2347 default and 2932 codemode). It costs 0.9-1.2% of cost in the benchmark and 2.8-5.2% cold. On coding Shellmode itself controls only about 200 tokens, the bash declaration. The rest is Pi's prompt (the unused docs section is 0.3-0.4%), AGENTS.md (Opus SWE 5.8%, Sonnet 10.6%, out of scope) and the task prompt. Two real levers. First, replace large file-writing call arguments with a stub before they are first cached (gray): upper bound 3.9-5.9%, net about 2-4.7%, effect on solves unknown. Second, force cache warming during long shell calls on Sonnet: about 1.5% of Sonnet SWE, measured on 3 of 24 runs. The benchmark also understates Shellmode's prefix edge: runs read the system prompt from the previous run's cache, and in cold sessions Shellmode would gain another 1.4-3.1% against default and 2.2-4.8% against codemode.",
+ "findings": [
+  {
+   "id": "E1",
+   "claim": "Cost structure caps every context-growth lever. All cache reads together, which is everything that 'growing context' costs, are 13.5% of Opus SWE cost, 9.2% Opus SB, 8.6% Sonnet SWE and 6.5% Sonnet SB. A result token's lifetime cost is mostly its single write. Token-weighted later reads per result token: R = 9.2, 5.0, 4.7, 3.3, so reads are only 27%, 17%, 16% and 12% of a result token's cost. One kB of result costs $0.0027 on Opus and $0.0012-0.0013 on Sonnet. Result savings must therefore come before the first write: the cap or a digest.",
+   "basis": "measured",
+   "evidence": "structure.py (cost shares per arm); lifetime.py (R, $ per 1k chars, read split); writes.py: write_t regressed on out_{t-1} has coefficient 0.97-1.08 and on result chars 0.37-0.51 tok/char, so each result and output is written exactly once. Cache-read $ by origin, as % of candidate cost (attrib_reads.py). Opus SWE 13.5: results 6.9 (view 3.9, search 2.0, git 0.5, test 0.4), prefix 3.4, own args 1.6, thinking 1.1, overhead 0.5. Opus SB 9.2: results 7.3 (view 3.8, search 3.2), prefix 0.9. Sonnet SWE 8.6: results 3.7, prefix 3.3, args 0.7, thinking 0.4. Sonnet SB 6.4: results 5.0, prefix 0.9. Kind labels come from my own regex, checked on 16 samples: view and search are right, and python analysis scripts sometimes get labelled edit.",
+   "opus": "reads $0.047/run SWE (13.5%), $0.025 SB (9.2%); writes $0.130 SWE (37%), $0.129 SB (47%); n=24 SWE, 36 SB",
+   "sonnet": "reads $0.0069 SWE (8.6%), $0.0058 SB (6.5%); writes 46%, 49%; n=24, 36",
+   "scope": "none",
+   "change": "None. This is the frame: rank result-size ideas by write-time tokens, not by tokens times turns.",
+   "saving": "bound only: removing ALL later reads would save 6.5-13.5%",
+   "solve_effect": "n/a"
+  },
+  {
+   "id": "E2",
+   "claim": "The model's own output is written back into the cache once and then read. It makes up 35% (Opus SWE), 19.5% (Opus SB), 29% (Sonnet SWE) and 19% (Sonnet SB) of cache writes after turn 0. That costs 10.9%, 9.1%, 9.8% and 9.2% of run cost in writes, plus 2.8%, 0.7%, 1.2% and 0.4% in reads. Thinking is 33-38% of it and cannot be removed: the last assistant message must carry its thinking, and later removal saves 0% (E4). The removable part is large file-writing call arguments (heredoc, python heredoc, write tool), whose content is already on disk. Pi could replace them with a stub before they are first cached, at request t+1, using the context_with_system hook Shellmode already owns. A stable stub causes no rewrite.",
+   "basis": "inferred",
+   "evidence": "argstub.py: context cost (write plus later reads) of arguments of at least 1500 chars that write files, candidate. Opus SWE: heredoc 23 calls 2.6%, python heredoc 29 calls 3.3%, so 5.9%. Opus SB: 3.4% + 0.5% = 3.9%. Sonnet SWE: 1.8% + 2.5% = 4.3%. Sonnet SB: 3.7% + 0.4% = 4.1%. The same file is referenced in a later command in 8 of 23 Opus SWE heredocs, mostly to run the test file, which needs no content, and in 2 of 35 Opus SB heredocs. The default arm pays the same through its write tool (Opus SB 2.3%). A regression of write_t on estimated thinking tokens of turn t-1 gives a coefficient of 0.78-1.19, so thinking is written back.",
+   "opus": "upper bound SWE $0.021/run (5.9%), SB $0.011 (3.9%); n=24, 36",
+   "sonnet": "upper bound SWE $0.0035 (4.3%), SB $0.0036 (4.1%)",
+   "change": "Shellmode's context_with_system hook rewrites the tool_use input of a past call that wrote a file of at least about 1.5 kB to a fixed stub, e.g. `cat > path <<EOF [N lines written; read the file to see it]`. The stub is applied from the first request that carries the message, so the prefix stays stable. Unverified: whether the API accepts an edited tool_use input next to signed thinking blocks.",
+   "scope": "gray",
+   "saving": "net after re-reads, assuming 20-50% of stubbed files are later re-read at the same token cost: Opus SWE 3.0-4.7%, Opus SB 2.0-3.1%, Sonnet SWE 2.2-3.4%, Sonnet SB 2.0-3.3% of Shellmode arm cost",
+   "solve_effect": "Unknown, needs an A/B test. Risks: the model loses exact text it wrote (ShellBench deliverables, its final summary) and either re-reads it, which is already priced in, or gets details wrong. No data on this here."
+  },
+  {
+   "id": "E3",
+   "claim": "The benchmark understates Shellmode's fixed-cost edge. Back-to-back runs read the shared system and tool prefix from the previous run's cache: at turn 0, cache_read is 1023 of 1414 tokens on candidate SB, 1812 of 2449 on default and 2038 of 3034 on codemode. Constant prefix (system plus declared tools plus API overhead, fitted by regressing turn-0 prompt on project-context and user chars): candidate 1312 tok, default 2347, codemode 2932. Shellmode hides read/edit/write and shortens Pi's tools and rules sections. In a cold session the constant part is written, not read.",
+   "basis": "inferred",
+   "evidence": "prefix.py: the constant is the intercept of turn-0 prompt tokens against project_context+user chars, coding n=120 per arm, 2.44 chars/tok. structure.py prices it at bench conditions and cold. As % of each arm's own cost, bench/cold: Opus SWE cand 1.0/2.8, def 1.7/4.8, code 1.8/5.7; Opus SB cand 0.9/3.2, def 1.4/5.6, code 1.5/6.7; Sonnet SWE cand 1.2/5.2, def 2.2/9.7, code 2.2/9.9; Sonnet SB cand 1.0/4.6, def 1.6/8.0, code 1.9/10.0.",
+   "opus": "cold extra edge of candidate: 1035 tok x $4.8/M = $0.0050/run against default (SWE 1.4%, SB 1.8%); 1620 tok, $0.0078, against codemode (2.2%, 2.8%)",
+   "sonnet": "$0.0025/run against default (SWE 3.1%, SB 2.8%); $0.0039 against codemode (4.8%, 4.4%)",
+   "change": "None to the product. For the README or a benchmark: report cold-start cost, or space the runs more than 5 minutes apart.",
+   "scope": "out-of-scope",
+   "saving": "0 (measurement); cold R against default would fall by about 0.014-0.031",
+   "solve_effect": "none"
+  },
+  {
+   "id": "E4",
+   "claim": "Removing or shrinking old content mid-run never pays in practice. Changing the context at position x rewrites everything after x at the write price. Removing k tokens with R later requests and S tokens after it pays only if k*R > S*(w-r)/r = 24*S on both models. Since R averages 3-9, the block must be at least 3 times larger than everything after it.",
+   "basis": "measured",
+   "evidence": "prune.py, candidate runs, oracle with perfect foresight and no re-fetch. One-shot pruning of all results older than the last turn: Opus SWE 1.82% (pays in 11 of 24 runs), Opus SB 0.80%, Sonnet SWE 0.05%, Sonnet SB 0.09%. Keeping the last 3 turns: 0.21%, 0.04%, 0%, 0%. A fixed rule 'prune at request 8': -2.0%, -3.3%, -4.7%, -1.0% (keep 1) and -4.5% to -9.7% (keep 3). Dropping each result right after it is seen, oracle: 0.46%, 0.39%, 0.13%, 0%. Dropping each thinking block at the earliest allowed request, oracle: 0.00% everywhere; all later reads of that thinking are worth only 1.32%, 0.35%, 0.53%, 0.20%.",
+   "opus": "best case 1.8% SWE and 0.8% SB with perfect foresight; real policies negative",
+   "sonnet": "at most 0.1%; real policies negative",
+   "change": "None. Do not build mid-run compaction, pruning or thinking stripping for runs of this length.",
+   "scope": "in-scope",
+   "saving": "0 (real policies -1% to -10%)",
+   "solve_effect": "would risk re-fetches; moot"
+  },
+  {
+   "id": "E5",
+   "claim": "Sonnet loses its cache after tool calls longer than 5 minutes because Pi warms the cache only when the estimated avoided cost is at least $0.05. A Sonnet miss on a 4.6-6k-token prompt costs about $0.011-0.014, below that threshold. Opus prompts of at least about 11k tokens qualify, and Opus had 0 misses.",
+   "basis": "measured",
+   "evidence": "cache.py: per turn, cache_read compared with the previous prompt. Opus: 0 gaps over 50 tok in 2,651 later turns. Sonnet: 8 gaps, all in SWE and all after a call of 300-499 s (kueue go test in 7 runs, tiptap in 1): candidate runs 259, 345, 428; default 260, 429; codemode 256, 344, 427. Sonnet n_warm = 0 in all 300 runs. Opus: 28 calls over 240 s were all followed by a full read. Pi docs/settings.md: 'at least $0.05 in avoided cache-miss cost'. An extension hook, cache_warming_decision, can return {action:'warm'} (docs/extensions.md:912).",
+   "opus": "0 misses; nothing to gain",
+   "sonnet": "miss cost $0.00139/run on candidate SWE (1.7%), default $0.00099 (1.3%), codemode $0.00248 (2.7%); a warm costs about prompt x $0.1/M = $0.0005",
+   "change": "Shellmode registers cache_warming_decision and returns 'warm' while one of its own shell calls has been running for more than about 4 minutes and missCost exceeds warmCost.",
+   "scope": "gray",
+   "saving": "Sonnet SWE about 1.5% net (measured on 3 of 24 runs, all on one task, so it generalises only to tasks with tool calls over 5 min); Sonnet SB, Opus and AutomationBench 0",
+   "solve_effect": "none (billing only)"
+  },
+  {
+   "id": "E6",
+   "claim": "First-request composition on coding, candidate. Constant system part plus bash declaration plus API tool overhead: 1312 tok. Pi sections in chars: preamble 126, tools 105, rules 230, docs 1299, cwd about 20. The bash declaration is Pi's own description plus the cap sentence, about 200 tok, because describeShell returns the base text when there are no groups. SWE adds AGENTS.md or CLAUDE.md project_context (18 of 24 runs, 1.9-14.9k chars, mean 5.7k over 24 runs, about 2.3k tok) and the task prompt (2.5k chars, about 1.0k tok). SB adds a 264-char prompt. Turn-0 prompt: SWE 4647 tok, SB 1414 tok.",
+   "basis": "measured",
+   "evidence": "system table via prefix.py and structure.py. Prefix as % of candidate cost, as run (cold): Opus SWE 9.3% (9.9%), of which constant 1.0, project context about 5.8, task prompt about 2.5; Opus SB 1.7% (3.5%); Sonnet SWE 16.4% (17.8%), of which constant 1.2, project context about 10.6, task prompt about 4.6; Sonnet SB 2.1% (4.9%). The project context and task prompt are written to the cache every run (unique per run) and then read on every turn. No coding run read AGENTS.md or CLAUDE.md again (0 calls) or opened Pi's docs (0 of 360 runs; only 4 default AutomationBench reads of codemode.md).",
+   "opus": "part Shellmode controls on coding: about 200 tok bash declaration, about $0.0006/run (0.15%); Pi docs section about 430 tok (3 chars/tok guess, range 370-520): SWE $0.0012 (0.34%), SB $0.0008 (0.30%); cold 0.9-1.05%",
+   "sonnet": "bash declaration about 0.2%; docs section SWE $0.0003 (0.41%), SB 0.33%; cold 1.5-1.7%",
+   "change": "Drop Pi's docs section (and the PI_* rules line) in the same context_with_system hook that already rewrites mcp_servers. A smaller bash description is not worth doing. Trimming AGENTS.md is out of scope.",
+   "scope": "gray",
+   "saving": "docs section: 0.3-0.4% of Shellmode cost as benchmarked, 0.9-1.7% cold, on both models",
+   "solve_effect": "neutral expected: the docs were used 0 times in 360 coding runs (inferred)"
+  },
+  {
+   "id": "E7",
+   "claim": "Shellmode's rewrite hook and its loadout patch do not break the cache. This also explains the 276 system messages for 252 runs. In every candidate AutomationBench run (24 in E1 per model, 24 in E2 per model, 96 total) the first `shellmode zapier --list` connects the MCP server. Shellmode's prepareLoadout then re-describes bash with the grammar and 'Groups: zapier (5 tools)', and Pi persists that as a mid-conversation system message (toolsRemoved bash, toolsAdded bash, 1274 chars). Claude 5.5 takes it in place.",
+   "basis": "measured",
+   "evidence": "Session 61 lines 3-8: turn 1 cache_read 1708 against turn-0 prompt 1712. In all 96 runs, turn-1 read equals turn-0 prompt minus 2 tokens: 0 breaks. Turn-1 residual (write minus previous output minus 0.5 x result chars minus 100 per call) has median +373 tok on candidate against -102 on default and codemode, so the patch is about 470 tok. The context_with_system rewrite of mcp_servers is deterministic: 0 misses in 433 later Opus AutomationBench candidate turns. Coding runs have no patch and no rewrite, since there is no mcp_servers section.",
+   "opus": "patch about 470 tok x ($5 + $0.2 x about 8 reads)/M = $0.0031/run (2.1% of AutomationBench candidate)",
+   "sonnet": "$0.0014/run (3.3% of AutomationBench candidate)",
+   "change": "Optional: put the grammar and the group line in the bash description from the first request, using the servers the mcp_servers section lists, so that the post-connect loadout is unchanged and no patch is sent. That saves only the duplicated base bash text and grammar, about 200 tok.",
+   "scope": "in-scope",
+   "saving": "AutomationBench at most about 1% on both models; coding 0",
+   "solve_effect": "neutral; the model still needs --list for flags"
+  },
+  {
+   "id": "E8",
+   "claim": "Cache warming costs little and pays for itself: it happens only on Opus SWE, during calls of 240-606 s with prompts of 11-46k tokens. Candidate: 11 warms, $0.0029/run (0.82%). Default: 13 warms, 0.86%. Codemode: 4 warms, 0.16%, because it had fewer long calls. Each warm costs about prompt x $0.2/M, about $0.003-0.009, and prevents a miss of prompt x $4.8/M, about $0.065-0.22.",
+   "basis": "measured",
+   "evidence": "time.py (n_warm and c_warm per arm); long-call listing: 28 Opus calls over 240 s were all followed by a full cache read. AutomationBench and ShellBench: 0 warms.",
+   "opus": "0.82% of candidate SWE; difference from default -0.04 points",
+   "sonnet": "0",
+   "change": "None (on Sonnet, see E5).",
+   "scope": "none",
+   "saving": "0",
+   "solve_effect": "none"
+  },
+  {
+   "id": "E9",
+   "claim": "Every turn has a structural cost: reading the whole context once, about 1% of run cost per turn on both models and both sources, plus about 100-200 wrapper tokens per call written. Candidate takes more turns than codemode (Opus SB 9.7 vs 6.7, SWE 13.8 vs 11.4). Its results therefore stay readable for more requests, R = 5.0 vs 3.1 on Opus SB, worth about 1.5-3% of read cost, offset elsewhere because total cost is equal.",
+   "basis": "measured",
+   "evidence": "Mean context per turn x read price: Opus SWE 17.1k tok, $0.0034/turn (0.98%); Opus SB 13.1k, $0.0026 (0.95%); Sonnet SWE 9.0k, $0.0009 (1.1%); Sonnet SB 8.6k, $0.00086 (0.98%). Overhead share in attrib.py (ctx_overhead): 2.0-2.3% coding, 3.5% AutomationBench. The per-call regression in writes.py is noisy (33-194 tok/call).",
+   "opus": "about $0.003/turn",
+   "sonnet": "about $0.0009/turn",
+   "change": "Fewer turns: batching, which belongs to another analyst. Value each removed turn at about 1% plus its output.",
+   "scope": "in-scope",
+   "saving": "about 1% per turn removed; no specific lever from this data",
+   "solve_effect": "n/a"
+  },
+  {
+   "id": "E10",
+   "claim": "A data artifact. Run 187 (Opus candidate hugegraph r3) stalled on an API stream with stopReason 'pending' for 3112 s, ending at $0.215 against its siblings' $0.63-0.72. It is the whole reason Opus SWE candidate agent_sec is 593 rather than about 483, and it lowers that cell's mean cost by about $0.018 (5%). The R medians barely move (median of 3 = $0.625). It counts as an unsolved run with no tool cause.",
+   "basis": "measured",
+   "evidence": "time.py: agent minus model minus tool time exceeds 60 s only for run 187 (3112 s); its pi.txt ends in a message_start with no completion.",
+   "opus": "$0.018/run on the cell mean; agent_sec +110 s/run",
+   "sonnet": "none",
+   "change": "None. Exclude or flag run 187 in syntheses that use means or agent_sec.",
+   "scope": "out-of-scope",
+   "saving": "0",
+   "solve_effect": "possibly 1 solve lost to infrastructure (Opus candidate hugegraph: 0/3 solved, other arms 1-2 of 3)"
+  }
+ ],
+ "ruled_out": [
+  "Mid-run pruning or compaction of old results: oracle with perfect foresight 1.82% Opus SWE, 0.80% Opus SB, 0.05% Sonnet SWE, 0.09% Sonnet SB; fixed policies -1.0% to -9.7% (prune.py)",
+  "Stripping old thinking blocks: oracle 0.00% on both models, because thinking of turn j can be dropped at request j+2 at the earliest and that forces a rewrite; all later reads of thinking are worth only 0.2-1.3%",
+  "Cache breaks caused by Shellmode (context_with_system rewrite, loadout patch): 0 of 96 patched runs, 0 Opus misses in 2,651 later turns",
+  "Rewrites other than TTL expiry: none; write coefficients on previous output (0.97-1.08) and on results (0.37-0.51 tok/char) show each item written once",
+  "Shrinking Shellmode's own bash declaration on coding: about 200 tok, 0.15-0.2% of cost",
+  "Switching to 1h cache retention to avoid Sonnet misses: 1h writes cost 2x base input against 1.25x for 5 min, so writes (37-49% of cost) rise 60%, about +22-29% total cost",
+  "Cache-warming cost as waste: 0.82% Opus SWE candidate (default 0.86%), and each warm prevents a miss about 20x larger",
+  "Uncached input: 4 tok per run, 0.03% of cost",
+  "Declaring the MCP group up front to avoid the AutomationBench loadout patch: at most about 1% of AutomationBench, 0 on coding",
+  "Model re-reading AGENTS.md or CLAUDE.md that the project context already holds: 0 calls in 72 SWE runs",
+  "Time as a cost driver on coding: Opus SWE tool time candidate 369 s, default 372 s, codemode 271 s; time costs money only through warms and misses (E5, E8)"
+ ],
+ "architecture_ideas": [
+  {
+   "idea": "Stub large file-writing call arguments in the transcript before they are first cached",
+   "mechanism": "Shellmode already owns context_with_system and sees every bash call. For a call whose heredoc or python script writes at least about 1.5 kB to disk, every request, from the first one that carries the assistant message, gets a deterministic stub with the path and line count. The prefix stays stable, so there is no rewrite. The file on disk remains the source of truth, and the model can cat it.",
+   "bound": "From the measured context cost of those arguments (write plus reads; their output cost is unchanged): Opus SWE 5.9%, Opus SB 3.9%, Sonnet SWE 4.3%, Sonnet SB 4.1%. This is a bound because the stub can only remove the write-back and later reads, never the output price itself.",
+   "risk": "API acceptance of an edited tool_use input next to signed thinking is unverified. The model may lose exact text it needs for later edits or its final answer, so re-reads cost tokens back and an A/B test on solves is needed.",
+   "scope": "gray"
+  },
+  {
+   "idea": "Shellmode-owned cache warming during long shell calls",
+   "mechanism": "A cache_warming_decision handler returns 'warm' while a Shellmode shell call has run for more than about 4 minutes, overriding Pi's $0.05 floor, which skips Sonnet.",
+   "bound": "Sum of the measured Sonnet miss costs: candidate SWE 1.7% gross, about 1.5% net; 0 elsewhere. It is a bound because only TTL misses exist in this data.",
+   "risk": "Near zero; a warm costs about 1/25 of a miss. It generalises only to tasks with tool calls over 5 minutes.",
+   "scope": "gray"
+  },
+  {
+   "idea": "Trim Pi's prompt sections that no coding run uses (docs, the PI_* rule)",
+   "mechanism": "The same context_with_system rewrite Shellmode uses for mcp_servers, applied identically on every request.",
+   "bound": "0.3-0.4% as benchmarked, 0.9-1.7% cold; the docs section is the whole removable set (0 uses in 360 coding runs).",
+   "risk": "Pi's own prompt; users who ask about Pi itself lose the pointer.",
+   "scope": "gray"
+  },
+  {
+   "idea": "Prevent context growth at write time, never prune afterwards",
+   "mechanism": "Size caps, views and digests apply before a result enters the context. Write is 73-88% of a result token's cost, so 1 token kept out at write time is worth 1.1-1.4x what a later prune could save, and pruning costs 24x its suffix.",
+   "bound": "All results' context cost (write plus reads) as % of cost: Opus SWE about 25%, Opus SB about 43%, Sonnet SWE about 24%, Sonnet SB about 41% (attrib.py, rough kind split). This is the ceiling for any result-size lever before what the model does instead.",
+   "risk": "Covered by the result-size analysts: hidden content gets re-fetched.",
+   "scope": "in-scope"
+  }
+ ],
+ "scripts": [
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/cache.py",
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/prefix.py",
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/writes.py",
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/attrib.py",
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/attrib_reads.py",
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/lifetime.py",
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/prune.py",
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/structure.py",
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/time.py",
+  "D:/Projects/epsilon/.audit/edge3/work/fixed/argstub.py"
+ ],
+ "surprises": [
+  "Back-to-back benchmark runs read the system and tool prefix from the previous run's cache (turn-0 cache_read 425-2867 tok), which hides most of Shellmode's 1035-1620-token prefix advantage; cold sessions would add 1.4-4.8 points to Shellmode's edge",
+  "The system table's toolsAdded is Pi's registered loadout, not what was sent. On coding the candidate actually declares only bash with Pi's own description (describeShell returns the base text when there are no groups); the 1312-token constant against 2347 for default confirms this",
+  "Previous-turn thinking, including hidden thinking (Opus 0.9 billed tok per visible thinking char), is fully written back and read: 33-38% of the written-back output",
+  "Run 187 is an API stall (3112 s, $0.215) that alone accounts for Opus SWE candidate's agent_sec excess and lowers that cell's mean by about 5%",
+  "Pi warms the cache for Opus but never for Sonnet, because of its $0.05 avoided-cost floor; all 8 cache misses in the 600 runs are Sonnet SWE calls longer than 5 minutes"
+ ]
+}

@@ -1,0 +1,40 @@
+===== opus shellbench 30 turn 3 keys ['data', 'minimum', 'permission', 'policy', 'quote.txt']
+PREV CMD: cd /app/data; for f in extension/* people/*; do echo "=== $f"; cat "$f"; echo; done | cd /app/data; for f in review_portal/* dashboards/* security/*; do echo "=== $f"; cat "$f" | sed 's/<[^>]*>/ /g' | tr -s ' \n'; echo; done
+PREV RES: === extension/appointment_overlay_diff.patch diff --git a/overlay/appointment_overlay.js b/overlay/appointment_overlay.js +const ALLOWED_HOSTS = new Set(["schedule.briarlanehealth.com","northpoint-car | === review_portal/Bianca launch room.txt Bianca launch room removed private details from a draft so the reviewer reply stays technical.  === review_portal/Harish retry note.txt Harish retry note noted
+CUR CMD : cd /app/data; for f in policy/*.pdf; do echo "=== $f"; (pdftotext "$f" - 2>/dev/null || strings "$f" | head -80); done; cat "policy/Ken minimum-permission quote.txt"; ls -R | head -0; find . -type f | sort | sed -n '100,200p'
+===== opus swe-rebench 95 turn 2 keys ['codex.py', 'gemini_cli.py']
+PREV CMD: cd /harbor && grep -n -i "auth\|_resolve\|chown\|CODEX_HOME\|def \|upload" src/harbor/agents/installed/codex.py | head -80; cat tests/unit/agents/installed/test_codex_auth.py | cd /harbor && sed -n 1,60p src/harbor/agents/installed/gemini_cli.py; grep -n "def \|GEMINI\|GOOGLE\|env\[" src/harbor/agents/installed/gemini_cli.py
+PREV RES: 36:    _REMOTE_CODEX_HOME = PurePosixPath("/tmp/codex-home") 57:    def name() -> str: 61:    def _trajectory_path(self) -> PurePosixPath: 64:    def get_version_command(self) -> str | None: 67:    de | import base64 import json import os import shlex from pathlib import Path from typing import Any, Literal  from harbor.agents.installed.base import (     BaseInstalledAgent,     CliFlag,     with_prom
+CUR CMD : cd /harbor && sed -n 580,715p src/harbor/agents/installed/gemini_cli.py; sed -n 670,770p src/harbor/agents/installed/codex.py; sed -n 1,35p src/harbor/agents/installed/codex.py | grep import
+===== opus shellbench 50 turn 3 keys ['data', 'february_health_packet.zip', 'stale_combined_packet_copy.zip']
+PREV CMD: cd /app/data; cat ../tools/inspect_bundle.py; head -5 mail/marta_velez_request_approval_thread_2026-03-18.eml; python3 ../tools/inspect_bundle.py archive/february_health_packet.zip; python3 ../tools/inspect_bundle.py archive/stale_combined_packet_cop
+PREV RES: #!/usr/bin/env python3 import csv, json, sys, zipfile from pathlib import Path p = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('/app/data') if p.suffix == '.zip':     with zipfile.ZipFile(p) as z
+CUR CMD : cd /app/data; unzip -p archive/february_health_packet.zip; echo; unzip -p archive/stale_combined_packet_copy.zip; echo; for f in ops/* jira/* support/* scope/*.txt pdfs/*.txt access/* chat/* finance/* security/* redaction/*.md redaction/*.csv redacti
+===== opus shellbench 205 turn 6 keys ['data', 'legacyHashNames', 'pixelpress']
+PREV CMD: cd /app/data && for f in docs/vendor/*/*.html archive/migrations/*.html; do echo "== $f"; sed 's/<[^>]*>/ /g' $f | tr -s ' \n' | grep -v '{' ; done; cat incidents/*.md; cat emails/security/*.eml customer-care/*.md emails/customer-care/*.eml; cat fina
+PREV RES: == docs/vendor/pixel-presso/pixel-presso-image-tools-2.9-readme.html    Pixel Presso Image Tools 2.9 Notes     Pixel Presso Image Tools Saved by Admin Systems, 2026-06-20 Pixel Presso is a batch image
+CUR CMD : cd /app/data && grep -ril -E 'legacyHashNames|pixelpress|20260627|px3' notes html-exports logs tickets/backlog repo/packages emails/threads audit exports calendars 2>/dev/null; grep -rh -i 'pixelpress' notes logs | head
+===== opus swe-rebench 14 turn 3 keys ['extract_package_name', 'specifier.rs']
+PREV CMD: cd /fallow && sed -n 760,830p crates/graph/src/resolve/specifier.rs; echo ----; sed -n 930,990p crates/graph/src/resolve/specifier.rs; echo ----; sed -n 1120,1210p crates/graph/src/resolve/specifier.rs
+PREV RES:         .any(|alias| candidate_ext == *alias || candidate_ext.ends_with(&format!(".{alias}"))) }  fn with_exact_extension(path: &Path, extension: &str) -> PathBuf {     let Some(file_stem) = path.file
+CUR CMD : cd /fallow && sed -n 1040,1120p crates/graph/src/resolve/specifier.rs; grep -n "fn extract_package_name\b\|pub fn extract_package_name(" -r crates | head
+===== opus swe-rebench 16 turn 13 keys ['webserver']
+PREV CMD: cd /helidon/webserver/webserver && mvn -q -o test -Dversion.java=25 -Dtest='IdleTimeoutLifecycleTest,ServerListenerLifecycleTest,ServerListenerSuspendTest' -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -v "^Picked" | tail -40
+PREV RES: Mode is fail Created 2 META-INF/services files WARNING: A terminally deprecated method in sun.misc.Unsafe has been called WARNING: sun.misc.Unsafe::objectFieldOffset has been called by net.bytebuddy.d
+CUR CMD : cd /helidon/webserver/webserver && grep -h "Tests run" target/surefire-reports/*.txt
+===== opus shellbench 133 turn 6 keys ['data', 'redact', 'screenshot', 'sync_job_00.json']
+PREV CMD: cd /app/data; cat jira/*.json; echo; cat support/*; echo; cat pdfs/*.txt scope/*.txt; echo; cat box/*.csv; echo; cat access/*
+PREV RES: {   "exported_at": "2026-03-19T17:05:00Z",   "tickets": [     {       "key": "NH-4312",       "account": "Northbridge Health",       "summary": "Availability alert customer summary",       "status": "
+CUR CMD : cd /app/data; ls; for f in scratch/*; do echo "=== $f"; cat $f; echo; done; head -50 configs/sync_job_00.json; grep -l -i -E "avery|redact|screenshot|shot" -r . | sort
+===== opus swe-rebench 86 turn 1 keys ['AgenticServices.java', 'ToolProviderSupplier', 'agentic', 'declarative']
+PREV CMD: cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "createAgenticSystem\|ToolProviderSupplier\|toolProvider\|AgentConfigurator" AgenticServices.java | head -80; ls
+PREV RES: 284:    public record AgentConfigurator(Consumer<DeclarativeAgentCreationContext<?>> configurator, 286:        private static final AgentConfigurator EMPTY = new AgentConfigurator(ctx -> {}, null); 28
+CUR CMD : cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 270,440p AgenticServices.java; sed -n 570,720p AgenticServices.java; grep -rn "ToolProviderSupplier" --include=*.java . | grep -v "^./declarative/ToolProviderSupplier"
+===== opus shellbench 39 turn 6 keys ['archive', 'builds', 'dashboards', 'data', 'emails', 'incidents', 'legacyHashNames', 'release']
+PREV CMD: cd /app/data; sed 's/<[^>]*>/ /g' docs/vendor/pixelpress/*.html dashboards/storefront-release-health-2026-06-27.html archive/migrations/*.html docs/vendor/pixel-presso/*.html | tr -s ' \n'; echo; cat customer-care/*.md emails/customer-care/*.eml emai
+PREV RES:    PixelPress Image Optimizer 2.8 Operations Guide    body{font-family:Inter,Arial,sans-serif;line-height:1.48;color:#20242a;margin:42px;background:#fafafa} main{max-width:920px;margin:auto;background
+CUR CMD : cd /app/data; grep -rl -i -E 'legacyHashNames|20260627|alias' . | grep -v -E 'builds/|tickets/CFS|docs/vendor|emails/(vendor|release)|incidents|archive|dashboards'; grep -h -i storefront notes/operations/*.md | sort | uniq -c | head
+===== opus shellbench 194 turn 5 keys ['data']
+PREV CMD: cd /app/data; python3 -c " import csv for f in ['portal_exports/current/radnor_pending_appeals.csv','portal_exports/archive/radnor_pending_appeals.csv','portal_exports/archive/radnor_pending_appeals 2026-06-22 verified.csv']:   r=list(csv.DictReader(
+PREV RES: portal_exports/current/radnor_pending_appeals.csv 81 1 81 81 {'RHP-APPEALS-20260629-1342Z-PARTIAL'} [] Counter({'1': 20, '2': 20, '3': 20, '4': 20, '5': 1}) portal_exports/archive/radnor_pending_appea
+CUR CMD : cd /app/data; for f in logs/* review_notes/* reports/* handoff_examples/*; do echo "=== $f"; cat "$f"; echo; done

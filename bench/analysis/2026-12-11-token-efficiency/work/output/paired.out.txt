@@ -1,0 +1,17 @@
+opus swe-rebench cand/default out 1.100 th 1.138 fin 1.048 cc 1.143 nc 1.006
+opus swe-rebench cand/codemode out 1.039 th 1.056 fin 0.993 cc 0.950 nc 1.275
+opus shellbench cand/default out 1.116 th 1.064 fin 1.004 cc 1.136 nc 1.267
+opus shellbench cand/codemode out 1.155 th 1.196 fin 0.962 cc 1.097 nc 1.761
+sonnet swe-rebench cand/default out 1.102 th 1.057 fin 0.897 cc 1.078 nc 0.986
+sonnet swe-rebench cand/codemode out 0.997 th 0.799 fin 0.905 cc 0.917 nc 1.250
+sonnet shellbench cand/default out 1.043 th 0.888 fin 1.016 cc 1.067 nc 1.136
+sonnet shellbench cand/codemode out 1.093 th 0.937 fin 0.970 cc 1.084 nc 1.399
+--- sign counts (tasks cand>base / total) and pooled run means
+opus swe-rebench default out 6/8 cc 7/8 nc 4/8
+opus swe-rebench codemode out 6/8 cc 5/8 nc 7/8
+opus shellbench default out 10/12 cc 10/12 nc 9/12
+opus shellbench codemode out 11/12 cc 10/12 nc 12/12
+sonnet swe-rebench default out 6/8 cc 5/8 nc 3/8
+sonnet swe-rebench codemode out 3/8 cc 3/8 nc 5/8
+sonnet shellbench default out 8/12 cc 8/12 nc 5/12
+sonnet shellbench codemode out 7/12 cc 6/12 nc 11/12

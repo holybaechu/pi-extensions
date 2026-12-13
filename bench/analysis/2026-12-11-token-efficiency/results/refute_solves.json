@@ -1,0 +1,91 @@
+{
+ "summary": "I re-derived the headline numbers from edge3.db with my own inline scripts. Run counts, solve counts, cost per solved run, unsolved-spend shares, cut counts, saved-log opens, cut-vs-uncut solve rates, the hugegraph fetch pattern and the 79115d trap all reproduce, some within rounding. Two things are wrong:\n\n1. **The 'judge noise' label is half wrong.**\n   - In 39f287 the four failing runs (29, 112, 198, 114) fail correctly by the rubric: they cite the telemetry and feature-gate evidence only by description.\n   - Candidate runs 113 and 196 passed because they cite a specific record, appointment_overlay_diff.patch. The judge explicitly accepts that as the alternative.\n   - Only run 30 is a lenient pass.\n   - So 4 of the 10 JUDGE codes belong under WRITE. Codemode's 0/3 on 39f287 is a real difference in what was written, not noise. The 'judge-corrected' solve counts (30/29/28) are biased, because only failures were flipped.\n   - In 446234 the inconsistency is real (204 passed and 202 failed on the identical sentence 'pending 466.75 must be released by 06-25'). But 36, 119 and 120 wrote stronger pay instructions than any passing run.\n   - Realistic judge noise is about 4-7 of 81 ShellBench failures, not 10.\n\n2. **The head-capped listing habit is universal.** It appears in 216 of 216 ShellBench runs, both models and all arms (the analyst said Sonnet 88 of 99). So the listing idea touches every ShellBench run. Removing `| head` alone would just move the hiding into Shellmode's 256-line start+end cut.\n\nTool-defect causes of unsolved runs: at most 2 Sonnet candidate runs (284, 446), confirmed by eye, plus default run 278, which has the same `head -100` hide. The coding ceiling is really set by noise. Opus has 3 cells with an arm spread of 3 against 0.65 expected, and 5 with a spread of 2 or more against 3.05 expected. No solve claim per arm can be resolved at n=3. Scripts were run inline; one output file: D:/Projects/epsilon/.audit/edge3/work/refute-solves/swe_lasttest.txt.",
+ "verdicts": [
+  {
+   "id": "S1",
+   "verdict": "corrected",
+   "how_checked": "Read causes.json. Recounted unsolved runs from runs: Opus 48, Sonnet 71; candidate 14 and 21. Checked the JUDGE, TOOLCUT and UNREAD codes against scorecard.json reasons and the deliverables from judge-input.tar, and opened runs 284, 446 and 278 call by call.",
+   "corrected": "JUDGE is about 6 (446234: 36, 119, 120, 202, 203; Sonnet 454), not 10. Runs 29, 112, 114 and 198 (39f287) are WRITE omissions that the rubric fails correctly. So WRITE is about 23 and JUDGE about 6. TOOLCUT 1 (284) and UNREAD via head (446, 278) confirmed. REASON 45 vs SPEC 35 not re-derived.",
+   "implication": "partly",
+   "why": "'No tool defect' holds: at most 2 Sonnet candidate runs. 'No tool effect' is not shown. Presentation can change what gets written: in 39f287 candidate runs 113 and 196 cited the patch file and passed, while all codemode runs cited nothing specific. Arm-level solve gaps are within noise, so the ceiling of +0 Opus and +2 Sonnet is a classification bound, not a measured one."
+  },
+  {
+   "id": "S2",
+   "verdict": "corrected",
+   "how_checked": "My own script found the last test-runner call in all 38 unsolved SWE runs and showed its result tail (swe_lasttest.txt). Read report.json for nanobot and hugegraph.",
+   "corrected": "harbor has 17 unsolved of 18 E1 runs, not '23 of 24'. Opus harbor runs passed full suites (2520-2521 passed). Sonnet harbor runs passed targeted subsets ('46 passed, 553 deselected'), not full suites. Opus 107 ended on a ruff failure (exit 1, 35 errors), not a passing test. About 28-30 of 38 ended on a local pass. nanobot failures are real assertion errors in hidden tests (e.g. 'assert 0 == 3'). The NOT_FOUND labels in report.json are a parser artefact, not a test-patch conflict.",
+   "implication": "holds",
+   "why": "No unsolved SWE run shows hidden or cut test output, or an edit that did not apply, as its cause. Cutting or digesting test logs carries no measured solve risk in this data."
+  },
+  {
+   "id": "S3",
+   "verdict": "corrected",
+   "how_checked": "Read scorecard reasons for all 9 Opus 446234 and 9 Opus 39f287 runs, grepped the deliverables, grepped all 18 79115d deliverables for '4:05', and simulated arm spreads by random permutation.",
+   "corrected": "446234 confirmed as judge inconsistency: run 204 passed with the same '466.75 must be released by 06-25' line that failed 202. 39f287 is refuted as judge noise: 113 and 196 cite appointment_overlay_diff.patch, which the judge explicitly accepts. 29, 112, 114 and 198 cite telemetry only by description. Only run 30 is a lenient pass. 79115d: 14 of 14 failures (not 13) carry the 4:05 branch; solved Opus runs average 3084 thinking chars against 2180. Expected spread 3: 0.65 Opus, 0.21 Sonnet (confirmed). Corrected solve counts symmetric to noise: arms tie, but codemode's 39f287 0/3 is real.",
+   "implication": "partly",
+   "why": "446234 and 79115d are not tool effects. 39f287 is a real behaviour difference in citing a specific record, possibly tied to presentation. That is not a judge artefact."
+  },
+  {
+   "id": "S4",
+   "verdict": "confirmed",
+   "how_checked": "My own query for raw.githubusercontent and CountStrategy in calls, plus report.json parsed_counts for all 18 hugegraph runs.",
+   "corrected": "Opus fetchers 21, 104, 187, 188 and 189 all unsolved (187 has no report). Non-fetchers 19, 20 and 103 solved, 105 failed. Hypergeometric p=4/84=0.048. Failing verifier runs parsed 0 tests. Sonnet never fetched.",
+   "implication": "holds",
+   "why": "There is no tool-layer lever. The cause is inferred, from n=9."
+  },
+  {
+   "id": "S5",
+   "verdict": "confirmed",
+   "how_checked": "Opened run 284 turn 2 with tl.py and SQL. The cut marker '[... 358 lines omitted ...]' falls after the 7th header, and Contacts/* sits in the omitted middle. Checked 446 and 278 call by call: 'find | head -100', portal_exports never named. 447 used head -200, saw it and solved. Read the 3b2664 Sonnet scorecards.",
+   "corrected": "In 3b2664, 3 of the 5 failing Sonnet runs (283, 368, 451) failed the same contact-sheet citation without any Shellmode cut. Cost of 284+446 = $0.191.",
+   "implication": "partly",
+   "why": "(a) After the cut the model narrowed its glob and never noticed Contacts was missing. Sonnet opened the saved log 0 of 43 times, so a marker naming files may also go unread. Expected value is about 0.3-0.5 solves, roughly 1% of cost per solved. (b) The head habit is universal (216/216 runs). Dropping `head` without a per-directory view would only move the hiding into the 256-line start+end cut. Listings of 155-250 files are about 9-15 KB, which is over the cap, so compaction is mandatory."
+  },
+  {
+   "id": "S6",
+   "verdict": "confirmed",
+   "how_checked": "My own regex for the Shellmode cut marker plus a later-command search for the log file name, and cut vs uncut solves within task.",
+   "corrected": "Opus 73 cuts (SB 49, SWE 24), 20 opened (19 in SB). Sonnet 43 cuts, 0 opened. Within task: Opus 9/12 vs 6/9, Sonnet 9/18 vs 8/15 (7 and 11 tasks).",
+   "implication": "partly",
+   "why": "No solve deficit is visible, but n is tiny and cut runs are the ones that dump more, so this is not a causal test. The one real loss (284) shows the start+end cut can silently drop whole files in the middle."
+  },
+  {
+   "id": "S7",
+   "verdict": "unverifiable",
+   "how_checked": "Did not replicate coverage.py. Checked the failure-reason texts: the 39f287 and 3b2664 failures are omissions of a path the model had seen.",
+   "corrected": "Under the corrected codes, about 29 'exact citation' failures (WRITE about 23 plus JUDGE about 6) still hold as a count.",
+   "implication": "partly",
+   "why": "These failures happened with the paths visible. So they show models omit citations, not that removing paths would cause failures. Keeping paths in digests is prudent, but 'puts 29 at risk' is an inference."
+  },
+  {
+   "id": "S8",
+   "verdict": "confirmed",
+   "how_checked": "Summed cost and solves from runs per model, arm and source.",
+   "corrected": "Coding: Opus $0.397/$0.410/$0.449, Sonnet $0.131/$0.142/$0.152. Per source on Opus, Shellmode is not lowest: ShellBench default $0.347 vs $0.354, SWE codemode $0.459 vs $0.464. Never-solved spend: Opus 3.5%, Sonnet 25.0%. Unsolved share: 27.4/27.9/32.7% (Opus), 38.0/46.6/43.6% (Sonnet).",
+   "implication": "partly",
+   "why": "The aggregate ranking comes from solve counts that lie within judge and run noise (sign test not significant), so it is not evidence of a Shellmode advantage."
+  },
+  {
+   "id": "S9",
+   "verdict": "corrected",
+   "how_checked": "My own per-cell mean ratios of unsolved to solved within task and model.",
+   "corrected": "Opus SWE (3 cells): unsolved runs have +50% calls (3/3), +98% result chars (3/3), +28% cost. Opus ShellBench: cost +1%, and solved runs have more output tokens in 6/6 cells. Sonnet SWE (6 cells): solved runs have about +64% result chars (6/6), cost about +32%, but calls are higher in only 5 of 6 cells. Directions match the analyst; magnitudes differ by metric. Opus SWE is dominated by the hugegraph fetchers.",
+   "implication": "holds",
+   "why": "There is no solve-safe lever here. A test nudge for Sonnet is unproven, and langchain4j solved runs also ran no tests."
+  },
+  {
+   "id": "S10",
+   "verdict": "corrected",
+   "how_checked": "Read the scorecards and deliverables side by side for all Opus 446234 and 39f287 runs.",
+   "corrected": "Judge noise is about 4-7 of 81 failures: 446234 about 3-5 (36, 119 and 120 wrote stronger pay instructions than any passing run), 39f287 1 lenient pass (30), Sonnet 454. 39f287 failures 29, 112, 114 and 198 are correct by the rubric.",
+   "implication": "partly",
+   "why": "The conclusion that ShellBench arm differences at n=36 need about 4 or more solves to beat noise still holds roughly. But codemode's Opus deficit (22 vs 28) is only partly noise: its 39f287 0/3 is real."
+  }
+ ],
+ "missed": [
+  "The head-capped first listing is universal: 216 of 216 E1 ShellBench runs (Opus and Sonnet, all 3 arms) have `find|ls ... | head -N` in their first 2 calls, usually head -100. The analyst reported Sonnet 88 of 99. Only 2 runs (446, 278) lost a decisive directory. Run 447 (head -200) saw portal_exports and solved. Any 'stop using head' prompt therefore changes every ShellBench run. Without a per-directory compact view it would push listings over the 10 KiB/256-line cap, and the start+end cut would hide middle directories instead.",
+  "Opus arm splits exceed chance: 5 cells with spread of 2 or more against 3.05 expected (permutation), and 3 with spread 3 against 0.65. Two of them favour Shellmode and were not explained: nanobot (candidate 3/3 at $0.18-0.24; default and codemode 1/3, with unsolved runs at $0.29-0.50 failing real hidden-test assertions) and 39f287 (candidate 2 of 3 passes cite the patch file). Under that much noise, no per-arm solve ceiling of '+0 Opus' can be established.",
+  "Shellmode's start+end cut on multi-file dumps drops whole files from the middle while keeping the tail. In run 284 the kept tail was raw PDF object bytes (Finance/*.pdf) and the dropped middle held Contacts/*. Binary-tail cuts are rare, though: 5 of 116 coding cuts. A cut that keeps per-file heads, or one that lists the omitted headers, addresses 284's mechanism better than either idea alone.",
+  "a2439e is coded SPEC, but at least 4 Sonnet runs (e.g. 302) also left out exports/access_log_extract_2026-03.csv, saying it was 'not in the folder' although it was listed. That is an unread-file pattern hidden under SPEC. It cannot flip solves while the February-receipt demand fails all 18 runs."
+ ]
+}

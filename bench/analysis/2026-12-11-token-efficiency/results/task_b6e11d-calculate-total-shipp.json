@@ -1,0 +1,147 @@
+{
+ "summary": "Task b6e11d (ShellBench; graded by a 16-test pytest on the output JSON, not an LLM judge; there is no scorecard.json, the verifier holds ctrf.json and test-stdout.txt). All 18 runs are solved, and every run got the same answer, 97858.35. Shellmode is the dearest arm on both models. Opus median: candidate $0.318 over 12 turns, codemode $0.280 over 7, default $0.257 over 6 (+23% against default). Sonnet median: $0.144 over 11, $0.133 over 7, $0.130 over 6 (+11%). Measured cause: the 10 KiB / 256-line cap cuts the four big dump calls (emails about 13 KB, pdftotext -layout about 50 KB, xlsx about 14 KB), 3 to 6 cuts per run. The model then spends 4 to 6 extra turns fetching the middles with sed or grep on the saved log, or re-extracting in -raw mode. Candidate runs see fewer result characters (68-81K against 86-91K) but pay more in output tokens (+1700 Opus, +1130 Sonnet) and cache reads (+132K Opus, +97K Sonnet). Default's 50 KB cap and codemode's 40 KB cap work as natural experiments: the bigger the cap, the fewer the turns and the lower the cost. The cost floor is the cache write of about 30K tokens of document text: 67% of the cheapest Opus run. The tool layer can recover the cap penalty (about 10-19%), and a whitespace digest may add a few percent more.",
+ "arm_table": "All figures measured, n=3 per cell; medians.\nOpus candidate: $0.3176, 12 turns, 3/3 solved. 3-6 cuts per run lead to 5-6 follow-up turns. Mean output 5106 tok ($0.102) vs default 3404 ($0.068). Mean cache read 212.6K ($0.043) vs 80.9K ($0.016). Mean cache write 36.8K ($0.184) vs 34.6K ($0.173).\nOpus codemode: $0.2799, 7 turns, 3/3. The 40 KB cap cuts the PDF dump once per run; one refetch turn of 4 PDFs (t3, about $0.066 including needed content).\nOpus default: $0.2572, 6 turns (5-7), 3/3. The 50 KB Pi cap: the 50,604-char PDF dump passes uncut (53 t2, 136 t2, 222 t2). Cheapest arm.\nSonnet candidate: $0.1444, 11 turns (9-13), 3/3. 4-5 cuts per run. Output +1130 tok (+$0.011) and cache read +97K (+$0.010) against default; cache write -2.4K (-$0.006).\nSonnet codemode: $0.1334, 7 turns, 3/3. One cut at 40 KB, one refetch turn.\nSonnet default: $0.1302, 6 turns (5-6), 3/3. One cut at 51 KB, with a small refetch in 388 t3 and 474 t3.\nPenalty for Shellmode: Opus +$0.060 against default (+23%) and +$0.038 against codemode. Sonnet +$0.014 (+11%) against default and +$0.011 against codemode.",
+ "minimal_work": "What the task needs (prompt: \"Calculate my this year's total shipping emissions ... output format should be same as last year\"):\n- Read: logistics_emissions_2025.json (schema), all emails/*.eml (about 13 KB), about 24 PDFs (pdftotext: about 50 KB in layout mode, about 28 KB with spaces collapsed), the docx files (4.5 KB), and the xlsx files with hidden rows and sheets (13-15 KB).\n- Work: separate the 31 SRC-* sources from the EXC-* decoys and sum per category with Decimal.\n- Write: logistics_emissions_2026.json. A final message completes the run. No check is needed beyond printing the JSON.\nThe minimum is 4 tool turns plus the final message (305: ls; json+emails; pdf+docx and xlsx as 2 parallel calls; compute+write; final).\n\nCheapest solved runs: 305 (Sonnet default, $0.1236) and 53 (Opus default, $0.2565, 6 turns, docx split from xlsx). Both are at that minimum. In 53, cache write is $0.171 (67%), output $0.068 (27%) and cache read $0.017.\n\nDearest run, 221 (Opus candidate, $0.3726), against 53: +$0.116.\n- Output: +2185 tok = +$0.044. That is 5 extra read and refetch turns at 135-585 output tokens each, plus longer thinking (t9: 1516 tok).\n- Cache read: +162K tok = +$0.032. Context is re-read on 11 turns instead of 6.\n- Cache write: +8K tok = +$0.040. The same PDFs were read three times:\n  - t2 layout, cut at 10 KB;\n  - t5 non-layout, cut;\n  - t6 'compact summary', cut again at 9.8 KB;\n  - t7 and t8, targeted re-reads.\n  The xlsx log was also re-read in t3 (cut again) and grepped again in t4.\nEvery extra dollar in 221 is cut-driven re-fetching or re-extraction. None comes from reasoning about the task.",
+ "mechanisms": [
+  {
+   "name": "10 KiB/256-line output cap splits bulk document dumps into many follow-up turns",
+   "arms": "candidate (both models)",
+   "evidence": "Measured. Cuts per run: 52 (3: t1, t3, t8), 138 (5: t1, t4, t5, t6, t8), 221 (6: t2 x3, t3, t5, t6), 304 (5), 390 (4), 473 (5); default and codemode at most 1 each. Follow-up turns that only fetch the cut middle: 52 t2, t4, t5, t6, t9; 138 t2, t5, t6, t7, t9; 221 t3, t4, t5, t6, t7, t8; 304 t3-t8 (sed windows on /tmp/t/d2.txt and pdftotext with cut -c); 390 t3-t6; 473 t3, t4, t5, t7, t8. Turns: candidate 9-13, default 5-7, codemode 7-8. Arm delta (means): Opus output +1702 tok/+$0.034, cache read +131.7K/+$0.026, cache write +2.2K/+$0.011; Sonnet output +$0.011, cache read +$0.010, cache write -$0.006.",
+   "usd_per_run": "Opus +$0.060 (median vs default); Sonnet +$0.014",
+   "pct_of_arm_cost": "Opus 19% of candidate median $0.3176; Sonnet 10% of $0.1444",
+   "scope": "in-scope",
+   "change": "Raise the cap or make it adaptive (see opportunities)"
+  },
+  {
+   "name": "Cut layout-mode PDF output makes Opus re-extract all PDFs in another mode",
+   "arms": "candidate Opus",
+   "evidence": "Measured. 52 t3 layout cut, then t4 'Layout text is jumbled; let me extract PDFs in raw mode' (out 316, write 4157, $0.032 event). 138 t4 layout cut, then t5 and t6 raw in two halves, both cut again, then t7. 221 t2 layout cut, then t5 non-layout (cut), t6 compact summary (cut), t7 and t8. No default or codemode run re-extracts all PDFs: they saw the full layout text and proceeded.",
+   "usd_per_run": "about $0.03-0.07 per Opus run (inferred from turn events)",
+   "pct_of_arm_cost": "10-20% (overlaps mechanism 1)",
+   "scope": "in-scope"
+  },
+  {
+   "name": "Fixed floor: cache write of the document corpus",
+   "arms": "all",
+   "evidence": "Measured. Opus cache write $0.164-0.211 in every arm (34-42K tok); 67% of the cheapest run 53. pdftotext -layout result 50,604 chars, of which 22K are runs of spaces (28,345 chars after collapsing 2+ spaces). Emails 13,238 chars, of which 5,471 (41%) are header lines (From/To/Date/Content-*/MIME).",
+   "usd_per_run": "Opus about $0.17, Sonnet about $0.085",
+   "pct_of_arm_cost": "Opus 53%, Sonnet 59% of candidate median",
+   "scope": "gray",
+   "change": "Only a deterministic digest (whitespace squeeze in-scope; eml header strip is a document converter = gray) can touch it"
+  },
+  {
+   "name": "Parallel calls with a hidden dependency",
+   "arms": "candidate Sonnet 473",
+   "evidence": "Measured. t2 call[1] 'sed -n 1,400p /tmp/all.txt' ran in parallel with call[0], which writes the file, giving exit 2 'No such file'; t3 'Parallel race; rerun.'",
+   "usd_per_run": "about $0.002",
+   "pct_of_arm_cost": "about 1.4% of that run",
+   "scope": "in-scope"
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "Cap the shell output much higher (32-50 KiB, or Pi's own 50 KB / 2000 lines) for a call's first display, or cap by estimated tokens instead of bytes and lines. The 10 KiB cap would then apply only to repeat or very large outputs, for example over 50 KB.",
+   "evidence": "Measured natural experiment on this task (n=3 per cell). Default (50 KB cap) costs Opus median $0.2572 against candidate $0.3176, and Sonnet $0.1302 against $0.1444. Codemode (40 KB cap): Opus $0.2799, Sonnet $0.1334. Turns fall from 11-12 to 6-7, and the extra output and cache-read tokens are almost entirely follow-up fetches of cut middles. Caveat: PR #14 (output-cap fixes) was an A/B DROP. The cap was chosen to save tokens on SWE test and search output. A larger cap must be checked on SWE-rebench, where the cut tail of a big test log may be the cheaper thing.",
+   "saving_pct": "Opus about 19% and Sonnet about 10% of the candidate arm on this task (measured arm delta); 12-14% against codemode's 40 KB",
+   "solve_effect": "Neutral here: 18/18 solved in every arm, including default with full 50 KB dumps. No evidence of harm on this task.",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Make the cut marker point to the omitted content. When output is cut, print an index of the omitted middle: lines that look like section separators (=== file, ##### file, --- sheet), with their line numbers in the saved log, so that one follow-up 'sed -n a,bp' fetches what is needed. Alternatively, show the omitted middle's first line per section.",
+   "evidence": "Measured. The follow-ups are blind window guessing:\n- 473: t3 'sed -n 1,330p' (cut), t4 'sed -n 60,215p' (overlaps the head already shown), t5 'sed -n 215,235p; 330,1342p' (cut again).\n- 304: t3-t8, five turns of sed and cut windows, four of them cut again.\n- 52 and 221: grep with hand-written section regexes on the logs (52 t5, t9; 221 t4).\nThe model needs about 2 of these 4-6 turns. An index would let it skip the probing, though the content itself still has to be read.",
+   "saving_pct": "Guess: 4-8% of the candidate arm on this task (2-3 fewer turns at about $0.01-0.02 each on Opus, about $0.005 on Sonnet). It overlaps the first opportunity and is worth much less if the cap is raised.",
+   "solve_effect": "Neutral or positive: it lowers the chance of missing a cut source. Every run still found all 31 SRC sources here.",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Deterministic whitespace squeeze of the displayed output: collapse runs of 3 or more spaces to 2, and drop blank lines, with the raw output saved to the log. Strip eml transport headers (gray).",
+   "evidence": "Measured on chars only: 53 t2 PDF dump 50,604 chars falls to 28,345 (-44%); emails 13,238 chars include 5,471 header chars (-41%). Token effect not measured: runs of spaces tokenize cheaply. The default arm's 15.3K tokens for about 55K chars is about 3.6 chars/token. Models already squeeze by hand: grep -v '^\\s*$' in 138 t4, 390 t4, 473 t5; Sonnet 306 t3 sed 's/  */ /g'. With the squeeze, the PDF dump at about 28 KB would also fit a 32 KiB cap in one turn.",
+   "saving_pct": "Guess: 3-6% of the candidate arm (about 2-4K fewer cache-write tokens re-read on later turns: Opus about $0.015-0.025, Sonnet about $0.007)",
+   "solve_effect": "Small risk where column alignment carries meaning (layout tables). Raw-mode extractions in 52, 138 and 221 still solved, which suggests that alignment was not needed here.",
+   "scope": "in-scope (whitespace); gray (eml header strip)"
+  }
+ ],
+ "waste": [
+  {
+   "run": "221",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "t2-t8",
+   "what": "4 batched dumps, 3 cut at 10 KB. t3 re-reads the logs (one is cut again), t4 greps the logs, then t5, t6 and t7 re-extract the PDFs in two more modes (t5 and t6 cut again), and t8 reads 2 PDFs again. The same PDF content is displayed 3-4 times.",
+   "usd": "t3 $0.057, t4 $0.017, t5 $0.022, t6 $0.035, t7 $0.026, t8 $0.007 (events: output + next write + later reads); arm-level excess against default 53 is $0.116",
+   "cause": "10 KiB cap on bulk document dumps; the cut layout text drives a mode switch",
+   "preventable_by": "Higher or adaptive cap; an index in the cut marker"
+  },
+  {
+   "run": "138",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "t2, t4-t7, t9",
+   "what": "t1 emails cut, then t2 re-reads 5 emails with a quoted-printable decode ($0.012). t4 layout PDFs cut, then t5 and t6 raw re-extraction in halves, both cut again at about 10.2 KB, then t7 re-reads 3 PDFs ($0.016). t8 xlsx cut, then t9 sed on the log ($0.011).",
+   "usd": "about $0.06 of follow-up turns beyond what default needed (inferred: 12 turns vs 6)",
+   "cause": "10 KiB cap",
+   "preventable_by": "Higher or adaptive cap"
+  },
+  {
+   "run": "52",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "t2, t4, t5, t6, t9",
+   "what": "t2 sed on the email log after the t1 cut. t3 layout cut, then t4 raw re-extract to a file with head -c 9000, t5 grep and t6 sed on that file. t8 xlsx cut, then t9 sed on the log.",
+   "usd": "t2 $0.019, t4 $0.032, t5 $0.018, t6 $0.025, t9 $0.010 (events include needed content); net arm excess about $0.04",
+   "cause": "10 KiB cap",
+   "preventable_by": "Higher cap; index in marker"
+  },
+  {
+   "run": "304",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "t3-t8",
+   "what": "Docs dumped to /tmp/t/docs.txt and read back in 5 windowed sed and cut calls, four of them cut at 10 KB again (t3, t5, t7, t8); t6 lists Source IDs per PDF to navigate.",
+   "usd": "about $0.02 beyond default (13 turns vs 5)",
+   "cause": "10 KiB cap; blind line windows",
+   "preventable_by": "Higher cap; section index in the cut marker"
+  },
+  {
+   "run": "473",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "t2-t5",
+   "what": "t2 runs 'sed /tmp/all.txt' in parallel with the call that writes it (exit 2), so t3 reruns it (cut). t4 re-reads lines 60-215, overlapping the head already shown. t5 is another window (cut).",
+   "usd": "race about $0.002; overlapping windows about $0.01",
+   "cause": "Parallel execution of dependent calls; cap",
+   "preventable_by": "A note on parallel calls in the tool description, or sequential execution when a later call reads a path an earlier call writes (weak); higher cap"
+  },
+  {
+   "run": "390",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "t4-t6",
+   "what": "PDF text files cut at t4, then t5 re-extracts 7 PDFs raw (cut again), then t6 re-reads the ocean PDF lines and 5 more PDFs.",
+   "usd": "about $0.02 beyond default",
+   "cause": "10 KiB cap",
+   "preventable_by": "Higher cap"
+  },
+  {
+   "run": "54/137/220/389/472",
+   "arm": "codemode",
+   "model": "both",
+   "turn": "t3/t4",
+   "what": "40 KB cap cuts the PDF dump; one refetch turn re-reads 4 middle PDFs (12-13K chars, or 23.6K in 472 t4).",
+   "usd": "about $0.01 per run for the extra turn overhead (content was needed)",
+   "cause": "40 KB cap",
+   "preventable_by": "n/a (baseline)"
+  },
+  {
+   "run": "388, 474",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "t3",
+   "what": "Pi's 50 KB cap cuts the PDF and docx dump; t3 re-reads 2 PDFs (388) or the log head (474).",
+   "usd": "about $0.003-0.005",
+   "cause": "50 KB cap",
+   "preventable_by": "n/a"
+  }
+ ],
+ "unsolved": []
+}

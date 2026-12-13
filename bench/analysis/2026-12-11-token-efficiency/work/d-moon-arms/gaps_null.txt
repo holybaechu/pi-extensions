@@ -1,0 +1,14 @@
+solved ('opus', 'shellbench', 'candidate') 28 of 36 mean $0.2754
+solved ('opus', 'shellbench', 'codemode') 22 of 36 mean $0.2689
+solved ('opus', 'shellbench', 'default') 28 of 36 mean $0.2700
+solved ('opus', 'swe-rebench', 'candidate') 18 of 24 mean $0.3483
+solved ('opus', 'swe-rebench', 'codemode') 19 of 24 mean $0.3634
+solved ('opus', 'swe-rebench', 'default') 17 of 24 mean $0.3637
+solved ('sonnet', 'shellbench', 'candidate') 20 of 36 mean $0.0883
+solved ('sonnet', 'shellbench', 'codemode') 18 of 36 mean $0.0868
+solved ('sonnet', 'shellbench', 'default') 19 of 36 mean $0.0881
+solved ('sonnet', 'swe-rebench', 'candidate') 19 of 24 mean $0.0804
+solved ('sonnet', 'swe-rebench', 'codemode') 17 of 24 mean $0.0916
+solved ('sonnet', 'swe-rebench', 'default') 16 of 24 mean $0.0753
+opus cells with >=10% gap (40 = 20 tasks x 2 baselines): observed 22 null mean 18.4 p05 14 p95 23
+sonnet cells with >=10% gap (40 = 20 tasks x 2 baselines): observed 22 null mean 19.8 p05 16 p95 24

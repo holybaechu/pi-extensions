@@ -1,0 +1,8 @@
+opus swe vs default: turn gap 0.3, per-turn 0.0054, ceiling 0.5% of cand $0.3483
+opus swe vs codemode: turn gap 2.4, per-turn 0.0054, ceiling 3.7% of cand $0.3483
+opus she vs default: turn gap 1.6, per-turn 0.0046, ceiling 2.7% of cand $0.2754
+opus she vs codemode: turn gap 3.0, per-turn 0.0046, ceiling 5.1% of cand $0.2754
+sonnet swe vs default: turn gap 0.4, per-turn 0.0019, ceiling 1.0% of cand $0.0804
+sonnet swe vs codemode: turn gap 0.7, per-turn 0.0019, ceiling 1.7% of cand $0.0804
+sonnet she vs default: turn gap 0.8, per-turn 0.0019, ceiling 1.6% of cand $0.0883
+sonnet she vs codemode: turn gap 1.2, per-turn 0.0019, ceiling 2.5% of cand $0.0883

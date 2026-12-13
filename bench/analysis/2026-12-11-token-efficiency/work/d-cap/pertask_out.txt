@@ -1,0 +1,68 @@
+== 50K (no cap) (saving % of that model+task candidate cost; + = policy cheaper than today)
+   so 79115d-make-te cuts 8 low  -26.8 mid  -16.4 high  -15.0
+   op 127933-radnor- cuts11 low  -14.7 mid   -8.7 high   +4.4
+   so bb5136-ridersh cuts 1 low   -6.0 mid   -6.0 high   +0.8
+   so 446234-fastshi cuts 3 low   -1.2 mid   -0.9 high   +1.5
+   so 127933-radnor- cuts 2 low   -2.8 mid   -0.7 high   +2.9
+   op 446234-fastshi cuts 2 low   -0.6 mid   -0.6 high   +7.1
+   op b6e11d-calcula cuts14 low  -19.4 mid   -0.1 high   +3.3
+   op 79115d-make-te cuts 7 low   -5.4 mid   +0.1 high   +5.1
+   op helidon-io__he cuts 5 low   -2.2 mid   +0.7 high   +2.6
+   so helidon-io__he cuts 1 low   +0.7 mid   +1.0 high   +1.3
+   so 39f287-briarla cuts 1 low   +0.8 mid   +1.0 high   +1.1
+   op 3b2664-inbox-p cuts 1 low   +0.8 mid   +1.1 high   +2.8
+   op fallow-rs__fal cuts 2 low   +0.1 mid   +1.4 high   +4.5
+   so 7a1d9e-eastval cuts 1 low   +1.3 mid   +1.6 high   +1.9
+   so harbor-framewo cuts 2 low   +0.6 mid   +1.8 high   +2.1
+   op a2439e-marta-o cuts 2 low   +1.2 mid   +2.4 high   +4.0
+   op 7a1d9e-eastval cuts 2 low   +2.0 mid   +2.4 high   +4.0
+   so 3b2664-inbox-p cuts 2 low   +0.5 mid   +2.4 high   +3.4
+   op apache__hugegr cuts 8 low   +1.4 mid   +2.7 high  +11.2
+   op HKUDS__nanobot cuts 1 low   +2.1 mid   +3.0 high   +4.0
+   op langchain4j__l cuts 4 low   +0.9 mid   +3.2 high   +4.0
+   so e75ffc-patient cuts 3 low   +1.6 mid   +3.3 high   +7.1
+   so 78111f-eastlak cuts 2 low   +3.1 mid   +3.6 high   +7.3
+   op bb5136-ridersh cuts 4 low   +1.0 mid   +3.8 high   +5.3
+   op e75ffc-patient cuts 6 low   +0.4 mid   +4.4 high   +6.3
+   op harbor-framewo cuts 4 low   +1.3 mid   +6.3 high   +7.9
+   so b6e11d-calcula cuts14 low  -19.3 mid   +6.6 high   +8.1
+   so apache__hugegr cuts 3 low   +2.9 mid   +6.6 high  +14.1
+== 20K bytes-only (saving % of that model+task candidate cost; + = policy cheaper than today)
+   op 127933-radnor- cuts11 low  -10.6 mid   -6.3 high   +4.5
+   so bb5136-ridersh cuts 1 low   -3.3 mid   -3.3 high   -0.7
+   so 446234-fastshi cuts 3 low   -1.2 mid   -0.9 high   +1.5
+   so 127933-radnor- cuts 2 low   -1.7 mid   -0.9 high   +2.2
+   op 446234-fastshi cuts 2 low   -0.6 mid   -0.6 high   +7.1
+   so helidon-io__he cuts 1 low   +0.7 mid   +1.0 high   +1.3
+   so 39f287-briarla cuts 1 low   +0.8 mid   +1.0 high   +1.1
+   op 3b2664-inbox-p cuts 1 low   +0.8 mid   +1.1 high   +2.8
+   op fallow-rs__fal cuts 2 low   +0.1 mid   +1.4 high   +4.5
+   so 7a1d9e-eastval cuts 1 low   +1.3 mid   +1.6 high   +1.9
+   so harbor-framewo cuts 2 low   +0.6 mid   +1.8 high   +2.1
+   so 79115d-make-te cuts 8 low   -4.1 mid   +2.0 high   +2.7
+   op helidon-io__he cuts 5 low   +1.1 mid   +2.2 high   +5.1
+   op a2439e-marta-o cuts 2 low   +1.2 mid   +2.4 high   +4.0
+   op 7a1d9e-eastval cuts 2 low   +2.0 mid   +2.4 high   +4.0
+   so 3b2664-inbox-p cuts 2 low   +0.5 mid   +2.4 high   +3.4
+   op apache__hugegr cuts 8 low   +1.4 mid   +2.7 high  +11.2
+   op HKUDS__nanobot cuts 1 low   +2.1 mid   +3.0 high   +4.0
+   op 79115d-make-te cuts 7 low   -0.9 mid   +3.2 high   +5.1
+   op langchain4j__l cuts 4 low   +0.9 mid   +3.2 high   +4.0
+   so e75ffc-patient cuts 3 low   +1.6 mid   +3.3 high   +7.1
+   so 78111f-eastlak cuts 2 low   +3.1 mid   +3.6 high   +7.3
+   op bb5136-ridersh cuts 4 low   +1.0 mid   +3.8 high   +5.3
+   op e75ffc-patient cuts 6 low   +2.1 mid   +5.1 high   +8.3
+   so b6e11d-calcula cuts14 low   -1.4 mid   +6.2 high  +11.7
+   op harbor-framewo cuts 4 low   +1.3 mid   +6.3 high   +7.9
+   so apache__hugegr cuts 3 low   +2.9 mid   +6.6 high  +14.1
+   op b6e11d-calcula cuts14 low   +1.9 mid   +9.1 high  +12.0
+== code-read 20K, else 10K/256 (saving % of that model+task candidate cost; + = policy cheaper than today)
+   so helidon-io__he cuts 1 low   +0.7 mid   +1.0 high   +1.3
+   op fallow-rs__fal cuts 2 low   +0.1 mid   +1.4 high   +4.5
+   so harbor-framewo cuts 2 low   +0.6 mid   +1.8 high   +2.1
+   op helidon-io__he cuts 5 low   +1.1 mid   +2.2 high   +5.1
+   op apache__hugegr cuts 8 low   +1.4 mid   +2.7 high  +11.2
+   op HKUDS__nanobot cuts 1 low   +2.1 mid   +3.0 high   +4.0
+   op langchain4j__l cuts 4 low   +0.9 mid   +3.2 high   +4.0
+   op harbor-framewo cuts 4 low   +1.3 mid   +6.3 high   +7.9
+   so apache__hugegr cuts 3 low   +2.9 mid   +6.6 high  +14.1

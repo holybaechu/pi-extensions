@@ -1,0 +1,18 @@
+he 52 opus candidate microsoft__typ solved t 8 ms 300131 to 300 - "cd /typescript-go && python3 - <<'EOF'\np='internal/project/project.go'\ns=open(p).read()\ns="
+he 53 opus codemode microsoft__typ solved t 6 ms 900761 to None - "const p='internal/project/project.go', b='internal/project/projectcollectionbuilder.go';\na"
+he 65 opus default rest-sh__resti solved t 9 ms 300033 to 300 - "cd /restish && cat >> internal/cli/http_test.go <<'EOF'\n\n// TestDeleteNoContentWithContent"
+he 66 opus candidate rest-sh__resti solved t 7 ms 300062 to 300 - "cd /restish && cat >> internal/content/registry_test.go <<'EOF'\n\nfunc TestDecompressEmptyB"
+he 126 opus candidate microsoft__typ solved t 14 ms 300085 to 300 - "cd /typescript-go && python3 - <<'EOF'\nimport re\np='internal/project/project.go'\ns=open(p)"
+he 197 opus candidate microsoft__typ solved t 7 ms 300208 to 300 - "cd /typescript-go; python3 - <<'E'\np='internal/project/project.go'\ns=open(p).read()\ns=s.re"
+he 268 sonnet candidate microsoft__typ solved t 9 ms 400126 to 400 - "cd /typescript-go/internal/project; python3 - <<'E'\ns=open('project.go').read()\ns=s.replac"
+he 270 sonnet default microsoft__typ unsolved t 7 ms 120111 to 120 - "cd /typescript-go/internal/compiler; python3 - <<'E'\ns=open('program.go').read()\ns=s.repla"
+he 281 sonnet default rest-sh__resti unsolved t 3 ms 300099 to 300 - 'cd /restish && python3 - <<\'E\'\np=\'internal/cli/http.go\'\ns=open(p).read()\ns=s.replace("""\ti'
+he 282 sonnet candidate rest-sh__resti solved t 5 ms 300083 to 300 - "cd /restish && python3 - <<'E'\np='internal/content/registry.go'\ns=open(p).read()\ns=s.repla"
+he 353 sonnet candidate rest-sh__resti solved t 4 ms 300095 to 300 - "cd /restish && python3 - <<'E'\np='internal/content/registry.go'\ns=open(p).read()\ns=s.repla"
+ed 93 opus candidate kubernetes-sig solved t 8 ms 300056 to 300 - "cd /kueue && python3 - <<'EOF'\np='pkg/controller/jobs/raycluster/common.go'\ns=open(p).read"
+ed 177 opus default kubernetes-sig solved t 7 ms 300062 to 300 - 'cd /kueue && sed -n 78,84p pkg/controller/jobs/raycluster/raycluster_controller.go && sed '
+ed 258 sonnet default ueberdosis__ti solved t 3 ms 248658 to 180 TEST 'cd /tiptap && pnpm -w -F @tiptap/extension-table build 2>&1 | tail -8'
+ed 340 sonnet candidate ueberdosis__ti solved t 1 ms 226959 to 180 - "cd /tiptap/packages/extension-table/src/table && python3 - <<'E'\ns=open('TableView.ts').re"
+ed 343 sonnet default kubernetes-sig solved t 2 ms 300086 to 300 - "cd /kueue && python3 - <<'E'\np='pkg/controller/jobs/raycluster/common.go'\ns=open(p).read()"
+ed 424 sonnet default ueberdosis__ti solved t 4 ms 202928 to 180 - "cd /tiptap; cat > .changeset/table-view-html-attributes.md <<'E'\n---\n'@tiptap/extension-ta"
+ed 429 sonnet default kubernetes-sig solved t 2 ms 400086 to 400 - "cd /kueue && python3 - <<'E'\np='pkg/controller/jobs/raycluster/common.go'\ns=open(p).read()"

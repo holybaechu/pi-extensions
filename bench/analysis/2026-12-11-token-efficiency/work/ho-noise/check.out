@@ -1,0 +1,4 @@
+opus 60 3 median 0.05 P(R<1&p<.05)=0.815
+opus 42 3 mean 0.05 P(R<1&p<.05)=0.831
+sonnet 100 3 median 0.05 P(R<1&p<.05)=0.545
+opus 24 10 mean 0.05 P(R<1&p<.05)=0.977

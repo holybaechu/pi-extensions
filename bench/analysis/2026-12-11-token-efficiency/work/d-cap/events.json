@@ -1,0 +1,6466 @@
+[
+{
+"run": 3,
+"model": "opus",
+"source": "swe-rebench",
+"task": "langchain4j__l",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 68,
+"log": "/tmp/pi-bash-ec25881f018f641a.log",
+"cls": "multi",
+"rc": 10261,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 280,440p AgenticServices.java; sed -n 570,680p AgenticServices.java; grep -rn \"ToolProviderSupplier\" --include=*.java . | grep -v \"^./declarative/ToolProviderSupplier\"",
+"N": 16,
+"bpl": 49.71219512195122,
+"om_bytes": 3380.429268292683,
+"shown_lines": 205,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 6339,
+"rep": 0,
+"arg": 339,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 30,130p declarative/DeclarativeUtil.java; grep -n \"configureAgent\" -A30 AgenticServices.jav",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 1200,
+"rep": 0,
+"arg": 243,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -rn \"configureAgent(\" --include=*.java . ; grep -n \"AgentBuilder(Class\\|public AgentBuilder\\|",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0007176000000000001,
+"c_output": 0.00434,
+"c_write": 0.020865,
+"n": 1
+},
+"3": {
+"c_read": 0.0015522,
+"c_output": 0.00494,
+"c_write": 0.012085,
+"n": 1
+}
+}
+},
+{
+"run": 12,
+"model": "opus",
+"source": "swe-rebench",
+"task": "harbor-framewo",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 178,
+"log": "/tmp/pi-bash-6ffa4389def761de.log",
+"cls": "multi",
+"rc": 10251,
+"cmd": "cd /harbor && sed -n 640,839p src/harbor/agents/installed/codex.py && cat tests/unit/agents/installed/test_codex_auth.py",
+"N": 9,
+"bpl": 42.273858921161825,
+"om_bytes": 7524.746887966805,
+"shown_lines": 241,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 9974,
+"rep": 1115,
+"arg": 376,
+"cmd": "cd /harbor && sed -n 95,132p src/harbor/agents/installed/gemini_cli.py && sed -n 590,715p src/harbor/agents/installed/gemini_cli.py && grep -n \"import\\|parse_bo",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 4082,
+"rep": 357,
+"arg": 329,
+"cmd": "cd /harbor && sed -n 676,700p src/harbor/agents/installed/gemini_cli.py && sed -n 760,839p src/harbor/agents/installed/codex.py && grep -n \"_REMOTE_CODEX\" src/h",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0018242000000000002,
+"c_output": 0.00466,
+"c_write": 0.032295,
+"n": 1
+},
+"3": {
+"c_read": 0.0031160000000000003,
+"c_output": 0.03846,
+"c_write": 0.020265,
+"n": 1
+}
+}
+},
+{
+"run": 12,
+"model": "opus",
+"source": "swe-rebench",
+"task": "harbor-framewo",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 16,
+"log": "/tmp/pi-bash-254d8fd655eb5d5e.log",
+"cls": "multi",
+"rc": 9974,
+"cmd": "cd /harbor && sed -n 95,132p src/harbor/agents/installed/gemini_cli.py && sed -n 590,715p src/harbor/agents/installed/gemini_cli.py && grep -n \"import\\|parse_bool\" src/harbor/agents/installed/codex.py | head -30 && sed -n 1,60p tests/unit/agents/installed/test_codex_auth.py && grep -n \"def _get_env\" -A15 src/harbor/agents/installed/base.py",
+"N": 9,
+"bpl": 39.935483870967744,
+"om_bytes": 638.9677419354839,
+"shown_lines": 248,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 4082,
+"rep": 469,
+"arg": 329,
+"cmd": "cd /harbor && sed -n 676,700p src/harbor/agents/installed/gemini_cli.py && sed -n 760,839p src/harbor/agents/installed/codex.py && grep -n \"_REMOTE_CODEX\" src/h",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "write/test",
+"rc": 538,
+"rep": 0,
+"arg": 7086,
+"cmd": "cd /harbor && python3 - <<'EOF'\nfrom pathlib import Path\np = Path(\"src/harbor/agents/installed/gemini_cli.py\")\ns = p.read_text()\n\ns = s.replace(\"from pathlib im",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0031160000000000003,
+"c_output": 0.03846,
+"c_write": 0.020265,
+"n": 1
+},
+"4": {
+"c_read": 0.003926600000000001,
+"c_output": 0.05868,
+"c_write": 0.01698,
+"n": 1
+}
+}
+},
+{
+"run": 14,
+"model": "opus",
+"source": "swe-rebench",
+"task": "fallow-rs__fal",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 31,
+"log": "/tmp/pi-bash-b01403413590eea1.log",
+"cls": "multi",
+"rc": 9211,
+"cmd": "cd /fallow && grep -rn \"extract_package_name_from_node_modules_path\\|try_pnpm_workspace_fallback\\|extract_package_name_from_pnpm\" crates --include=*.rs | grep -v \"fn test\" | grep -v \"^crates/graph/src/resolve/fallbacks.rs:1[0-9][0-9][0-9]\"; sed -n 30,110p crates/graph/src/resolve/fallbacks.rs; sed -n 775,880p crates/graph/src/resolve/fallbacks.rs",
+"N": 17,
+"bpl": 49.41081081081081,
+"om_bytes": 1531.7351351351351,
+"shown_lines": 185,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "other",
+"rc": 9520,
+"rep": 1106,
+"arg": 233,
+"cmd": "cd /fallow && sed -n 760,830p crates/graph/src/resolve/specifier.rs; echo ----; sed -n 930,990p crates/graph/src/resolve/specifier.rs; echo ----; sed -n 1120,12",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 3401,
+"rep": 491,
+"arg": 189,
+"cmd": "cd /fallow && sed -n 1040,1120p crates/graph/src/resolve/specifier.rs; grep -n \"fn extract_package_name\\b\\|pub fn extract_package_name(\" -r crates | head",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0018446,
+"c_output": 0.00784,
+"c_write": 0.02056,
+"n": 1
+},
+"3": {
+"c_read": 0.002667,
+"c_output": 0.02204,
+"c_write": 0.019335,
+"n": 1
+}
+}
+},
+{
+"run": 16,
+"model": "opus",
+"source": "swe-rebench",
+"task": "helidon-io__he",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 513,
+"log": "/tmp/pi-bash-a342b48df40e0758.log",
+"cls": "multi",
+"rc": 10304,
+"cmd": "cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; cat ServerListener.java; ls ../../../../../test/java/io/helidon/webserver/ | head -80",
+"N": 17,
+"bpl": 42.111111111111114,
+"om_bytes": 21603.0,
+"shown_lines": 243,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 9676,
+"rep": 872,
+"arg": 135,
+"cmd": "cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 115,450p ServerListener.java",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 6595,
+"rep": 315,
+"arg": 245,
+"cmd": "cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 240,330p ServerListener.java; sed -n 450,520p ServerListener.java; grep -n \"suspend\\|",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0005888,
+"c_output": 0.00232,
+"c_write": 0.01818,
+"n": 1
+},
+"3": {
+"c_read": 0.0013160000000000001,
+"c_output": 0.00326,
+"c_write": 0.016845,
+"n": 1
+}
+}
+},
+{
+"run": 16,
+"model": "opus",
+"source": "swe-rebench",
+"task": "helidon-io__he",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 82,
+"log": "/tmp/pi-bash-6b1deccc7ce9ce1b.log",
+"cls": "view",
+"rc": 9676,
+"cmd": "cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 115,450p ServerListener.java",
+"N": 17,
+"bpl": 37.818897637795274,
+"om_bytes": 3101.1496062992123,
+"shown_lines": 254,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 6595,
+"rep": 819,
+"arg": 245,
+"cmd": "cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 240,330p ServerListener.java; sed -n 450,520p ServerListener.java; grep -n \"suspend\\|",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "other",
+"rc": 7337,
+"rep": 0,
+"arg": 244,
+"cmd": "cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver; sed -n 1,200p ServerListenerSuspendTest.java; grep -n \"new ServerListener\\|@Test\\|void \\|Tim",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0013160000000000001,
+"c_output": 0.00326,
+"c_write": 0.016845,
+"n": 1
+},
+"4": {
+"c_read": 0.0019898000000000003,
+"c_output": 0.00998,
+"c_write": 0.01234,
+"n": 1
+}
+}
+},
+{
+"run": 21,
+"model": "opus",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 100,
+"log": "/tmp/pi-bash-6088514bda192853.log",
+"cls": "multi",
+"rc": 10186,
+"cmd": "cd /hugegraph && cat hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -n \"CountStrategy\" hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/HugeGraph.java; grep -rn \"CountStrategy\\|is(0)\\|negative\" hugegraph-server/hugegraph-test/src --include=*.java | head -30",
+"N": 22,
+"bpl": 54.67567567567568,
+"om_bytes": 5467.5675675675675,
+"shown_lines": 185,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 10243,
+"rep": 369,
+"arg": 274,
+"cmd": "cd /hugegraph && sed -n 95,200p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; cat hugegraph-serv",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 2960,
+"rep": 291,
+"arg": 311,
+"cmd": "cd /hugegraph && sed -n 175,215p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -rn \"tinkerp",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "other",
+"rc": 5791,
+"rep": 244,
+"arg": 159,
+"cmd": "cd /hugegraph && sed -n 1,140p hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0008420000000000001,
+"c_output": 0.0038,
+"c_write": 0.01986,
+"n": 1
+},
+"3": {
+"c_read": 0.0016364,
+"c_output": 0.01712,
+"c_write": 0.016565,
+"n": 2
+}
+}
+},
+{
+"run": 21,
+"model": "opus",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 433,
+"log": "/tmp/pi-bash-75404e3f64e536b5.log",
+"cls": "multi",
+"rc": 10243,
+"cmd": "cd /hugegraph && sed -n 95,200p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; cat hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java",
+"N": 22,
+"bpl": 54.68817204301075,
+"om_bytes": 23679.978494623654,
+"shown_lines": 186,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 2960,
+"rep": 171,
+"arg": 311,
+"cmd": "cd /hugegraph && sed -n 175,215p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -rn \"tinkerp",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "refetch",
+"rc": 5791,
+"rep": 55,
+"arg": 159,
+"cmd": "cd /hugegraph && sed -n 1,140p hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "other",
+"rc": 173,
+"rep": 0,
+"arg": 321,
+"cmd": "cd /tmp && timeout 20 curl -sS -o cs.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.8/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/proce",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0016364,
+"c_output": 0.01712,
+"c_write": 0.016565,
+"n": 2
+},
+"4": {
+"c_read": 0.0022990000000000003,
+"c_output": 0.04486,
+"c_write": 0.02038,
+"n": 1
+}
+}
+},
+{
+"run": 21,
+"model": "opus",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "unsolved",
+"turn": 5,
+"idx": 0,
+"omitted": 17,
+"log": "/tmp/pi-bash-a24ea53829da938e.log",
+"cls": "search",
+"rc": 10189,
+"cmd": "cd /tmp && sed -n '/public void apply/,$p' cs.java; grep -n \"^import\" cs.java",
+"N": 22,
+"bpl": 63.64150943396226,
+"om_bytes": 1081.9056603773586,
+"shown_lines": 159,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 1792,
+"rep": 0,
+"arg": 103,
+"cmd": "cd /tmp && grep -n -A22 \"if (parent instanceof ConnectiveStep)\" cs.java",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 3997,
+"rep": 0,
+"arg": 607,
+"cmd": "cd /tmp && curl -sS -o cs351.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.1/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/process/trave",
+"turn_all": true
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0035864000000000004,
+"c_output": 0.00214,
+"c_write": 0.018705,
+"n": 1
+},
+"7": {
+"c_read": 0.0043346,
+"c_output": 0.0118,
+"c_write": 0.0031,
+"n": 1
+}
+}
+},
+{
+"run": 25,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 279,
+"log": "/tmp/pi-bash-ff7622dc6d19d612.log",
+"cls": "multi",
+"rc": 10139,
+"cmd": "cd /app/data; find . -type f | sed -n '89,100p'; cd portal_exports; for f in current/* archive/*; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 11,
+"bpl": 95.88571428571429,
+"om_bytes": 26752.114285714284,
+"shown_lines": 105,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 1792,
+"rep": 202,
+"arg": 624,
+"cmd": "cd /app/data/portal_exports; wc -l */*.csv; tail -5 current/radnor_pending_appeals.csv; python3 -c \"\nimport csv\nr=list(csv.DictReader(open('current/radnor_pendi",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "other",
+"rc": 2136,
+"rep": 0,
+"arg": 192,
+"cmd": "cd /app/data; cat logs/*; echo; cat calendar/*; for f in maintenance/*.pdf; do echo \"== $f\"; (pdftotext \"$f\" - 2>/dev/null || strings \"$f\" | head -60); done",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0010948000000000002,
+"c_output": 0.0069,
+"c_write": 0.030825,
+"n": 1
+},
+"4": {
+"c_read": 0.0023278,
+"c_output": 0.0048,
+"c_write": 0.007045,
+"n": 1
+}
+}
+},
+{
+"run": 25,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 7,
+"idx": 0,
+"omitted": 300,
+"log": "/tmp/pi-bash-2bf59e0dcdf75203.log",
+"cls": "multi",
+"rc": 9974,
+"cmd": "cd /app/data; for d in team_clips row_observations row_receipts field_memos reviewer_mail saved_row_cards; do echo \"##### $d\"; for f in $d/*; do echo \"-- $(basename \"$f\")\"; sed 's/<[^>]*>/ /g' \"$f\" | grep -v -E '^(From|To|Date|Message-ID|Content-|MIME|Cc):' | tr -s ' \\n' | head -c 400; echo; done; done 2>&1 | head -c 30000",
+"N": 11,
+"bpl": 45.84722222222222,
+"om_bytes": 13754.166666666666,
+"shown_lines": 216,
+"fol": [
+{
+"turn": 8,
+"idx": 0,
+"kind": "other",
+"rc": 1321,
+"rep": 0,
+"arg": 377,
+"cmd": "cd /app/data; grep -rhoE 'AP-2606(8[2-9]|9[0-9])|AP-2607[0-9]{2}' team_clips row_observations row_receipts field_memos reviewer_mail saved_row_cards | sort | un",
+"turn_all": false
+},
+{
+"turn": 9,
+"idx": 0,
+"kind": "write/test",
+"rc": 4262,
+"rep": 0,
+"arg": 4656,
+"cmd": "mkdir -p /app/output; cd /app/data/portal_exports; python3 - <<'E'\nimport csv,collections\nr=list(csv.DictReader(open('current/radnor_pending_appeals.csv')))\nexp",
+"turn_all": false
+}
+],
+"turns": {
+"8": {
+"c_read": 0.004697000000000001,
+"c_output": 0.00598,
+"c_write": 0.020395,
+"n": 1
+},
+"9": {
+"c_read": 0.005512800000000001,
+"c_output": 0.0452,
+"c_write": 0.003775,
+"n": 1
+}
+}
+},
+{
+"run": 34,
+"model": "opus",
+"source": "shellbench",
+"task": "446234-fastshi",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 32,
+"log": "/tmp/pi-bash-f9bb9817eae24b88.log",
+"cls": "multi",
+"rc": 10300,
+"cmd": "cd /app/data; tail -qn1 audit_exports/*; cat route_logs/* | sort | uniq -c | sort -rn | head; cat route_logs/* | grep -v \"no approved change\" ; for f in desk_notes/*; do echo \"== $f\"; cat $f; echo; done",
+"N": 10,
+"bpl": 78.09160305343511,
+"om_bytes": 2498.9312977099235,
+"shown_lines": 131,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "other",
+"rc": 3997,
+"rep": 0,
+"arg": 287,
+"cmd": "cd /app/data; for f in carrier_invoices/*.pdf; do python3 ../tools/pdf_text.py $f | diff - ${f%.pdf}_text.txt >/dev/null && echo same || { echo DIFF $f; python3",
+"turn_all": false
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "write/test",
+"rc": 1678,
+"rep": 0,
+"arg": 6568,
+"cmd": "mkdir -p /app/output; cd /app; cat > /tmp/recon.py <<'EOF'\nimport csv, json\nfrom decimal import Decimal as D\nrows=list(csv.DictReader(open('data/carrier_invoice",
+"turn_all": false
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0036608000000000005,
+"c_output": 0.03674,
+"c_write": 0.021685,
+"n": 1
+},
+"7": {
+"c_read": 0.0045282000000000005,
+"c_output": 0.06756,
+"c_write": 0.0193,
+"n": 1
+}
+}
+},
+{
+"run": 43,
+"model": "opus",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 129,
+"log": "/tmp/pi-bash-7a6f5b328f91a0a5.log",
+"cls": "multi",
+"rc": 9585,
+"cmd": "cd /app/data; find . -type f | sed 's|/[^/]*$||' | sort | uniq -c; for f in Inbox/*; do echo \"=== $f\"; sed -n '1,40p' \"$f\"; echo; done",
+"N": 10,
+"bpl": 37.1640625,
+"om_bytes": 4794.1640625,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 1741,
+"rep": 208,
+"arg": 262,
+"cmd": "cd /app/data; for f in Inbox/*; do echo \"=== $f\"; sed -n '/^$/,$p' \"$f\" | sed '/^$/d'; done | sed -n '1,400p' | grep -v -e \"^Content-Type\" > /tmp/inbox.txt; sed",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "other",
+"rc": 9993,
+"rep": 0,
+"arg": 363,
+"cmd": "cd /app/data; for d in Travel School Calendar Contacts \"Phone exports\" Teams Household Wallet \"Mercer Doyle\" Downloads; do for f in \"$d\"/*; do echo \"=== $f\"; ca",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0016084,
+"c_output": 0.00414,
+"c_write": 0.02439,
+"n": 1
+},
+"4": {
+"c_read": 0.0025840000000000004,
+"c_output": 0.00578,
+"c_write": 0.004655,
+"n": 1
+}
+}
+},
+{
+"run": 43,
+"model": "opus",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 4,
+"idx": 0,
+"omitted": 217,
+"log": "/tmp/pi-bash-ea7a20c2d5a2861c.log",
+"cls": "extract",
+"rc": 9993,
+"cmd": "cd /app/data; for d in Travel School Calendar Contacts \"Phone exports\" Teams Household Wallet \"Mercer Doyle\" Downloads; do for f in \"$d\"/*; do echo \"=== $f\"; case \"$f\" in *.pdf|*.docx|*.xlsx) file \"$f\";; *.html) sed -e 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | head -c 1500;; *) head -c 1500 \"$f\";; esac; echo; done; done",
+"N": 10,
+"bpl": 38.7578125,
+"om_bytes": 8410.4453125,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "log",
+"rc": 4913,
+"rep": 313,
+"arg": 158,
+"cmd": "cd /app/data; sed -n '/Calendar\\/Lena Friday/,/Teams\\/teams_thread_dev/p' /tmp/pi-bash-ea7a20c2d5a2861c.log | sed -n '30,240p'",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 3488,
+"rep": 0,
+"arg": 297,
+"cmd": "cd /app/data; which pdftotext python3; for f in $(find . -name \"*.pdf\" | tr ' ' '?'); do :; done; find . -name \"*.pdf\" -print0 | while IFS= read -r -d '' f; do ",
+"turn_all": true
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0027702000000000004,
+"c_output": 0.003,
+"c_write": 0.0252,
+"n": 1
+},
+"6": {
+"c_read": 0.0037782000000000002,
+"c_output": 0.00458,
+"c_write": 0.014045,
+"n": 1
+}
+}
+},
+{
+"run": 48,
+"model": "opus",
+"source": "shellbench",
+"task": "7a1d9e-eastval",
+"status": "solved",
+"turn": 4,
+"idx": 0,
+"omitted": 4,
+"log": "/tmp/pi-bash-f1b5f42d22f56a25.log",
+"cls": "multi",
+"rc": 10204,
+"cmd": "cd /app/data && for f in Outbox/omar-status-rough.txt Outbox/unsent-reply-to-Omar.txt Notes/old-summary-April-Eastvale.txt Desktop/mixed-eastvale-folder-state.json Desktop/April-Eastvale-messy-clippings.txt Desktop/patient-recap-plain-text-acceptable.txt Desktop/mail-export-note-Apr30.txt Notes/wrong-folder-warning.txt Notes/apr30-omar-phone-scribble.txt Notes/private-calendar-redaction.txt Notes/no-patient-identifiers.txt Notes/clinic-hours-source.txt Notes/refill-form-source.txt Notes/text-reminder-source.txt Notes/reply-not-needed-yet.txt Notes/spanish-first-wording-note.txt Notes/copy-without-layout.txt Notes/front-desk-count-caveat.txt Notes/patient-counts-unreconciled.txt Notes/no-medical-advice.txt Notes/unsafe-diagnostic-copy.txt \"Clinic Shared/april-services-note.txt\" \"Clinic Shared/patient-boundaries.json\" \"Clinic Shared/review-routing.json\" Downloads/packet-copy-paste-buffer.txt Downloads/board-packet-draft-table.txt Notes/apr25-board-packet-table.txt; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 9,
+"bpl": 68.47972972972973,
+"om_bytes": 273.9189189189189,
+"shown_lines": 148,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 606,
+"rep": 269,
+"arg": 154,
+"cmd": "cd /app/data && cat Notes/text-reminder-source.txt; grep -ril \"approved\\|reviewed\\|looks good\\|sign.off\" . | head -30",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "other",
+"rc": 869,
+"rep": 0,
+"arg": 180,
+"cmd": "cd /app/data && cat \"Inbox/Front desk refill wording.eml\" \"Clinic Shared/patient-facts.csv\"; head -5 \"Clinic Shared/april-patient-facts.jsonl\"",
+"turn_all": false
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0027748000000000004,
+"c_output": 0.00356,
+"c_write": 0.02159,
+"n": 1
+},
+"6": {
+"c_read": 0.0036384000000000004,
+"c_output": 0.00282,
+"c_write": 0.002085,
+"n": 1
+}
+}
+},
+{
+"run": 50,
+"model": "opus",
+"source": "shellbench",
+"task": "a2439e-marta-o",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 11,
+"log": "/tmp/pi-bash-d64c7d8e852b16f0.log",
+"cls": "extract",
+"rc": 10279,
+"cmd": "cd /app; find . -type f | grep -v node_modules | tail -n +101; ls -la output 2>&1; cat tools/inspect_bundle.py; cd data; for f in mail/marta*.eml mail/old_approval* mail/ops_approval* archive/*.md archive/*.csv archive/*.eml; do echo \"=== $f\"; cat \"$f\"; done",
+"N": 8,
+"bpl": 54.88709677419355,
+"om_bytes": 603.758064516129,
+"shown_lines": 186,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 1577,
+"rep": 396,
+"arg": 379,
+"cmd": "cd /app/data; cat ../tools/inspect_bundle.py; head -5 mail/marta_velez_request_approval_thread_2026-03-18.eml; python3 ../tools/inspect_bundle.py archive/februa",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 9722,
+"rep": 72,
+"arg": 338,
+"cmd": "cd /app/data; unzip -p archive/february_health_packet.zip; echo; unzip -p archive/stale_combined_packet_copy.zip; echo; for f in ops/* jira/* support/* scope/*.",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0007384000000000001,
+"c_output": 0.00458,
+"c_write": 0.024405,
+"n": 1
+},
+"3": {
+"c_read": 0.0017146000000000002,
+"c_output": 0.00432,
+"c_write": 0.004655,
+"n": 1
+}
+}
+},
+{
+"run": 52,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 182,
+"log": "/tmp/pi-bash-5116c196331956ff.log",
+"cls": "extract",
+"rc": 7806,
+"cmd": "cd /app && cat logistics_emissions_2025.json; echo; for f in emails/*.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 12,
+"bpl": 30.21484375,
+"om_bytes": 5499.1015625,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "log",
+"rc": 5492,
+"rep": 2842,
+"arg": 89,
+"cmd": "cd /app && sed -n 95,280p /tmp/pi-bash-5116c196331956ff.log",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "log",
+"rc": 10189,
+"rep": 271,
+"arg": 161,
+"cmd": "cd /app && sed -n 280,300p /tmp/pi-bash-5116c196331956ff.log; for f in *.pdf; do echo \"=== $f\"; pdftotext -layout \"$f\" - ; done",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0010158,
+"c_output": 0.00208,
+"c_write": 0.018925,
+"n": 1
+},
+"3": {
+"c_read": 0.0017728000000000002,
+"c_output": 0.0028,
+"c_write": 0.01287,
+"n": 1
+}
+}
+},
+{
+"run": 52,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 3,
+"idx": 0,
+"omitted": 839,
+"log": "/tmp/pi-bash-2759c1d8bf4f1f4a.log",
+"cls": "extract",
+"rc": 10189,
+"cmd": "cd /app && sed -n 280,300p /tmp/pi-bash-5116c196331956ff.log; for f in *.pdf; do echo \"=== $f\"; pdftotext -layout \"$f\" - ; done",
+"N": 12,
+"bpl": 47.95260663507109,
+"om_bytes": 40232.23696682465,
+"shown_lines": 211,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 9018,
+"rep": 1792,
+"arg": 300,
+"cmd": "cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext -raw \"$f\" - | grep -v -e \"^Generated from\" -e \"^Amounts are\" -e \"ASTER REPORTING COP\" -e \"carrier supplie",
+"turn_all": true
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 4836,
+"rep": 0,
+"arg": 266,
+"cmd": "cd /app && grep -n -E \"^=== |Source ID|^Category|^Period|^Status|^(Include|Exclude|Do not|Add|Apply|Use)|kg CO2e in|rollup instruction\" -A0 /tmp/pdfs.txt | sed ",
+"turn_all": true
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0022876000000000003,
+"c_output": 0.00632,
+"c_write": 0.014205,
+"n": 1
+},
+"5": {
+"c_read": 0.0028558000000000004,
+"c_output": 0.00404,
+"c_write": 0.020785,
+"n": 1
+}
+}
+},
+{
+"run": 52,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 8,
+"idx": 0,
+"omitted": 37,
+"log": "/tmp/pi-bash-9cb19a459f51d3c2.log",
+"cls": "extract",
+"rc": 10262,
+"cmd": "cd /app && python3 -c \"\nimport openpyxl,glob\nfor f in sorted(glob.glob('*.xlsx')):\n    print('#####',f)\n    wb=openpyxl.load_workbook(f)\n    for ws in wb.worksheets:\n        print('--- sheet',ws.title,ws.sheet_state)\n        for r in ws.iter_rows():\n            vals=[c.value for c in r]\n            if any(v is not None for v in vals):\n                h=ws.row_dimensions[r[0].row].hidden\n                print(('[HIDDEN] ' if h else '')+' | '.join('' if v is None else str(v) for v in vals))\n\"",
+"N": 12,
+"bpl": 58.24,
+"om_bytes": 2154.88,
+"shown_lines": 175,
+"fol": [
+{
+"turn": 9,
+"idx": 0,
+"kind": "log",
+"rc": 3066,
+"rep": 0,
+"arg": 121,
+"cmd": "cd /app && grep -n \"\" /tmp/pi-bash-9cb19a459f51d3c2.log | sed -n '/june_16/,/SRC-014-A/p'",
+"turn_all": true
+},
+{
+"turn": 10,
+"idx": 0,
+"kind": "write/test",
+"rc": 406,
+"rep": 0,
+"arg": 2172,
+"cmd": "cd /app && python3 << 'EOF'\nfrom decimal import Decimal as D\nimport json\nsrc = {\n \"parcel\": {\"SRC-001 Jan stmt\":\"1842.55\",\"SRC-002 Feb\":\"1975.20\",\"SRC-003 Mar d",
+"turn_all": false
+}
+],
+"turns": {
+"9": {
+"c_read": 0.005282800000000001,
+"c_output": 0.00256,
+"c_write": 0.02361,
+"n": 1
+},
+"10": {
+"c_read": 0.0062272000000000004,
+"c_output": 0.02694,
+"c_write": 0.007585,
+"n": 1
+}
+}
+},
+{
+"run": 57,
+"model": "opus",
+"source": "shellbench",
+"task": "bb5136-ridersh",
+"status": "solved",
+"turn": 3,
+"idx": 0,
+"omitted": 93,
+"log": "/tmp/pi-bash-a2ef142ce49c3b6e.log",
+"cls": "multi",
+"rc": 7193,
+"cmd": "cd /app/data; awk -F, 'NR>1{s+=$4}END{print \"route current\",s}' route_exports/Norwood_Ridership_2026-06-29.csv; awk -F, 'NR>1{s+=$3}END{print \"fare current\",s}' fare_exports/Norwood_Fares_2026-06-29.csv; awk -F, 'NR>1{s+=$4}END{print \"dl\",s}' downloaded_copies/Norwood_Ridership_2026-06-29.csv; awk -F, 'NR>1{s+=$3}END{print \"prelim fare\",s}' fare_exports/Norwood_Fares_prelim_2026-06-29.csv; for f in feed_receipts/ventra/*.json; do echo \"=== $f\"; cat $f; echo; done",
+"N": 11,
+"bpl": 27.82421875,
+"om_bytes": 2587.65234375,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "log",
+"rc": 2244,
+"rep": 1067,
+"arg": 167,
+"cmd": "cd /app/data; sed -n 1,200p /tmp/pi-bash-a2ef142ce49c3b6e.log | grep -A12 -E \"privacy_scan|regional_feed|N1_|N10|N11|N12\" | head -120",
+"turn_all": false
+},
+{
+"turn": 4,
+"idx": 1,
+"kind": "other",
+"rc": 2597,
+"rep": 0,
+"arg": 108,
+"cmd": "cd /app/data; for f in browser/*.log; do echo \"=== $f\"; cat $f; echo; done",
+"turn_all": false
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "other",
+"rc": 10226,
+"rep": 0,
+"arg": 105,
+"cmd": "cd /app/data/mail; for f in *.eml; do echo \"=== $f\"; cat $f; echo; done",
+"turn_all": false
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0020748000000000003,
+"c_output": 0.00662,
+"c_write": 0.019225,
+"n": 2
+},
+"5": {
+"c_read": 0.0028438,
+"c_output": 0.00386,
+"c_write": 0.013565,
+"n": 1
+}
+}
+},
+{
+"run": 57,
+"model": "opus",
+"source": "shellbench",
+"task": "bb5136-ridersh",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 130,
+"log": "/tmp/pi-bash-4acd55c43d36e360.log",
+"cls": "extract",
+"rc": 10226,
+"cmd": "cd /app/data/mail; for f in *.eml; do echo \"=== $f\"; cat $f; echo; done",
+"N": 11,
+"bpl": 39.98031496062992,
+"om_bytes": 5197.44094488189,
+"shown_lines": 254,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 2623,
+"rep": 284,
+"arg": 392,
+"cmd": "cd /app/data/mail; for f in fare_table_ok.eml late_copy_request.eml manager_summary_stale.eml operator_hash_question.eml package_assembled_notice.eml planning_r",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "other",
+"rc": 4256,
+"rep": 0,
+"arg": 477,
+"cmd": "cd /app/data; python3 - <<'E'\nimport openpyxl,glob\nfor f in sorted(glob.glob('validation/*.xlsx')):\n    wb=openpyxl.load_workbook(f,data_only=True)\n    for ws i",
+"turn_all": false
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0033864000000000003,
+"c_output": 0.00472,
+"c_write": 0.024915,
+"n": 1
+},
+"7": {
+"c_read": 0.004383000000000001,
+"c_output": 0.00864,
+"c_write": 0.00667,
+"n": 1
+}
+}
+},
+{
+"run": 59,
+"model": "opus",
+"source": "shellbench",
+"task": "e75ffc-patient",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 39,
+"log": "/tmp/pi-bash-d74886f1f6a6d496.log",
+"cls": "multi",
+"rc": 5917,
+"cmd": "cd /app/data; for f in exports/*.json; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 10,
+"bpl": 22.83984375,
+"om_bytes": 890.75390625,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "log",
+"rc": 8211,
+"rep": 1188,
+"arg": 440,
+"cmd": "cd /app/data; sed -n 60,110p /tmp/pi-bash-d74886f1f6a6d496.log; for f in cache/* reports/cache-artifact-inventory.csv reports/rebuild-order-options.csv reports/",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 6359,
+"rep": 188,
+"arg": 277,
+"cmd": "cd /app/data; for f in exports/money-input-type-diff.json exports/owner-resolution-note.json exports/omar-quota-check.json exports/old-alias-map-march.json expo",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0015204,
+"c_output": 0.00524,
+"c_write": 0.01481,
+"n": 1
+},
+"4": {
+"c_read": 0.0021128,
+"c_output": 0.0072,
+"c_write": 0.019525,
+"n": 1
+}
+}
+},
+{
+"run": 59,
+"model": "opus",
+"source": "shellbench",
+"task": "e75ffc-patient",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 19,
+"log": "/tmp/pi-bash-4f13881dc7dd3cca.log",
+"cls": "multi",
+"rc": 10215,
+"cmd": "cd /app/data; for f in issues/* mail/* security/* release/* support/*; do echo \"=== $f\"; cat \"$f\"; echo; done 2>&1 | head -400",
+"N": 10,
+"bpl": 42.98728813559322,
+"om_bytes": 816.7584745762712,
+"shown_lines": 236,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "log",
+"rc": 3338,
+"rep": 748,
+"arg": 387,
+"cmd": "cd /app/data; sed -n 1,40p /tmp/pi-bash-4f13881dc7dd3cca.log | tail -25; for f in dashboards/oncall-roster.html dashboards/revenue-package-card.html dashboards/",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "other",
+"rc": 752,
+"rep": 0,
+"arg": 146,
+"cmd": "cd /app/data; grep -n -B2 -A4 \"money-input\\|billing-ui\" monorepo/pnpm-lock.yaml | head -40; ls /app/output 2>&1",
+"turn_all": false
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0034792000000000004,
+"c_output": 0.0062,
+"c_write": 0.025065,
+"n": 1
+},
+"7": {
+"c_read": 0.0044818,
+"c_output": 0.00756,
+"c_write": 0.009275,
+"n": 1
+}
+}
+},
+{
+"run": 86,
+"model": "opus",
+"source": "swe-rebench",
+"task": "langchain4j__l",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 114,
+"log": "/tmp/pi-bash-48774c06030f26c9.log",
+"cls": "multi",
+"rc": 10271,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 270,440p AgenticServices.java; sed -n 570,720p AgenticServices.java; grep -rn \"ToolProviderSupplier\" --include=*.java . | grep -v \"^./declarative/ToolProviderSupplier\"",
+"N": 13,
+"bpl": 48.803827751196174,
+"om_bytes": 5563.636363636364,
+"shown_lines": 209,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 7085,
+"rep": 138,
+"arg": 286,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n \"configureAgent\" -A40 AgenticServices.java | sed -n 1,200p | grep -n \"\" | head -5; sed -n ",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 3398,
+"rep": 0,
+"arg": 291,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n \"public static.*agentBuilder\" -A12 AgenticServices.java; grep -rn \"configureAgent(\" --incl",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0007288,
+"c_output": 0.00386,
+"c_write": 0.02081,
+"n": 1
+},
+"3": {
+"c_read": 0.0015612000000000002,
+"c_output": 0.00526,
+"c_write": 0.012705,
+"n": 1
+}
+}
+},
+{
+"run": 95,
+"model": "opus",
+"source": "swe-rebench",
+"task": "harbor-framewo",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 62,
+"log": "/tmp/pi-bash-689ccd93920b9593.log",
+"cls": "multi",
+"rc": 10233,
+"cmd": "cd /harbor && grep -n -i \"auth\\|_resolve\\|chown\\|CODEX_HOME\\|def \\|upload\" src/harbor/agents/installed/codex.py | head -80; cat tests/unit/agents/installed/test_codex_auth.py",
+"N": 9,
+"bpl": 48.89903846153846,
+"om_bytes": 3031.7403846153843,
+"shown_lines": 208,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 9693,
+"rep": 0,
+"arg": 222,
+"cmd": "cd /harbor && sed -n 580,715p src/harbor/agents/installed/gemini_cli.py; sed -n 670,770p src/harbor/agents/installed/codex.py; sed -n 1,35p src/harbor/agents/in",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 4008,
+"rep": 0,
+"arg": 325,
+"cmd": "cd /harbor && grep -n \"def _get_env\" -A15 src/harbor/agents/installed/base.py; sed -n 800,839p src/harbor/agents/installed/codex.py; sed -n 1,40p tests/unit/age",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0016944000000000002,
+"c_output": 0.00322,
+"c_write": 0.030285,
+"n": 1
+},
+"3": {
+"c_read": 0.0029058,
+"c_output": 0.02498,
+"c_write": 0.01876,
+"n": 1
+}
+}
+},
+{
+"run": 97,
+"model": "opus",
+"source": "swe-rebench",
+"task": "fallow-rs__fal",
+"status": "solved",
+"turn": 4,
+"idx": 0,
+"omitted": 128,
+"log": "/tmp/pi-bash-87863db5a87f870a.log",
+"cls": "view",
+"rc": 9495,
+"cmd": "cd /fallow && sed -n 920,1300p crates/graph/src/resolve/specifier.rs",
+"N": 23,
+"bpl": 37.24901185770751,
+"om_bytes": 4767.873517786561,
+"shown_lines": 253,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 5639,
+"rep": 1968,
+"arg": 99,
+"cmd": "cd /fallow && sed -n 1045,1170p crates/graph/src/resolve/specifier.rs",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 4337,
+"rep": 0,
+"arg": 143,
+"cmd": "cd /fallow && sed -n 25,75p crates/graph/src/resolve/specifier.rs; sed -n 1,60p crates/graph/src/resolve/types.rs",
+"turn_all": true
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0033424,
+"c_output": 0.0021,
+"c_write": 0.01744,
+"n": 1
+},
+"6": {
+"c_read": 0.00404,
+"c_output": 0.0163,
+"c_write": 0.0105,
+"n": 1
+}
+}
+},
+{
+"run": 102,
+"model": "opus",
+"source": "swe-rebench",
+"task": "helidon-io__he",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 171,
+"log": "/tmp/pi-bash-56331077414f5c51.log",
+"cls": "multi",
+"rc": 10162,
+"cmd": "cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 100,500p ServerListener.java; ls ../../../../../test/java/io/helidon/webserver/; grep -rn \"new ServerListener\\|idleConnectionTimer\" --include=*.java /helidon/webserver | grep -v \"^.*ServerListener.java\" | head",
+"N": 17,
+"bpl": 41.69834710743802,
+"om_bytes": 7130.417355371901,
+"shown_lines": 242,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 8621,
+"rep": 347,
+"arg": 310,
+"cmd": "cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 230,405p ServerListener.java; sed -n 500,700p ServerListener.java; cd /helidon/webserver/webse",
+"turn_all": false
+},
+{
+"turn": 2,
+"idx": 1,
+"kind": "other",
+"rc": 8001,
+"rep": 0,
+"arg": 260,
+"cmd": "cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver/; cat ServerListenerLifecycleTest.java | head -150; cd /helidon/webserver/webserver/src/main/",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 4602,
+"rep": 376,
+"arg": 291,
+"cmd": "cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 340,405p ServerListener.java; sed -n 520,560p ServerListener.java; grep -n \"listenerT",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0006910000000000001,
+"c_output": 0.0074,
+"c_write": 0.01848,
+"n": 2
+},
+"3": {
+"c_read": 0.0014302000000000002,
+"c_output": 0.01116,
+"c_write": 0.031745,
+"n": 1
+}
+}
+},
+{
+"run": 102,
+"model": "opus",
+"source": "swe-rebench",
+"task": "helidon-io__he",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 243,
+"log": "/tmp/pi-bash-4ab9b4a088a81b4e.log",
+"cls": "multi",
+"rc": 8621,
+"cmd": "cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 230,405p ServerListener.java; sed -n 500,700p ServerListener.java; cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver/; wc -l ServerListener*Test.java; sed -n 1,200p ServerListenerSuspendTest.java",
+"N": 17,
+"bpl": 33.3984375,
+"om_bytes": 8115.8203125,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 4602,
+"rep": 1198,
+"arg": 291,
+"cmd": "cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 340,405p ServerListener.java; sed -n 520,560p ServerListener.java; grep -n \"listenerT",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 1676,
+"rep": 0,
+"arg": 241,
+"cmd": "cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; grep -n \"private void rollbackFailedStart\" -A25 ServerListener.java; grep -n \"suppressCleanu",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0014302000000000002,
+"c_output": 0.01116,
+"c_write": 0.031745,
+"n": 1
+},
+"4": {
+"c_read": 0.0027,
+"c_output": 0.01354,
+"c_write": 0.01077,
+"n": 1
+}
+}
+},
+{
+"run": 104,
+"model": "opus",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 80,
+"log": "/tmp/pi-bash-91ccf2f9b5cace97.log",
+"cls": "multi",
+"rc": 10244,
+"cmd": "cd /hugegraph && cat hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -n \"CountStrategy\" hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/HugeGraph.java; grep -rln \"CountStrategy\\|count().is(\" hugegraph-server/hugegraph-test/src | head",
+"N": 25,
+"bpl": 51.12562814070352,
+"om_bytes": 4090.0502512562816,
+"shown_lines": 199,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 10251,
+"rep": 369,
+"arg": 274,
+"cmd": "cd /hugegraph && sed -n 95,180p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; cat hugegraph-serv",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 7832,
+"rep": 244,
+"arg": 159,
+"cmd": "cd /hugegraph && sed -n 1,200p hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "other",
+"rc": 682,
+"rep": 0,
+"arg": 198,
+"cmd": "cd /hugegraph && grep -rn \"tinkerpop.version\\|<tinkerpop\" hugegraph-server/pom.xml pom.xml | head; ls ~/.m2/repository/org/apache/tinkerpop/gremlin-core/ 2>/dev",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0008420000000000001,
+"c_output": 0.0038,
+"c_write": 0.018985,
+"n": 1
+},
+"3": {
+"c_read": 0.0016014000000000002,
+"c_output": 0.0059,
+"c_write": 0.01662,
+"n": 2
+}
+}
+},
+{
+"run": 104,
+"model": "opus",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 412,
+"log": "/tmp/pi-bash-6bf089e112f380b6.log",
+"cls": "multi",
+"rc": 10251,
+"cmd": "cd /hugegraph && sed -n 95,180p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; cat hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java",
+"N": 25,
+"bpl": 54.43850267379679,
+"om_bytes": 22428.663101604277,
+"shown_lines": 187,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 7832,
+"rep": 209,
+"arg": 159,
+"cmd": "cd /hugegraph && sed -n 1,200p hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "other",
+"rc": 682,
+"rep": 0,
+"arg": 198,
+"cmd": "cd /hugegraph && grep -rn \"tinkerpop.version\\|<tinkerpop\" hugegraph-server/pom.xml pom.xml | head; ls ~/.m2/repository/org/apache/tinkerpop/gremlin-core/ 2>/dev",
+"turn_all": false
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "other",
+"rc": 17,
+"rep": 0,
+"arg": 283,
+"cmd": "cd /tmp && timeout 30 curl -sfL -o cs.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.8/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/proc",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0016014000000000002,
+"c_output": 0.0059,
+"c_write": 0.01662,
+"n": 2
+},
+"4": {
+"c_read": 0.0022662000000000003,
+"c_output": 0.06292,
+"c_write": 0.01769,
+"n": 1
+}
+}
+},
+{
+"run": 104,
+"model": "opus",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "unsolved",
+"turn": 5,
+"idx": 0,
+"omitted": 39,
+"log": "/tmp/pi-bash-5e29873ed9a40da5.log",
+"cls": "search",
+"rc": 10288,
+"cmd": "cd /tmp && sed -n 85,230p cs.java; timeout 30 curl -sfL -o cst.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.8/gremlin-core/src/test/java/org/apache/tinkerpop/gremlin/process/traversal/strategy/optimization/CountStrategyTest.java; grep -n \"and(\\|or(\" cst.java",
+"N": 25,
+"bpl": 76.82706766917293,
+"om_bytes": 2996.2556390977443,
+"shown_lines": 133,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 6640,
+"rep": 399,
+"arg": 151,
+"cmd": "cd /tmp && sed -n 150,195p cs.java; sed -n 1,80p cst.java | grep -n \"import\\|class\\|apply\" ; sed -n 136,240p cst.java",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "other",
+"rc": 489,
+"rep": 0,
+"arg": 445,
+"cmd": "cd /tmp && unzip -o -q ~/.m2/repository/org/apache/tinkerpop/gremlin-core/3.5.1/gremlin-core-3.5.1.jar org/apache/tinkerpop/gremlin/process/traversal/util/Trave",
+"turn_all": false
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0036064000000000005,
+"c_output": 0.00266,
+"c_write": 0.020715,
+"n": 1
+},
+"7": {
+"c_read": 0.004435000000000001,
+"c_output": 0.00798,
+"c_write": 0.01269,
+"n": 1
+}
+}
+},
+{
+"run": 106,
+"model": "opus",
+"source": "swe-rebench",
+"task": "HKUDS__nanobot",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 4,
+"log": "/tmp/pi-bash-dee7c457324c64d9.log",
+"cls": "multi",
+"rc": 8966,
+"cmd": "cd /nanobot && sed -n 314,360p nanobot/session/manager.py; sed -n 790,840p nanobot/agent/memory.py; sed -n 1015,1045p nanobot/cli/commands.py; sed -n 125,185p tests/agent/test_session_manager_history.py; sed -n 515,560p tests/agent/test_session_manager_history.py; sed -n 60,100p tests/agent/test_auto_compact.py; git log --oneline -3",
+"N": 7,
+"bpl": 34.75390625,
+"om_bytes": 139.015625,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 2630,
+"rep": 19,
+"arg": 181,
+"cmd": "cd /nanobot && grep -n \"def find_legal_message_start\" -A30 nanobot/session/*.py nanobot/**/*.py | head -40; sed -n 840,860p nanobot/agent/memory.py",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "write/test",
+"rc": 464,
+"rep": 0,
+"arg": 4514,
+"cmd": "cd /nanobot && python - <<'EOF'\nimport re\np='nanobot/session/manager.py'\ns=open(p).read()\nstart=s.index('    def retain_recent_legal_suffix')\nend=s.index('    d",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0012870000000000002,
+"c_output": 0.02438,
+"c_write": 0.01831,
+"n": 1
+},
+"3": {
+"c_read": 0.0020194,
+"c_output": 0.03638,
+"c_write": 0.011515,
+"n": 1
+}
+}
+},
+{
+"run": 111,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 24,
+"log": "/tmp/pi-bash-e2ab6105e21d8740.log",
+"cls": "multi",
+"rc": 10137,
+"cmd": "cd /app/data; cat portal_exports/current/*.json; echo; wc -l portal_exports/*/*.csv; echo; cat portal_exports/current/radnor_pending_appeals.csv; echo ----; head -5 portal_exports/archive/*.csv",
+"N": 15,
+"bpl": 98.69607843137256,
+"om_bytes": 2368.7058823529414,
+"shown_lines": 102,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 6827,
+"rep": 0,
+"arg": 245,
+"cmd": "cd /app/data; for f in maintenance/*.pdf; do echo \"== $f\"; (pdftotext \"$f\" - 2>/dev/null || strings \"$f\" | grep -v '^\\s*$' | head -60); done; for f in messages/",
+"turn_all": false
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 6071,
+"rep": 0,
+"arg": 705,
+"cmd": "cd /app/data; python3 - <<'E'\nimport csv\nr=list(csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv')))\nprint(len(r))\nfor i,x in enumerate(r,",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0011754,
+"c_output": 0.00516,
+"c_write": 0.03646,
+"n": 1
+},
+"4": {
+"c_read": 0.0026338000000000004,
+"c_output": 0.00946,
+"c_write": 0.01637,
+"n": 1
+}
+}
+},
+{
+"run": 111,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 4,
+"idx": 0,
+"omitted": 1,
+"log": "/tmp/pi-bash-f770441c6cada462.log",
+"cls": "multi",
+"rc": 6071,
+"cmd": "cd /app/data; python3 - <<'E'\nimport csv\nr=list(csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv')))\nprint(len(r))\nfor i,x in enumerate(r,1):\n    bad=[k for k,v in x.items() if not (v or '').strip()]\n    if bad or int(x['Queue Position'])!=i or x['Appeal ID']!=f'AP-{260600+i}' or None in x: print(i,x,bad)\nfrom collections import Counter\nprint(Counter(x['Status'] for x in r),Counter(x['Level'] for x in r),Counter(x['Page Number'] for x in r),Counter(x['Owner'] for x in r))\nprint(set(x['Export Batch'] for x in r))\nE\ncat review_notes/*; for f in portal_pages/*; do echo \"== $f\"; sed 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | head -40; done",
+"N": 15,
+"bpl": 400.2,
+"om_bytes": 400.2,
+"shown_lines": 15,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "other",
+"rc": 1851,
+"rep": 0,
+"arg": 387,
+"cmd": "cd /app/data; f=\"portal_pages/Pending Appeals Queue - saved last Monday.html\"; sed 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | cut -c1-1500; echo; grep -o 'AP-2[0-9]*'",
+"turn_all": false
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "other",
+"rc": 1417,
+"rep": 0,
+"arg": 347,
+"cmd": "cd /app/data; f=\"portal_pages/Pending Appeals Queue - saved 2026-06-29 0937 EDT.html\"; sed 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | grep -o 'Pending Appeals Queue S",
+"turn_all": false
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0032886000000000005,
+"c_output": 0.0079,
+"c_write": 0.01748,
+"n": 1
+},
+"6": {
+"c_read": 0.0039878000000000005,
+"c_output": 0.00764,
+"c_write": 0.006675,
+"n": 1
+}
+}
+},
+{
+"run": 111,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 8,
+"idx": 0,
+"omitted": 45,
+"log": "/tmp/pi-bash-3de82461b1a35b29.log",
+"cls": "multi",
+"rc": 9857,
+"cmd": "cd /app/data; for f in team_clips/* field_memos/* row_receipts/* row_observations/*; do echo \"## $(basename \"$f\"): $(tr '\\n' ' ' < \"$f\")\"; done | cut -c1-400",
+"N": 15,
+"bpl": 233.02380952380952,
+"om_bytes": 10486.071428571428,
+"shown_lines": 42,
+"fol": [
+{
+"turn": 9,
+"idx": 0,
+"kind": "other",
+"rc": 10062,
+"rep": 0,
+"arg": 1293,
+"cmd": "cd /app/data; python3 - <<'E'\nimport csv,glob,re,html\nrows={x['Appeal ID']:x for x in csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv'))}",
+"turn_all": false
+},
+{
+"turn": 10,
+"idx": 0,
+"kind": "other",
+"rc": 19,
+"rep": 0,
+"arg": 1614,
+"cmd": "cd /app/data; python3 - <<'E'\nimport csv,glob,re,html\nrows={x['Appeal ID']:x for x in csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv'))}",
+"turn_all": false
+}
+],
+"turns": {
+"9": {
+"c_read": 0.0047076,
+"c_output": 0.01624,
+"c_write": 0.01896,
+"n": 1
+},
+"10": {
+"c_read": 0.005466,
+"c_output": 0.02016,
+"c_write": 0.025685,
+"n": 1
+}
+}
+},
+{
+"run": 111,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 9,
+"idx": 0,
+"omitted": 38,
+"log": "/tmp/pi-bash-0931d08fc2018800.log",
+"cls": "multi",
+"rc": 10062,
+"cmd": "cd /app/data; python3 - <<'E'\nimport csv,glob,re,html\nrows={x['Appeal ID']:x for x in csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv'))}\npat=re.compile(r'Appeal (AP-\\d+) appears at queue position (\\d+) for member (RHP-\\d+); the visible owner is ([A-Za-z ]+?) and the status reads ([A-Za-z ]+?)\\.\\s+The due date in the current partial export is (\\d{4}-\\d\\d-\\d\\d)')\nn=0\nfiles=glob.glob('field_memos/*')+glob.glob('row_receipts/*')+glob.glob('row_observations/*')+glob.glob('saved_row_cards/*')+glob.glob('reviewer_mail/*')+glob.glob('team_clips/*')\nfor f in files:\n    t=re.sub(r'<[^>]+>',' ',html.unescape(open(f).read())); t=re.sub(r'=\\n','',t); t=re.sub(r'\\s+',' ',t)\n    m=pat.search(t)\n    if not m:\n        if 'AP-' in t and 'Staff note references' not in t: print('NOMATCH',f,t[:300])\n        continue\n    n+=1\n    a,q,mem,own,st,due=m.groups(); r=rows.get(a)\n    if not r: print('NOT IN CSV',f,m.groups()); continue\n    if (r['Queue Position'],r['Member ID'],r['Owner'],r['Status'],r['Due Date'])!=(q,mem,own,st,due): print('DIFF',f,m.groups(),r)\nprint('checked',n)\nfor f in files:\n    for a in set(re.findall(r'AP-\\d{6}',open(f).read())):\n        if a not in rows: print('ref outside current',f,a)\nE",
+"N": 15,
+"bpl": 344.55172413793105,
+"om_bytes": 13092.96551724138,
+"shown_lines": 29,
+"fol": [
+{
+"turn": 10,
+"idx": 0,
+"kind": "refetch",
+"rc": 19,
+"rep": 0,
+"arg": 1614,
+"cmd": "cd /app/data; python3 - <<'E'\nimport csv,glob,re,html\nrows={x['Appeal ID']:x for x in csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv'))}",
+"turn_all": true
+},
+{
+"turn": 11,
+"idx": 0,
+"kind": "other",
+"rc": 1165,
+"rep": 0,
+"arg": 278,
+"cmd": "cd /app/data; grep -ril 'retry\\|noon\\|12:\\|maintenance' team_clips row_observations row_receipts field_memos saved_row_cards reviewer_mail | while read f; do ec",
+"turn_all": false
+}
+],
+"turns": {
+"10": {
+"c_read": 0.005466,
+"c_output": 0.02016,
+"c_write": 0.025685,
+"n": 1
+},
+"11": {
+"c_read": 0.006493400000000001,
+"c_output": 0.01278,
+"c_write": 0.00511,
+"n": 1
+}
+}
+},
+{
+"run": 115,
+"model": "opus",
+"source": "shellbench",
+"task": "3b2664-inbox-p",
+"status": "solved",
+"turn": 4,
+"idx": 0,
+"omitted": 383,
+"log": "/tmp/pi-bash-a08428ed8eb276b3.log",
+"cls": "binary",
+"rc": 4324,
+"cmd": "cd /app/data; for f in \"Bills/Patel Office Cleaning invoice 1927.pdf\" \"Contacts/vendor contact sheet June.csv\" \"Browser Saves/Mehta Rao audit portal saved.html\" \"Browser Saves/Navrang tenant portal saved.html\" Finance/* \"Old laptop copy/action register April old.csv\" \"Work scraps/mail sync audit old holds.log\" \"Downloads/Nimbus courier attachment preview.pdf\" \"Inbox/Aisha Khan - Revised wording maybe 26 Jun.eml\" \"Inbox/Omar Siddiqui - Old invite question 27 Jun.eml\" \"Inbox/Fatima Ali - Office chairs quote 23 Jun.eml\" \"Inbox/Giulia Rossi - Bank promo 19 Jun.eml\"; do echo \"=== $f\"; head -c 1500 \"$f\" | tr -c '[:print:]\\n' ' '; echo; done",
+"N": 9,
+"bpl": 16.61328125,
+"om_bytes": 6362.88671875,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 10179,
+"rep": 49,
+"arg": 630,
+"cmd": "cd /app/data; for f in \"Bills/Patel Office Cleaning invoice 1927.pdf\" Finance/*; do echo \"=== $f\"; grep -ao '([^)]*) Tj' \"$f\" | sed 's/\\\\040/ /g;s/\\\\054/,/g;s/\\",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "other",
+"rc": 3281,
+"rep": 0,
+"arg": 496,
+"cmd": "cd /app/data; grep -ril -e tonight -e urgent -e \"before midnight\" -e \"by 10\" . | grep -v -e \"Priya\" -e Rohan -e Imran -e Kedar -e Nimbus -e \"Only reply\" -e Call",
+"turn_all": false
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0029734,
+"c_output": 0.00824,
+"c_write": 0.015385,
+"n": 1
+},
+"6": {
+"c_read": 0.0035888000000000005,
+"c_output": 0.00772,
+"c_write": 0.02465,
+"n": 1
+}
+}
+},
+{
+"run": 120,
+"model": "opus",
+"source": "shellbench",
+"task": "446234-fastshi",
+"status": "unsolved",
+"turn": 5,
+"idx": 0,
+"omitted": 4,
+"log": "/tmp/pi-bash-0e90f7ad62ad77b6.log",
+"cls": "multi",
+"rc": 10117,
+"cmd": "cd /app/data; tail -q -n1 audit_exports/*; cat route_logs/* | cut -c12- | sed 's/note [0-9]*/note N/' | sort | uniq -c; for f in desk_notes/*; do echo \"== $f: $(cat $f)\"; done",
+"N": 11,
+"bpl": 167.46666666666667,
+"om_bytes": 669.8666666666667,
+"shown_lines": 60,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "other",
+"rc": 11,
+"rep": 0,
+"arg": 186,
+"cmd": "cd /app/data; grep -L \"This note is informational and does not override\" desk_notes/*; grep -h \"\" route_logs/* | grep -v \"no approved change\" | head",
+"turn_all": false
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "write/test",
+"rc": 718,
+"rep": 0,
+"arg": 2050,
+"cmd": "mkdir -p /app/output; cat > /app/output/build.py <<'EOF'\nimport csv, json\nfrom decimal import Decimal as D\nlines=list(csv.DictReader(open('/app/data/carrier_inv",
+"turn_all": false
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0040216,
+"c_output": 0.04608,
+"c_write": 0.022025,
+"n": 1
+},
+"7": {
+"c_read": 0.0049026,
+"c_output": 0.0224,
+"c_write": 0.011565,
+"n": 1
+}
+}
+},
+{
+"run": 129,
+"model": "opus",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 95,
+"log": "/tmp/pi-bash-7b9e824ba0e69674.log",
+"cls": "multi",
+"rc": 10113,
+"cmd": "cd /app/data; ls; find . -type f | sed 's|/[^/]*$||' | sort | uniq -c; for f in Inbox/*; do echo \"=== $f\"; sed -n '1,60p' \"$f\" | grep -v '^\\s*$'; done",
+"N": 9,
+"bpl": 42.55508474576271,
+"om_bytes": 4042.733050847458,
+"shown_lines": 236,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "log",
+"rc": 2783,
+"rep": 557,
+"arg": 204,
+"cmd": "cd /app/data; sed -n '/Dev Basu automatic/,/Rina Kapoor - Re Friday/p' /tmp/pi-bash-7b9e824ba0e69674.log | grep -v -E '^(Message-ID|MIME|Content-Type|To:)' | gr",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "other",
+"rc": 10119,
+"rep": 0,
+"arg": 436,
+"cmd": "cd /app/data; for d in \"Browser Saves\" Travel School Calendar Contacts \"Phone exports\" Teams Wallet Household \"Mercer Doyle\" Receipts Downloads; do for f in \"$d",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0016048000000000002,
+"c_output": 0.00354,
+"c_write": 0.02621,
+"n": 1
+},
+"4": {
+"c_read": 0.0026532,
+"c_output": 0.00604,
+"c_write": 0.00743,
+"n": 1
+}
+}
+},
+{
+"run": 129,
+"model": "opus",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "solved",
+"turn": 4,
+"idx": 0,
+"omitted": 399,
+"log": "/tmp/pi-bash-3873e4bd53da0621.log",
+"cls": "binary",
+"rc": 10119,
+"cmd": "cd /app/data; for d in \"Browser Saves\" Travel School Calendar Contacts \"Phone exports\" Teams Wallet Household \"Mercer Doyle\" Receipts Downloads; do for f in \"$d\"/*; do echo \"=== $f\"; case \"$f\" in *.pdf|*.docx) (pdftotext \"$f\" - 2>/dev/null || strings \"$f\") | head -30;; *.html) sed -e 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | head -40;; *) head -40 \"$f\";; esac; done; done 2>&1 | head -600",
+"N": 9,
+"bpl": 74.26277372262774,
+"om_bytes": 29630.84671532847,
+"shown_lines": 137,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 8466,
+"rep": 639,
+"arg": 543,
+"cmd": "cd /app/data; for d in Travel School Calendar Contacts \"Phone exports\" Teams Wallet Household; do for f in \"$d\"/*; do echo \"=== $f\"; case \"$f\" in *.pdf) pdftote",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "log",
+"rc": 4414,
+"rep": 0,
+"arg": 315,
+"cmd": "cd /app/data; sed -n '/=== Calendar/,/sms from Rina Kapoor/p' /tmp/pi-bash-f844ebb7818dddea.log | grep -v -E '^(BEGIN|END|VERSION|PRODID|UID|DTSTAMP|CALSCALE)' ",
+"turn_all": true
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0029504,
+"c_output": 0.00712,
+"c_write": 0.024995,
+"n": 1
+},
+"6": {
+"c_read": 0.0039502,
+"c_output": 0.0049,
+"c_write": 0.02145,
+"n": 1
+}
+}
+},
+{
+"run": 129,
+"model": "opus",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 207,
+"log": "/tmp/pi-bash-f844ebb7818dddea.log",
+"cls": "extract",
+"rc": 8466,
+"cmd": "cd /app/data; for d in Travel School Calendar Contacts \"Phone exports\" Teams Wallet Household; do for f in \"$d\"/*; do echo \"=== $f\"; case \"$f\" in *.pdf) pdftotext \"$f\" - 2>/dev/null | head -30;; *.docx|*.xlsx) unzip -p \"$f\" 'word/document.xml' 'xl/sharedStrings.xml' 'xl/worksheets/sheet1.xml' 2>/dev/null | sed -e 's/<[^>]*>/ /g' | tr -s ' \\n' | head -30;; *.html) sed -e 's/<style.*<\\/style>//' -e 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | head -40;; *) head -40 \"$f\";; esac; echo; done; done 2>&1",
+"N": 9,
+"bpl": 32.79296875,
+"om_bytes": 6788.14453125,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "log",
+"rc": 4414,
+"rep": 156,
+"arg": 315,
+"cmd": "cd /app/data; sed -n '/=== Calendar/,/sms from Rina Kapoor/p' /tmp/pi-bash-f844ebb7818dddea.log | grep -v -E '^(BEGIN|END|VERSION|PRODID|UID|DTSTAMP|CALSCALE)' ",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "write/test",
+"rc": 107,
+"rep": 0,
+"arg": 5528,
+"cmd": "mkdir -p /app/output && cd /app/output\ncat > \"Friday July 10 plan.txt\" <<'EOF'\nFRIDAY JULY 10: TRAIN, MATEO PICKUP, DEV REVIEW\n(Draft only. Nothing has been sen",
+"turn_all": false
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0039502,
+"c_output": 0.0049,
+"c_write": 0.02145,
+"n": 1
+},
+"7": {
+"c_read": 0.0048082,
+"c_output": 0.09254,
+"c_write": 0.01222,
+"n": 1
+}
+}
+},
+{
+"run": 138,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 1,
+"idx": 1,
+"omitted": 165,
+"log": "/tmp/pi-bash-280b648f89c300b3.log",
+"cls": "extract",
+"rc": 7753,
+"cmd": "cd /app/emails && for f in *.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 12,
+"bpl": 30.0078125,
+"om_bytes": 4951.2890625,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 2350,
+"rep": 108,
+"arg": 273,
+"cmd": "cd /app/emails && for f in 2026-05-29* 2026-06-0* 2026-06-11* 2026-06-12* 2026-06-13*; do echo \"=== $f\"; sed -n '/Source ID/,/^--/p' \"$f\" | python3 -c \"import s",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 4495,
+"rep": 91,
+"arg": 329,
+"cmd": "cd /app && python3 - <<'EOF'\nimport docx,glob\nfor f in sorted(glob.glob('*.docx')):\n    d=docx.Document(f)\n    print('=====',f)\n    for p in d.paragraphs:\n     ",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0011158000000000001,
+"c_output": 0.00446,
+"c_write": 0.02025,
+"n": 1
+},
+"3": {
+"c_read": 0.0019258,
+"c_output": 0.00566,
+"c_write": 0.00594,
+"n": 1
+}
+}
+},
+{
+"run": 138,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 4,
+"idx": 0,
+"omitted": 445,
+"log": "/tmp/pi-bash-c27de81e98a79bd3.log",
+"cls": "extract",
+"rc": 10288,
+"cmd": "cd /app && for f in *.pdf; do echo \"===== $f\"; pdftotext -layout \"$f\" - | sed '/^\\s*$/d'; done",
+"N": 12,
+"bpl": 97.3047619047619,
+"om_bytes": 43300.619047619046,
+"shown_lines": 105,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 10234,
+"rep": 1991,
+"arg": 273,
+"cmd": "cd /app && for f in $(ls *.pdf | head -10); do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d' | grep -v -e '^Generated from' -e '^Amounts are' -e 'Do n",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 10274,
+"rep": 1685,
+"arg": 333,
+"cmd": "cd /app && for f in $(ls *.pdf | tail -n +11); do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d' | grep -v -e '^Generated from' -e '^Amounts are' -e 'D",
+"turn_all": true
+}
+],
+"turns": {
+"5": {
+"c_read": 0.002612,
+"c_output": 0.00582,
+"c_write": 0.01353,
+"n": 1
+},
+"6": {
+"c_read": 0.0031532,
+"c_output": 0.00466,
+"c_write": 0.02304,
+"n": 1
+}
+}
+},
+{
+"run": 138,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 15,
+"log": "/tmp/pi-bash-496ca47784cd164a.log",
+"cls": "extract",
+"rc": 10234,
+"cmd": "cd /app && for f in $(ls *.pdf | head -10); do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d' | grep -v -e '^Generated from' -e '^Amounts are' -e 'Do not use unlabeled' -e 'carrier supplied / audit' -e 'ASTER REPORTING COP'; done",
+"N": 12,
+"bpl": 45.57847533632287,
+"om_bytes": 683.677130044843,
+"shown_lines": 223,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 10274,
+"rep": 1270,
+"arg": 333,
+"cmd": "cd /app && for f in $(ls *.pdf | tail -n +11); do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d' | grep -v -e '^Generated from' -e '^Amounts are' -e 'D",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 3901,
+"rep": 1031,
+"arg": 362,
+"cmd": "cd /app && for f in ocean_container_APL-2601_statement.pdf parcel_carrier_january_2026_statement.pdf; do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d'",
+"turn_all": true
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0031532,
+"c_output": 0.00466,
+"c_write": 0.02304,
+"n": 1
+},
+"7": {
+"c_read": 0.0040748,
+"c_output": 0.00478,
+"c_write": 0.02334,
+"n": 1
+}
+}
+},
+{
+"run": 138,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 6,
+"idx": 0,
+"omitted": 19,
+"log": "/tmp/pi-bash-d36f8e76c5ebb9de.log",
+"cls": "extract",
+"rc": 10274,
+"cmd": "cd /app && for f in $(ls *.pdf | tail -n +11); do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d' | grep -v -e '^Generated from' -e '^Amounts are' -e 'Do not use unlabeled' -e 'carrier supplied / audit' -e 'ASTER REPORTING COP' -e '^Data quality' -e '^CARBON DATA FILE' -e 'Trace key'; done",
+"N": 12,
+"bpl": 44.951541850220266,
+"om_bytes": 854.079295154185,
+"shown_lines": 227,
+"fol": [
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 3901,
+"rep": 1634,
+"arg": 362,
+"cmd": "cd /app && for f in ocean_container_APL-2601_statement.pdf parcel_carrier_january_2026_statement.pdf; do echo \"===== $f\"; pdftotext -raw \"$f\" - | sed '/^\\s*$/d'",
+"turn_all": true
+},
+{
+"turn": 8,
+"idx": 0,
+"kind": "other",
+"rc": 10260,
+"rep": 0,
+"arg": 800,
+"cmd": "cd /app && python3 - <<'EOF'\nimport openpyxl,glob\nfor f in sorted(glob.glob('*.xlsx')):\n    wbf=openpyxl.load_workbook(f); wbv=openpyxl.load_workbook(f,data_onl",
+"turn_all": false
+}
+],
+"turns": {
+"7": {
+"c_read": 0.0040748,
+"c_output": 0.00478,
+"c_write": 0.02334,
+"n": 1
+},
+"8": {
+"c_read": 0.0050084000000000005,
+"c_output": 0.01154,
+"c_write": 0.009925,
+"n": 1
+}
+}
+},
+{
+"run": 138,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 8,
+"idx": 0,
+"omitted": 45,
+"log": "/tmp/pi-bash-488ce97d766b6bd9.log",
+"cls": "extract",
+"rc": 10260,
+"cmd": "cd /app && python3 - <<'EOF'\nimport openpyxl,glob\nfor f in sorted(glob.glob('*.xlsx')):\n    wbf=openpyxl.load_workbook(f); wbv=openpyxl.load_workbook(f,data_only=True)\n    print('=====',f)\n    for ws in wbf.worksheets:\n        wv=wbv[ws.title]\n        print(f'--- sheet {ws.title} state={ws.sheet_state}')\n        for row in ws.iter_rows():\n            r=row[0].row\n            hid=ws.row_dimensions[r].hidden\n            cells=[]\n            for c in row:\n                if c.value is None: continue\n                v=wv[c.coordinate].value\n                cells.append(f\"{c.value}\" + (f\"[={v}]\" if isinstance(c.value,str) and c.value.startswith('=') else ''))\n            if cells: print(('H ' if hid else '  ')+str(r)+': '+' | '.join(cells))\nEOF",
+"N": 12,
+"bpl": 61.01796407185629,
+"om_bytes": 2745.8083832335333,
+"shown_lines": 167,
+"fol": [
+{
+"turn": 9,
+"idx": 0,
+"kind": "log",
+"rc": 3423,
+"rep": 1233,
+"arg": 124,
+"cmd": "cd /app && sed -n '/june_16_carrier/,/ocean_lane_forecast/p' /tmp/pi-bash-488ce97d766b6bd9.log",
+"turn_all": true
+},
+{
+"turn": 10,
+"idx": 0,
+"kind": "write/test",
+"rc": 555,
+"rep": 0,
+"arg": 1718,
+"cmd": "cd /app && python3 - <<'EOF'\nfrom decimal import Decimal as D\nimport json\nsrc={\n 'parcel':{'SRC-001 Jan stmt':'1842.55','SRC-002 Feb':'1975.20','SRC-003 Mar det",
+"turn_all": false
+}
+],
+"turns": {
+"9": {
+"c_read": 0.0054054,
+"c_output": 0.00254,
+"c_write": 0.025065,
+"n": 1
+},
+"10": {
+"c_read": 0.0064080000000000005,
+"c_output": 0.0269,
+"c_write": 0.0085,
+"n": 1
+}
+}
+},
+{
+"run": 140,
+"model": "opus",
+"source": "shellbench",
+"task": "bb5136-ridersh",
+"status": "solved",
+"turn": 2,
+"idx": 1,
+"omitted": 44,
+"log": "/tmp/pi-bash-d6620f341860f9d5.log",
+"cls": "multi",
+"rc": 7197,
+"cmd": "cd /app/data; for f in feed_receipts/ventra/*.json; do echo \"=== $f\"; cat \"$f\"; echo; done | head -300",
+"N": 10,
+"bpl": 27.83984375,
+"om_bytes": 1224.953125,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "log",
+"rc": 4330,
+"rep": 1165,
+"arg": 335,
+"cmd": "cd /app/data; sed -n 95,140p /tmp/pi-bash-d6620f341860f9d5.log; cat feed_receipts/ventra/route_R19*.json feed_receipts/ventra/route_N8* feed_receipts/ventra/rou",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "other",
+"rc": 2539,
+"rep": 0,
+"arg": 524,
+"cmd": "cd /app/data; for f in route_exports/*.csv downloaded_copies/*.csv prior_packages/*.csv fare_exports/*.csv; do echo \"== $f\"; python3 -c \"\nimport csv,sys\nr=list(",
+"turn_all": false
+},
+{
+"turn": 4,
+"idx": 1,
+"kind": "other",
+"rc": 10226,
+"rep": 0,
+"arg": 107,
+"cmd": "cd /app/data/mail; for f in *.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.001384,
+"c_output": 0.00636,
+"c_write": 0.02646,
+"n": 1
+},
+"4": {
+"c_read": 0.0024424000000000004,
+"c_output": 0.00868,
+"c_write": 0.01177,
+"n": 2
+}
+}
+},
+{
+"run": 140,
+"model": "opus",
+"source": "shellbench",
+"task": "bb5136-ridersh",
+"status": "solved",
+"turn": 4,
+"idx": 1,
+"omitted": 130,
+"log": "/tmp/pi-bash-4cde150fbd1a0d44.log",
+"cls": "extract",
+"rc": 10226,
+"cmd": "cd /app/data/mail; for f in *.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 10,
+"bpl": 39.98031496062992,
+"om_bytes": 5197.44094488189,
+"shown_lines": 254,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "log",
+"rc": 3506,
+"rep": 1206,
+"arg": 140,
+"cmd": "cd /app/data; sed -n 150,290p /tmp/pi-bash-4cde150fbd1a0d44.log | grep -v -E '^(Message-ID|Content-|MIME|Cc:)'",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "log",
+"rc": 3496,
+"rep": 239,
+"arg": 478,
+"cmd": "cd /app/data; sed -n 120,150p /tmp/pi-bash-4cde150fbd1a0d44.log | grep -v -E '^(Message-ID|Content-|MIME|Cc:)'; python3 - <<'E'\nimport glob\ntry:\n    import open",
+"turn_all": true
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0029132000000000003,
+"c_output": 0.0028,
+"c_write": 0.03345,
+"n": 1
+},
+"6": {
+"c_read": 0.0042512,
+"c_output": 0.00768,
+"c_write": 0.008445,
+"n": 1
+}
+}
+},
+{
+"run": 142,
+"model": "opus",
+"source": "shellbench",
+"task": "e75ffc-patient",
+"status": "solved",
+"turn": 3,
+"idx": 0,
+"omitted": 35,
+"log": "/tmp/pi-bash-acf96315006440ab.log",
+"cls": "multi",
+"rc": 9655,
+"cmd": "cd /app/data; for f in ci/* issues/* ownership/* security/* reports/* finance/* calendars/*; do echo \"=== $f\"; cat \"$f\"; echo; done 2>&1 | head -400",
+"N": 9,
+"bpl": 39.44444444444444,
+"om_bytes": 1380.5555555555554,
+"shown_lines": 243,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "log",
+"rc": 2028,
+"rep": 354,
+"arg": 150,
+"cmd": "cd /app/data; sed -n 1,400p /tmp/pi-bash-acf96315006440ab.log | sed -n '/team-ownership.csv/,/purge web-build-linux/p'",
+"turn_all": false
+},
+{
+"turn": 4,
+"idx": 1,
+"kind": "other",
+"rc": 5917,
+"rep": 0,
+"arg": 108,
+"cmd": "cd /app/data; for f in exports/*; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"turn_all": false
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "log",
+"rc": 8535,
+"rep": 0,
+"arg": 246,
+"cmd": "cd /app/data; sed -n '/jamal-cache-command/,/peer-warning-classification/p' /tmp/pi-bash-f37d25811c7a1d01.log; cd dashboards; for f in *; do echo \"=== $f\"; sed ",
+"turn_all": true
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0032010000000000003,
+"c_output": 0.00474,
+"c_write": 0.02261,
+"n": 2
+},
+"5": {
+"c_read": 0.0041054,
+"c_output": 0.00378,
+"c_write": 0.019385,
+"n": 1
+}
+}
+},
+{
+"run": 142,
+"model": "opus",
+"source": "shellbench",
+"task": "e75ffc-patient",
+"status": "solved",
+"turn": 4,
+"idx": 1,
+"omitted": 39,
+"log": "/tmp/pi-bash-f37d25811c7a1d01.log",
+"cls": "multi",
+"rc": 5917,
+"cmd": "cd /app/data; for f in exports/*; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 9,
+"bpl": 22.83984375,
+"om_bytes": 890.75390625,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "log",
+"rc": 8535,
+"rep": 380,
+"arg": 246,
+"cmd": "cd /app/data; sed -n '/jamal-cache-command/,/peer-warning-classification/p' /tmp/pi-bash-f37d25811c7a1d01.log; cd dashboards; for f in *; do echo \"=== $f\"; sed ",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "other",
+"rc": 1486,
+"rep": 0,
+"arg": 186,
+"cmd": "cd /app/data; grep -rniE 'https?://|token|sig=|[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+' . | grep -v 'registry.npmjs.invalid' | head -30; ls -la /app/output 2>&1",
+"turn_all": false
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0041054,
+"c_output": 0.00378,
+"c_write": 0.019385,
+"n": 1
+},
+"6": {
+"c_read": 0.0048808,
+"c_output": 0.0098,
+"c_write": 0.020415,
+"n": 1
+}
+}
+},
+{
+"run": 169,
+"model": "opus",
+"source": "swe-rebench",
+"task": "langchain4j__l",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 77,
+"log": "/tmp/pi-bash-23ddd81a573923dd.log",
+"cls": "multi",
+"rc": 10296,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 280,420p AgenticServices.java; sed -n 570,700p AgenticServices.java; grep -rn \"ToolProviderSupplier\\|toolProvider(\" --include=*.java . | grep -v \"^.*import\"",
+"N": 13,
+"bpl": 50.875621890547265,
+"om_bytes": 3917.4228855721394,
+"shown_lines": 201,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 10225,
+"rep": 0,
+"arg": 247,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 40,140p declarative/DeclarativeUtil.java; grep -n \"configureAgent\" -A30 AgenticServices.jav",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 1518,
+"rep": 0,
+"arg": 256,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n \"agentBuilder(Class\" -A12 AgenticServices.java; grep -n \"configureAgent\\|AgentBuilder(\" ag",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0007176000000000001,
+"c_output": 0.00348,
+"c_write": 0.022045,
+"n": 1
+},
+"3": {
+"c_read": 0.0015994000000000002,
+"c_output": 0.00482,
+"c_write": 0.02022,
+"n": 1
+}
+}
+},
+{
+"run": 169,
+"model": "opus",
+"source": "swe-rebench",
+"task": "langchain4j__l",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 15,
+"log": "/tmp/pi-bash-4f6060e40faca4fb.log",
+"cls": "multi",
+"rc": 10225,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 40,140p declarative/DeclarativeUtil.java; grep -n \"configureAgent\" -A30 AgenticServices.java | head -80; sed -n 360,400p agent/AgentBuilder.java",
+"N": 13,
+"bpl": 49.05797101449275,
+"om_bytes": 735.8695652173913,
+"shown_lines": 207,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 1518,
+"rep": 0,
+"arg": 256,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n \"agentBuilder(Class\" -A12 AgenticServices.java; grep -n \"configureAgent\\|AgentBuilder(\" ag",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 4383,
+"rep": 0,
+"arg": 234,
+"cmd": "cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 140,200p declarative/DeclarativeUtil.java; sed -n 125,150p agent/AgentBuilder.java; grep -n",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0015994000000000002,
+"c_output": 0.00482,
+"c_write": 0.02022,
+"n": 1
+},
+"4": {
+"c_read": 0.0024082,
+"c_output": 0.00632,
+"c_write": 0.004385,
+"n": 1
+}
+}
+},
+{
+"run": 178,
+"model": "opus",
+"source": "swe-rebench",
+"task": "harbor-framewo",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 136,
+"log": "/tmp/pi-bash-9a325b69b114c490.log",
+"cls": "multi",
+"rc": 9777,
+"cmd": "cd /harbor && sed -n 1,30p src/harbor/agents/installed/codex.py; sed -n 670,800p src/harbor/agents/installed/codex.py; cat tests/unit/agents/installed/test_codex_auth.py",
+"N": 8,
+"bpl": 39.81147540983606,
+"om_bytes": 5414.360655737704,
+"shown_lines": 244,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 8754,
+"rep": 860,
+"arg": 296,
+"cmd": "cd /harbor && sed -n 98,132p src/harbor/agents/installed/gemini_cli.py; sed -n 590,715p src/harbor/agents/installed/gemini_cli.py; grep -n \"_get_env\" -A12 src/h",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "write/test",
+"rc": 131,
+"rep": 0,
+"arg": 5327,
+"cmd": "cd /harbor && python3 - <<'EOF'\np='src/harbor/agents/installed/gemini_cli.py'\ns=open(p).read()\ns=s.replace(\"\"\"from pathlib import Path\nfrom typing\"\"\",\"\"\"from pa",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0018414000000000002,
+"c_output": 0.004,
+"c_write": 0.031595,
+"n": 1
+},
+"3": {
+"c_read": 0.0031052000000000002,
+"c_output": 0.06684,
+"c_write": 0.017205,
+"n": 1
+}
+}
+},
+{
+"run": 185,
+"model": "opus",
+"source": "swe-rebench",
+"task": "helidon-io__he",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 147,
+"log": "/tmp/pi-bash-28b050a0815d9c7c.log",
+"cls": "multi",
+"rc": 10099,
+"cmd": "cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 100,480p ServerListener.java; git log --oneline -3; ls ../../../../../test/java/io/helidon/webserver/ | head -80",
+"N": 19,
+"bpl": 40.764227642276424,
+"om_bytes": 5992.341463414635,
+"shown_lines": 246,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 6932,
+"rep": 2208,
+"arg": 163,
+"cmd": "cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 236,408p ServerListener.java; sed -n 495,520p ServerListener.java",
+"turn_all": false
+},
+{
+"turn": 2,
+"idx": 1,
+"kind": "other",
+"rc": 6777,
+"rep": 0,
+"arg": 225,
+"cmd": "cd webserver/webserver/src/test/java/io/helidon/webserver; cat ServerListenerSuspendTest.java; grep -n \"new ServerListener\\|@Test\\|void \\|Timer\" ServerListenerL",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 4620,
+"rep": 0,
+"arg": 234,
+"cmd": "cd webserver/webserver/src; sed -n 590,660p test/java/io/helidon/webserver/ServerListenerLifecycleTest.java; grep -n \"Timer\\|listener(\\|ServerListener\" main/jav",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0007952,
+"c_output": 0.00562,
+"c_write": 0.018165,
+"n": 2
+},
+"3": {
+"c_read": 0.0015218000000000002,
+"c_output": 0.00396,
+"c_write": 0.026785,
+"n": 1
+}
+}
+},
+{
+"run": 187,
+"model": "opus",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 80,
+"log": "/tmp/pi-bash-cfdc685f6ea3813b.log",
+"cls": "multi",
+"rc": 10244,
+"cmd": "cd /hugegraph && cat hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -n \"CountStrategy\" hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/HugeGraph.java; grep -rln \"CountStrategy\\|count().is(\" hugegraph-server/hugegraph-test/src | head",
+"N": 6,
+"bpl": 51.12562814070352,
+"om_bytes": 4090.0502512562816,
+"shown_lines": 199,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "other",
+"rc": 878,
+"rep": 0,
+"arg": 231,
+"cmd": "cd /hugegraph && grep -rn \"tinkerpop.version\" --include=pom.xml . | head; ls ~/.m2/repository/org/apache/tinkerpop/gremlin-core/ 2>/dev/null; find / -name \"grem",
+"turn_all": false
+},
+{
+"turn": 2,
+"idx": 1,
+"kind": "log",
+"rc": 10251,
+"rep": 369,
+"arg": 205,
+"cmd": "cd /hugegraph && cat /tmp/pi-bash-cfdc685f6ea3813b.log | sed -n 95,180p; cat hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrate",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 135,
+"rep": 0,
+"arg": 324,
+"cmd": "cd /tmp && timeout 20 curl -sSfL -o cs.java https://raw.githubusercontent.com/apache/tinkerpop/3.6.3/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/pro",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0008406,
+"c_output": 0.04172,
+"c_write": 0.018985,
+"n": 2
+},
+"3": {
+"c_read": 0.0016,
+"c_output": 0.04866,
+"c_write": 0.028285,
+"n": 1
+}
+}
+},
+{
+"run": 187,
+"model": "opus",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "unsolved",
+"turn": 2,
+"idx": 1,
+"omitted": 412,
+"log": "/tmp/pi-bash-41e2a0ac3f6014ba.log",
+"cls": "multi",
+"rc": 10251,
+"cmd": "cd /hugegraph && cat /tmp/pi-bash-cfdc685f6ea3813b.log | sed -n 95,180p; cat hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java",
+"N": 6,
+"bpl": 54.43850267379679,
+"om_bytes": 22428.663101604277,
+"shown_lines": 187,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 135,
+"rep": 0,
+"arg": 324,
+"cmd": "cd /tmp && timeout 20 curl -sSfL -o cs.java https://raw.githubusercontent.com/apache/tinkerpop/3.6.3/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/pro",
+"turn_all": false
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "other",
+"rc": 5980,
+"rep": 0,
+"arg": 385,
+"cmd": "cd /tmp && curl -sSfL -o cs351.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.1/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/process/tra",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0016,
+"c_output": 0.04866,
+"c_write": 0.028285,
+"n": 1
+},
+"4": {
+"c_read": 0.0027314,
+"c_output": 0.00614,
+"c_write": 0.012625,
+"n": 1
+}
+}
+},
+{
+"run": 194,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 166,
+"log": "/tmp/pi-bash-f6b9e0ac71d92366.log",
+"cls": "multi",
+"rc": 6996,
+"cmd": "cd /app/data; ls -la portal_exports/* maintenance; for f in portal_exports/*/* maintenance/*; do echo \"=== $f\"; head -c 3000 \"$f\"; echo; wc -l \"$f\"; done",
+"N": 19,
+"bpl": 38.09340659340659,
+"om_bytes": 6323.505494505494,
+"shown_lines": 182,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 10180,
+"rep": 101,
+"arg": 262,
+"cmd": "cd /app/data; cat \"portal_exports/current/radnor export metadata.json\"; echo; cat portal_exports/current/radnor_pending_appeals.csv; echo; grep -a \"Tj\" \"mainten",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 943,
+"rep": 0,
+"arg": 668,
+"cmd": "cd /app/data; python3 -c \"\nimport csv\nfor f in ['portal_exports/current/radnor_pending_appeals.csv','portal_exports/archive/radnor_pending_appeals.csv','portal_",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0009726000000000001,
+"c_output": 0.00342,
+"c_write": 0.02215,
+"n": 1
+},
+"4": {
+"c_read": 0.0018586000000000002,
+"c_output": 0.0083,
+"c_write": 0.03107,
+"n": 1
+}
+}
+},
+{
+"run": 194,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 3,
+"idx": 0,
+"omitted": 21,
+"log": "/tmp/pi-bash-60721a65dfab75d7.log",
+"cls": "multi",
+"rc": 10180,
+"cmd": "cd /app/data; cat \"portal_exports/current/radnor export metadata.json\"; echo; cat portal_exports/current/radnor_pending_appeals.csv; echo; grep -a \"Tj\" \"maintenance/Radnor portal maintenance notice June 29.pdf\"; cat calendar/*",
+"N": 19,
+"bpl": 95.37735849056604,
+"om_bytes": 2002.9245283018868,
+"shown_lines": 106,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 943,
+"rep": 0,
+"arg": 668,
+"cmd": "cd /app/data; python3 -c \"\nimport csv\nfor f in ['portal_exports/current/radnor_pending_appeals.csv','portal_exports/archive/radnor_pending_appeals.csv','portal_",
+"turn_all": true
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "other",
+"rc": 2877,
+"rep": 0,
+"arg": 147,
+"cmd": "cd /app/data; for f in logs/* review_notes/* reports/* handoff_examples/*; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"turn_all": false
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0018586000000000002,
+"c_output": 0.0083,
+"c_write": 0.03107,
+"n": 1
+},
+"5": {
+"c_read": 0.0031014000000000003,
+"c_output": 0.0041,
+"c_write": 0.004775,
+"n": 1
+}
+}
+},
+{
+"run": 194,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 7,
+"idx": 0,
+"omitted": 1,
+"log": "/tmp/pi-bash-13520df7103548cf.log",
+"cls": "multi",
+"rc": 5679,
+"cmd": "cd /app/data; for f in browser/*; do echo \"=== $f\"; sed -E 's/#.*/#[REDACTED]/; s/(token|session)[^\",]*/\\1=[REDACTED]/gi' \"$f\" | head -30; done; for f in portal_pages/*; do echo \"=== $f\"; sed 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | head -60; done",
+"N": 19,
+"bpl": 255.04545454545453,
+"om_bytes": 255.04545454545453,
+"shown_lines": 22,
+"fol": [
+{
+"turn": 8,
+"idx": 0,
+"kind": "refetch",
+"rc": 1174,
+"rep": 72,
+"arg": 310,
+"cmd": "cd /app/data; for f in portal_pages/*; do echo \"=== $f\"; sed 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | grep -v '^ *$' | grep -iv 'font-family' | head -c 1500; echo; ",
+"turn_all": true
+},
+{
+"turn": 9,
+"idx": 0,
+"kind": "other",
+"rc": 2572,
+"rep": 0,
+"arg": 762,
+"cmd": "cd /app/data; f=\"portal_pages/Pending Appeals Queue - saved 2026-06-29 0937 EDT.html\"; grep -o 'class=\"meta\"[^<]*\\|<h1>[^<]*\\|<title>[^<]*\\|Saved by[^<]*\\|count",
+"turn_all": false
+}
+],
+"turns": {
+"8": {
+"c_read": 0.0041194000000000005,
+"c_output": 0.0069,
+"c_write": 0.016105,
+"n": 1
+},
+"9": {
+"c_read": 0.004763600000000001,
+"c_output": 0.01058,
+"c_write": 0.00444,
+"n": 1
+}
+}
+},
+{
+"run": 194,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 13,
+"idx": 0,
+"omitted": 74,
+"log": "/tmp/pi-bash-582e71215dbabb21.log",
+"cls": "multi",
+"rc": 10154,
+"cmd": "cd /app/data; for f in saved_row_cards/* row_observations/* row_receipts/* field_memos/*; do echo \"=== $f\"; sed 's/<style.*<\\/style>//; s/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' ' ' | head -c 450; echo; done",
+"N": 19,
+"bpl": 193.92307692307693,
+"om_bytes": 14350.307692307693,
+"shown_lines": 52,
+"fol": [
+{
+"turn": 14,
+"idx": 0,
+"kind": "other",
+"rc": 138,
+"rep": 0,
+"arg": 1254,
+"cmd": "cd /app/data; python3 - <<'E'\nimport re,csv,glob,html\nc={r['Appeal ID']:r for r in csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv'))}\nfo",
+"turn_all": false
+},
+{
+"turn": 15,
+"idx": 0,
+"kind": "refetch",
+"rc": 10175,
+"rep": 0,
+"arg": 154,
+"cmd": "cd /app/data; for f in row_observations/* row_receipts/*; do echo \"== $f: $(tr -s '\\n' ' ' < \"$f\" | head -c 330)\"; done",
+"turn_all": true
+}
+],
+"turns": {
+"14": {
+"c_read": 0.006756400000000001,
+"c_output": 0.01504,
+"c_write": 0.021605,
+"n": 1
+},
+"15": {
+"c_read": 0.007620600000000001,
+"c_output": 0.00418,
+"c_write": 0.004185,
+"n": 1
+}
+}
+},
+{
+"run": 194,
+"model": "opus",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "solved",
+"turn": 15,
+"idx": 0,
+"omitted": 5,
+"log": "/tmp/pi-bash-8dfd9e7a4c3c8e77.log",
+"cls": "multi",
+"rc": 10175,
+"cmd": "cd /app/data; for f in row_observations/* row_receipts/*; do echo \"== $f: $(tr -s '\\n' ' ' < \"$f\" | head -c 330)\"; done",
+"N": 19,
+"bpl": 388.6923076923077,
+"om_bytes": 1943.4615384615383,
+"shown_lines": 26,
+"fol": [
+{
+"turn": 16,
+"idx": 0,
+"kind": "write/test",
+"rc": 6285,
+"rep": 0,
+"arg": 6172,
+"cmd": "mkdir -p /app/output; cd /app/data; python3 - <<'E'\nimport csv,collections\nrows=list(csv.DictReader(open('portal_exports/current/radnor_pending_appeals.csv')))\n",
+"turn_all": false
+},
+{
+"turn": 17,
+"idx": 0,
+"kind": "write/test",
+"rc": 585,
+"rep": 0,
+"arg": 689,
+"cmd": "cd /app/output; f=radnor_pending_appeals_local_handoff_2026-06-29.txt; python3 - <<'E'\nf='/app/output/radnor_pending_appeals_local_handoff_2026-06-29.txt'\nt=ope",
+"turn_all": false
+}
+],
+"turns": {
+"16": {
+"c_read": 0.007788000000000001,
+"c_output": 0.06492,
+"c_write": 0.019735,
+"n": 1
+},
+"17": {
+"c_read": 0.0085774,
+"c_output": 0.01154,
+"c_write": 0.030685,
+"n": 1
+}
+}
+},
+{
+"run": 212,
+"model": "opus",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 3,
+"idx": 0,
+"omitted": 113,
+"log": "/tmp/pi-bash-4afdd445a4de3281.log",
+"cls": "extract",
+"rc": 9804,
+"cmd": "cd /app/data && for f in Inbox/*.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 10,
+"bpl": 38.01953125,
+"om_bytes": 4296.20703125,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "log",
+"rc": 3328,
+"rep": 1059,
+"arg": 190,
+"cmd": "cd /app/data && sed -n '/Dev Monday backup.eml/,/Rina Kapoor school ID.eml/p' /tmp/pi-bash-4afdd445a4de3281.log | grep -v -E '^(MIME|Content-Type|Message-ID)'",
+"turn_all": true
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "other",
+"rc": 7229,
+"rep": 0,
+"arg": 321,
+"cmd": "cd /app/data && for f in Contacts/* Calendar/* Household/*.txt Household/*.json Household/*.html \"Mercer Doyle\"/* Teams/* School/*.txt School/*.csv School/*.jso",
+"turn_all": false
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0026302,
+"c_output": 0.00326,
+"c_write": 0.02471,
+"n": 1
+},
+"5": {
+"c_read": 0.0036186000000000005,
+"c_output": 0.0043,
+"c_write": 0.008875,
+"n": 1
+}
+}
+},
+{
+"run": 212,
+"model": "opus",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 5,
+"idx": 0,
+"omitted": 141,
+"log": "/tmp/pi-bash-294bfe663b95f783.log",
+"cls": "multi",
+"rc": 7229,
+"cmd": "cd /app/data && for f in Contacts/* Calendar/* Household/*.txt Household/*.json Household/*.html \"Mercer Doyle\"/* Teams/* School/*.txt School/*.csv School/*.json \"Phone exports\"/* Wallet/*.txt Downloads/*.txt; do echo \"=== $f\"; cat \"$f\" | sed 's/<[^>]*>/ /g' | head -60; echo; done",
+"N": 10,
+"bpl": 27.9609375,
+"om_bytes": 3942.4921875,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "log",
+"rc": 4347,
+"rep": 276,
+"arg": 149,
+"cmd": "cd /app/data && sed -n '/Tomas Friday court intake.ics/,/teams_thread_dev_review/p' /tmp/pi-bash-294bfe663b95f783.log",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 4391,
+"rep": 0,
+"arg": 688,
+"cmd": "cd /app/data && which pdftotext python3; for f in Receipts/*.pdf School/*.pdf Travel/*.pdf Wallet/*.pdf; do echo \"=== $f\"; (pdftotext \"$f\" - 2>/dev/null || stri",
+"turn_all": true
+}
+],
+"turns": {
+"6": {
+"c_read": 0.003973600000000001,
+"c_output": 0.00266,
+"c_write": 0.019485,
+"n": 1
+},
+"7": {
+"c_read": 0.004753,
+"c_output": 0.00994,
+"c_write": 0.011035,
+"n": 1
+}
+}
+},
+{
+"run": 214,
+"model": "opus",
+"source": "shellbench",
+"task": "7a1d9e-eastval",
+"status": "solved",
+"turn": 3,
+"idx": 0,
+"omitted": 34,
+"log": "/tmp/pi-bash-a7e5ec95be54c051.log",
+"cls": "extract",
+"rc": 10178,
+"cmd": "cd /app/data && for f in Notes/private-calendar-redaction.txt Notes/family-privacy-repeat.txt Notes/fatima-shift-boundary.txt Notes/no-live-send.txt Notes/no-medical-advice.txt Notes/patient-counts-unreconciled.txt Notes/front-desk-count-caveat.txt Notes/attachment-provenance.txt Notes/wrong-folder-warning.txt Notes/clinic-hours-source.txt Notes/refill-form-source.txt Notes/apr15-board-call-notes.txt Notes/apr18-draft-review-margin.txt Notes/apr29-family-adviser-feedback.txt Notes/canva-template-risk.txt Notes/contacts-priya-duplicate.txt \"Clinic Shared/patient-boundaries.json\" \"Clinic Shared/april-services-note.txt\" \"Clinic Shared/sign-in-sheet-warning.txt\" \"Clinic Shared/patient-copy-boundary.html\" \"Clinic Shared/april-patient-facts.jsonl\" \"Clinic Shared/patient-facts.csv\" Desktop/patient-recap-plain-text-acceptable.txt Desktop/mixed-eastvale-folder-state.json Desktop/clinic-call-scribbles-Apr16.txt Desktop/April-Eastvale-messy-clippings.txt Downloads/working-window.log Downloads/packet-copy-paste-buffer.txt Downloads/board-packet-draft-table.txt \"Inbox/Nisha front desk counts.eml\"; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 7,
+"bpl": 72.71942446043165,
+"om_bytes": 2472.460431654676,
+"shown_lines": 139,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "log",
+"rc": 3591,
+"rep": 770,
+"arg": 343,
+"cmd": "cd /app/data && sed -n '/apr29-family/,/sign-in-sheet/p' /tmp/pi-bash-a7e5ec95be54c051.log; cat Drafts/eastvale-bulletin-spanish-scratch-Apr29.md; echo ===; cat",
+"turn_all": true
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "write/test",
+"rc": 21,
+"rep": 0,
+"arg": 3140,
+"cmd": "mkdir -p /app/output && cat > /app/output/omar-april-eastvale-status-note.txt <<'EOF'\nTo: Omar Khatib\nFrom: Mira Patel\nRe: April Eastvale item - status for boar",
+"turn_all": false
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0016926,
+"c_output": 0.00484,
+"c_write": 0.02193,
+"n": 1
+},
+"5": {
+"c_read": 0.0025698,
+"c_output": 0.02896,
+"c_write": 0.007635,
+"n": 1
+}
+}
+},
+{
+"run": 219,
+"model": "opus",
+"source": "shellbench",
+"task": "a2439e-marta-o",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 3,
+"log": "/tmp/pi-bash-9dcfac2f89922d58.log",
+"cls": "multi",
+"rc": 10231,
+"cmd": "cd /app/data; for z in archive/*.zip; do echo \"== $z\"; unzip -l $z; done; for f in redaction/*.md redaction/*.csv redaction/ocr/*.txt scope/*.txt pdfs/*.txt support/* ops/* security/* chat/* box/* jira/* access/* finance/*; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 8,
+"bpl": 52.11282051282051,
+"om_bytes": 156.33846153846153,
+"shown_lines": 195,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 981,
+"rep": 68,
+"arg": 368,
+"cmd": "cd /app/data; tail -5 ops/approval_register_march.md; cd archive; for z in *.zip; do unzip -p $z; echo; done; head -5 ../exports/access_log_extract_2026-03.csv;",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "other",
+"rc": 1656,
+"rep": 0,
+"arg": 365,
+"cmd": "cd /app/data; cat ../data/exports/access_log_extract_2026-03.csv | cut -d, -f2 | sort | uniq -c; for f in mail/ops_thread_fragment_0{0,1,2}.eml scratch/reviewer",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0017758000000000001,
+"c_output": 0.0047,
+"c_write": 0.0234,
+"n": 1
+},
+"4": {
+"c_read": 0.0027118000000000003,
+"c_output": 0.0049,
+"c_write": 0.003505,
+"n": 1
+}
+}
+},
+{
+"run": 221,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 165,
+"log": "/tmp/pi-bash-e274a623cc768010.log",
+"cls": "extract",
+"rc": 7837,
+"cmd": "cd /app && for f in emails/*.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 11,
+"bpl": 30.3359375,
+"om_bytes": 5005.4296875,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "log",
+"rc": 5265,
+"rep": 2770,
+"arg": 78,
+"cmd": "sed -n 95,270p /tmp/pi-bash-e274a623cc768010.log",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "log",
+"rc": 10220,
+"rep": 0,
+"arg": 118,
+"cmd": "grep -v UserWarning /tmp/pi-bash-3ce9b5d355991490.log | grep -v 'warn(' | sed -n 60,200p",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "log",
+"rc": 3571,
+"rep": 801,
+"arg": 297,
+"cmd": "grep -v -e UserWarning -e 'warn(' /tmp/pi-bash-53d514bd079b818e.log | grep -n -A25 'ocean_freight_feb_apr'; grep -v -e UserWarning -e 'warn(' /tmp/pi-bash-3ce9b",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0012012000000000001,
+"c_output": 0.00468,
+"c_write": 0.07078,
+"n": 2
+},
+"4": {
+"c_read": 0.0040324,
+"c_output": 0.00458,
+"c_write": 0.041815,
+"n": 1
+}
+}
+},
+{
+"run": 221,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 2,
+"idx": 2,
+"omitted": 832,
+"log": "/tmp/pi-bash-e2b7dcc1027cef76.log",
+"cls": "extract",
+"rc": 10071,
+"cmd": "cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext -layout \"$f\" - ; done",
+"N": 11,
+"bpl": 50.76142131979695,
+"om_bytes": 42233.502538071065,
+"shown_lines": 197,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "log",
+"rc": 5265,
+"rep": 0,
+"arg": 78,
+"cmd": "sed -n 95,270p /tmp/pi-bash-e274a623cc768010.log",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "log",
+"rc": 10220,
+"rep": 0,
+"arg": 118,
+"cmd": "grep -v UserWarning /tmp/pi-bash-3ce9b5d355991490.log | grep -v 'warn(' | sed -n 60,200p",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "log",
+"rc": 3571,
+"rep": 0,
+"arg": 297,
+"cmd": "grep -v -e UserWarning -e 'warn(' /tmp/pi-bash-53d514bd079b818e.log | grep -n -A25 'ocean_freight_feb_apr'; grep -v -e UserWarning -e 'warn(' /tmp/pi-bash-3ce9b",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0012012000000000001,
+"c_output": 0.00468,
+"c_write": 0.07078,
+"n": 2
+},
+"4": {
+"c_read": 0.0040324,
+"c_output": 0.00458,
+"c_write": 0.041815,
+"n": 1
+}
+}
+},
+{
+"run": 221,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 2,
+"idx": 3,
+"omitted": 120,
+"log": "/tmp/pi-bash-3ce9b5d355991490.log",
+"cls": "extract",
+"rc": 10189,
+"cmd": "cd /app && for f in *.xlsx; do echo \"=== $f\"; python3 -c \"\nimport openpyxl,sys\nwb=openpyxl.load_workbook(sys.argv[1])\nfor ws in wb:\n  print('--sheet',ws.title,ws.sheet_state)\n  for r in ws.iter_rows():\n    vals=[(c.coordinate,c.value) for c in r if c.value is not None]\n    if vals:\n      hidden=ws.row_dimensions[r[0].row].hidden\n      print(('[HIDDEN] ' if hidden else ''),vals)\n\" \"$f\"; done",
+"N": 11,
+"bpl": 87.22413793103448,
+"om_bytes": 10466.896551724138,
+"shown_lines": 116,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "log",
+"rc": 5265,
+"rep": 0,
+"arg": 78,
+"cmd": "sed -n 95,270p /tmp/pi-bash-e274a623cc768010.log",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "log",
+"rc": 10220,
+"rep": 4884,
+"arg": 118,
+"cmd": "grep -v UserWarning /tmp/pi-bash-3ce9b5d355991490.log | grep -v 'warn(' | sed -n 60,200p",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "log",
+"rc": 3571,
+"rep": 0,
+"arg": 297,
+"cmd": "grep -v -e UserWarning -e 'warn(' /tmp/pi-bash-53d514bd079b818e.log | grep -n -A25 'ocean_freight_feb_apr'; grep -v -e UserWarning -e 'warn(' /tmp/pi-bash-3ce9b",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0012012000000000001,
+"c_output": 0.00468,
+"c_write": 0.07078,
+"n": 2
+},
+"4": {
+"c_read": 0.0040324,
+"c_output": 0.00458,
+"c_write": 0.041815,
+"n": 1
+}
+}
+},
+{
+"run": 221,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 3,
+"idx": 1,
+"omitted": 18,
+"log": "/tmp/pi-bash-53d514bd079b818e.log",
+"cls": "search",
+"rc": 10220,
+"cmd": "grep -v UserWarning /tmp/pi-bash-3ce9b5d355991490.log | grep -v 'warn(' | sed -n 60,200p",
+"N": 11,
+"bpl": 82.52032520325203,
+"om_bytes": 1485.3658536585365,
+"shown_lines": 123,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "log",
+"rc": 3571,
+"rep": 0,
+"arg": 297,
+"cmd": "grep -v -e UserWarning -e 'warn(' /tmp/pi-bash-53d514bd079b818e.log | grep -n -A25 'ocean_freight_feb_apr'; grep -v -e UserWarning -e 'warn(' /tmp/pi-bash-3ce9b",
+"turn_all": true
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "other",
+"rc": 5481,
+"rep": 0,
+"arg": 278,
+"cmd": "cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext \"$f\" - | grep -v '^\\s*$' | grep -v -e 'Generated from' -e 'Amounts are kg' -e 'Page 1 of 1' -e 'ASTER REP",
+"turn_all": false
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0040324,
+"c_output": 0.00458,
+"c_write": 0.041815,
+"n": 1
+},
+"5": {
+"c_read": 0.005705000000000001,
+"c_output": 0.00602,
+"c_write": 0.01025,
+"n": 1
+}
+}
+},
+{
+"run": 221,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 709,
+"log": "/tmp/pi-bash-953cfe1103b8cc10.log",
+"cls": "extract",
+"rc": 5481,
+"cmd": "cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext \"$f\" - | grep -v '^\\s*$' | grep -v -e 'Generated from' -e 'Amounts are kg' -e 'Page 1 of 1' -e 'ASTER REPORTING COP' -e 'carrier supplied' -e 'Do not use unlabeled' -e 'Data quality'; done",
+"N": 11,
+"bpl": 21.1328125,
+"om_bytes": 14983.1640625,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 9809,
+"rep": 213,
+"arg": 420,
+"cmd": "cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext \"$f\" - | grep -v '^\\s*$' | sed -n '3,40p' | grep -v -e 'Generated from' -e 'Amounts are kg' -e 'carrier s",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 4701,
+"rep": 0,
+"arg": 748,
+"cmd": "cd /app && for f in ocean_container_APL-2601_statement.pdf regional_courier_q2_2026.pdf parcel_carrier_january_2026_statement.pdf ltl_linehaul_jan_feb_2026.pdf ",
+"turn_all": true
+}
+],
+"turns": {
+"6": {
+"c_read": 0.006115000000000001,
+"c_output": 0.00676,
+"c_write": 0.013675,
+"n": 1
+},
+"7": {
+"c_read": 0.006662,
+"c_output": 0.0117,
+"c_write": 0.024795,
+"n": 1
+}
+}
+},
+{
+"run": 221,
+"model": "opus",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 6,
+"idx": 0,
+"omitted": 5,
+"log": "/tmp/pi-bash-15d7d39c5c592778.log",
+"cls": "extract",
+"rc": 9809,
+"cmd": "cd /app && for f in *.pdf; do echo \"=== $f\"; pdftotext \"$f\" - | grep -v '^\\s*$' | sed -n '3,40p' | grep -v -e 'Generated from' -e 'Amounts are kg' -e 'carrier supplied' -e 'Do not use unlabeled' -e 'Data quality' -e '^Reference$' -e '^Basis$' -e '^kg CO2e$' -e '^Treatment$' -e '^Line description$' -e '^Period$' -e '^Category$' -e '^Status$' -e '^Account$' | tr '\\n' '|' ; echo; done",
+"N": 11,
+"bpl": 295.1515151515151,
+"om_bytes": 1475.7575757575755,
+"shown_lines": 33,
+"fol": [
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 4701,
+"rep": 232,
+"arg": 748,
+"cmd": "cd /app && for f in ocean_container_APL-2601_statement.pdf regional_courier_q2_2026.pdf parcel_carrier_january_2026_statement.pdf ltl_linehaul_jan_feb_2026.pdf ",
+"turn_all": true
+},
+{
+"turn": 8,
+"idx": 0,
+"kind": "refetch",
+"rc": 1820,
+"rep": 0,
+"arg": 172,
+"cmd": "cd /app && pdftotext executive_rollup_snapshot_superseded.pdf - ; pdftotext carrier_portal_market_based_export_not_for_filing.pdf - | tail -30",
+"turn_all": true
+}
+],
+"turns": {
+"7": {
+"c_read": 0.006662,
+"c_output": 0.0117,
+"c_write": 0.024795,
+"n": 1
+},
+"8": {
+"c_read": 0.0076538000000000005,
+"c_output": 0.0027,
+"c_write": 0.012805,
+"n": 1
+}
+}
+},
+{
+"run": 228,
+"model": "opus",
+"source": "shellbench",
+"task": "e75ffc-patient",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 389,
+"log": "/tmp/pi-bash-b87cadeeec514b82.log",
+"cls": "multi",
+"rc": 9904,
+"cmd": "cd /app/data; for f in ci/* calendars/* dashboards/* exports/* finance/* issues/* ownership/* reports/* security/*; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 12,
+"bpl": 44.292792792792795,
+"om_bytes": 17229.896396396398,
+"shown_lines": 222,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 7605,
+"rep": 0,
+"arg": 220,
+"cmd": "cd /app/data; ls dashboards exports finance issues ownership; for f in exports/* finance/* issues/* ownership/CODEOWNERS-change* ownership/*.eml; do echo \"=== $",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 4143,
+"rep": 0,
+"arg": 163,
+"cmd": "cd /app/data; for f in exports/ci-run* exports/current-alias* exports/d* exports/[e-r]*; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"turn_all": true
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0032356000000000004,
+"c_output": 0.00304,
+"c_write": 0.02357,
+"n": 1
+},
+"7": {
+"c_read": 0.0041784000000000005,
+"c_output": 0.00262,
+"c_write": 0.01765,
+"n": 1
+}
+}
+},
+{
+"run": 228,
+"model": "opus",
+"source": "shellbench",
+"task": "e75ffc-patient",
+"status": "solved",
+"turn": 6,
+"idx": 0,
+"omitted": 187,
+"log": "/tmp/pi-bash-07ba9a585d3d6aac.log",
+"cls": "extract",
+"rc": 7605,
+"cmd": "cd /app/data; ls dashboards exports finance issues ownership; for f in exports/* finance/* issues/* ownership/CODEOWNERS-change* ownership/*.eml; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"N": 12,
+"bpl": 29.4296875,
+"om_bytes": 5503.3515625,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 4143,
+"rep": 207,
+"arg": 163,
+"cmd": "cd /app/data; for f in exports/ci-run* exports/current-alias* exports/d* exports/[e-r]*; do echo \"=== $f\"; cat \"$f\"; echo; done",
+"turn_all": true
+},
+{
+"turn": 8,
+"idx": 0,
+"kind": "other",
+"rc": 3700,
+"rep": 0,
+"arg": 189,
+"cmd": "cd /app/data/dashboards; for f in *; do echo \"=== $f\"; sed -e 's/<style>.*<\\/style>//' -e 's/<[^>]*>/ /g' \"$f\" | tr -s ' \\n' | head -c 1500; echo; done",
+"turn_all": false
+}
+],
+"turns": {
+"7": {
+"c_read": 0.0041784000000000005,
+"c_output": 0.00262,
+"c_write": 0.01765,
+"n": 1
+},
+"8": {
+"c_read": 0.0048844000000000005,
+"c_output": 0.00406,
+"c_write": 0.01036,
+"n": 1
+}
+}
+},
+{
+"run": 264,
+"model": "sonnet",
+"source": "swe-rebench",
+"task": "harbor-framewo",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 55,
+"log": "/tmp/pi-bash-0cc8a5cbfbacf61c.log",
+"cls": "multi",
+"rc": 10298,
+"cmd": "cd /harbor/src/harbor/agents/installed && sed -n 670,700p codex.py; sed -n 715,770p codex.py; sed -n 582,780p gemini_cli.py; cat /harbor/tests/unit/agents/installed/test_codex_auth.py | head -80",
+"N": 6,
+"bpl": 41.609756097560975,
+"om_bytes": 2288.5365853658536,
+"shown_lines": 246,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 7751,
+"rep": 1589,
+"arg": 244,
+"cmd": "cd /harbor/src/harbor/agents/installed && sed -n 649,672p gemini_cli.py; grep -n \"parse_bool_env_value\\|^from\\|^import\" codex.py | head -30; sed -n 80,400p /har",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 1156,
+"rep": 48,
+"arg": 101,
+"cmd": "cd /harbor/src/harbor/agents/installed && sed -n 618,648p gemini_cli.py",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0010175000000000002,
+"c_output": 0.00173,
+"c_write": 0.010975,
+"n": 1
+},
+"3": {
+"c_read": 0.0014565000000000001,
+"c_output": 0.00276,
+"c_write": 0.009075,
+"n": 1
+}
+}
+},
+{
+"run": 273,
+"model": "sonnet",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "solved",
+"turn": 0,
+"idx": 0,
+"omitted": 72,
+"log": "/tmp/pi-bash-078d852a5a5d6ece.log",
+"cls": "multi",
+"rc": 10302,
+"cmd": "cd /hugegraph; f=$(find . -name HugeCountStrategy.java); echo $f; cat $f; grep -rl HugeCountStrategy --include=*.java . | head",
+"N": 10,
+"bpl": 50.40394088669951,
+"om_bytes": 3629.0837438423646,
+"shown_lines": 203,
+"fol": [
+{
+"turn": 1,
+"idx": 0,
+"kind": "refetch",
+"rc": 538,
+"rep": 0,
+"arg": 197,
+"cmd": "cd /hugegraph/hugegraph-server; grep -rl \"CountStrategy\" --include=*.java . ; git log --oneline -3; ls ~/.m2/repository/org/apache/tinkerpop/gremlin-core 2>/dev",
+"turn_all": true
+},
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 5697,
+"rep": 736,
+"arg": 359,
+"cmd": "cd /hugegraph/hugegraph-server; sed -n 85,150p hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -n \"Test\\|priva",
+"turn_all": true
+}
+],
+"turns": {
+"1": {
+"c_read": 0.00038530000000000004,
+"c_output": 0.00936,
+"c_write": 0.0092,
+"n": 1
+},
+"2": {
+"c_read": 0.0007533,
+"c_output": 0.00235,
+"c_write": 0.003,
+"n": 1
+}
+}
+},
+{
+"run": 277,
+"model": "sonnet",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "unsolved",
+"turn": 1,
+"idx": 1,
+"omitted": 83,
+"log": "/tmp/pi-bash-18ce7c6e368ece9d.log",
+"cls": "extract",
+"rc": 10198,
+"cmd": "cd /app/data; for f in messages/*.eml calendar/*.ics team_clips/*; do echo \"=== $f\"; cat \"$f\"; done",
+"N": 8,
+"bpl": 43.282051282051285,
+"om_bytes": 3592.410256410257,
+"shown_lines": 234,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 2302,
+"rep": 374,
+"arg": 355,
+"cmd": "cd /app/data; cat calendar/*.ics; cat \"messages/support says wait.eml\" \"messages/wrong retry from chat.eml\"; find / -name \"*.csv\" -path \"*adnor*\" 2>/dev/null; l",
+"turn_all": false
+},
+{
+"turn": 2,
+"idx": 1,
+"kind": "other",
+"rc": 10238,
+"rep": 0,
+"arg": 434,
+"cmd": "cd /app/data; pip list 2>/dev/null | grep -i openpyxl; python3 - <<'E'\nimport openpyxl,glob\nfor f in glob.glob('workbooks/*'):\n    wb=openpyxl.load_workbook(f)\n",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 2977,
+"rep": 0,
+"arg": 562,
+"cmd": "cd /app/data/portal_exports; ls -laR . | head -30; cd current; wc -l *; head -3 *.csv; tail -4 *.csv; python3 - <<'E'\nimport csv\nr=list(csv.DictReader(open('rad",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.00042120000000000005,
+"c_output": 0.00553,
+"c_write": 0.01375,
+"n": 2
+},
+"3": {
+"c_read": 0.0009712000000000001,
+"c_output": 0.00425,
+"c_write": 0.0174825,
+"n": 1
+}
+}
+},
+{
+"run": 284,
+"model": "sonnet",
+"source": "shellbench",
+"task": "3b2664-inbox-p",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 358,
+"log": "/tmp/pi-bash-60920a67dc9da94d.log",
+"cls": "multi",
+"rc": 5663,
+"cmd": "cd /app/data; for f in Inbox/Priya* Inbox/Rohan* Inbox/Only* Inbox/Imran* Inbox/Kedar* Inbox/Nimbus* Inbox/Ananya* Teams/chat*Priya* Teams/chat*mailroom* Teams/chat*payroll* Notes/Sana* Notes/bedside* Notes/late* Notes/prior* Notes/old\\ reply* Notes/old\\ priya* Notes/auditor* Drafts/* Contacts/* Desktop/auditor* Finance/*.pdf; do echo \"=== $f\"; head -c 1800 \"$f\"; echo; done",
+"N": 6,
+"bpl": 21.84375,
+"om_bytes": 7820.0625,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 5673,
+"rep": 84,
+"arg": 463,
+"cmd": "cd /app/data; for f in Inbox/Nimbus* Inbox/Ananya* Teams/chat*Priya* Teams/chat*mailroom* Teams/chat*payroll* Notes/Sana* Notes/bedside* Notes/late* Notes/prior",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "write/test",
+"rc": 11,
+"rep": 0,
+"arg": 3274,
+"cmd": "mkdir -p /app/output; cat > /app/output/inbox_before_bed_28Jun.txt <<'EOF'\nINBOX LOOSE ENDS - Sun 28 Jun 2026 (before bed)\n\nSEND (only one reply is due tonight)",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0005586,
+"c_output": 0.00315,
+"c_write": 0.00834,
+"n": 1
+},
+"4": {
+"c_read": 0.0008922000000000001,
+"c_output": 0.01656,
+"c_write": 0.0068625,
+"n": 1
+}
+}
+},
+{
+"run": 286,
+"model": "sonnet",
+"source": "shellbench",
+"task": "446234-fastshi",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 90,
+"log": "/tmp/pi-bash-a6814f4bb5d1ecd8.log",
+"cls": "extract",
+"rc": 9169,
+"cmd": "cd /app/data; cat carrier_invoices/*.txt carrier_invoices/invoice_line_export.csv; for f in carrier_invoices/*.pdf; do python3 ../tools/pdf_text.py $f|head -30; done; for f in department_mapping/*; do echo $f; python3 ../tools/xlsx_dump.py $f; done; cat damage_credits/* bank_exports/* calendar/*; ",
+"N": 6,
+"bpl": 47.638743455497384,
+"om_bytes": 4287.486910994765,
+"shown_lines": 191,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 6094,
+"rep": 0,
+"arg": 225,
+"cmd": "cd /app/data; cat desk_notes/* | sort | uniq -c | sort -rn | head -30; cat audit_exports/*.csv | cut -d, -f2- | sort | uniq -c | head -20; cat route_logs/* | se",
+"turn_all": false
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "write/test",
+"rc": 11,
+"rep": 0,
+"arg": 7392,
+"cmd": "mkdir -p /app/output; cd /app/output; cat > reconciliation_report.json <<'E'\n{\n  \"period\": \"May 2026 shipments (FS-MAY-*); as of 2026-06-24\",\n  \"currency\": \"USD",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.000756,
+"c_output": 0.00206,
+"c_write": 0.022695,
+"n": 1
+},
+"4": {
+"c_read": 0.0016638000000000002,
+"c_output": 0.0465,
+"c_write": 0.00628,
+"n": 1
+}
+}
+},
+{
+"run": 293,
+"model": "sonnet",
+"source": "shellbench",
+"task": "78111f-eastlak",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 102,
+"log": "/tmp/pi-bash-5585af6e36daba8e.log",
+"cls": "extract",
+"rc": 9634,
+"cmd": "cd /app/data; for f in Inbox/*.eml Notes/*.txt Notes/*.log Notes/output* Calendar/*.ics; do echo \"=== $f\"; cat \"$f\"; done; pdftotext \"Receipts/Eastlake visit estimate and parking.pdf\" - ; ls Exports/\"iCal copies\"",
+"N": 6,
+"bpl": 37.35546875,
+"om_bytes": 3810.2578125,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 5733,
+"rep": 1644,
+"arg": 298,
+"cmd": "cd /app/data; for f in Inbox/Rana* Inbox/Sana* Inbox/school* Notes/Friday* Notes/Mae* Notes/Teams* Notes/contacts* Notes/output*; do echo \"=== $f\"; cat \"$f\"; do",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "write/test",
+"rc": 11,
+"rep": 0,
+"arg": 4202,
+"cmd": "mkdir -p /app/output; cat > /app/output/final_note.md <<'EOF'\n# Friday 7/10 PT move \u2013 Eastlake Sports Medicine (Maja Nouri, DPT)\n\n**Reply deadline: 5:00 PM Thur",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0005445000000000001,
+"c_output": 0.00212,
+"c_write": 0.0124725,
+"n": 1
+},
+"4": {
+"c_read": 0.0010434,
+"c_output": 0.02557,
+"c_write": 0.00735,
+"n": 1
+}
+}
+},
+{
+"run": 295,
+"model": "sonnet",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 1649,
+"log": "/tmp/pi-bash-7394d57bea1d24fb.log",
+"cls": "binary",
+"rc": 8064,
+"cmd": "cd /app/data; for f in */*; do echo \"=== $f\"; case \"$f\" in *.docx) unzip -p \"$f\" word/document.xml 2>/dev/null | sed 's/<[^>]*>/ /g' ;; *) cat \"$f\";; esac; echo; done",
+"N": 8,
+"bpl": 53.096256684491976,
+"om_bytes": 87555.72727272726,
+"shown_lines": 187,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 9542,
+"rep": 700,
+"arg": 372,
+"cmd": "cd /app/data; for f in \"Browser Saves\"/* Calendar/* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exports\"/* Receipts/* School/* Teams/* Trav",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 8229,
+"rep": 0,
+"arg": 417,
+"cmd": "cd /app/data; for f in Calendar/Rina* Calendar/Tomas* Calendar/exp* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exports\"/* Receipts/*; do c",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "refetch",
+"rc": 745,
+"rep": 0,
+"arg": 304,
+"cmd": "cd /app/data; pdftotext \"School/St Brigid pickup policy summer 2026.pdf\" - 2>/dev/null || strings \"School/St Brigid pickup policy summer 2026.pdf\" | grep -E '\\(",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.00045070000000000006,
+"c_output": 0.00281,
+"c_write": 0.0114425,
+"n": 1
+},
+"3": {
+"c_read": 0.0009084000000000001,
+"c_output": 0.00489,
+"c_write": 0.0126175,
+"n": 2
+}
+}
+},
+{
+"run": 295,
+"model": "sonnet",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 768,
+"log": "/tmp/pi-bash-5af7adb4de744a02.log",
+"cls": "extract",
+"rc": 9542,
+"cmd": "cd /app/data; for f in \"Browser Saves\"/* Calendar/* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exports\"/* Receipts/* School/* Teams/* Travel/*; do case \"$f\" in *.xlsx|*.pdf|*.docx|*.png|*.jpg) echo \"=== [bin] $f\";; *) echo \"=== $f\"; cat \"$f\" | sed 's/<style>.*<\\/style>//'; echo;; esac; done | cut -c1-700",
+"N": 8,
+"bpl": 42.093333333333334,
+"om_bytes": 32327.68,
+"shown_lines": 225,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 8229,
+"rep": 193,
+"arg": 417,
+"cmd": "cd /app/data; for f in Calendar/Rina* Calendar/Tomas* Calendar/exp* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exports\"/* Receipts/*; do c",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "other",
+"rc": 745,
+"rep": 0,
+"arg": 304,
+"cmd": "cd /app/data; pdftotext \"School/St Brigid pickup policy summer 2026.pdf\" - 2>/dev/null || strings \"School/St Brigid pickup policy summer 2026.pdf\" | grep -E '\\(",
+"turn_all": false
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 10199,
+"rep": 0,
+"arg": 378,
+"cmd": "cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/*.txt \"Phone exports\"/*.json \"Phone exports\"/*.csv Inbox/Dev* Inbox/Rina\\ Kapoor* Inbox/St\\ Brig",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0009084000000000001,
+"c_output": 0.00489,
+"c_write": 0.0126175,
+"n": 2
+},
+"4": {
+"c_read": 0.0014131,
+"c_output": 0.0027,
+"c_write": 0.012195,
+"n": 1
+}
+}
+},
+{
+"run": 295,
+"model": "sonnet",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 3,
+"idx": 0,
+"omitted": 445,
+"log": "/tmp/pi-bash-4b5796af85bf6ef0.log",
+"cls": "extract",
+"rc": 8229,
+"cmd": "cd /app/data; for f in Calendar/Rina* Calendar/Tomas* Calendar/exp* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exports\"/* Receipts/*; do case \"$f\" in *.xlsx|*.pdf|*.docx) echo \"=== [bin] $f\";; *) echo \"=== $f\"; sed 's/<style>.*<\\/style>//' \"$f\"; echo;; esac; done | cut -c1-500 | grep -v '^$'; ls Inbox Notes \"Phone exports\" Receipts \"Mercer Doyle\"",
+"N": 8,
+"bpl": 31.8671875,
+"om_bytes": 14180.8984375,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 10199,
+"rep": 416,
+"arg": 378,
+"cmd": "cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/*.txt \"Phone exports\"/*.json \"Phone exports\"/*.csv Inbox/Dev* Inbox/Rina\\ Kapoor* Inbox/St\\ Brig",
+"turn_all": true
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 2927,
+"rep": 139,
+"arg": 494,
+"cmd": "cd /app/data; for f in Notes/Union* Notes/Video* Notes/Why* Notes/app* Notes/call* Notes/station* Notes/ride* Notes/no\\ live* Notes/payment* Notes/private* Note",
+"turn_all": true
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0014131,
+"c_output": 0.0027,
+"c_write": 0.012195,
+"n": 1
+},
+"5": {
+"c_read": 0.0019009,
+"c_output": 0.00437,
+"c_write": 0.011855,
+"n": 1
+}
+}
+},
+{
+"run": 295,
+"model": "sonnet",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 4,
+"idx": 0,
+"omitted": 29,
+"log": "/tmp/pi-bash-f0198d02c9d0d688.log",
+"cls": "multi",
+"rc": 10199,
+"cmd": "cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/*.txt \"Phone exports\"/*.json \"Phone exports\"/*.csv Inbox/Dev* Inbox/Rina\\ Kapoor* Inbox/St\\ Brigid\\ office* Inbox/Tomas* Inbox/Ananya* Inbox/one*; do echo \"=== $f\"; sed -e '/^\\(From\\|To\\|Message-ID\\|MIME\\|Content-Type\\):/d' \"$f\" | grep -v '^$'; done | cut -c1-400",
+"N": 8,
+"bpl": 51.41624365482234,
+"om_bytes": 1491.0710659898477,
+"shown_lines": 197,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 2927,
+"rep": 18,
+"arg": 494,
+"cmd": "cd /app/data; for f in Notes/Union* Notes/Video* Notes/Why* Notes/app* Notes/call* Notes/station* Notes/ride* Notes/no\\ live* Notes/payment* Notes/private* Note",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "write/test",
+"rc": 177,
+"rep": 0,
+"arg": 4435,
+"cmd": "mkdir -p /app/output; cat > \"/app/output/Friday July 10 plan.txt\" <<'EOF'\nFRIDAY JULY 10 - TRAIN / PICKUP / DEV REVIEW PLAN\n(Drafts only - nothing has been sent",
+"turn_all": false
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0019009,
+"c_output": 0.00437,
+"c_write": 0.011855,
+"n": 1
+},
+"6": {
+"c_read": 0.0023751,
+"c_output": 0.02218,
+"c_write": 0.0042825,
+"n": 1
+}
+}
+},
+{
+"run": 304,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 163,
+"log": "/tmp/pi-bash-2b4c65a63c232aa5.log",
+"cls": "extract",
+"rc": 8121,
+"cmd": "cd /app && cat logistics_emissions_2025.json; for f in emails/*; do echo \"=== $f\"; cat \"$f\"; done; which pdftotext python3; python3 -c \"import openpyxl, docx; print('ok')\"",
+"N": 13,
+"bpl": 31.4453125,
+"om_bytes": 5125.5859375,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 6185,
+"rep": 1097,
+"arg": 426,
+"cmd": "cd /app && mkdir -p /tmp/t && for f in emails/*.eml; do python3 - \"$f\" <<'E'\nimport sys,email,email.policy\nm=email.message_from_file(open(sys.argv[1]),policy=em",
+"turn_all": false
+},
+{
+"turn": 2,
+"idx": 1,
+"kind": "other",
+"rc": 241,
+"rep": 0,
+"arg": 942,
+"cmd": "cd /app && python3 - <<'E' > /tmp/t/docs.txt\nimport glob,docx,openpyxl,subprocess\nfor f in sorted(glob.glob('*.docx')):\n    print(\"=====\",f)\n    d=docx.Document",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 10211,
+"rep": 74,
+"arg": 78,
+"cmd": "sed -n 1,330p /tmp/t/docs.txt | grep -v '^\\s*$'",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0005538,
+"c_output": 0.0077,
+"c_write": 0.0094925,
+"n": 2
+},
+"3": {
+"c_read": 0.0009335000000000001,
+"c_output": 0.00277,
+"c_write": 0.008425,
+"n": 1
+}
+}
+},
+{
+"run": 304,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 3,
+"idx": 0,
+"omitted": 64,
+"log": "/tmp/pi-bash-02ef024b589daf5b.log",
+"cls": "multi",
+"rc": 10211,
+"cmd": "sed -n 1,330p /tmp/t/docs.txt | grep -v '^\\s*$'",
+"N": 13,
+"bpl": 68.06040268456375,
+"om_bytes": 4355.86577181208,
+"shown_lines": 149,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 2339,
+"rep": 0,
+"arg": 146,
+"cmd": "grep -v '^\\s*$' /tmp/t/docs.txt > /tmp/t/d2.txt; wc -l /tmp/t/d2.txt; grep -n '^=====' /tmp/t/d2.txt | sed -n 1,80p",
+"turn_all": true
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 10215,
+"rep": 1189,
+"arg": 117,
+"cmd": "sed -n 96,156p /tmp/t/d2.txt | cut -c1-220; sed -n 388,570p /tmp/t/d2.txt | cut -c1-200",
+"turn_all": true
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0012705000000000001,
+"c_output": 0.00211,
+"c_write": 0.0092675,
+"n": 1
+},
+"5": {
+"c_read": 0.0016412000000000002,
+"c_output": 0.00128,
+"c_write": 0.0034975,
+"n": 1
+}
+}
+},
+{
+"run": 304,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 142,
+"log": "/tmp/pi-bash-0dd9b996e9ead36d.log",
+"cls": "multi",
+"rc": 10215,
+"cmd": "sed -n 96,156p /tmp/t/d2.txt | cut -c1-220; sed -n 388,570p /tmp/t/d2.txt | cut -c1-200",
+"N": 13,
+"bpl": 99.45098039215686,
+"om_bytes": 14122.039215686274,
+"shown_lines": 102,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 2553,
+"rep": 447,
+"arg": 246,
+"cmd": "cd /app; for f in *.pdf; do s=$(pdftotext -layout $f - | grep -o 'Source ID *[A-Z]*-[0-9A-Z]*' | head -1); echo \"$f $s\"; done; pdftotext -layout airfreight_urge",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 10231,
+"rep": 1319,
+"arg": 315,
+"cmd": "cd /app; for f in june_ltl_bol_batch_2026-06-14 ltl_linehaul_jan_feb_2026 ocean_container_APL-2601_statement parcel_carrier_january_2026_statement warehouse_ele",
+"turn_all": true
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0017811,
+"c_output": 0.00263,
+"c_write": 0.0062625,
+"n": 1
+},
+"7": {
+"c_read": 0.0020316,
+"c_output": 0.00256,
+"c_write": 0.0027425,
+"n": 1
+}
+}
+},
+{
+"run": 304,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 7,
+"idx": 0,
+"omitted": 40,
+"log": "/tmp/pi-bash-941ef7d3c28d7cd6.log",
+"cls": "extract",
+"rc": 10231,
+"cmd": "cd /app; for f in june_ltl_bol_batch_2026-06-14 ltl_linehaul_jan_feb_2026 ocean_container_APL-2601_statement parcel_carrier_january_2026_statement warehouse_electricity_jan_may_2026; do echo \"##### $f\"; pdftotext -layout $f.pdf - | grep -v '^\\s*$' | sed -n 4,40p | cut -c1-200; done",
+"N": 13,
+"bpl": 101.61,
+"om_bytes": 4064.4,
+"shown_lines": 100,
+"fol": [
+{
+"turn": 8,
+"idx": 0,
+"kind": "refetch",
+"rc": 10271,
+"rep": 161,
+"arg": 287,
+"cmd": "cd /app; pdftotext -layout ocean_container_APL-2601_statement.pdf - | grep -v '^\\s*$' | sed -n 4,28p | cut -c1-200; pdftotext -layout regional_courier_q2_2026.p",
+"turn_all": true
+},
+{
+"turn": 9,
+"idx": 0,
+"kind": "other",
+"rc": 3586,
+"rep": 0,
+"arg": 512,
+"cmd": "cd /app; python3 - <<'E' 2>/dev/null\nimport openpyxl,glob\nfor f in sorted(glob.glob('*.xlsx')):\n    wb=openpyxl.load_workbook(f)\n    sid=wb.worksheets[0]['B2'].",
+"turn_all": false
+}
+],
+"turns": {
+"8": {
+"c_read": 0.0021413,
+"c_output": 0.00216,
+"c_write": 0.007045,
+"n": 1
+},
+"9": {
+"c_read": 0.0024231,
+"c_output": 0.00328,
+"c_write": 0.010965,
+"n": 1
+}
+}
+},
+{
+"run": 304,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 8,
+"idx": 0,
+"omitted": 102,
+"log": "/tmp/pi-bash-50063b4d70ed4886.log",
+"cls": "extract",
+"rc": 10271,
+"cmd": "cd /app; pdftotext -layout ocean_container_APL-2601_statement.pdf - | grep -v '^\\s*$' | sed -n 4,28p | cut -c1-200; pdftotext -layout regional_courier_q2_2026.pdf - | grep -v '^\\s*$' | sed -n 1,8p | cut -c1-200; sed -n 636,845p /tmp/t/d2.txt | cut -c1-250",
+"N": 13,
+"bpl": 72.34042553191489,
+"om_bytes": 7378.723404255319,
+"shown_lines": 141,
+"fol": [
+{
+"turn": 9,
+"idx": 0,
+"kind": "other",
+"rc": 3586,
+"rep": 0,
+"arg": 512,
+"cmd": "cd /app; python3 - <<'E' 2>/dev/null\nimport openpyxl,glob\nfor f in sorted(glob.glob('*.xlsx')):\n    wb=openpyxl.load_workbook(f)\n    sid=wb.worksheets[0]['B2'].",
+"turn_all": false
+},
+{
+"turn": 10,
+"idx": 0,
+"kind": "other",
+"rc": 144,
+"rep": 0,
+"arg": 704,
+"cmd": "python3 - <<'E'\nfrom decimal import Decimal as D\nc={\n'parcel':['1842.55','1975.20','740.2','812.35','582.25','1690.15','2198.3','318.40','-156.75','732.60'],\n'l",
+"turn_all": false
+}
+],
+"turns": {
+"9": {
+"c_read": 0.0024231,
+"c_output": 0.00328,
+"c_write": 0.010965,
+"n": 1
+},
+"10": {
+"c_read": 0.0028617000000000004,
+"c_output": 0.00601,
+"c_write": 0.0055625,
+"n": 1
+}
+}
+},
+{
+"run": 309,
+"model": "sonnet",
+"source": "shellbench",
+"task": "bb5136-ridersh",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 316,
+"log": "/tmp/pi-bash-99f60d9d8080ae57.log",
+"cls": "extract",
+"rc": 10282,
+"cmd": "cd /app/data; find . -type f | sed -n '100,400p'; for f in qa_extracts/*.txt working_notes/* mail/*.eml browser/*.log; do echo \"=== $f\"; cat $f; done | head -900",
+"N": 6,
+"bpl": 53.460732984293195,
+"om_bytes": 16893.59162303665,
+"shown_lines": 191,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 4976,
+"rep": 372,
+"arg": 521,
+"cmd": "cd /app/data; for f in working_notes/*; do echo \"== $f\"; cat $f; done; for f in mail/{approval_forward,alicia_romero_approval,planning_review_monday_package,pub",
+"turn_all": false
+},
+{
+"turn": 2,
+"idx": 1,
+"kind": "other",
+"rc": 3563,
+"rep": 0,
+"arg": 485,
+"cmd": "cd /app/data; sha256sum route_exports/*.csv downloaded_copies/*.csv prior_packages/*.csv; cat route_exports/Norwood_Ridership_2026-06-29.csv | head -20; python3",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 861,
+"rep": 0,
+"arg": 400,
+"cmd": "cd /app/data; for f in route_exports/Norwood_Ridership_2026-06-29.csv downloaded_copies/Norwood_Ridership_2026-06-29.csv; do awk -F, 'NR>1{s+=$4}END{print FILEN",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0003667,
+"c_output": 0.00618,
+"c_write": 0.012095,
+"n": 2
+},
+"3": {
+"c_read": 0.0008505000000000001,
+"c_output": 0.004,
+"c_write": 0.0107725,
+"n": 1
+}
+}
+},
+{
+"run": 356,
+"model": "sonnet",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "solved",
+"turn": 0,
+"idx": 0,
+"omitted": 73,
+"log": "/tmp/pi-bash-5b82e93372f22935.log",
+"cls": "view",
+"rc": 10290,
+"cmd": "cd /hugegraph && f=$(find . -name HugeCountStrategy.java) && echo $f && cat $f && grep -rl HugeCountStrategy --include=*.java . && ls ~/.m2/repository/org/apache/tinkerpop/gremlin-core 2>/dev/null",
+"N": 9,
+"bpl": 50.3448275862069,
+"om_bytes": 3675.1724137931033,
+"shown_lines": 203,
+"fol": [
+{
+"turn": 1,
+"idx": 0,
+"kind": "refetch",
+"rc": 3121,
+"rep": 340,
+"arg": 276,
+"cmd": "cd /hugegraph && git log --oneline -3; grep -rl \"CountStrategy\" --include=*.java hugegraph-server/hugegraph-test | head; sed -n 95,140p hugegraph-server/hugegra",
+"turn_all": true
+},
+{
+"turn": 2,
+"idx": 0,
+"kind": "other",
+"rc": 7029,
+"rep": 199,
+"arg": 160,
+"cmd": "cd /hugegraph/hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core && sed -n 18,200p CountStrategyCoreTest.java",
+"turn_all": false
+}
+],
+"turns": {
+"1": {
+"c_read": 0.00038530000000000004,
+"c_output": 0.00796,
+"c_write": 0.0092975,
+"n": 1
+},
+"2": {
+"c_read": 0.0007572000000000001,
+"c_output": 0.00533,
+"c_write": 0.0044,
+"n": 1
+}
+}
+},
+{
+"run": 365,
+"model": "sonnet",
+"source": "shellbench",
+"task": "39f287-briarla",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 5,
+"log": "/tmp/pi-bash-e44f8c4b0591cdf4.log",
+"cls": "multi",
+"rc": 9874,
+"cmd": "cd /app/data; for d in docs release review_portal vendor archives support; do for f in $d/*; do echo \"=== $f\"; cat \"$f\" | cut -c1-500 | head -30; done; done",
+"N": 6,
+"bpl": 69.04929577464789,
+"om_bytes": 345.2464788732394,
+"shown_lines": 142,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 2319,
+"rep": 0,
+"arg": 165,
+"cmd": "cd /app/data/review_portal; for f in *.html; do echo \"== $f\"; sed 's/<[^>]*>/ /g' $f | tr -s ' \\n' | tail -n +1 | cut -c1-1500; done",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "write/test",
+"rc": 11,
+"rep": 0,
+"arg": 4271,
+"cmd": "mkdir -p /app/output; cat > /app/output/scheduler_3.8.2_decision_and_reviewer_reply.txt <<'EOF'\nBriarLane Scheduler 3.8.2 - Submit Decision and Chrome Reviewer ",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0008288000000000001,
+"c_output": 0.00145,
+"c_write": 0.0102625,
+"n": 1
+},
+"4": {
+"c_read": 0.0012393,
+"c_output": 0.01752,
+"c_write": 0.0029225,
+"n": 1
+}
+}
+},
+{
+"run": 390,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 167,
+"log": "/tmp/pi-bash-d300a3374597eccc.log",
+"cls": "extract",
+"rc": 8133,
+"cmd": "cd /app; cat logistics_emissions_2025.json; echo; pip list 2>/dev/null | grep -iE \"openpyxl|docx|pdfplumber|pypdf\"; which pdftotext; for f in emails/*; do echo \"=== $f\"; cat \"$f\"; done",
+"N": 9,
+"bpl": 31.4921875,
+"om_bytes": 5259.1953125,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "write/test",
+"rc": 10135,
+"rep": 0,
+"arg": 1347,
+"cmd": "cd /app; mkdir -p /tmp/t; python3 - <<'E'\nimport glob,os,openpyxl,docx,subprocess,email\nfrom email import policy\nfor f in sorted(glob.glob('*')):\n    o=[]\n    i",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 9655,
+"rep": 0,
+"arg": 572,
+"cmd": "cd /app; python3 - 2>/dev/null <<'E'\nimport glob,openpyxl\nfor f in sorted(glob.glob('*.xlsx')):\n    wb=openpyxl.load_workbook(f)\n    print('==',f,[ (ws.title,ws",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "other",
+"rc": 4521,
+"rep": 74,
+"arg": 100,
+"cmd": "cd /tmp/t; for f in *.docx.txt; do echo \"=== $f\"; cat $f; echo; done",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0005114000000000001,
+"c_output": 0.00692,
+"c_write": 0.00954,
+"n": 1
+},
+"3": {
+"c_read": 0.0008930000000000001,
+"c_output": 0.00484,
+"c_write": 0.01499,
+"n": 2
+}
+}
+},
+{
+"run": 390,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 107,
+"log": "/tmp/pi-bash-a7d336772a9d7a0f.log",
+"cls": "extract",
+"rc": 10135,
+"cmd": "cd /app; mkdir -p /tmp/t; python3 - <<'E'\nimport glob,os,openpyxl,docx,subprocess,email\nfrom email import policy\nfor f in sorted(glob.glob('*')):\n    o=[]\n    if f.endswith('.xlsx'):\n        wb=openpyxl.load_workbook(f)\n        for ws in wb:\n            o.append(f\"## sheet {ws.title} state={ws.sheet_state} dims={ws.dimensions}\")\n            hr=[r for r,d in ws.row_dimensions.items() if d.hidden]\n            if hr:o.append(f\"hidden rows {hr}\")\n            for row in ws.iter_rows():\n                v=[(c.coordinate,c.value) for c in row if c.value is not None]\n                if v:o.append(str(v))\n    elif f.endswith('.docx'):\n        d=docx.Document(f)\n        o+= [p.text for p in d.paragraphs]\n        for t in d.tables:\n            for r in t.rows:o.append(' | '.join(c.text for c in r.cells))\n    elif f.endswith('.pdf'):\n        o.append(subprocess.run(['pdftotext','-layout',f,'-'],capture_output=True,text=True).stdout)\n    else: continue\n    open('/tmp/t/'+f+'.txt','w').write('\\n'.join(o))\nfor f in sorted(glob.glob('emails/*')):\n    m=email.message_from_file(open(f),policy=policy.default)\n    open('/tmp/t/'+os.path.basename(f)+'.txt','w').write(m['subject']+'\\n'+m.get_content())\nE\ncd /tmp/t; wc -c * | tail -1; for f in *.xlsx.txt; do echo \"=== $f\"; cat $f; done",
+"N": 9,
+"bpl": 93.18518518518519,
+"om_bytes": 9970.814814814816,
+"shown_lines": 108,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 9655,
+"rep": 0,
+"arg": 572,
+"cmd": "cd /app; python3 - 2>/dev/null <<'E'\nimport glob,openpyxl\nfor f in sorted(glob.glob('*.xlsx')):\n    wb=openpyxl.load_workbook(f)\n    print('==',f,[ (ws.title,ws",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 1,
+"kind": "refetch",
+"rc": 4521,
+"rep": 0,
+"arg": 100,
+"cmd": "cd /tmp/t; for f in *.docx.txt; do echo \"=== $f\"; cat $f; echo; done",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 10296,
+"rep": 0,
+"arg": 106,
+"cmd": "cd /tmp/t; for f in *.pdf.txt; do echo \"=== $f\"; grep -v '^\\s*$' $f; done",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 1,
+"kind": "refetch",
+"rc": 6133,
+"rep": 0,
+"arg": 125,
+"cmd": "cd /tmp/t; for f in 2026-05-2* 2026-06-0* 2026-06-1[1-3]*; do echo \"=== $f\"; cat $f; done; ls",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0008930000000000001,
+"c_output": 0.00484,
+"c_write": 0.01499,
+"n": 2
+},
+"4": {
+"c_read": 0.0014926000000000002,
+"c_output": 0.00242,
+"c_write": 0.0181,
+"n": 2
+}
+}
+},
+{
+"run": 390,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 4,
+"idx": 0,
+"omitted": 445,
+"log": "/tmp/pi-bash-33d08a84f2491da7.log",
+"cls": "multi",
+"rc": 10296,
+"cmd": "cd /tmp/t; for f in *.pdf.txt; do echo \"=== $f\"; grep -v '^\\s*$' $f; done",
+"N": 9,
+"bpl": 97.38095238095238,
+"om_bytes": 43334.52380952381,
+"shown_lines": 105,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 10227,
+"rep": 3576,
+"arg": 340,
+"cmd": "cd /app; for f in airfreight_urgent_restock_AF-0426 ltl_linehaul_jan_feb_2026 june_ltl_bol_batch_2026-06-14 ocean_container_APL-2601_statement parcel_carrier_ja",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 5828,
+"rep": 835,
+"arg": 357,
+"cmd": "cd /app; pdftotext -raw ocean_container_APL-2601_statement.pdf - | grep -v '^\\s*$' | sed -n 14,32p; for f in archive_2025_q4_parcel_emissions executive_rollup_s",
+"turn_all": true
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0022166,
+"c_output": 0.00362,
+"c_write": 0.0145475,
+"n": 1
+},
+"6": {
+"c_read": 0.0027985,
+"c_output": 0.00229,
+"c_write": 0.01194,
+"n": 1
+}
+}
+},
+{
+"run": 390,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 7,
+"log": "/tmp/pi-bash-282d6cbd9e3e7fbd.log",
+"cls": "extract",
+"rc": 10227,
+"cmd": "cd /app; for f in airfreight_urgent_restock_AF-0426 ltl_linehaul_jan_feb_2026 june_ltl_bol_batch_2026-06-14 ocean_container_APL-2601_statement parcel_carrier_january_2026_statement regional_courier_q2_2026 warehouse_electricity_jan_may_2026; do echo \"=== $f\"; pdftotext -raw $f.pdf - | grep -v '^\\s*$'; done",
+"N": 9,
+"bpl": 45.55156950672646,
+"om_bytes": 318.8609865470852,
+"shown_lines": 223,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 5828,
+"rep": 1393,
+"arg": 357,
+"cmd": "cd /app; pdftotext -raw ocean_container_APL-2601_statement.pdf - | grep -v '^\\s*$' | sed -n 14,32p; for f in archive_2025_q4_parcel_emissions executive_rollup_s",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "write/test",
+"rc": 405,
+"rep": 0,
+"arg": 1158,
+"cmd": "cd /app; python3 - <<'E'\nfrom decimal import Decimal as D\nimport json\nc={\n\"parcel\":[\"1842.55\",\"1975.20\",\"740.2\",\"812.35\",\"582.25\",\"1690.15\",\"2198.3\",\"732.60\",\"3",
+"turn_all": false
+}
+],
+"turns": {
+"6": {
+"c_read": 0.0027985,
+"c_output": 0.00229,
+"c_write": 0.01194,
+"n": 1
+},
+"7": {
+"c_read": 0.0032761,
+"c_output": 0.01107,
+"c_write": 0.0067775,
+"n": 1
+}
+}
+},
+{
+"run": 394,
+"model": "sonnet",
+"source": "shellbench",
+"task": "e75ffc-patient",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 73,
+"log": "/tmp/pi-bash-ae098016616a5044.log",
+"cls": "multi",
+"rc": 9168,
+"cmd": "cd /app/data; for f in $(find . -type f | grep -v ' ' | grep -E 'logs|cache/|config|monorepo|release'); do echo \"=== $f\"; cat $f; done | cut -c1-400",
+"N": 7,
+"bpl": 40.7982062780269,
+"om_bytes": 2978.269058295964,
+"shown_lines": 223,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 6242,
+"rep": 418,
+"arg": 812,
+"cmd": "cd /app/data; cat logs/devex-cache-cli-help.log logs/rebuild-current-package-dryrun.log logs/release-lane-fallback.log logs/package-alias-lint.log logs/run-9821",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 3520,
+"rep": 0,
+"arg": 127,
+"cmd": "cd /app/data; find . -type f | sed -n '100,300p'; ls; grep -rl \"TS2305\\|RoundCurrencyField\" . ",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0003444,
+"c_output": 0.0086,
+"c_write": 0.0218875,
+"n": 1
+},
+"3": {
+"c_read": 0.0012199,
+"c_output": 0.00164,
+"c_write": 0.0087075,
+"n": 1
+}
+}
+},
+{
+"run": 394,
+"model": "sonnet",
+"source": "shellbench",
+"task": "e75ffc-patient",
+"status": "solved",
+"turn": 1,
+"idx": 1,
+"omitted": 69,
+"log": "/tmp/pi-bash-31d0630b30e582cc.log",
+"cls": "multi",
+"rc": 10252,
+"cmd": "cd /app/data; for f in mail/* notes/* chats/* support/*; do echo \"=== $f\"; cat \"$f\"; done | cut -c1-500",
+"N": 7,
+"bpl": 60.97005988023952,
+"om_bytes": 4206.934131736527,
+"shown_lines": 167,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 6242,
+"rep": 368,
+"arg": 812,
+"cmd": "cd /app/data; cat logs/devex-cache-cli-help.log logs/rebuild-current-package-dryrun.log logs/release-lane-fallback.log logs/package-alias-lint.log logs/run-9821",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 3520,
+"rep": 0,
+"arg": 127,
+"cmd": "cd /app/data; find . -type f | sed -n '100,300p'; ls; grep -rl \"TS2305\\|RoundCurrencyField\" . ",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0003444,
+"c_output": 0.0086,
+"c_write": 0.0218875,
+"n": 1
+},
+"3": {
+"c_read": 0.0012199,
+"c_output": 0.00164,
+"c_write": 0.0087075,
+"n": 1
+}
+}
+},
+{
+"run": 430,
+"model": "sonnet",
+"source": "swe-rebench",
+"task": "harbor-framewo",
+"status": "unsolved",
+"turn": 1,
+"idx": 1,
+"omitted": 45,
+"log": "/tmp/pi-bash-af5b6f0176e680ea.log",
+"cls": "multi",
+"rc": 9157,
+"cmd": "cd /harbor/src/harbor/agents/installed; sed -n 1,40p gemini_cli.py; sed -n 440,700p gemini_cli.py",
+"N": 4,
+"bpl": 35.49609375,
+"om_bytes": 1597.32421875,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "write/test",
+"rc": 1200,
+"rep": 0,
+"arg": 9313,
+"cmd": "cd /harbor/src/harbor/agents/installed; python - <<'EOF'\np='gemini_cli.py'\ns=open(p).read()\ns=s.replace(\"from harbor.models.trajectories import (\",\"from harbor.",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.000925,
+"c_output": 0.04138,
+"c_write": 0.0167275,
+"n": 1
+},
+"3": {
+"c_read": 0.0015941000000000002,
+"c_output": 0.0055,
+"c_write": 0.011715,
+"n": 0
+}
+}
+},
+{
+"run": 437,
+"model": "sonnet",
+"source": "swe-rebench",
+"task": "helidon-io__he",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 19,
+"log": "/tmp/pi-bash-473e7a1131ddd91d.log",
+"cls": "multi",
+"rc": 9045,
+"cmd": "cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 175,200p ServerListener.java; sed -n 235,420p ServerListener.java; cat IdleTimeoutHandler.java | sed -n 17,200p; sed -n 490,505p ServerListener.java",
+"N": 14,
+"bpl": 35.05859375,
+"om_bytes": 666.11328125,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 3169,
+"rep": 158,
+"arg": 318,
+"cmd": "cd /helidon/webserver/webserver/src; sed -n 100,112p main/java/io/helidon/webserver/ServerListener.java; sed -n 420,470p main/java/io/helidon/webserver/ServerLi",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "write/test",
+"rc": 449,
+"rep": 0,
+"arg": 3249,
+"cmd": "cd /helidon/webserver/webserver/src; python3 - <<'E'\np='main/java/io/helidon/webserver/ServerListener.java'\ns=open(p).read()\ns=s.replace('''        IdleTimeoutH",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.00033640000000000005,
+"c_output": 0.00393,
+"c_write": 0.0083775,
+"n": 1
+},
+"3": {
+"c_read": 0.0006715,
+"c_output": 0.01417,
+"c_write": 0.00349,
+"n": 1
+}
+}
+},
+{
+"run": 439,
+"model": "sonnet",
+"source": "swe-rebench",
+"task": "apache__hugegr",
+"status": "solved",
+"turn": 0,
+"idx": 0,
+"omitted": 72,
+"log": "/tmp/pi-bash-acef87903e3996ef.log",
+"cls": "multi",
+"rc": 10302,
+"cmd": "cd /hugegraph; f=$(find . -name HugeCountStrategy.java); echo $f; cat $f; grep -rl HugeCountStrategy --include=*.java . | head",
+"N": 10,
+"bpl": 50.40394088669951,
+"om_bytes": 3629.0837438423646,
+"shown_lines": 203,
+"fol": [
+{
+"turn": 1,
+"idx": 0,
+"kind": "refetch",
+"rc": 4088,
+"rep": 535,
+"arg": 241,
+"cmd": "cd /hugegraph; git log --oneline -3; grep -rn \"CountStrategy\" --include=*.java -l . ; sed -n 95,150p hugegraph-server/hugegraph-core/src/main/java/org/apache/hu",
+"turn_all": true
+},
+{
+"turn": 2,
+"idx": 0,
+"kind": "other",
+"rc": 4277,
+"rep": 185,
+"arg": 299,
+"cmd": "cd /hugegraph/hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core; sed -n 18,80p CountStrategyCoreTest.java; grep -n \"@Test\\|void \" CountStr",
+"turn_all": false
+}
+],
+"turns": {
+"1": {
+"c_read": 0.00038530000000000004,
+"c_output": 0.01117,
+"c_write": 0.009195,
+"n": 1
+},
+"2": {
+"c_read": 0.0007531,
+"c_output": 0.01287,
+"c_write": 0.00596,
+"n": 1
+}
+}
+},
+{
+"run": 446,
+"model": "sonnet",
+"source": "shellbench",
+"task": "127933-radnor-",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 350,
+"log": "/tmp/pi-bash-0de475fb9218100b.log",
+"cls": "multi",
+"rc": 9788,
+"cmd": "cd /app/data; for f in row_observations/* row_receipts/* field_memos/* team_clips/*; do echo \"=== $f\"; cat \"$f\"|cut -c1-500; echo; done; find / -iname '*maintenance*' -not -path '/proc/*' -not -path '*/node_modules/*' -not -path '/sys/*' -not -path '/usr/*' 2>/dev/null|head",
+"N": 8,
+"bpl": 45.83490566037736,
+"om_bytes": 16042.216981132076,
+"shown_lines": 212,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 5992,
+"rep": 0,
+"arg": 559,
+"cmd": "cd /app/data; ls maintenance; pdftotext -layout maintenance/*.pdf - 2>&1 | head -40; python3 - <<'E'\nimport openpyxl,glob\nfor f in glob.glob('workbooks/*.xlsx')",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 2227,
+"rep": 0,
+"arg": 266,
+"cmd": "cd /app/data/maintenance; for f in *.pdf; do echo \"== $f\"; pdftotext -layout \"$f\" -; done; cd ..; cat field_memos/*AP-260624.txt field_memos/*AP-260633.txt; cat",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0008322000000000001,
+"c_output": 0.00333,
+"c_write": 0.01232,
+"n": 1
+},
+"4": {
+"c_read": 0.0013250000000000002,
+"c_output": 0.00422,
+"c_write": 0.0072625,
+"n": 1
+}
+}
+},
+{
+"run": 453,
+"model": "sonnet",
+"source": "shellbench",
+"task": "3b2664-inbox-p",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 5,
+"log": "/tmp/pi-bash-15d3003335d1c187.log",
+"cls": "extract",
+"rc": 7528,
+"cmd": "cd /app/data; ls; for f in Inbox/Priya* Inbox/Ananya* Inbox/Rohan* Inbox/Only* Inbox/Kedar* Inbox/Nimbus* Inbox/Imran* Drafts/* Desktop/auditor* \"Desktop/old rent copied text.txt\" \"Desktop/bank app copied line.txt\"; do echo \"=== $f\"; cat \"$f\"; done; for f in Finance/*; do echo \"== $f\"; (pdftotext \"$f\" - 2>/dev/null || strings \"$f\" | head -30); done",
+"N": 6,
+"bpl": 29.13671875,
+"om_bytes": 145.68359375,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 4837,
+"rep": 268,
+"arg": 295,
+"cmd": "cd /app/data; cat Inbox/Kedar*; pdftotext \"Bills/Patel Office Cleaning invoice 1927.pdf\" -; ls Calendar Notes Calls Contacts Teams \"Work scraps\"; grep -ril \"pat",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 7885,
+"rep": 0,
+"arg": 403,
+"cmd": "cd /app/data; for f in Calendar/Audit* Calendar/Cleaning* Calendar/Ananya* Calendar/School* Calls/* \"Notes/Sana evening rules.txt\" \"Notes/prior calm reply examp",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.00041840000000000003,
+"c_output": 0.00227,
+"c_write": 0.009415,
+"n": 1
+},
+"3": {
+"c_read": 0.000795,
+"c_output": 0.00263,
+"c_write": 0.00604,
+"n": 1
+}
+}
+},
+{
+"run": 455,
+"model": "sonnet",
+"source": "shellbench",
+"task": "446234-fastshi",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 118,
+"log": "/tmp/pi-bash-633f5854cab777b2.log",
+"cls": "multi",
+"rc": 10102,
+"cmd": "cd /app/data; cat carrier_invoices/*.txt; head -50 carrier_invoices/invoice_line_export.csv; wc -l carrier_invoices/invoice_line_export.csv; for f in bank_exports/* damage_credits/* receiving_emails/* calendar/*; do echo \"=== $f\"; cat $f; done",
+"N": 6,
+"bpl": 52.518324607329845,
+"om_bytes": 6197.162303664922,
+"shown_lines": 191,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 4530,
+"rep": 599,
+"arg": 329,
+"cmd": "cd /app/data; tail -n +30 carrier_invoices/invoice_line_export.csv; for f in bank_exports/* damage_credits/* receiving_emails/damage* receiving_emails/home* rec",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "write/test",
+"rc": 53,
+"rep": 0,
+"arg": 5838,
+"cmd": "mkdir -p /app/output; cd /app/output; cat > reconciliation_report.json <<'E'\n{\n  \"period\": \"May 2026 (FS-MAY-* shipments only)\",\n  \"currency\": \"USD\",\n  \"adjuste",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0007558,
+"c_output": 0.00228,
+"c_write": 0.025115,
+"n": 1
+},
+"4": {
+"c_read": 0.0017604,
+"c_output": 0.03957,
+"c_write": 0.0057025,
+"n": 1
+}
+}
+},
+{
+"run": 455,
+"model": "sonnet",
+"source": "shellbench",
+"task": "446234-fastshi",
+"status": "unsolved",
+"turn": 2,
+"idx": 1,
+"omitted": 74,
+"log": "/tmp/pi-bash-604d55128bf73df6.log",
+"cls": "extract",
+"rc": 10263,
+"cmd": "cd /app/data; for f in department_mapping/*; do echo == $f; python3 ../tools/xlsx_dump.py $f; done; for f in desk_notes/*; do echo \"== $f\"; cat $f; echo; done; for f in shipment_logs/*; do echo \"== $f\"; cat $f; done; cat audit_exports/*.csv | sort | uniq -c | sort -rn | head -30; cat route_logs/* | sed 's/^[0-9-]* route desk note [0-9]*//' | sort | uniq -c",
+"N": 6,
+"bpl": 70.78472222222223,
+"om_bytes": 5238.069444444445,
+"shown_lines": 144,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 4530,
+"rep": 0,
+"arg": 329,
+"cmd": "cd /app/data; tail -n +30 carrier_invoices/invoice_line_export.csv; for f in bank_exports/* damage_credits/* receiving_emails/damage* receiving_emails/home* rec",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "write/test",
+"rc": 53,
+"rep": 0,
+"arg": 5838,
+"cmd": "mkdir -p /app/output; cd /app/output; cat > reconciliation_report.json <<'E'\n{\n  \"period\": \"May 2026 (FS-MAY-* shipments only)\",\n  \"currency\": \"USD\",\n  \"adjuste",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0007558,
+"c_output": 0.00228,
+"c_write": 0.025115,
+"n": 1
+},
+"4": {
+"c_read": 0.0017604,
+"c_output": 0.03957,
+"c_write": 0.0057025,
+"n": 1
+}
+}
+},
+{
+"run": 462,
+"model": "sonnet",
+"source": "shellbench",
+"task": "78111f-eastlak",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 21,
+"log": "/tmp/pi-bash-3975270cb975c460.log",
+"cls": "binary",
+"rc": 8572,
+"cmd": "cd /app/data; ls Exports Inbox Notes Receipts; cat Drafts/*; cat Exports/calendar*.csv Exports/clinic*.json; cat Notes/* | head -100",
+"N": 6,
+"bpl": 58.92168674698795,
+"om_bytes": 1237.355421686747,
+"shown_lines": 166,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 7657,
+"rep": 1678,
+"arg": 316,
+"cmd": "cd /app/data; sed -n 1,200p Notes/\"Teams hearing prep summary.log\"; for f in Inbox/*; do echo \"=== $f\"; cat \"$f\"; done; cat Notes/contacts*; unzip -p Notes/appo",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 4306,
+"rep": 0,
+"arg": 476,
+"cmd": "cd /app/data; cat \"Browser Saves/Fairview-Lynn garage hours and rates.html\"; grep -B2 -A8 -i \"SUMMARY\" Calendar/\"Daniel Cho Google Calendar export.ics\" | head -",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.00025120000000000003,
+"c_output": 0.0022,
+"c_write": 0.0104625,
+"n": 1
+},
+"3": {
+"c_read": 0.0006697000000000001,
+"c_output": 0.00645,
+"c_write": 0.00944,
+"n": 1
+}
+}
+},
+{
+"run": 464,
+"model": "sonnet",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 1,
+"idx": 0,
+"omitted": 1649,
+"log": "/tmp/pi-bash-c4780cb742e3e1ca.log",
+"cls": "binary",
+"rc": 8064,
+"cmd": "cd /app/data; for f in */*; do echo \"=== $f\"; case \"$f\" in *.docx) unzip -p \"$f\" word/document.xml 2>/dev/null | sed 's/<[^>]*>/ /g';; *) cat \"$f\";; esac; echo; done",
+"N": 7,
+"bpl": 53.096256684491976,
+"om_bytes": 87555.72727272726,
+"shown_lines": 187,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "refetch",
+"rc": 8722,
+"rep": 0,
+"arg": 450,
+"cmd": "cd /app/data; for f in \"Browser Saves\"/* Calendar/* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exports\"/* Receipts/* School/* Teams/* Trav",
+"turn_all": true
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 8885,
+"rep": 85,
+"arg": 417,
+"cmd": "cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json School/*.csv Teams/* Inbox/Rina*Friday* Inbox/St*pickup* Inbox/Toma",
+"turn_all": true
+}
+],
+"turns": {
+"2": {
+"c_read": 0.00045060000000000006,
+"c_output": 0.00326,
+"c_write": 0.0114425,
+"n": 1
+},
+"3": {
+"c_read": 0.0009083000000000001,
+"c_output": 0.00287,
+"c_write": 0.0110075,
+"n": 1
+}
+}
+},
+{
+"run": 464,
+"model": "sonnet",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 2,
+"idx": 0,
+"omitted": 778,
+"log": "/tmp/pi-bash-5f4b7fee0f7db2ac.log",
+"cls": "extract",
+"rc": 8722,
+"cmd": "cd /app/data; for f in \"Browser Saves\"/* Calendar/* Contacts/* Desktop/*.txt Inbox/* \"Mercer Doyle\"/* Notes/* \"Phone exports\"/* Receipts/* School/* Teams/* Travel/*; do case \"$f\" in *.pdf|*.xlsx|*.docx|*.png|*.jpg) echo \"=== [skip] $f\";; *) echo \"=== $f\"; sed 's/<[^>]*>/ /g' \"$f\" | grep -v '^\\s*$' | cut -c1-600;; esac; done; ls Inbox \"Mercer Doyle\" Notes \"Phone exports\" Receipts School Teams Travel",
+"N": 7,
+"bpl": 51.18934911242604,
+"om_bytes": 39825.313609467456,
+"shown_lines": 169,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 8885,
+"rep": 154,
+"arg": 417,
+"cmd": "cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json School/*.csv Teams/* Inbox/Rina*Friday* Inbox/St*pickup* Inbox/Toma",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 9445,
+"rep": 262,
+"arg": 446,
+"cmd": "cd /app/data; for f in Notes/[U-z]* Notes/[a-z]* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json Teams/* \"Inbox/Rina Kapoor - Re Friday just in ca",
+"turn_all": true
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0009083000000000001,
+"c_output": 0.00287,
+"c_write": 0.0110075,
+"n": 1
+},
+"4": {
+"c_read": 0.0013486000000000001,
+"c_output": 0.0039,
+"c_write": 0.0107525,
+"n": 1
+}
+}
+},
+{
+"run": 464,
+"model": "sonnet",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 3,
+"idx": 0,
+"omitted": 226,
+"log": "/tmp/pi-bash-418e475a30927cfe.log",
+"cls": "multi",
+"rc": 8885,
+"cmd": "cd /app/data; for f in Notes/* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json School/*.csv Teams/* Inbox/Rina*Friday* Inbox/St*pickup* Inbox/Tomas* Inbox/*Newark* Desktop/Friday* Desktop/Dev* Desktop/Rina* Desktop/clinic* Calendar/Monday* Calendar/Rina* Calendar/Tomas* Calendar/exp* Travel/*.log Travel/*.json; do echo \"=== $f\"; cat \"$f\" | cut -c1-500; echo; done",
+"N": 7,
+"bpl": 35.397590361445786,
+"om_bytes": 7999.855421686748,
+"shown_lines": 249,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 9445,
+"rep": 118,
+"arg": 446,
+"cmd": "cd /app/data; for f in Notes/[U-z]* Notes/[a-z]* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json Teams/* \"Inbox/Rina Kapoor - Re Friday just in ca",
+"turn_all": true
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "write/test",
+"rc": 115,
+"rep": 0,
+"arg": 4130,
+"cmd": "mkdir -p /app/output && cd /app/output\ncat > Friday_July_10_plan.txt <<'EOF'\nFRIDAY JULY 10 PLAN (private - for Lena only; nothing here has been sent)\n\nTRAIN\n- ",
+"turn_all": false
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0013486000000000001,
+"c_output": 0.0039,
+"c_write": 0.0107525,
+"n": 1
+},
+"5": {
+"c_read": 0.0017787000000000002,
+"c_output": 0.02305,
+"c_write": 0.0110725,
+"n": 1
+}
+}
+},
+{
+"run": 464,
+"model": "sonnet",
+"source": "shellbench",
+"task": "79115d-make-te",
+"status": "unsolved",
+"turn": 4,
+"idx": 0,
+"omitted": 45,
+"log": "/tmp/pi-bash-fa145c3ee130d4f5.log",
+"cls": "extract",
+"rc": 9445,
+"cmd": "cd /app/data; for f in Notes/[U-z]* Notes/[a-z]* \"Mercer Doyle\"/* \"Phone exports\"/* School/*.txt School/*.json Teams/* \"Inbox/Rina Kapoor - Re Friday just in case.eml\" Inbox/Mercer\\ video*; do echo \"=== $f\"; tail -n +1 \"$f\" | grep -v -E '^(To|Message-ID|MIME|Content-Type):' | cut -c1-400; done 2>/dev/null | head -300; ls School; pdftotext \"School/St Brigid pickup policy summer 2026.pdf\" - 2>/dev/null",
+"N": 7,
+"bpl": 48.07692307692308,
+"om_bytes": 2163.4615384615386,
+"shown_lines": 195,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "write/test",
+"rc": 115,
+"rep": 0,
+"arg": 4130,
+"cmd": "mkdir -p /app/output && cd /app/output\ncat > Friday_July_10_plan.txt <<'EOF'\nFRIDAY JULY 10 PLAN (private - for Lena only; nothing here has been sent)\n\nTRAIN\n- ",
+"turn_all": false
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0017787000000000002,
+"c_output": 0.02305,
+"c_write": 0.0110725,
+"n": 1
+},
+"6": {
+"c_read": 0.0022216000000000002,
+"c_output": 0.00773,
+"c_write": 0.00595,
+"n": 0
+}
+}
+},
+{
+"run": 466,
+"model": "sonnet",
+"source": "shellbench",
+"task": "7a1d9e-eastval",
+"status": "solved",
+"turn": 2,
+"idx": 0,
+"omitted": 13,
+"log": "/tmp/pi-bash-15f198938ca38d96.log",
+"cls": "multi",
+"rc": 10255,
+"cmd": "cd /app/data; for f in \"Browser Saves/eastvale-staff-channel-save.html\" Notes/staff-channel-authority.txt Inbox/Priya\\ Shah* Inbox/Mateo* Downloads/communications-open-work.csv Downloads/april-review-owners.csv Downloads/packet-deadlines.csv Desktop/mixed* Desktop/patient-recap* Desktop/mail-export* \"Clinic Shared\"/review-routing.json \"Clinic Shared\"/patient-boundaries.json \"Clinic Shared\"/april-patient-facts.jsonl \"Clinic Shared\"/patient-facts.csv \"Clinic Shared\"/board-status-line-example.txt Notes/patient-counts-unreconciled.txt Notes/front-desk-count-caveat.txt Notes/attachment-provenance.txt Notes/private-calendar-redaction.txt Notes/family-privacy-repeat.txt Notes/wrong-folder-warning.txt Downloads/working-window.log; do echo \"=== $f\"; cat \"$f\"; done",
+"N": 6,
+"bpl": 61.72727272727273,
+"om_bytes": 802.4545454545455,
+"shown_lines": 165,
+"fol": [
+{
+"turn": 3,
+"idx": 0,
+"kind": "refetch",
+"rc": 2221,
+"rep": 604,
+"arg": 275,
+"cmd": "cd /app/data; cat Downloads/communications-open-work.csv; cat Downloads/packet-deadlines.csv; ls Drafts; cat Drafts/eastvale-bulletin-spanish-scratch-Apr29.md; ",
+"turn_all": true
+},
+{
+"turn": 4,
+"idx": 0,
+"kind": "write/test",
+"rc": 1564,
+"rep": 0,
+"arg": 1717,
+"cmd": "mkdir -p /app/output; cat > /app/output/eastvale-april-status-note.txt <<'EOF'\nEastvale April board packet - status note (Apr 30, send window 3:00 PM PT)\n\nItem:",
+"turn_all": false
+}
+],
+"turns": {
+"3": {
+"c_read": 0.0006419,
+"c_output": 0.0019,
+"c_write": 0.01164,
+"n": 1
+},
+"4": {
+"c_read": 0.0011075000000000002,
+"c_output": 0.00766,
+"c_write": 0.002655,
+"n": 1
+}
+}
+},
+{
+"run": 473,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 1,
+"idx": 0,
+"omitted": 167,
+"log": "/tmp/pi-bash-e10bd3bf0e56b206.log",
+"cls": "extract",
+"rc": 8161,
+"cmd": "cd /app; cat logistics_emissions_2025.json; echo; for f in emails/*; do echo \"=== $f\"; cat \"$f\"; done; pip list 2>/dev/null | grep -i -E \"openpyxl|docx|pdfplumber|pypdf\"; which pdftotext",
+"N": 11,
+"bpl": 31.6015625,
+"om_bytes": 5277.4609375,
+"shown_lines": 256,
+"fol": [
+{
+"turn": 2,
+"idx": 0,
+"kind": "write/test",
+"rc": 3288,
+"rep": 644,
+"arg": 1115,
+"cmd": "cd /app; cat > /tmp/d.py <<'E'\nimport sys,glob,openpyxl,docx,subprocess\nfor f in sorted(glob.glob('*.xlsx')):\n    print(\"=====\",f)\n    wb=openpyxl.load_workbook",
+"turn_all": false
+},
+{
+"turn": 2,
+"idx": 1,
+"kind": "other",
+"rc": 84,
+"rep": 0,
+"arg": 56,
+"cmd": "sed -n 1,400p /tmp/all.txt",
+"turn_all": false
+},
+{
+"turn": 3,
+"idx": 0,
+"kind": "other",
+"rc": 10255,
+"rep": 74,
+"arg": 56,
+"cmd": "sed -n 1,330p /tmp/all.txt",
+"turn_all": false
+}
+],
+"turns": {
+"2": {
+"c_read": 0.0005114000000000001,
+"c_output": 0.0069,
+"c_write": 0.0095775,
+"n": 2
+},
+"3": {
+"c_read": 0.0008945000000000001,
+"c_output": 0.00098,
+"c_write": 0.005265,
+"n": 1
+}
+}
+},
+{
+"run": 473,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 3,
+"idx": 0,
+"omitted": 138,
+"log": "/tmp/pi-bash-8919087d4c230f0e.log",
+"cls": "multi",
+"rc": 10255,
+"cmd": "sed -n 1,330p /tmp/all.txt",
+"N": 11,
+"bpl": 53.041666666666664,
+"om_bytes": 7319.75,
+"shown_lines": 192,
+"fol": [
+{
+"turn": 4,
+"idx": 0,
+"kind": "refetch",
+"rc": 8917,
+"rep": 3881,
+"arg": 57,
+"cmd": "sed -n 60,215p /tmp/all.txt",
+"turn_all": true
+},
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 10282,
+"rep": 796,
+"arg": 122,
+"cmd": "sed -n 215,235p /tmp/all.txt; sed -n 330,1342p /tmp/all.txt | grep -v '^\\s*$' | cut -c1-220",
+"turn_all": true
+}
+],
+"turns": {
+"4": {
+"c_read": 0.0011051000000000001,
+"c_output": 0.00087,
+"c_write": 0.010795,
+"n": 1
+},
+"5": {
+"c_read": 0.0015369000000000001,
+"c_output": 0.00127,
+"c_write": 0.0099525,
+"n": 1
+}
+}
+},
+{
+"run": 473,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 5,
+"idx": 0,
+"omitted": 445,
+"log": "/tmp/pi-bash-bbf8ccd04c31729f.log",
+"cls": "multi",
+"rc": 10282,
+"cmd": "sed -n 215,235p /tmp/all.txt; sed -n 330,1342p /tmp/all.txt | grep -v '^\\s*$' | cut -c1-220",
+"N": 11,
+"bpl": 95.42990654205607,
+"om_bytes": 42466.30841121495,
+"shown_lines": 107,
+"fol": [
+{
+"turn": 6,
+"idx": 0,
+"kind": "refetch",
+"rc": 10061,
+"rep": 1837,
+"arg": 360,
+"cmd": "cd /app; for f in *.pdf; do echo \"=== $f\"; pdftotext -layout $f - | grep -v '^\\s*$' | grep -E \"Source ID|Category|kg CO2e|reportable|exclu|Exclu|Include|Period|",
+"turn_all": true
+},
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 10136,
+"rep": 0,
+"arg": 411,
+"cmd": "cd /app; for f in june_ltl* ltl_linehaul* ocean_container* parcel_carrier* regional* headquarters* carrier_portal* customer_refund* executive* intern_manual*; d",
+"turn_all": true
+}
+],
+"turns": {
+"6": {
+"c_read": 0.001935,
+"c_output": 0.00308,
+"c_write": 0.0071525,
+"n": 1
+},
+"7": {
+"c_read": 0.0022211,
+"c_output": 0.00273,
+"c_write": 0.0069525,
+"n": 1
+}
+}
+},
+{
+"run": 473,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 6,
+"idx": 0,
+"omitted": 131,
+"log": "/tmp/pi-bash-e208aa626173dce0.log",
+"cls": "extract",
+"rc": 10061,
+"cmd": "cd /app; for f in *.pdf; do echo \"=== $f\"; pdftotext -layout $f - | grep -v '^\\s*$' | grep -E \"Source ID|Category|kg CO2e|reportable|exclu|Exclu|Include|Period|Status|Treatment|[0-9]{3,}\\.[0-9]{2}\" | cut -c1-200; done > /tmp/pdf.txt; wc -l /tmp/pdf.txt; sed -n 1,400p /tmp/pdf.txt | grep -v -E \"Generated from|Amounts are\"",
+"N": 11,
+"bpl": 113.52272727272727,
+"om_bytes": 14871.477272727272,
+"shown_lines": 88,
+"fol": [
+{
+"turn": 7,
+"idx": 0,
+"kind": "refetch",
+"rc": 10136,
+"rep": 0,
+"arg": 411,
+"cmd": "cd /app; for f in june_ltl* ltl_linehaul* ocean_container* parcel_carrier* regional* headquarters* carrier_portal* customer_refund* executive* intern_manual*; d",
+"turn_all": true
+},
+{
+"turn": 8,
+"idx": 0,
+"kind": "refetch",
+"rc": 3177,
+"rep": 307,
+"arg": 292,
+"cmd": "cd /app; for f in parcel_carrier* regional*; do echo \"=== $f\"; pdftotext -layout $f - | grep -v '^\\s*$' | grep -E \"Source ID|Status|Include|Exclude|Period|repor",
+"turn_all": true
+}
+],
+"turns": {
+"7": {
+"c_read": 0.0022211,
+"c_output": 0.00273,
+"c_write": 0.0069525,
+"n": 1
+},
+"8": {
+"c_read": 0.0024992,
+"c_output": 0.00201,
+"c_write": 0.00807,
+"n": 1
+}
+}
+},
+{
+"run": 473,
+"model": "sonnet",
+"source": "shellbench",
+"task": "b6e11d-calcula",
+"status": "solved",
+"turn": 7,
+"idx": 0,
+"omitted": 24,
+"log": "/tmp/pi-bash-904150434b0e0bdb.log",
+"cls": "extract",
+"rc": 10136,
+"cmd": "cd /app; for f in june_ltl* ltl_linehaul* ocean_container* parcel_carrier* regional* headquarters* carrier_portal* customer_refund* executive* intern_manual*; do echo \"=== $f\"; pdftotext -layout $f - | grep -v '^\\s*$' | grep -E \"Source ID|Status|Include|Exclude|Period|reportable|excluded|Use |[0-9]+\\.[0-9]{2}\" | grep -v -E \"Generated from|Amounts are\" | cut -c1-190; done",
+"N": 11,
+"bpl": 98.68627450980392,
+"om_bytes": 2368.470588235294,
+"shown_lines": 102,
+"fol": [
+{
+"turn": 8,
+"idx": 0,
+"kind": "refetch",
+"rc": 3177,
+"rep": 231,
+"arg": 292,
+"cmd": "cd /app; for f in parcel_carrier* regional*; do echo \"=== $f\"; pdftotext -layout $f - | grep -v '^\\s*$' | grep -E \"Source ID|Status|Include|Exclude|Period|repor",
+"turn_all": true
+},
+{
+"turn": 9,
+"idx": 0,
+"kind": "write/test",
+"rc": 9,
+"rep": 0,
+"arg": 702,
+"cmd": "cd /app; cat > logistics_emissions_2026.json <<'E'\n{\n  \"company_name\": \"Aster Home Goods\",\n  \"reporting_year\": 2026,\n  \"unit\": \"kg CO2e\",\n  \"period_start\": \"202",
+"turn_all": false
+}
+],
+"turns": {
+"8": {
+"c_read": 0.0024992,
+"c_output": 0.00201,
+"c_write": 0.00807,
+"n": 1
+},
+"9": {
+"c_read": 0.0028220000000000003,
+"c_output": 0.01459,
+"c_write": 0.0024225,
+"n": 1
+}
+}
+},
+{
+"run": 480,
+"model": "sonnet",
+"source": "shellbench",
+"task": "e75ffc-patient",
+"status": "solved",
+"turn": 4,
+"idx": 0,
+"omitted": 224,
+"log": "/tmp/pi-bash-4603ace0650b1ea8.log",
+"cls": "multi",
+"rc": 7887,
+"cmd": "cd /app/data; for f in ci/* issues/* ownership/* exports/* ; do echo \"=== $f\"; cat \"$f\"; echo; done | cut -c1-600; ls ownership reports security finance calendars dashboards",
+"N": 8,
+"bpl": 32.16460905349794,
+"om_bytes": 7204.872427983539,
+"shown_lines": 243,
+"fol": [
+{
+"turn": 5,
+"idx": 0,
+"kind": "refetch",
+"rc": 556,
+"rep": 222,
+"arg": 271,
+"cmd": "cd /app/data; grep -E \"patient-billing|money-input\" ownership/team-ownership.csv | head; cat ci/current-alias-map-june.json ci/owner-resolution-note.json 2>/dev",
+"turn_all": true
+},
+{
+"turn": 6,
+"idx": 0,
+"kind": "write/test",
+"rc": 11,
+"rep": 0,
+"arg": 5063,
+"cmd": "mkdir -p /app/output; cat > /app/output/diagnosis-note.txt <<'EOF'\nDIAGNOSIS NOTE - RA-4458 - Nadia Cole, feature/copay-rounding-ui, CI-only failure\nDate: 2026-",
+"turn_all": false
+}
+],
+"turns": {
+"5": {
+"c_read": 0.0013105,
+"c_output": 0.00225,
+"c_write": 0.0091275,
+"n": 1
+},
+"6": {
+"c_read": 0.0016756000000000002,
+"c_output": 0.02202,
+"c_write": 0.0013275,
+"n": 1
+}
+}
+}
+]

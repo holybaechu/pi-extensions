@@ -1,0 +1,62 @@
+{
+ "summary": "I rebuilt the final-turn pools from edge3.db with my own scripts (work/a-finish/pool.py, pools2.py). They match the designer's to 0.01 points. The final turn costs 7.63% of cost on Opus SWE, 13.16% on Opus SB, 12.14% on Sonnet SWE and 15.59% on Sonnet SB, cost-weighted. Prose measures 2.5 chars per token. My one bug, a stale loop variable, is fixed.\n\nPi does what the design needs:\n- `terminate` from execute survives the session's afterToolCall (agent-session.js:420-455).\n- The batch rule is at agent-loop.js:163-173 and 462-464.\n- Bash returns isError on a non-zero exit rather than throwing (bash.js:335-341).\n- Print mode prints nothing after a run ends on a tool (print-mode.js:117-139).\n- ctx.mode tells json apart from print (types.d.ts:237-242; print-mode.js:74).\n\nThree claims fail:\n1. \"0 of 167 last turns end wrongly\" proves nothing. Ending at the real last tool turn cannot change grading.\n2. \"All masked test failures are piped, so pipefail fixes them\" is true for Sonnet (7 of 8 pipe-only) but false for Opus. 17 of 20 Opus test calls that exit 0 with failures are masked by `;` (stash/pop, `; git status`), which pipefail cannot see. Runs 14 and 97 would terminate, not continue.\n3. No arm ever writes a summary before a call. Text before calls averages 47-87 chars. So F1 and F2 need a behaviour that does not exist today.\n\nTwo things the designer left out:\n- F0 still saves the text when the model calls a standalone `done` after looking.\n- F1's length rule also shortens summaries in runs that do not use done.\n\nMy expected net on the benchmark (Opus SWE / Opus SB / Sonnet SWE / Sonnet SB, adoption guessed):\n- F0: 2.7 / 7.0 / 4.7 / 6.9\n- F1: 1.7 / 4.6 / 2.3 / 3.8\n- F2: 0.6 / 2.7 / 0.8 / 1.8, and about 0 in a session where the next message comes within 5 minutes\n- F3: 1.2 / 1.9 / 1.7 / 2.3\n\nNone of these is measured. Each needs an A/B on the held-out split.",
+ "verdicts": [
+  {
+   "id": "F0",
+   "verdict": "shrinks",
+   "opus_swe": "1.2 / 2.7 / 4.5",
+   "opus_sb": "3.9 / 7.0 / 10.3",
+   "sonnet_swe": "1.8 / 4.7 / 7.8",
+   "sonnet_sb": "3.2 / 6.9 / 10.9",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "Pi mechanism:\n- agent-loop.js:163-173 (hasMoreToolCalls = !terminate) and :462-464 (every finalized result must terminate).\n- agent-session.js:420-455: _afterToolCall returns no terminate field, so agent-loop.js:619 keeps execute's terminate.\n- The extension's execute passes through unchanged (tool-definition-wrapper.js:11).\n- bash.js:335-341: a non-zero exit is returned with isError, not thrown.\nModes and hooks:\n- ExtensionMode 'tui'|'rpc'|'json'|'print' (types.d.ts:237-242). The bench runs in json mode, distinct from print (print-mode.js:74), so a print-only guard keeps the benchmark.\n- Shellmode's execute (index.ts:191-222) and its bridge handler (:196-206) are the right insertion points.\nCorrections to the designer:\n- A tool_result extension hook cannot set terminate: the session drops it (agent-session.js:446-452).\n- Turn_end continue from any extension overrides termination (agent-session.js:595-603). Shellmode has none.",
+   "why": "The pools re-derived exactly (pools2.out). I added standalone `done` after looking, which saves text minus about 65 tokens. Chained adoption, guessed: Opus SWE .15/.30/.50, SB .30/.50/.75; Sonnet SWE .15/.35/.60, SB .20/.40/.65.\n\nLast tool turn by my own classifier (last.py):\n- Opus SWE: diff/status 7, test 7, write+test 5, write 2, read 2. In 16 of 23 runs the last call is a look, so the model only knows it was last after seeing the result, which caps Opus SWE adoption.\n- Sonnet SWE: write+test 16 of 24.\n- SB: the deliverable write is last in 36 of 36 runs per model, where adoption is easiest.\n\nThe designer's 'wrong ends' claim is wrong for Opus (mask.py):\n- 20 of 74 Opus test calls exit 0 while showing failures. 17 of them are masked by `;` sequencing (stash, test, pop, `git status`), which pipefail does not catch.\n- Runs 14 and 97 would terminate, not 'fail under pipefail' as the designer says.\n- Sonnet: 7 of 8 are pipe-only, so pipefail works there.\n- Pipefail also turns `| head` into exit 141 (SIGPIPE), which costs extra turns.\n\nIn sessions F0 holds: under 5 minutes 2.8/5.7/3.9/5.8; later 3.2/7.9/5.4/7.9. On AutomationBench: Opus 5.8, Sonnet 7.3.",
+   "solve_risk": "Ending at the real last turn changes no grade. The risk is early stops (early.py):\n- Opus SWE: 8 runs (5, 14, 21, 88, 97, 104, 174, 183) had a clean test turn before later writes.\n- Sonnet SWE: 356 and 358, where the later writes were the actual fix.\n- Opus SB: 111 and 194 revised the deliverable after a check.\nThe `;`-masked failures in Opus 14/97/104/183 could also end runs with failing tests if done were chained there. The user loses the cause, the caveats (helidon Java 25, fallow's pre-existing root-only test failure in 14) and any answer in print or scripted RPC use.",
+   "scope": "gray"
+  },
+  {
+   "id": "F1",
+   "verdict": "shrinks",
+   "opus_swe": "0.3 / 1.7 / 3.5",
+   "opus_sb": "1.6 / 4.6 / 8.0",
+   "sonnet_swe": "0.1 / 2.3 / 5.5",
+   "sonnet_sb": "0.3 / 3.8 / 7.7",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "Same mechanism as F0 (agent-loop.js:163-173 and 462-464; bash.js:335-341; agent-session.js:420-455). Assistant text in the same message stays in that message, already streamed.\n\nPrint mode prints only when the last message is an assistant message (print-mode.js:117-139), so it prints nothing; termination must be guarded with ctx.mode === 'print'.\n\nThe next prompt has the shape toolResult then user. Pi already sends this shape for steering (agent-loop.js:120-126), and Anthropic merges consecutive user turns, so it is plausible; I did not test it.",
+   "why": "Today no model writes a summary before a call. Text in tool turns averages 47-87 chars when present: Opus 31% of SWE and 40% of SB tool turns, Sonnet 6% and 17%, the same order in the default and codemode arms. A 3-sentence summary before the last call is therefore new behaviour.\n\nI lowered adoption below the designer's guesses (Opus SWE .10/.25/.45, Opus SB .20/.40/.65, Sonnet SWE .05/.20/.45, Sonnet SB .05/.25/.50). I kept his k and beta.\n\nI added an upside he left out: non-adopting runs also shorten their summary (s = 0/.15/.30).\n\nIf Sonnet chains done without writing any text, it falls into F0 and the user gets nothing.\n\nSessions: under 5 minutes 1.6/3.4/1.8/2.9, and can go negative on Sonnet; later 2.0/5.1/2.6/4.3. AutomationBench: Opus 4.0, Sonnet 4.4.",
+   "solve_risk": "Same early-stop exposure as F0, plus summaries written before the outcome that claim success when the tests then fail (beta events). The summary cannot cite last-result facts; the final message used them in Sonnet SWE 10 of 24 runs (designer, mostly test counts), which the user now sees only in the raw output.",
+   "scope": "gray"
+  },
+  {
+   "id": "F2",
+   "verdict": "shrinks",
+   "opus_swe": "0.1 / 0.6 / 1.7",
+   "opus_sb": "1.1 / 2.7 / 5.2",
+   "sonnet_swe": "0.0 / 0.8 / 3.0",
+   "sonnet_sb": "0.1 / 1.8 / 4.5",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "Same as F1. Only the description sentence differs.",
+   "why": "The full summary (845 tokens on Opus SWE) is written before the result is known, so each failed attempt wastes a whole summary.\n\nWith k = 1/.9/.75 and my lower adoption, the benchmark gain is under 1% on both SWE cells.\n\nWhen the next message comes within 5 minutes it is about 0: -0.1/0.2 Opus SWE and 0.0 Sonnet SWE. That is because the last result's cache write is only deferred, not saved.\n\nThe gross saving per adopting run (3.3/6.7/6.1/7.5%) is right, but it needs a 1,000-2,000 char summary before a call, which no run in any arm does.",
+   "solve_risk": "As F1. A failed attempt leaves a full, wrong success summary in the context.",
+   "scope": "in-scope"
+  },
+  {
+   "id": "F3",
+   "verdict": "holds",
+   "opus_swe": "0.4 / 1.2 / 2.1",
+   "opus_sb": "0.6 / 1.9 / 3.1",
+   "sonnet_swe": "0.5 / 1.7 / 2.9",
+   "sonnet_sb": "0.7 / 2.3 / 3.9",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "A static string appended in describeShell (command.ts, called from prepareLoadout at index.ts:173). It stays byte-identical, so it causes no tool-delta. No Pi mechanism is involved.",
+   "why": "The text pools match the designer's (4.32/6.39/5.98/8.03%). With my shrink rates (.1/.3/.5) the expected values come out 0.2-0.3 points under his.\n\nThere is no natural experiment: final-message length is the same in all three arms (Opus SWE 2,068-2,199 chars, Sonnet 1,175-1,295), and Pi's 'Be concise' already fails to shorten it. Compliance with a limit placed in a tool description is unknown.\n\nThe saving is larger in sessions (1.6/2.3/2.1/2.9) because the shorter text is also never cache-written. It is the only variant with no solve or mode risk.",
+   "solve_risk": "None for grading, since no source grades the final message. The user loses explanation of cause and caveats.",
+   "scope": "gray"
+  }
+ ],
+ "missed": [
+  "F0 without termination: one description line such as \"The user sees every command and its output; end with a one-line final message.\" Under F0 a standalone done after looking already saves only the text (Opus SWE 4.3% minus about 65 tokens). This line gets the same text saving (4.3/6.4/6.0/8.0% gross) with no termination machinery, no print or RPC breakage and no early-stop risk. Expected about 2-3/3-4/3-4/4-5% if models obey (a guess); it dominates F2 on every cell.",
+  "Apply termination only to a deliverable write, where it pays most and is safest. On SB the last call is the deliverable write in 36 of 36 runs per model, and the user sees the file body in that same call. Under F0 Opus SB nets 7.0 and Sonnet SB 6.9, against 2.7/4.7 on SWE, where 16 of 23 Opus last calls are look-checks. A rule like 'end only when your last command writes the deliverable and exits 0' avoids the `;`-masked test-failure class.",
+  "Gate termination on the exit status of the call ending in `&& shellmode done` with `set -e` semantics only up to that call, or refuse done when the command contains `;` or a newline after a test. Pipefail fixes Sonnet's masking (7 of 8 pipe-only) but not Opus's (17 of 20 `;`-sequenced, mask.py). Without such a guard F0-F2 can end Opus runs while tests are failing."
+ ]
+}

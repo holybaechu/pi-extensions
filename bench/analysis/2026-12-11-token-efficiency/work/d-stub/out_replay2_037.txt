@@ -1,0 +1,8 @@
+== ('opus', 'shellbench') runs=36 arm cost $9.913 ($0.2754/run)
+ file X>=1000 stubs= 33 runs=30 gross= 2.49 deps= 0 net[lo/ex/hi]= 2.49/ 2.49/ 2.49 verify-all-runs=-2.14 last2= 2.49 residual-if-end-at-last-write= 0.00
+== ('opus', 'swe-rebench') runs=24 arm cost $8.360 ($0.3483/run)
+ file X>=1000 stubs= 15 runs=15 gross= 1.35 deps= 4 net[lo/ex/hi]= 0.44/ 0.55/ 0.89 verify-all-runs=-1.88 last2= 0.24 residual-if-end-at-last-write= 0.00
+== ('sonnet', 'shellbench') runs=36 arm cost $3.179 ($0.0883/run)
+ file X>=1000 stubs= 34 runs=31 gross= 3.08 deps= 0 net[lo/ex/hi]= 3.08/ 3.08/ 3.08 verify-all-runs=-2.84 last2= 3.08 residual-if-end-at-last-write= 0.00
+== ('sonnet', 'swe-rebench') runs=24 arm cost $1.930 ($0.0804/run)
+ file X>=1000 stubs=  3 runs= 3 gross= 0.46 deps= 0 net[lo/ex/hi]= 0.46/ 0.46/ 0.46 verify-all-runs=-0.38 last2= 0.00 residual-if-end-at-last-write= 0.00

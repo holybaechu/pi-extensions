@@ -1,0 +1,36 @@
+opus shellbench candidate 36 argchars/run 7804 arg$ 29.4% of cost
+   payload: file_body 4441 (16.6%) new 361 (1.4%) old 1 (0.0%) script 254 (1.0%) cmdline 1786 (6.9%)
+   overhead:cd 123 (0.47%) redir 15 (0.06%) cap 44 (0.17%) sep 35 (0.14%) heredoc 21 (0.08%) boiler 231 (0.86%) keys 147 (0.57%) timeout 157 (0.61%) json_esc 182 (0.69%) | total ovh 3.7%
+opus shellbench codemode 36 argchars/run 7249 arg$ 27.8% of cost
+   payload: file_body 4175 (15.9%) new 413 (1.6%) old 3 (0.0%) script 252 (1.0%) cmdline 1233 (4.8%)
+   overhead:cd 68 (0.27%) redir 13 (0.05%) cap 35 (0.14%) sep 26 (0.10%) heredoc 5 (0.02%) boiler 103 (0.39%) keys 301 (1.16%) code 616 (2.38%) | total ovh 4.5%
+opus shellbench default 36 argchars/run 7183 arg$ 27.5% of cost
+   payload: file_body 4414 (16.8%) new 263 (1.0%) old 0 (0.0%) script 250 (1.0%) cmdline 1338 (5.2%)
+   overhead:cd 92 (0.36%) redir 16 (0.06%) cap 37 (0.15%) sep 30 (0.12%) heredoc 13 (0.05%) boiler 293 (1.12%) keys 217 (0.84%) timeout 124 (0.49%) json_esc 90 (0.35%) | total ovh 3.5%
+opus swe-rebench candidate 24 argchars/run 11563 arg$ 35.6% of cost
+   payload: file_body 3331 (10.1%) new 3446 (10.7%) old 740 (2.3%) script 0 (0.0%) cmdline 2350 (7.3%)
+   overhead:cd 365 (1.14%) redir 42 (0.13%) cap 92 (0.29%) sep 1 (0.01%) heredoc 34 (0.11%) boiler 335 (1.04%) keys 200 (0.62%) timeout 218 (0.68%) json_esc 404 (1.24%) | total ovh 5.2%
+opus swe-rebench codemode 24 argchars/run 12692 arg$ 37.1% of cost
+   payload: file_body 3986 (11.6%) new 3501 (10.2%) old 983 (2.9%) script 0 (0.0%) cmdline 1906 (5.6%)
+   overhead:cd 220 (0.65%) redir 41 (0.12%) cap 104 (0.31%) sep 4 (0.01%) heredoc 2 (0.01%) boiler 10 (0.03%) keys 781 (2.28%) code 1149 (3.38%) | total ovh 6.8%
+opus swe-rebench default 24 argchars/run 10734 arg$ 31.6% of cost
+   payload: file_body 2585 (7.5%) new 3805 (11.2%) old 724 (2.1%) script 0 (0.0%) cmdline 2148 (6.4%)
+   overhead:cd 277 (0.83%) redir 40 (0.12%) cap 93 (0.27%) sep 0 (0.00%) heredoc 21 (0.06%) boiler 218 (0.64%) keys 397 (1.17%) timeout 186 (0.55%) json_esc 236 (0.69%) | total ovh 4.3%
+sonnet shellbench candidate 36 argchars/run 5514 arg$ 32.2% of cost
+   payload: file_body 3343 (19.4%) new 229 (1.3%) old 3 (0.0%) script 287 (1.7%) cmdline 1135 (6.7%)
+   overhead:cd 72 (0.43%) redir 10 (0.06%) cap 34 (0.20%) sep 4 (0.03%) heredoc 17 (0.10%) boiler 59 (0.35%) keys 96 (0.57%) timeout 96 (0.57%) json_esc 125 (0.73%) | total ovh 3.0%
+sonnet shellbench codemode 36 argchars/run 5156 arg$ 30.6% of cost
+   payload: file_body 3251 (19.2%) new 116 (0.7%) old 4 (0.0%) script 93 (0.6%) cmdline 755 (4.5%)
+   overhead:cd 41 (0.25%) redir 2 (0.01%) cap 26 (0.16%) sep 1 (0.01%) heredoc 2 (0.01%) boiler 33 (0.20%) keys 204 (1.22%) code 622 (3.70%) | total ovh 5.6%
+sonnet shellbench default 36 argchars/run 5166 arg$ 30.2% of cost
+   payload: file_body 3064 (17.8%) new 278 (1.6%) old 1 (0.0%) script 113 (0.7%) cmdline 974 (5.8%)
+   overhead:cd 63 (0.38%) redir 6 (0.04%) cap 36 (0.22%) sep 2 (0.01%) heredoc 14 (0.08%) boiler 339 (1.98%) keys 84 (0.50%) timeout 81 (0.48%) json_esc 105 (0.62%) | total ovh 4.3%
+sonnet swe-rebench candidate 24 argchars/run 4949 arg$ 32.2% of cost
+   payload: file_body 768 (5.0%) new 1886 (12.2%) old 427 (2.8%) script 0 (0.0%) cmdline 867 (5.7%)
+   overhead:cd 291 (1.92%) redir 19 (0.13%) cap 59 (0.39%) sep 0 (0.00%) heredoc 16 (0.10%) boiler 251 (1.63%) keys 103 (0.68%) timeout 105 (0.69%) json_esc 151 (0.99%) | total ovh 6.5%
+sonnet swe-rebench codemode 24 argchars/run 6390 arg$ 36.3% of cost
+   payload: file_body 2756 (15.6%) new 1199 (6.8%) old 317 (1.8%) script 0 (0.0%) cmdline 805 (4.6%)
+   overhead:cd 196 (1.14%) redir 14 (0.08%) cap 50 (0.29%) sep 0 (0.00%) heredoc 3 (0.02%) boiler 44 (0.25%) keys 367 (2.09%) code 633 (3.60%) | total ovh 7.5%
+sonnet swe-rebench default 24 argchars/run 4638 arg$ 32.1% of cost
+   payload: file_body 774 (5.4%) new 1741 (12.0%) old 424 (2.9%) script 0 (0.0%) cmdline 791 (5.5%)
+   overhead:cd 262 (1.83%) redir 15 (0.11%) cap 59 (0.41%) heredoc 14 (0.10%) boiler 196 (1.35%) keys 104 (0.73%) timeout 98 (0.68%) json_esc 155 (1.08%) | total ovh 6.3%

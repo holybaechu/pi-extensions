@@ -1,0 +1,59 @@
+key runs cost | misses misscost$ %  | pi warms $ % | W0 extra warms $ saved$ net%
+('opus', 'E1', 'automationbench', 'candidate') 24 3.49 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('opus', 'E1', 'automationbench', 'codemode') 24 4.33 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('opus', 'E1', 'automationbench', 'default') 24 4.34 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('opus', 'E1', 'shellbench', 'candidate') 36 9.91 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('opus', 'E1', 'shellbench', 'codemode') 36 9.68 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('opus', 'E1', 'shellbench', 'default') 36 9.72 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('opus', 'E1', 'swe-rebench', 'candidate') 24 8.36 | 0 0.0 0.0 short 0 | 11 0.0687 0.82 | 0 0.0 0.0 0.0
+('opus', 'E1', 'swe-rebench', 'codemode') 24 8.72 | 0 0.0 0.0 short 0 | 4 0.0138 0.16 | 1 0.0067 0.0 -0.08
+('opus', 'E1', 'swe-rebench', 'default') 24 8.73 | 0 0.0 0.0 short 0 | 13 0.0754 0.86 | 0 0.0 0.0 0.0
+('opus', 'E2', 'automationbench', 'candidate') 24 3.47 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('opus', 'E2', 'automationbench', 'direct') 24 5.16 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('sonnet', 'E1', 'automationbench', 'candidate') 24 1.03 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('sonnet', 'E1', 'automationbench', 'codemode') 24 1.3 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('sonnet', 'E1', 'automationbench', 'default') 24 1.25 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('sonnet', 'E1', 'shellbench', 'candidate') 36 3.18 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('sonnet', 'E1', 'shellbench', 'codemode') 36 3.13 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('sonnet', 'E1', 'shellbench', 'default') 36 3.17 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('sonnet', 'E1', 'swe-rebench', 'candidate') 24 1.93 | 3 0.0334 1.73 short 0 | 0 0.0 0.0 | 3 0.0014 0.0334 1.66
+('sonnet', 'E1', 'swe-rebench', 'codemode') 24 2.2 | 3 0.0596 2.71 short 0 | 0 0.0 0.0 | 3 0.0025 0.0596 2.6
+('sonnet', 'E1', 'swe-rebench', 'default') 24 1.81 | 2 0.0238 1.32 short 0 | 0 0.0 0.0 | 3 0.0017 0.0238 1.22
+('sonnet', 'E2', 'automationbench', 'candidate') 24 1.04 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+('sonnet', 'E2', 'automationbench', 'direct') 24 1.74 | 0 0.0 0.0 short 0 | 0 0.0 0.0 | 0 0.0 0.0 0.0
+
+events gap>270s: model e2 src arm run task turn gap gap_since_touch prefix miss misscost piwarms piwarm$ simwarms simwarm$ status
+('opus', 'E1', 'swe-rebench', 'candidate', 7, 'kubernetes-sigs__kueue-11619', 11, 469, 197, 15688, False, 0, 1, 0.0032, 1, 0.0032, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 8, 'kubernetes-sigs__kueue-11619', 8, 488, 216, 15467, False, 0, 1, 0.0031, 1, 0.0031, 'solved')
+('opus', 'E1', 'swe-rebench', 'codemode', 9, 'kubernetes-sigs__kueue-11619', 6, 363, 92, 13637, False, 0, 1, 0.0028, 1, 0.0028, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 14, 'fallow-rs__fallow-824', 15, 609, 66, 34079, False, 0, 2, 0.0137, 2, 0.0137, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 15, 'fallow-rs__fallow-824', 15, 602, 59, 32132, False, 0, 2, 0.0129, 2, 0.0129, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 21, 'apache__hugegraph-3037', 20, 447, 175, 39633, False, 0, 1, 0.008, 1, 0.008, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'default', 91, 'kubernetes-sigs__kueue-11619', 8, 368, 26, 15602, False, 0, 1, 0.0031, 1, 0.0031, 'solved')
+('opus', 'E1', 'swe-rebench', 'codemode', 92, 'kubernetes-sigs__kueue-11619', 6, 315, 42, 14629, False, 0, 1, 0.003, 1, 0.003, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 93, 'kubernetes-sigs__kueue-11619', 9, 308, 10, 13372, False, 0, 1, 0.0027, 1, 0.0027, 'solved')
+('opus', 'E1', 'swe-rebench', 'codemode', 94, 'harbor-framework__harbor-1764', 7, 277, 277, 33476, False, 0, 0, 0, 1, 0.0067, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 97, 'fallow-rs__fallow-824', 8, 283, 7, 24759, False, 0, 1, 0.005, 1, 0.005, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 97, 'fallow-rs__fallow-824', 20, 419, 143, 38914, False, 0, 1, 0.0078, 1, 0.0078, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 98, 'fallow-rs__fallow-824', 21, 403, 124, 45764, False, 0, 1, 0.0092, 1, 0.0092, 'solved')
+('opus', 'E1', 'swe-rebench', 'codemode', 99, 'fallow-rs__fallow-824', 6, 272, 0, 29112, False, 0, 1, 0.0059, 1, 0.0059, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 104, 'apache__hugegraph-3037', 22, 313, 41, 44106, False, 0, 1, 0.0088, 1, 0.0088, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'candidate', 104, 'apache__hugegraph-3037', 23, 333, 61, 45904, False, 0, 1, 0.0092, 1, 0.0092, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'default', 105, 'apache__hugegraph-3037', 17, 555, 12, 34290, False, 0, 2, 0.0138, 2, 0.0138, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'default', 105, 'apache__hugegraph-3037', 19, 551, 8, 35303, False, 0, 2, 0.0142, 2, 0.0142, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'codemode', 175, 'kubernetes-sigs__kueue-11619', 4, 398, 127, 10915, False, 0, 1, 0.0022, 1, 0.0022, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 176, 'kubernetes-sigs__kueue-11619', 12, 499, 228, 17050, False, 0, 1, 0.0034, 1, 0.0034, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 177, 'kubernetes-sigs__kueue-11619', 8, 303, 32, 14595, False, 0, 1, 0.0029, 1, 0.0029, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 181, 'fallow-rs__fallow-824', 6, 271, 0, 23511, False, 0, 1, 0.0047, 1, 0.0047, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 181, 'fallow-rs__fallow-824', 9, 362, 91, 27812, False, 0, 1, 0.0056, 1, 0.0056, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 181, 'fallow-rs__fallow-824', 10, 406, 135, 29091, False, 0, 1, 0.0058, 1, 0.0058, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 183, 'fallow-rs__fallow-824', 18, 354, 82, 34329, False, 0, 1, 0.0069, 1, 0.0069, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'codemode', 256, 'ueberdosis__tiptap-7896', 5, 504, 504, 12108, True, 0.0291, 0, 0, 1, 0.0012, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'candidate', 259, 'kubernetes-sigs__kueue-11619', 3, 375, 375, 4755, True, 0.0114, 0, 0, 1, 0.0005, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'default', 260, 'kubernetes-sigs__kueue-11619', 3, 314, 314, 5674, True, 0.0102, 0, 0, 1, 0.0006, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'default', 343, 'kubernetes-sigs__kueue-11619', 3, 304, 304, 5623, False, 0, 0, 0, 1, 0.0006, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'codemode', 344, 'kubernetes-sigs__kueue-11619', 3, 403, 403, 6441, True, 0.0155, 0, 0, 1, 0.0007, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'candidate', 345, 'kubernetes-sigs__kueue-11619', 3, 385, 385, 4579, True, 0.011, 0, 0, 1, 0.0005, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'codemode', 427, 'kubernetes-sigs__kueue-11619', 3, 442, 442, 6299, True, 0.0151, 0, 0, 1, 0.0006, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'candidate', 428, 'kubernetes-sigs__kueue-11619', 3, 342, 342, 4579, True, 0.011, 0, 0, 1, 0.0005, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'default', 429, 'kubernetes-sigs__kueue-11619', 3, 404, 404, 5678, True, 0.0136, 0, 0, 1, 0.0006, 'solved')

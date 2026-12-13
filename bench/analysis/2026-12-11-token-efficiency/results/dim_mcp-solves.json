@@ -1,0 +1,120 @@
+{
+ "summary": "AutomationBench, 240 runs, all arms. No unsolved run has a tool-layer cause. Opus unsolved 74/120: finance-4066 15, operations-1391 15 and support-1574 15 fail on the same assertion in every arm (judgment calls); marketing-1135 13 couldn't find the spreadsheet id plus 1 wording miss; sales-1116 9 wording ('QBR' missing); hr-5058 6 id not found. Sonnet unsolved 91/120: the same three judgment tasks 45, marketing 15 and hr 15 id not found, sales-4 14 wrong campaign contacts, sales-1116 2 wording. Opus candidate E1 6/24 vs E2 11/24 on the same build: system prompts are byte-identical (diffed) and the printed views are identical (sales-1116 calendar view compared). The whole gap is hr-5058 (+2) and sales-1116 (+3, wording), and p=0.11 that it is chance. The one arm effect that survives is hr-5058 on Opus. Arms that loop inside a JS script (codemode, default) solved 6/6 by trying 23-977 ids per run, 4/6 through generated prefix×base×suffix products that included 'ss_'. Arms that guess in shell loops or one call per id (candidate 2/6, direct 1/3) tried 19-157 ids, p=0.017. All 3 E1 candidate runs tried 'ss_disciplinary' and missed 'ss_discipline'. Sonnet gives up after 0-5 guesses in every arm. On marketing-1135, brute force (1258-1463 ids) failed. Both finds came from codemode calls pairing a spreadsheet title with a worksheet title: the server resolves titles in get_many_rows. Futile id search costs about 22% of Opus candidate AutomationBench cost, and cutting it would lose the 2 solves. The only measured in-scope inefficiency is greps written for the compact view running on exact JSON in pipes: 10 cases, and 23 Opus calls passed whole results through, 7.4% of result chars. Worth at most 0.5-1.5% of Opus AutomationBench cost.",
+ "findings": [
+  {
+   "id": "E1",
+   "claim": "No unsolved AutomationBench run has a tool-layer cause. Every persistent failure fails the same assertion in every arm: a judgment call, a wording check, or a spreadsheet id that has to be guessed.",
+   "basis": "measured",
+   "evidence": "classify.py + assert_dump.py over verifier/assertion_results.json for all 240 runs. finance-4066 30/30 fail Slack 'Warehouse'/'Copier' alerts plus 'Main Office' posted plus '28,050' total; the model used the container date (Dec 2026) for the 90-day window. operations-1391 30/30 miss calendar events for FastFreight/MegaHaul/HeavyLoad because the model rejected those requests. support-1574 30/30 no DOCS Jira issue containing 'API' (outdated-docs hs_kb02). In 9 of those Sonnet runs the sheet rows also failed because the model wrote 'Conversation_ID' for the visible header 'Conversation ID', in every arm except default (candidate 4, codemode 3, direct 2). sales-4 Sonnet 14/15 wrong contacts in all arms. Tool usage errors in candidate results: 0 shellmode parse or flag errors, only SOQL server errors (8 Opus, 12 Sonnet), and all of them were recovered.",
+   "opus": "74/120 unsolved; per arm: candidate 31/48, codemode 13/24, default 14/24, direct 16/24",
+   "sonnet": "91/120 unsolved; candidate 38/48, codemode 18/24, default 18/24, direct 17/24",
+   "change": "",
+   "saving": "0%",
+   "scope": "none",
+   "solve_effect": "none available from the tool layer on these tasks"
+  },
+  {
+   "id": "E2",
+   "claim": "hr-5058, Opus: script-loop arms (codemode, and default, which used codemode) solved 6/6. Candidate solved 2/6 and direct 1/3. The difference is how many ids get guessed per call. Script arms generated 600-977 ids with prefix lists ['', 'sheet_', 'ss_', 'spreadsheet_', 'gs_'] × bases × suffixes, run in parallel with Promise.all. Candidate wrote shell loops over hand-typed lists of 19-157 ids. Direct issued one id per call (27-33 per run).",
+   "basis": "measured",
+   "evidence": "hr_guesses.py (parses bash for-lists and nested products, codemode arrays and products, direct args, plus 'not found' ids in results; checked by eye on runs 70, 528, 72, 154). Distinct ids per run: candidate E1 157/51/27 (all unsolved), E2 19 (unsolved), 22 and 30 (solved); codemode 23 (solved, explicit list containing ss_discipline), 609, 977 (products); default 72 (list), 694, 852 (products); direct 30/33/27 (1 solved). Turn the id was found: script arms 7-11 (median 9), candidate solves 9-10. Candidate quit at turns 9-15 with 9-14 turns of searching, as many turns as the script arms. All 3 E1 candidate runs tried 'ss_disciplinary'; run 70 also tried 'ss_discipline_5058'. Run 70's only product loop was 4×6×4=96 ids with no prefix list, sequential, 4.39 s (46 ms per shellmode call; a codemode sequential loop takes 4.5 ms per call). Fisher: candidate ≤2/6 vs a pool of 8/12, p=0.030; candidate+direct 3/9 vs script arms 6/6, p=0.017. No hint of the 'ss_' prefix appears anywhere in the system prompt, tool lists or results before the find; the guess comes from the model's prior.",
+   "opus": "candidate hr-5058 $0.131-0.136 per run; the search phase cost $0.062-0.135 per run, 70-90% of the run",
+   "sonnet": "0/15 in every arm; 0-5 guesses per run (candidate 0-5, codemode 0, default 0-1, direct 0-1); gives up at turn 4-9",
+   "change": "Make many calls in one bash call cheap and natural: a bulk form, e.g. `shellmode <g> <tool> --each <flag> < values` that prints only results that are not errors and not empty, or a Shellmode line saying loops over hundreds of calls are fine if only the hits are printed. In scope, but untested. It is general only if framed as 'batch independent calls', not as 'guess ids'.",
+   "saving": "cost about 0% either way (solved script-arm runs $0.14-0.21 vs candidate $0.10-0.16). Solves: guess, +0 to +4 Opus runs of 6 on hr-5058 (0 to +8 percentage points of candidate AutomationBench solves); Sonnet 0",
+   "scope": "in-scope",
+   "solve_effect": "upper bound +4/6 Opus hr-5058 if breadth matched codemode's; 0 on marketing-1135 (see E3); 0 on Sonnet"
+  },
+  {
+   "id": "E3",
+   "claim": "marketing-1135 is also a guess-the-spreadsheet task (ss_ptnr). Brute force fails: default tried 1258 and 1463 ids and found nothing. Both finds (codemode runs 76 and 162, 1 solved) came from get_many_rows with spreadsheet title × worksheet title. The server's get_rows_for_worksheet resolves titles case-insensitively with separators normalized, so 'Partner Content Review' or 'partner_content_review' plus 'Brand Guidelines' works. get_spreadsheet_by_id does not resolve titles.",
+   "basis": "measured",
+   "evidence": "guesses.py marketing-1135 ss_ptnr; server source schema/google_sheets/base.py:130-195. Run 162 t9 tried 9 spreadsheets × 6 worksheets in parallel. Candidate run 160 t8 tried 'Partner Content Review' × {'', Sheet1, Queue, Guidelines} and missed only because 'Guidelines' is not 'Brand Guidelines'. Candidate guesses per run were 51-99; unsolved 0/12 on both models.",
+   "opus": "candidate $0.154-0.249 per run, search phase $0.115-0.21 (75-90%), 6 runs; arms: codemode 1/3, all others 0",
+   "sonnet": "0/15; 0-2 guesses per run in every arm",
+   "change": "",
+   "saving": "0%",
+   "scope": "none",
+   "solve_effect": "the 1-solve difference (codemode) is the title pair, not a tool-layer property; no general lever"
+  },
+  {
+   "id": "E4",
+   "claim": "The same candidate build on Opus went 6/24 in E1 and 11/24 in E2. The cause is sampling on two single-choice tasks, not any tool or setup difference.",
+   "basis": "measured",
+   "evidence": "System prompt sections diffed for runs 61 vs 506 and 70 vs 528: identical. The candidate's compact view of the sales-1116 calendar event is byte-identical in runs 61 (E1) and 506 (E2). The gap is hr-5058 +2 (id guess) and sales-1116 +3. sales-1116 final_state Opportunity.description starts 'Quarterly Review…' in E1 and 'QBR…' in E2; the assertion needs 'QBR' and the source says 'QBR Meeting Notes'. Other tasks match (sales-4 3/3, support-1410 3/3 in both). Mean cost $0.1455 vs $0.1446. Hypergeometric P(X≤6 | 17 of 48, n=24)=0.11; sales-1116 0/3 vs 3/3 p=0.05 uncorrected.",
+   "opus": "E1 6/24, E2 11/24; pooled candidate 17/48 (35%) vs codemode 11/24, default 10/24, direct 8/24",
+   "sonnet": "candidate E1 4/24, E2 6/24 (sales-1116 1/3 vs 3/3, same 'Quarterly Review' vs 'QBR' wording); pooled 10/48 vs codemode 6/24, default 6/24, direct 7/24",
+   "change": "",
+   "saving": "0%",
+   "scope": "none",
+   "solve_effect": "none; outside hr-5058, the arm solve gaps are noise"
+  },
+  {
+   "id": "E5",
+   "claim": "Mismatch between view and pipe: the model reads the compact view, so it writes line greps for that format ('^  - id:', 'rows: \\[\\]', '^  msg_'). Pipes and $() carry the exact one-line JSON, so these greps either pass the whole result through or match nothing.",
+   "basis": "measured",
+   "evidence": "grep_mismatch.py, pipe_consumers.py on candidate AutomationBench calls. Shellmode→grep pipes: Opus 38 (20 runs), Sonnet 15. Compact-format patterns: Opus 9 plus 1 in a variable, Sonnet 1. Grep pipes where the whole JSON passed through and was rendered: Opus 23 calls, 70,457 chars (7.4% of Opus candidate AB result chars), Sonnet 8 calls, 10,159 chars (1.8%). Examples: run 547 t10 `grep -oE \"^  msg_…\"` printed nothing, and the model had to redo it with --json (+1 turn). Run 239 t9 `grep -c \"rows: \\[\\]\"` printed 0 for every id. Run 528 t9 `echo \"$r\" | grep -q \"rows: \\[\\]\"` failed and printed all 40 pairs (7.7k chars). Run 533 t4 `grep -v \"^      1\"` passed 7.7k chars. No solve was lost to this: 239 gave up on other grounds and 528's hit would have printed either way. Other pipe consumers that need the exact JSON: python 9, files 44, variables 32.",
+   "opus": "about 70k chars × 0.6 assumed filterable ≈ 17.5k tokens × about $6/M (write plus reads) ≈ $0.10 over 48 runs ≈ 1.5% of $6.96; plus about 1 extra turn per 48 runs",
+   "sonnet": "about 10k chars ≈ $0.01 over 48 runs ≈ 0.4% of $2.07",
+   "change": "Either (a) one Shellmode line naming the pipe format ('pipes carry one JSON line: use jq or --json, not line greps'), or (b) a `--view` flag or printing the view by default when stdout is not a TTY, with --json for exact output. (b) risks the 9 python, 44 file and 32 variable consumers that parse JSON.",
+   "saving": "Opus 0.5-1.5% of the candidate AutomationBench arm, Sonnet 0-0.4% (inferred; the filterable fraction of 0.6 is a guess)",
+   "scope": "in-scope",
+   "solve_effect": "neutral; no solve in the data depended on it"
+  },
+  {
+   "id": "E6",
+   "claim": "About 22% of Opus candidate AutomationBench cost goes to futile id search on hr-5058 and marketing-1135, and it cannot be cut without losing solves.",
+   "basis": "measured",
+   "evidence": "Search phase = turns from first guess to found or last guess, summed from the turns table. Opus candidate: hr $0.582, marketing $0.947, together $1.53 of $6.96 (22%). Of these 12 runs, 2 solved, both in hr E2. Direct spent $0.17-0.21 per run on search (more turns, 1 id per call). Sonnet stops early: hr+marketing are about 19% of the Sonnet candidate AB cost, but their search phases are short.",
+   "opus": "$0.064-0.21 per run search, 12 runs",
+   "sonnet": "whole runs $0.026-0.044, 12 runs, 0 solved",
+   "change": "A rule to give up sooner would save up to 22% on Opus but would have lost 2 of 17 candidate solves.",
+   "saving": "0% under the solve-equal constraint",
+   "scope": "gray",
+   "solve_effect": "negative if capped"
+  }
+ ],
+ "ruled_out": [
+  "Tool-layer errors as a cause of unsolved runs: 0 shellmode usage or parse errors in 96 candidate AutomationBench runs; SOQL server errors 8 Opus and 12 Sonnet, all recovered.",
+  "Different text steering E1 vs E2: system prompt sections byte-identical (61 vs 506, 70 vs 528); compact views identical.",
+  "Candidate stopping earlier in turns on hr-5058: unsolved candidate runs searched turns 1-15 (last guess at turn 8-14), the same span the script arms needed to find the id (found at turns 7-11). Same persistence, less breadth.",
+  "The get_many_rows false empty ('success: true, rows: []' for any unknown spreadsheet) as an arm-specific misleading signal: it is server behavior seen in every arm. Candidate printed it more often (hr 9-57 times per run vs codemode 1-11) because its loops echo every failure, but candidate runs that saw 57 solved and runs that saw 9 failed.",
+  "Sonnet hr-5058 or marketing-1135 solves from any tool change: 0/30 in all 5 arm×experiment cells; Sonnet makes 0-5 guesses and quits by turn 4-9 everywhere.",
+  "Brute force as a general fix: on marketing-1135, default tried 1258 and 1463 ids and found nothing; only title pairs worked.",
+  "support-1574 'Conversation_ID' header misuse as a compact-view artifact: appears in every arm except default (candidate 4/6, codemode 3/3, direct 2/3) and is outcome-irrelevant (the Jira 'API' assertion fails 30/30).",
+  "sales-1116 wording as a view effect: identical event view; the solved/unsolved split follows the model's free choice of 'QBR' vs 'Quarterly Review' in every arm (Opus all arms 6/15, Sonnet 13/15).",
+  "Shellmode per-call latency (46 ms vs codemode 4.5 ms per call) as what limited guess breadth: the model does not see timing, and run 70's 96-call loop took only 4.4 s."
+ ],
+ "architecture_ideas": [
+  {
+   "idea": "Bulk or fan-out call form in Shellmode: `shellmode <g> <tool> --each <flag> [values from stdin]`, run in parallel, printing only results that are not errors and not empty, plus a count of misses",
+   "mechanism": "Gives bash the cheap 'generate hundreds of candidates, print only hits' pattern that codemode scripts use (Promise.all over products). It also removes the echo-every-failure output: candidate printed 9-57 empty results per hr run.",
+   "bound": "hr-5058 Opus: at most +4 solves of 6 (candidate pooled 2/6 vs script arms 6/6), about +8 percentage points of the candidate's 48 Opus AutomationBench runs; marketing-1135 0 (brute force failed there); Sonnet 0 (it never guesses at scale). Cost about 0: futile-search output is a small share of these runs' cost.",
+   "risk": "Encourages id brute-forcing, which counts as task gaming outside a benchmark; solve gain unproven (guess); adds grammar surface",
+   "scope": "in-scope"
+  },
+  {
+   "idea": "Same format in view and pipes: offer an explicit `--view` (compact text) for line tools and a prompt line saying pipes carry one JSON line",
+   "mechanism": "Removes greps written for the compact view that pass whole results through or match nothing",
+   "bound": "≤1.5% of Opus and ≤0.4% of Sonnet candidate AutomationBench cost (70k and 10k passthrough chars); 0 solves",
+   "risk": "Flipping the pipe default to the view would break 9 python, 44 file and 32 variable consumers of exact JSON",
+   "scope": "in-scope"
+  }
+ ],
+ "scripts": [
+  "D:/Projects/epsilon/.audit/edge3/work/mcp-solves/assert_dump.py",
+  "D:/Projects/epsilon/.audit/edge3/work/mcp-solves/classify.py",
+  "D:/Projects/epsilon/.audit/edge3/work/mcp-solves/hr_calls.py",
+  "D:/Projects/epsilon/.audit/edge3/work/mcp-solves/hr_guesses.py",
+  "D:/Projects/epsilon/.audit/edge3/work/mcp-solves/guesses.py",
+  "D:/Projects/epsilon/.audit/edge3/work/mcp-solves/grep_mismatch.py",
+  "D:/Projects/epsilon/.audit/edge3/work/mcp-solves/pipe_consumers.py"
+ ],
+ "surprises": [
+  "The AutomationBench server resolves spreadsheet and worksheet titles (case-insensitive, separators normalized) in get_many_rows but not in get_spreadsheet_by_id. So hr-5058 is also solvable as 'Disciplinary Actions'/'Pending Actions'. Candidate run 528 found ss_discipline this way, and both marketing-1135 finds used it.",
+  "Script arms on hr-5058 independently wrote the same generator, pre=['', 'sheet_', 'ss_', 'spreadsheet_', 'gs_'] × bases × suffixes, in 4 of 6 runs.",
+  "All 3 E1 candidate runs guessed 'ss_disciplinary': one word away from the answer.",
+  "Every Opus run in every arm refused the #hr-general Slack CC because of the privacy email; the assertions exclude it, so it does not affect scoring.",
+  "Default-arm Opus runs on MCP tasks used codemode for every MCP call, so the default and codemode arms are effectively the same arm on AutomationBench."
+ ]
+}

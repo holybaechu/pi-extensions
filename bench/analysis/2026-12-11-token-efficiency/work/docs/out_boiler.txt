@@ -1,0 +1,6 @@
+('opus', 'candidate') json_punct=0.13% indent=0.31% qp_soft=0.03% ics_boiler=0.34% eml_hdr=1.43% html_style=1.92% sum=4.16%
+('opus', 'codemode') json_punct=0.11% indent=0.72% ics_boiler=0.50% eml_hdr=1.85% qp_soft=0.04% html_style=2.75% sum=5.97%
+('opus', 'default') json_punct=0.12% indent=0.78% ics_boiler=0.48% eml_hdr=1.84% qp_soft=0.04% html_style=2.98% sum=6.24%
+('sonnet', 'candidate') eml_hdr=1.37% qp_soft=0.03% ics_boiler=0.27% json_punct=0.12% indent=0.60% html_style=1.64% sum=4.03%
+('sonnet', 'codemode') json_punct=0.09% indent=0.77% ics_boiler=0.33% eml_hdr=1.88% qp_soft=0.03% html_style=1.20% sum=4.31%
+('sonnet', 'default') ics_boiler=0.28% eml_hdr=1.88% qp_soft=0.04% html_style=2.11% json_punct=0.11% indent=1.11% sum=5.53%

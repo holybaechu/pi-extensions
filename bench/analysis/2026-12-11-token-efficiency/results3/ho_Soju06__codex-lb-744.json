@@ -1,0 +1,102 @@
+{
+ "summary": "codex-lb-744, heldout.db, 18 runs, measured. Opus medians: Shellmode $0.4645 (16 turns, 2/3 solved), default $0.2667 (10, 3/3), codemode $0.2197 (8, 3/3). Sonnet: $0.0454 / $0.0407 / $0.0339 (5/5/3 turns, all 9 solved). The Opus gap comes from 2 reps. Runs 135 ($0.464, unsolved) and 206 ($0.595) chose the issue's optional fix 3, a version cache on disk. That meant a new setting, conftest changes, rewriting the source and test files from scratch, and in 206 two 7-minute full suites plus flake triage. Together this is $0.167 of the $0.182 mean gap to default. Rep 1 (61, $0.280) is +$0.015 over default's mean and +$0.040 over codemode's. Across the 21 Opus Shellmode runs of this task in 7 held-out experiments the median is $0.262: same as default, 19% over codemode. 4 of the 21 runs cost over $0.40; none of the 6 stock runs did. Sonnet: codemode never raised the settings default 0.101.0→0.130.0 (0/3); Shellmode and default always did (6/6). The raise broke 5 existing tests, which cost 2 extra turns, ~$0.006-0.010. Small effects that only the Shellmode arm showed: an extra `npx openspec validate` turn in 3/3 Opus runs (~$0.010/run, 0/6 in stock arms) and a `cd /codex-lb &&` prefix on every call (<1%). The output cap cut once (61 t1, 8 lines) and nothing was re-read, so the old 50 KB description cost $0. No tool-layer cause for the unsolved run.",
+ "arm_table": "Medians (mean) over 3 reps, heldout.db. Columns: cost | turns | out tok | cache-write tok | result chars | solved.\nopus Shellmode: $0.4645 ($0.4464; reps 61 .280, 135 .464, 206 .595) | 16 | 13149 | 28975 | 31381 | 2/3\nopus default: $0.2667 ($0.2643; 63 .267, 134 .252, 205 .274) | 10 | 7067 | 20133 | 23063 | 3/3\nopus codemode: $0.2197 ($0.2394; 62 .216, 133 .283, 207 .220) | 8 | 5599 | 18506 | 20054 | 3/3\nsonnet Shellmode: $0.0454 ($0.0463; 277 .045, 351 .043, 422 .051) | 5 | 2024 | 8995 | 6985 | 3/3\nsonnet default: $0.0407 ($0.0408; 279 .041, 350 .044, 421 .037) | 5 | 1804 | 7817 | 5864 | 3/3\nsonnet codemode: $0.0339 ($0.0324; 278 .034, 349 .029, 423 .034) | 3 | 1163 | 8409 | 3634 | 3/3\nContext from other experiments' runs.jsonl (Pi 1.7.0, other Shellmode commits): the 21 Opus Shellmode-variant runs of this task have median ~$0.262 (four over $0.40: .410, .436, .464, .595). Sonnet Shellmode runs are $0.030-0.048, median ~$0.041.",
+ "gap_decomposition": "Method (measured): each turn is labelled by hand after reading every turn (E explore, Ed edit, T test before the last code edit, V verify after it, O OpenSpec docs and validate, D dead end or rework, F final). Turn i's output dollars go to its own label. Turn i+1's cache write and cache read go to turn i's label, because they exist only because of turn i's call and result. Turn 0's write and read are the prefix. Output is split into args, thinking and text in proportion to characters. Labels and script: D:/Projects/epsilon/.audit/edge3/work/ho-Soju06__codex-lb-744/decomp.py and decomp.json. Per-run sums match the recorded cost.\nOPUS, mean gaps:\n- Shellmode−default +$0.182 (+69%). By price term: args +.0875, thinking +.0139, text +.0072, cache write +.0417, cache read +.0318. By step: explore +.031, edits +.109, tests +.008, verify +.003, OpenSpec +.021, dead ends +.006, final +.005, prefix −.001.\n- Shellmode−codemode +$0.207. By price term: args +.100, thinking +.019, text +.006, cache write +.047, cache read +.035. By step: explore +.042, edits +.119, tests +.008, verify +.008, OpenSpec +.041, dead ends −.012 (codemode 133 t4-5 template-literal failure, $0.052), final +.004, prefix −.004.\n- Of the default gap, $0.167 per run (91%) is the disk-cache scope of 135 and 206: rewritten source and test files of 7.3-10.4k chars (135 t7, t9; 206 t7, t10), settings and conftest edits, extra exploration of the home dir and conftest (135 t2-t5, 206 t5-t6), 206 t12-t15 full suites and baseline stash runs.\n- Rep 1 alone (61, $0.280) vs default mean: +$0.015 = explore +.011, verify +.012 (t9 npx plus unit suite), OpenSpec 0, final +.005, edits −.012.\n- Rep 1 vs codemode mean: +$0.040 = explore +.022, verify +.017, OpenSpec +.021, final +.004, edits −.002, dead ends −.018.\nSONNET, mean gaps:\n- Shellmode−default +$0.0056: args +.0029, cache write +.0026, rest ~0. Edits +.0057: Shellmode added a new npm test in 3/3 runs (277 t3, 351 t3, 422 t3), default in 1/3 (350 t3).\n- Shellmode−codemode +$0.0140: args +.0067, thinking +.0014, text +.0017, cache write +.0029, cache read +.0012, prefix −.0028. By step: edits +.0099, dead ends/rework +.0058, final +.0014. All of it comes from the default raise breaking 5 tests, which adds turns t2 (read tests) and t3 (fix plus new test).",
+ "mechanisms": [
+  {
+   "name": "Scope expansion: optional fix 3 (version persisted on disk) plus heavy verification",
+   "favours": "default and codemode",
+   "evidence": "135 t2-t9 (design in thinking at t2 and t5, full-file heredocs t7 7311 chars and t9 8434 chars, conftest env var t6). 206 t5-t10 (8436- and 10417-char rewrites), t12 and t14 full suite under xdist (6.5 and 7.4 min, warm $0.0117), t15 baseline stash run. 205 (default) weighed the disk cache at t3-t4 and dropped it 'to keep the scope tight'. 0/6 stock runs built it. Fisher p for 2 of 2 builders landing in the Shellmode arm: 0.083.",
+   "cause": "chance",
+   "usd_per_run": "+$0.185 (135) and +$0.316 (206) vs rep 61. Averaged over the 3 Shellmode reps: $0.167/run.",
+   "pct_of_shellmode_cost": "37% of Opus Shellmode mean cost ($0.446). Sonnet 0.",
+   "change": "",
+   "still_true_at_991f1b0": "unknown: model choice; nothing in the tool layer drives it. Heavy-tail Opus runs ($0.41-0.44) also appear in other Shellmode commits' A/Bs, including baseline arms."
+  },
+  {
+   "name": "Sonnet raises the settings default and breaks 5 existing tests",
+   "favours": "codemode",
+   "evidence": "277, 351, 422 (Shellmode) and 279, 350, 421 (default) all sed the default 0.101.0→0.130.0 at t1. pytest shows 5 failed. Then t2 reads the tests and t3 fixes them (421: one turn). Codemode 278, 349, 423 did fix 2 only, in one script at t1 ('I'll add an npm registry fallback (option 2)'), with 11 passed. Split 6/6 vs 0/3, p≈0.012.",
+   "cause": "model-choice-under-this-interface",
+   "usd_per_run": "~$0.010 vs codemode (D +$0.0058 plus the larger t3 edit). $0 vs default (same behaviour).",
+   "pct_of_shellmode_cost": "~22% of Sonnet Shellmode ($0.046)",
+   "change": "",
+   "still_true_at_991f1b0": "likely: shared with stock default; nothing tool-layer-specific."
+  },
+  {
+   "name": "Extra `npx openspec validate` turn after 'openspec: command not found'",
+   "favours": "default and codemode",
+   "evidence": "Shellmode 61 t9, 135 t14, 206 t18 (3/3). Default 63 t8, 134 t8 and codemode 133 t8, 207 t5 saw the same 'not found' and stopped. Codemode 62 t6 and default 205 t8 ran it inline. 0/6 stock runs retried.",
+   "cause": "model-choice-under-this-interface",
+   "usd_per_run": "~$0.010 (output ~$0.003 plus the next turn's write and read ~$0.007). In 61 it also ran the unit suite (107 s).",
+   "pct_of_shellmode_cost": "~2.2% Opus mean (3.6% of rep 61)",
+   "change": "",
+   "still_true_at_991f1b0": "unknown: 991f1b0 changed only the cap sentence for coding tasks; no transcript at that commit on this task."
+  },
+  {
+   "name": "Code edit and test edit split across turns; shell edits verified by eye",
+   "favours": "codemode",
+   "evidence": "Codemode 62 t5: tools.edit x N + settings edit + test rewrite + pytest + ruff in one call. 207 t5: test rewrite + 3 OpenSpec files + pytest + ruff + validate in one call. Opus Shellmode 61: t5 code (ends `git diff --stat`), then t6 tests + run. Default 63/134/205 also take 2 turns. Sonnet Shellmode 277 t1 does both files + grep + pytest in one bash call.",
+   "cause": "model-choice-under-this-interface",
+   "usd_per_run": "~1 Opus turn ≈ $0.007-0.010 vs codemode; ~0 vs default",
+   "pct_of_shellmode_cost": "~2% Opus (rep-1 basis ~3%)",
+   "change": "A guarded replace verb (`shellmode edit` that fails loudly when oldText is missing, like Pi's edit) would let edit+test be chained without a `git diff --stat` check. Evidence that this removes turns is weak (EVIDENCE §2: edit command 0.1-0.9%).",
+   "still_true_at_991f1b0": "yes: 991f1b0 has no edit verb; python str.replace still no-ops silently."
+  },
+  {
+   "name": "More exploration turns",
+   "favours": "codemode",
+   "evidence": "Opus explore turns: Shellmode 5/6/7 (61 includes a curl of the npm registry at t4), default 5/5/6, codemode 5/4/4. 61 explore $0.094 vs codemode mean $0.072. Result chars median 31381 vs 23063 vs 20054.",
+   "cause": "chance",
+   "usd_per_run": "+$0.022 (61 vs codemode mean), +$0.011 vs default",
+   "pct_of_shellmode_cost": "~4-8% of rep 61",
+   "change": "",
+   "still_true_at_991f1b0": "unknown"
+  },
+  {
+   "name": "Codemode template-literal dead end",
+   "favours": "Shellmode and default",
+   "evidence": "133 t4: backticks in a Python docstring closed the JS template literal ('TypeError: not a function'). t5 probes tools.read. t6 redoes the whole 4.8k-char edit.",
+   "cause": "tool-layer",
+   "usd_per_run": "$0.052 in 133 ($0.017 averaged over codemode reps)",
+   "pct_of_shellmode_cost": "n/a (codemode cost)",
+   "change": "",
+   "still_true_at_991f1b0": "yes (codemode is stock Pi)"
+  },
+  {
+   "name": "`cd /codex-lb &&` prefix on every call",
+   "favours": "default and codemode",
+   "evidence": "Every Shellmode call in all 6 Shellmode runs. 0 calls in default (63, 134, 205, 279, 350, 421) or in codemode tools.bash. The cwd section is the same `<cwd>/codex-lb</cwd>` in all arms.",
+   "cause": "model-choice-under-this-interface",
+   "usd_per_run": "~$0.002-0.004 Opus, including carry",
+   "pct_of_shellmode_cost": "<1%",
+   "change": "State in the bash description that commands start in the session's cwd, or strip a leading `cd <cwd> &&` (it is output, so only the description helps).",
+   "still_true_at_991f1b0": "likely yes: matches EVIDENCE §2 (314/320 calls on confirm Opus SWE at 991f1b0)."
+  },
+  {
+   "name": "Older commit: description said 50KB while output was cut at 10 KiB / 256 lines",
+   "favours": "none measurable",
+   "evidence": "One cut in 18 runs: 61 t1 (9213 chars, '[... 8 lines omitted]' at the 256-line limit). Turns t2-t4 did not re-read the cut file.",
+   "cause": "older-commit-only",
+   "usd_per_run": "$0",
+   "pct_of_shellmode_cost": "0%",
+   "change": "Already fixed (describeCap in src/output-cap.ts).",
+   "still_true_at_991f1b0": "no: 991f1b0 states the real limit."
+  },
+  {
+   "name": "Smaller first request",
+   "favours": "Shellmode",
+   "evidence": "Prefix dollars: Opus Shellmode $0.0205, default $0.0215, codemode $0.0243. Sonnet $0.0112 / $0.0108 / $0.0139.",
+   "cause": "tool-layer",
+   "usd_per_run": "−$0.001 vs default, −$0.004 vs codemode (Opus); −$0.003 vs codemode (Sonnet)",
+   "pct_of_shellmode_cost": "~1% Opus, ~6% Sonnet vs codemode",
+   "change": "",
+   "still_true_at_991f1b0": "yes"
+  }
+ ],
+ "codemode_scripts": "Codemode scripts are mostly single `tools.bash` wrappers: exploration turns 62 t0-t4, 133 t0-t3 and 207 t0-t3 are each `const r=await tools.bash({command:\"cat ...; grep ...; sed -n ...\"}); return r.output`. Each is a shell one-liner the bash arms write the same way, one call per turn. The real merging happens on edit turns:\n- 278 t1 (Sonnet): `let s=await tools.read({path:p}); s=s.replace(A,A');s=s.replace(B,B');s=s.replace(C,C'); await tools.write({path:p,content:s}); return (await tools.bash({command:\"...pytest tests/unit/test_codex_version.py -q | tail -15\"})).output`. One call: edit, then test.\n- 62 t5 (Opus): `await tools.edit({path:p,edits:[...]}); await tools.edit({path:\"app/core/config/settings.py\",...0.101.0→0.130.0}); let s=await tools.read({path:t}); ...; await tools.write({path:t,content:s}); await tools.bash({command:\"grep 0.101.0; pytest ...; ruff check; ruff format --check\"})`. Code, settings, tests and checks in one call. 207 t5 does test rewrite + 3 OpenSpec files + pytest/ruff/validate in one call.\n- The shell can do the same in one command (`python3 - <<'E' ... E; sed -i ...; .venv/bin/python -m pytest ... | tail`). Sonnet Shellmode does exactly this in 277 t1, 351 t1 and 422 t1 (two files edited + grep + pytest). Opus Shellmode partly does: 61 t6 runs sed + cat>> + pytest + ruff.\n- Opus Shellmode does not fold code edit and test edit into one call. 61 t5 ends with `git diff --stat` to confirm the unguarded python str.replace applied. 135 and 206 write whole files with `cat >` heredocs, then lint and test in later turns. Default Opus splits the same way (63, 134, 205).\n- What stops it: wanting to see a result first (the diff stat, or ty/pytest output before the next fix, e.g. 135 t9→t10→t11). Habit shared with the default arm. Not the output cap: only one cut on this task.",
+ "unsolved": [
+  "135, Shellmode, Opus: the model chose to add a persisted version cache file (settings field model_registry_client_version_cache_file, pointed by conftest's CODEX_LB_..._CACHE_FILE at shared TEST_DB_DIR). The verifier's own test_codex_version.py shares that file across tests: a success test persists '2.0.0' or '1.5.0', and a later fallback test returns it instead of get_settings() 0.130.0. 5 pass_to_pass tests fail (test_rejects_invalid_version_name, test_rejects_alpha_version_name, test_fallback_to_settings_default_when_no_cache, test_fallback_on_network_exception, test_missing_name_field_falls_back; verifier/test-stdout.txt). Model design and scope choice; the model's own tests (per-test tmp_path) passed at t11. Not tool layer. Run 206 built a similar disk cache but unlinked the file in an autouse fixture (206 t9), so it passed."
+ ],
+ "verdict": "Not real at the tool layer. Opus: the +69-110% median/mean excess shows in only 2 of 3 reps (135, 206), both from one model choice: building the optional disk cache. Rep 61 is within $0.015 of default. Across 21 Opus Shellmode-variant runs of this task in 7 experiments the median ($0.262) equals default ($0.267). The 4 heavy-tail runs (>$0.40) include a non-991f1b0 baseline arm. Fisher p=0.083 for the disk-cache split. Sonnet: Shellmode equals default (+$0.006). Both bash arms are ~$0.008-0.010 dearer than codemode in every rep, because Sonnet raises the settings default and repairs 5 tests (6/6 bash runs vs 0/3 codemode). That is consistent but a model choice, not anything a tool showed or cut. The only consistent Shellmode-only extras are the npx openspec retry turn (~$0.010, 3/3 Opus) and the `cd` prefix (<1%); neither moves the task much. The older commit's 50 KB description cost $0 here (one cut, no re-read). No single tool-layer change removes most of the gap. Best candidate: a guarded edit verb that fails loudly on a missing match, so Opus can chain edit+test without a check turn, ~1 turn ≈ $0.007-0.010/run (~2-3%) vs codemode. Its evidence is weak (EVIDENCE §2 sizes edit commands at 0.1-0.9%)."
+}

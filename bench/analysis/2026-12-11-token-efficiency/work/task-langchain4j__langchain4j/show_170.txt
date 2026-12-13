@@ -1,0 +1,336 @@
+run 170: confirm-opus-5-5-stock-pi opus default langchain4j__langchain4j-5315 (swe-rebench) rep 3 solved  cost $0.4461  turns 21 calls 22 agent_sec 381
+  cost split: output $0.1811 cache-read $0.0880 cache-write $0.1769 warm $0.0000
+  trial_dir C:/Users/holybaechu/.t3/worktrees/epsilon/t3-1c2a0151-9d2eed2df218e3cc/bench/runs/confirm-opus-5-5-stock-pi/attempts/swe-rebench-langchain4j__langchain4j-5315-default-r3-claude-opus-5-5/1/job/langchain4j__langchain4j-5315__a5EP3C7
+  session C:/Users/holybaechu/.t3/worktrees/epsilon/t3-1c2a0151-9d2eed2df218e3cc/bench/runs/confirm-opus-5-5-stock-pi/attempts/swe-rebench-langchain4j__langchain4j-5315-default-r3-claude-opus-5-5/1/job/langchain4j__langchain4j-5315__a5EP3C7/agent/pi/sessions/2026-12-10T08-01-58-107Z_01a25ef9-2d5a-7701-b85d-a4b370e43cc1.jsonl
+
+== turn 0  out 177 tok | cache write 3736 | cache read 0 | $0.0222 | model 2532 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (test) args 263 chars, result 1960 chars, 29 ms ERROR exit=1
+    $ cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "createAgenticSystem\|ToolProviderSupplier\|toolProvider\|AgentConfigurator" AgenticServices.java | head -80; ls; grep -rn "interface AgentConfigurator" .
+    > 284:    public record AgentConfigurator(Consumer<DeclarativeAgentCreationContext<?>> configurator,
+      286:        private static final AgentConfigurator EMPTY = new AgentConfigurator(ctx -> {}, null);
+      288:        public static AgentConfigurator empty() {
+      298:    public …[1560 chars]… es.java
+      Agent.java
+      declarative
+      internal
+      observability
+      planner
+      scope
+      supervisor
+      UntypedAgent.java
+      workflow
+      
+      
+      Command exited with code 1
+
+== turn 1  out 126 tok | cache write 976 | cache read 3736 | $0.0082 | model 1284 ms | thinking 0 chars | text 0 chars
+  CALL[0] read (read) args 119 chars, result 17923 chars, 6 ms 
+    $ langchain4j-agentic/src/main/java/dev/langchain4j/agentic/AgenticServices.java
+    >      */
+          public static <T> A2AClientBuilder<T> a2aBuilder(String a2aServerUrl, Class<T> agentServiceClass) {
+              return A2AService.get().a2aBuilder(a2aServerUrl, agentServiceClass);
+          }
+      
+          public interface DeclarativeAgentCreationContext<T> {
+              Clas …[17523 chars]… nt, method), agent);
+              }
+      
+              Optional<Method> humanInTheLoopMethod =
+      
+      [198 more lines in file. Use offset=670 to continue.]
+
+== turn 2  out 195 tok | cache write 6821 | cache read 4712 | $0.0390 | model 1758 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (test) args 302 chars, result 1237 chars, 9 ms 
+    $ cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "configureAgent" -A60 AgenticServices.java | grep -n "ToolProvider\|toolProvider" ; grep -rn "ToolProviderSupplier\|toolProvider" --include=*.java . | grep -v "^./AgenticServices" | head -30
+    > ./agent/AgentBuilder.java:121:    private final List<ToolProvider> toolProviders = new ArrayList<>();
+      ./agent/AgentBuilder.java:304:        if (!toolProviders.isEmpty()) {
+      ./agent/AgentBuilder.java:305:            aiServices.toolProviders(toolProviders);
+      ./agent/Age …[837 chars]… oolProviderSupplier.class)
+      ./declarative/DeclarativeUtil.java:72:                    agentBuilder.toolProvider(invokeStatic(method));
+      
+
+== turn 3  out 195 tok | cache write 745 | cache read 11533 | $0.0099 | model 1710 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (test) args 297 chars, result 9351 chars, 10 ms 
+    $ cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 30,140p declarative/DeclarativeUtil.java; grep -n "configureAgent" -A30 AgenticServices.java | tail -40; grep -n "public AgentBuilder\|agentBuilder(Class" -A12 AgenticServices.java | head -30
+    > import java.util.concurrent.CopyOnWriteArrayList;
+      import java.util.function.Function;
+      import java.util.function.Predicate;
+      
+      import static dev.langchain4j.agentic.internal.AgentUtil.AGENTIC_SCOPE_ARG_NAME;
+      import static dev.langchain4j.agentic.internal.AgentUtil.agen …[8951 chars]… er();
+      129-    }
+      130-
+      131-    /**
+      132-     * Creates a builder for an untyped agent implementing a workflow sequence of its subagents.
+      
+
+== turn 4  out 223 tok | cache write 3509 | cache read 12278 | $0.0245 | model 2249 ms | thinking 222 chars | text 0 chars
+  THINK: I'm guessing the agentBuilder(Class) call already sets things up declaratively in the AgentBuilder constructor, and that configureAgent then adds the toolProvider a second time. I should check the constructor to confirm.
+
+
+  CALL[0] bash (read) args 183 chars, result 5430 chars, 6 ms 
+    $ cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 115,180p agent/AgentBuilder.java; sed -n 140,200p declarative/DeclarativeUtil.java
+    >     private InputGuardrail[] inputGuardrails;
+          private OutputGuardrail[] outputGuardrails;
+      
+          private Object[] objectsWithTools;
+          private Map<ToolSpecification, ToolExecutor> toolsMap;
+          private Set<String> immediateReturnToolNames;
+          private final List< …[5030 chars]… okeStatic(m, errorContext));
+          }
+      
+          private static void buildListener(Class<?> agentServiceClass, AgenticService<?, ?> builder) {
+      
+
+== turn 5  out 321 tok | cache write 2277 | cache read 15787 | $0.0210 | model 3911 ms | thinking 533 chars | text 0 chars
+  THINK: I'm tracing why the agent ends up with the tool provider and the listener registered twice, since the constructor and configureAgent both set them up. My first thought is to make the tool provider from the annotation replace the existing one instead of being appended, matching how the tools supplier already overwrites. I still need to check whether the listener gets composed in the same way.
+
+I'm now checking the `listener` method in AgentBuilder, since the listener may be getting duplicated the same way the tool provider is.
+
+
+  CALL[0] bash (search) args 192 chars, result 1676 chars, 6 ms 
+    $ cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "public B listener\|public B tools\|public B toolProvider" -A8 agent/AgentBuilder.java
+    > 366:    public B tools(Object... objectsWithTools) {
+      367-        this.objectsWithTools = objectsWithTools;
+      368-        return (B) this;
+      369-    }
+      370-
+      371:    public B tools(Map<ToolSpecification, ToolExecutor> toolsMap) {
+      372-        this.toolsMap = toolsMap;
+      373-  …[1276 chars]…         this.agentListener = new ComposedAgentListener(this.agentListener, agentListener);
+      556-        }
+      557-        return (B) this;
+      
+
+== turn 6  out 637 tok | cache write 1005 | cache read 18064 | $0.0214 | model 5461 ms | thinking 797 chars | text 0 chars
+  THINK: The listener is duplicated as well, so I want to stop re-running the declarative configuration twice. Instead of going through agentBuilder plus configureAgent, I could give AgentBuilder a constructor that takes a flag for whether to configure declaratively. AgentBuilder sits in the agent package while AgenticServices is in the parent package, so the constructor would need to be public.
+
+I'm weigh …[197 chars]… kes a flag for declarative configuration, the constructor can chain to the default and the configure step can run only once, after construction, so a name set by the configurator is not overwritten.
+
+
+  CALL[0] bash (test) args 242 chars, result 2741 chars, 11 ms 
+    $ cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -rn "new AgentBuilder\|extends AgentBuilder\|super(agentServiceClass" --include=*.java . ..; grep -n "agentBuilder(" AgenticServices.java
+    > ./workflow/impl/ParallelMapperServiceImpl.java:30:        super(agentServiceClass, agenticMethod);
+      ./workflow/impl/ParallelAgentServiceImpl.java:18:        super(agentServiceClass, agenticMethod);
+      ./workflow/impl/SequentialAgentServiceImpl.java:15:        super(agen …[2341 chars]…         var agentBuilder = agentBuilder(agentServiceClass);
+      597:        AgentBuilder<?, ?> agentBuilder = agentBuilder(subgentClass);
+      
+
+== turn 7  out 876 tok | cache write 1917 | cache read 19069 | $0.0309 | model 6656 ms | thinking 308 chars | text 0 chars
+  THINK: The double configuration comes from `new AgentBuilder(class)` already applying the declarative setup, so `createAgenticSystem` and `createSubagent` add a second provider and duplicate listeners. I'm adding a constructor that skips the automatic setup and using it where configuration is applied explicitly.
+
+
+  CALL[0] edit (edit) args 1068 chars, result 118 chars, 6 ms 
+    $ langchain4j-agentic/src/main/java/dev/langchain4j/agentic/agent/AgentBuilder.java
+    > Successfully replaced 2 block(s) in langchain4j-agentic/src/main/java/dev/langchain4j/agentic/agent/AgentBuilder.java.
+  CALL[1] edit (edit) args 455 chars, result 115 chars, 6 ms 
+    $ langchain4j-agentic/src/main/java/dev/langchain4j/agentic/AgenticServices.java
+    > Successfully replaced 2 block(s) in langchain4j-agentic/src/main/java/dev/langchain4j/agentic/AgenticServices.java.
+
+== turn 8  out 236 tok | cache write 1048 | cache read 20986 | $0.0142 | model 2546 ms | thinking 293 chars | text 43 chars
+  THINK: I'm checking that the constructor sets the name after configureAgent runs, which it does since configureAgent now runs after construction, so the earlier override problem no longer applies. Next I'll add a test and look for existing declarative tests that use ToolProviderSupplier to follow.
+
+
+  TEXT: Now let me add a regression test and build.
+  CALL[0] bash (search) args 193 chars, result 501 chars, 11 ms 
+    $ cd langchain4j-agentic; grep -rln "ToolProviderSupplier" src/test | head; grep -n "langchain4j-skills\|<artifactId>" pom.xml | head -30; ls ..|grep -i skill
+    > 6:        <artifactId>langchain4j-parent</artifactId>
+      11:    <artifactId>langchain4j-agentic</artifactId>
+      25:            <artifactId>langchain4j</artifactId>
+      31:            <artifactId>langchain4j-ollama</artifactId>
+      37:            <artifactId>langchain4j-open-ai</a …[101 chars]…   <artifactId>revapi-maven-plugin</artifactId>
+      59:                            <artifactId>revapi-java</artifactId>
+      langchain4j-skills
+      
+
+== turn 9  out 205 tok | cache write 450 | cache read 22034 | $0.0108 | model 2298 ms | thinking 262 chars | text 0 chars
+  THINK: I don't need a skills dependency for this. I'll write a unit test with a ToolProvider that counts invocations and a mocked ChatModel. First I want to check how the existing agentic tests mock the ChatModel, and find a unit test that doesn't need an LLM at all.
+
+
+  CALL[0] bash (search) args 158 chars, result 722 chars, 7 ms 
+    $ cd langchain4j-agentic/src/test/java; grep -rln "implements ChatModel\|mock(ChatModel" . | head; ls dev/langchain4j/agentic
+    > ./dev/langchain4j/agentic/internal/ListenerRegistrarFactorySPITest.java
+      ./dev/langchain4j/agentic/internal/AgenticParameterNameResolverTest.java
+      ./dev/langchain4j/agentic/SupervisorAgentIT.java
+      A2AAgentIT.java
+      Agents.java
+      AgentsWithMemoryIT.java
+      carrentalassistant
+      C …[322 chars]… eamingAgents.java
+      StreamingIT.java
+      SupervisorAgentIT.java
+      SupervisorAndWorkflowAgentsIT.java
+      TypedAgentsIT.java
+      WorkflowAgentsIT.java
+      
+
+== turn 10  out 128 tok | cache write 596 | cache read 22484 | $0.0100 | model 1267 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (read) args 153 chars, result 3299 chars, 7 ms 
+    $ cd langchain4j-agentic/src/test/java; sed -n 1,80p dev/langchain4j/agentic/internal/AgenticParameterNameResolverTest.java
+    > package dev.langchain4j.agentic.internal;
+      
+      import static org.assertj.core.api.Assertions.assertThat;
+      
+      import dev.langchain4j.data.message.AiMessage;
+      import dev.langchain4j.data.message.ChatMessage;
+      import dev.langchain4j.data.message.SystemMessage;
+      import dev.langch …[2899 chars]… ssage.from("Use value-from-v."),
+                                  dev.langchain4j.data.message.UserMessage.from("hello"));
+              }
+          }
+      
+
+== turn 11  out 1582 tok | cache write 1311 | cache read 23080 | $0.0428 | model 11283 ms | thinking 0 chars | text 0 chars
+  CALL[0] write (edit) args 3333 chars, result 112 chars, 6 ms 
+    $ langchain4j-agentic/src/test/java/dev/langchain4j/agentic/DeclarativeToolProviderTest.java
+    > Successfully wrote to langchain4j-agentic/src/test/java/dev/langchain4j/agentic/DeclarativeToolProviderTest.java
+  CALL[1] bash (test) args 443 chars, result 339 chars, 62527 ms 
+    $ cd /langchain4j && git stash -q && (mvn -q -o test -pl langchain4j-agentic -Dtest=DeclarativeToolProviderTest -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "Tests run|Duplicated|ERROR" | head -5); git stash pop -q && mvn -q -o test -pl langchain4j-agentic -Dtest='DeclarativeToolProviderTest,RecoverabilityTest,ChatSupplierParameterResolverTest' -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | tail -30
+    > Picked up _JAVA_OPTIONS: -Djava.net.preferIPv6Addresses=true
+      Picked up _JAVA_OPTIONS: -Djava.net.preferIPv6Addresses=true
+      2026-12-10 08:03:43 [main] dev.langchain4j.agentic.agent.AgentInvocationHandler.invokeStandaloneAgent()
+      WARN: Improper invocation of a standalone agent outside of an agentic system, consider using AiServices instead.
+      
+
+== turn 12  out 362 tok | cache write 1856 | cache read 24391 | $0.0214 | model 3460 ms | thinking 249 chars | text 0 chars
+  THINK: The stash left the untracked test file in place, so I'm wondering whether the first run printed nothing because of the -q flag. I want to confirm the test fails without the fix and passes with it, so I'll rerun with the fix applied and without -q.
+
+
+  CALL[0] bash (test) args 430 chars, result 941 chars, 71275 ms 
+    $ cd /langchain4j && mvn -o test -pl langchain4j-agentic -Dtest='DeclarativeToolProviderTest,RecoverabilityTest,ChatSupplierParameterResolverTest' -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "Tests run|FAIL|BUILD"; git stash -q; mvn -o test -pl langchain4j-agentic -Dtest=DeclarativeToolProviderTest 2>&1 | grep -E "Tests run:|Duplicated" | head -4; git stash pop -q; git status --short
+    > [INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.611 s -- in dev.langchain4j.agentic.RecoverabilityTest
+      [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.911 s -- in dev.langchain4j.agentic.DeclarativeToolProviderTest
+       …[541 chars]… chain4j/agentic/agent/AgentBuilder.java
+      ?? langchain4j-agentic/src/test/java/dev/langchain4j/agentic/DeclarativeToolProviderTest.java
+      
+
+== turn 13  out 268 tok | cache write 894 | cache read 26247 | $0.0151 | model 2864 ms | thinking 276 chars | text 127 chars
+  THINK: Even without the fix the test passes, so it isn't reproducing the bug. I'm wondering whether the stash with -o kept main from being recompiled, though Maven should catch stale classes. Maybe ToolService treats duplicate names differently, so I'll check around lines 370-400.
+
+
+  TEXT: My test passed even without the fix, so it doesn't reproduce the bug yet. Next I'll check how `ToolService` detects duplicates.
+  CALL[0] bash (read) args 138 chars, result 3871 chars, 6 ms 
+    $ cd /langchain4j && sed -n 320,410p langchain4j/src/main/java/dev/langchain4j/service/tool/ToolService.java
+    >     }
+      
+          /**
+           * @since 1.4.0
+           */
+          public ToolExecutionErrorHandler executionErrorHandler() {
+              return getOrDefault(executionErrorHandler, DEFAULT_TOOL_EXECUTION_ERROR_HANDLER);
+          }
+      
+          /**
+           * @since 1.12.0
+           */
+          public void toolSearch …[3471 chars]… emoryId,
+                  ChatResponse chatResponse,
+                  ChatRequestParameters parameters,
+                  List<ChatMessage> messages,
+      
+
+== turn 14  out 364 tok | cache write 1711 | cache read 27141 | $0.0213 | model 3496 ms | thinking 323 chars | text 129 chars
+  THINK: The test should fail, but I'm wondering if the stashed run was picking up stale compiled classes. Maven's incremental compile ought to catch the changed files, since stashing updates their timestamps. I'll confirm the git diff looks right, then revert only the main-code changes and do a clean compile to rerun the check.
+
+
+  TEXT: That should fail with duplicates, so the earlier "without fix" run may have used stale classes. I'll re-check with a clean build.
+  CALL[0] bash (test) args 340 chars, result 386 chars, 60137 ms 
+    $ cd /langchain4j && git stash -q && mvn -o clean test -pl langchain4j-agentic -Dtest=DeclarativeToolProviderTest 2>&1 | grep -E "Tests run:|Duplicated" | head -4; git stash pop -q; mvn -o clean test -pl langchain4j-agentic -Dtest=DeclarativeToolProviderTest 2>&1 | grep -E "Tests run:|Duplicated" | head -4
+    > [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.503 s -- in dev.langchain4j.agentic.DeclarativeToolProviderTest
+      [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+      [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.466 s -- in dev.langchain4j.agentic.DeclarativeToolProviderTest
+      [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+      
+
+== turn 15  out 326 tok | cache write 595 | cache read 28852 | $0.0153 | model 3347 ms | thinking 284 chars | text 135 chars
+  THINK: The fix still isn't working, so I suspect the langchain4j core jar in ~/.m2 is an older version that handles duplicates differently from the source. I'll check whether the AgentBuilder's toolProvider path is involved, print the toolProviders size, and inspect the jar's ToolService.
+
+
+  TEXT: Still passes without the fix. The `langchain4j` core jar in the local repo may be out of date compared to the source, so I'll check it.
+  CALL[0] bash (search) args 188 chars, result 741 chars, 7 ms 
+    $ cd /langchain4j && ls -la ~/.m2/repository/dev/langchain4j/langchain4j/*/ 2>/dev/null | head; grep -m1 -A1 "<version>" pom.xml langchain4j-agentic/pom.xml
+    > total 1340
+      drwxr-xr-x 2 root root    4096 Nov 14 09:15 .
+      drwxr-xr-x 3 root root    4096 Nov 14 09:15 ..
+      -rw-r--r-- 1 root root  309312 Nov 14 09:15 langchain4j-1.16.0-SNAPSHOT.jar
+      -rw-r--r-- 1 root root    2531 Jul  1 12:54 langchain4j-1.16.0-SNAPSHOT.pom
+      -rw-r--r-- …[341 chars]… rsion>1.16.0-beta26-SNAPSHOT</version>
+      langchain4j-agentic/pom.xml-        <relativePath>../langchain4j-parent/pom.xml</relativePath>
+      
+
+== turn 16  out 410 tok | cache write 772 | cache read 29447 | $0.0180 | model 3566 ms | thinking 182 chars | text 91 chars
+  THINK: I'm guessing the jar is fine, so I'll debug directly by adding a print of the provider invocation count in the test. That means counting how many times newToolProvider gets called.
+
+
+  TEXT: The jar looks current. Next I'll count how many provider instances actually get registered.
+  CALL[0] bash (edit) args 643 chars, result 2345 chars, 25866 ms 
+    $ cd /langchain4j/langchain4j-agentic && python3 - <<'EOF'
+      p='src/test/java/dev/langchain4j/agentic/DeclarativeToolProviderTest.java'
+      s=open(p).read()
+      s=s.replace('''        static ToolProvider toolProvider() {
+                  return newToolProvider();''','''        static ToolProvider toolProvider() {
+                  new Throwable("PROVIDER CREATED").printStackTrace(System.out);
+                  return newToolProvider();''')
+      open(p,'w').write(s)
+      EOF
+      cd .. && git stash -q && mvn -o test -pl langchain4j-agentic -Dtest=DeclarativeToolProviderTest 2>&1 | grep -A6 "PROVIDER CREATED" | head -40; git stash pop -q
+    > java.lang.Throwable: PROVIDER CREATED
+      	at dev.langchain4j.agentic.DeclarativeToolProviderTest$FooAgent.toolProvider(DeclarativeToolProviderTest.java:51)
+      	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+      	at jav …[1945 chars]… rative.DeclarativeUtil.lambda$configureAgent$1(DeclarativeUtil.java:72)
+      	at java.base/java.util.Optional.ifPresent(Optional.java:178)
+      
+
+== turn 17  out 357 tok | cache write 1625 | cache read 30219 | $0.0213 | model 3746 ms | thinking 423 chars | text 107 chars
+  THINK: Two providers are registered per test, yet nothing has failed so far. I'm wondering whether AiServices.toolProviders dedupes them, or whether the tool executions only run in certain cases. The exception should be thrown at createContext, unless the agentic toolService exception is getting swallowed somewhere, since the result still reads "ok." I need to check how AiServices.toolProviders(Collection) handles its input.
+
+
+  TEXT: Two providers are created per test, yet nothing fails. I'll look at how `AiServices` stores tool providers.
+  CALL[0] bash (test) args 282 chars, result 2367 chars, 8 ms 
+    $ cd /langchain4j && grep -n "toolProvider" langchain4j/src/main/java/dev/langchain4j/service/AiServices.java | head; grep -n "void toolProvider\|toolProviders" -A8 langchain4j/src/main/java/dev/langchain4j/service/tool/ToolService.java | head -40
+    > 87: * - Tools, configured via {@link #tools(Collection)}, {@link #tools(Object...)}, {@link #tools(Map)} or {@link #toolProvider(ToolProvider)} and methods annotated with @{@link Tool}
+      490:     * @param toolProvider the tool provider to use
+      492:     * @see #toolProv …[1967 chars]… ications)
+      355-                    .availableTools(this.toolSpecifications)
+      356-                    .toolExecutors(this.toolExecutors)
+      
+
+== turn 18  out 1145 tok | cache write 1336 | cache read 31844 | $0.0360 | model 8879 ms | thinking 735 chars | text 0 chars
+  THINK: Both registrations look like they should go through, and a duplicate check should throw. I'm wondering whether the aiServiceTools list is empty when passed to builder.add, though the test asserting a single "activate_skill" spec passing suggests only one provider was actually used. Maybe the lambda ToolProvider is the culprit, with two lambdas in play.
+
+I'm realizing the two lambdas are actually t …[135 chars]… nstance should fix it.
+
+
+The test's lambda returns one shared instance, so `ToolService`'s set hides the duplicate; I'm changing the test to create a new instance each time, as `SkillProvider` does.
+
+
+  CALL[0] bash (edit) args 2213 chars, result 648 chars, 57056 ms 
+    $ cd /langchain4j/langchain4j-agentic && python3 - <<'EOF'
+      p='src/test/java/dev/langchain4j/agentic/DeclarativeToolProviderTest.java'
+      s=open(p).read()
+      s=s.replace('''            new Throwable("PROVIDER CREATED").printStackTrace(System.out);
+      ''','')
+      s=s.replace('''    // a new non-dynamic provider instance is returned at each invocation, always exposing the same tool
+          static ToolProvider newToolPr …[1526 chars]… erTest 2>&1 | grep -E "Tests run:|Duplicated" | head -4; git stash pop -q; mvn -o test -pl langchain4j-agentic -Dtest=DeclarativeToolProviderTest 2>&1 | grep -E "Tests run:|Duplicated|BUILD" | head -4
+    > [ERROR] Tests run: 2, Failures: 0, Errors: 2, Skipped: 0, Time elapsed: 0.685 s <<< FAILURE! -- in dev.langchain4j.agentic.DeclarativeToolProviderTest
+      Caused by: dev.langchain4j.service.IllegalConfigurationException: Duplicated definition for tool: activate_skill
+      Ca …[248 chars]… - in dev.langchain4j.agentic.DeclarativeToolProviderTest
+      [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+      [INFO] BUILD SUCCESS
+      
+
+== turn 19  out 176 tok | cache write 1491 | cache read 33180 | $0.0176 | model 1966 ms | thinking 0 chars | text 133 chars
+  TEXT: The test now reproduces the bug without the fix and passes with it. Next I'll run the module's other unit tests (not the `*IT` ones).
+  CALL[0] bash (test) args 137 chars, result 925 chars, 21137 ms 
+    $ cd /langchain4j && mvn -o test -pl langchain4j-agentic 2>&1 | grep -E "Tests run:|FAIL|BUILD" | tail -8
+    > [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.498 s -- in dev.langchain4j.agentic.internal.ListenerRegistrarFactorySPITest
+      [INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.577 s -- in dev.langchain4j.agentic.Recove …[525 chars]… v.langchain4j.agentic.ChatSupplierParameterResolverTest
+      [INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0
+      [INFO] BUILD SUCCESS
+      
+
+== turn 20  out 747 tok | cache write 708 | cache read 34671 | $0.0254 | model 7328 ms | thinking 113 chars | text 2039 chars
+  THINK: I'm wondering whether revapi will flag the new constructor as a breaking change, but adding one should be safe.
+
+
+  TEXT: I fixed the bug: `createAgenticSystem` no longer registers an agent's `@ToolProviderSupplier` provider twice. The new regression test fails with the reported `Duplicated definition for tool: activate_ …[1739 chars]… n values could overwrite them, because the constructor's own setup pass ran before the name was set.

@@ -1,0 +1,45 @@
+('opus', 'candidate') turns/run 9.72 calls/run 9.86 caplog=0.58 compute=0.06 doc=1.67 grep=0.08 list=0.03 read=6.17 verify=0.25 write=1.03
+('opus', 'codemode') turns/run 6.69 calls/run 5.69 compute=0.08 doc=1.42 grep=0.03 list=0.06 read=2.50 verify=0.58 write=1.03
+('opus', 'default') turns/run 8.08 calls/run 7.97 compute=0.17 doc=1.44 read=5.03 verify=0.39 write=0.94
+('sonnet', 'candidate') turns/run 6.69 calls/run 6.42 compute=0.08 doc=1.53 grep=0.03 read=3.67 verify=0.14 write=0.97
+('sonnet', 'codemode') turns/run 5.50 calls/run 4.50 caplog=0.06 compute=0.08 doc=1.06 grep=0.03 other=0.11 read=2.06 verify=0.08 write=1.03
+('sonnet', 'default') turns/run 5.94 calls/run 5.44 caplog=0.03 compute=0.11 doc=1.19 grep=0.03 read=3.11 verify=0.11 write=0.86
+('opus', 'candidate')
+   listing  calls/run 1.58 turns/run 1.58  chars/call   4473  res$/run 0.0207  issuing-turn out$/run 0.0059 read$/run 0.0010
+   read     calls/run 4.75 turns/run 3.81  chars/call   5270  res$/run 0.0676  issuing-turn out$/run 0.0264 read$/run 0.0086
+   doc      calls/run 1.67 turns/run 1.50  chars/call   5306  res$/run 0.0235  issuing-turn out$/run 0.0107 read$/run 0.0043
+   caplog   calls/run 0.58 turns/run 0.56  chars/call   4776  res$/run 0.0074  issuing-turn out$/run 0.0024 read$/run 0.0016
+   write    calls/run 1.03 turns/run 1.03  chars/call    641  res$/run 0.0015  issuing-turn out$/run 0.0539 read$/run 0.0045
+   verify   calls/run 0.25 turns/run 0.25  chars/call   3937  res$/run 0.0028  issuing-turn out$/run 0.0014 read$/run 0.0005
+('opus', 'codemode')
+   listing  calls/run 0.58 turns/run 0.58  chars/call   4806  res$/run 0.0076  issuing-turn out$/run 0.0026 read$/run 0.0007
+   read     calls/run 2.14 turns/run 2.14  chars/call  14364  res$/run 0.0783  issuing-turn out$/run 0.0168 read$/run 0.0040
+   doc      calls/run 1.36 turns/run 1.36  chars/call  11535  res$/run 0.0396  issuing-turn out$/run 0.0108 read$/run 0.0034
+   write    calls/run 1.03 turns/run 1.03  chars/call   1096  res$/run 0.0026  issuing-turn out$/run 0.0535 read$/run 0.0050
+   verify   calls/run 0.58 turns/run 0.58  chars/call   6397  res$/run 0.0099  issuing-turn out$/run 0.0016 read$/run 0.0006
+('opus', 'default')
+   listing  calls/run 1.53 turns/run 1.50  chars/call   4341  res$/run 0.0186  issuing-turn out$/run 0.0050 read$/run 0.0009
+   read     calls/run 3.81 turns/run 3.14  chars/call   8084  res$/run 0.0794  issuing-turn out$/run 0.0252 read$/run 0.0072
+   doc      calls/run 1.31 turns/run 1.17  chars/call   9147  res$/run 0.0300  issuing-turn out$/run 0.0079 read$/run 0.0029
+   write    calls/run 0.94 turns/run 0.89  chars/call    320  res$/run 0.0007  issuing-turn out$/run 0.0489 read$/run 0.0040
+   verify   calls/run 0.39 turns/run 0.39  chars/call   2163  res$/run 0.0024  issuing-turn out$/run 0.0053 read$/run 0.0011
+('sonnet', 'candidate')
+   listing  calls/run 1.28 turns/run 1.22  chars/call   4745  res$/run 0.0081  issuing-turn out$/run 0.0017 read$/run 0.0002
+   read     calls/run 2.56 turns/run 2.25  chars/call   5714  res$/run 0.0185  issuing-turn out$/run 0.0071 read$/run 0.0015
+   doc      calls/run 1.47 turns/run 1.14  chars/call   6019  res$/run 0.0114  issuing-turn out$/run 0.0041 read$/run 0.0011
+   write    calls/run 0.97 turns/run 0.97  chars/call    224  res$/run 0.0002  issuing-turn out$/run 0.0192 read$/run 0.0013
+   verify   calls/run 0.14 turns/run 0.11  chars/call   4463  res$/run 0.0008  issuing-turn out$/run 0.0002 read$/run 0.0000
+('sonnet', 'codemode')
+   listing  calls/run 1.03 turns/run 1.03  chars/call   6925  res$/run 0.0092  issuing-turn out$/run 0.0011 read$/run 0.0003
+   read     calls/run 1.25 turns/run 1.25  chars/call  10853  res$/run 0.0166  issuing-turn out$/run 0.0045 read$/run 0.0009
+   doc      calls/run 1.06 turns/run 1.06  chars/call  10198  res$/run 0.0134  issuing-turn out$/run 0.0035 read$/run 0.0007
+   caplog   calls/run 0.06 turns/run 0.06  chars/call  13676  res$/run 0.0009  issuing-turn out$/run 0.0001 read$/run 0.0001
+   write    calls/run 1.03 turns/run 1.03  chars/call    438  res$/run 0.0005  issuing-turn out$/run 0.0193 read$/run 0.0014
+   verify   calls/run 0.08 turns/run 0.08  chars/call   4774  res$/run 0.0005  issuing-turn out$/run 0.0002 read$/run 0.0000
+('sonnet', 'default')
+   listing  calls/run 1.31 turns/run 1.31  chars/call   4571  res$/run 0.0078  issuing-turn out$/run 0.0025 read$/run 0.0005
+   read     calls/run 1.94 turns/run 1.75  chars/call   7458  res$/run 0.0179  issuing-turn out$/run 0.0066 read$/run 0.0010
+   doc      calls/run 1.19 turns/run 0.89  chars/call  10698  res$/run 0.0157  issuing-turn out$/run 0.0033 read$/run 0.0005
+   caplog   calls/run 0.03 turns/run 0.03  chars/call   4116  res$/run 0.0001  issuing-turn out$/run 0.0000 read$/run 0.0000
+   write    calls/run 0.86 turns/run 0.86  chars/call    116  res$/run 0.0001  issuing-turn out$/run 0.0167 read$/run 0.0012
+   verify   calls/run 0.11 turns/run 0.11  chars/call   1868  res$/run 0.0003  issuing-turn out$/run 0.0014 read$/run 0.0001

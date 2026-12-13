@@ -1,0 +1,8 @@
+('opus', 'shellbench', 'candidate') grep/view n=41 chars=27043 0.58%; script-print n=2 chars=812 0.02%
+('opus', 'shellbench', 'default') grep/view n=16 chars=11126 0.24%; script-print n=3 chars=1216 0.03%
+('opus', 'swe-rebench', 'candidate') git-diff n=5 chars=21345 0.55%; git-stat n=10 chars=4043 0.12%; grep/view n=16 chars=7285 0.24%; script-print n=4 chars=44 0.00%; test/build n=37 chars=31304 0.94%
+('opus', 'swe-rebench', 'default') git-stat n=6 chars=1395 0.04%; grep/view n=10 chars=1832 0.05%; script-print n=3 chars=33 0.00%; test/build n=26 chars=89765 2.33%
+('sonnet', 'shellbench', 'candidate') grep/view n=39 chars=27943 1.02%; script-print n=1 chars=405 0.01%
+('sonnet', 'shellbench', 'default') grep/view n=32 chars=4022 0.13%; script-print n=6 chars=960 0.03%
+('sonnet', 'swe-rebench', 'candidate') grep/view n=6 chars=8289 0.58%; test/build n=36 chars=25866 1.54%
+('sonnet', 'swe-rebench', 'default') grep/view n=8 chars=8358 0.58%; test/build n=33 chars=25190 1.56%

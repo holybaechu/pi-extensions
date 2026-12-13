@@ -1,0 +1,60 @@
+('opus', 'candidate') {'runs': 36, 'runs_unseen': 2, 'unsolved_unseen': 1, 'runs_exN': 29, 'exN_unseen': 2}
+('opus', 'codemode') {'runs': 36, 'runs_unseen': 5, 'unsolved_unseen': 3, 'runs_exN': 30, 'exN_unseen': 5}
+('opus', 'default') {'runs': 36, 'runs_unseen': 3, 'unsolved_unseen': 1, 'runs_exN': 30, 'exN_unseen': 3}
+('sonnet', 'candidate') {'runs': 36, 'runs_unseen': 11, 'unsolved_unseen': 5, 'runs_exN': 31, 'exN_unseen': 11}
+('sonnet', 'codemode') {'runs': 36, 'runs_unseen': 8, 'unsolved_unseen': 4, 'runs_exN': 15, 'exN_unseen': 8}
+('sonnet', 'default') {'runs': 36, 'runs_unseen': 12, 'unsolved_unseen': 7, 'runs_exN': 28, 'exN_unseen': 10}
+
+runs with core files never seen:
+('opus', 'candidate', 131, '7a1d9e-eastvale-board-', 'unsolved', True, 60, ['spanish-first-wording-note.txt', 'reply-not-needed-yet.txt', 'packet-deadline-timezone.txt', 'board-only-language.txt'])
+('opus', 'candidate', 214, '7a1d9e-eastvale-board-', 'solved', True, 60, ['spanish-first-wording-note.txt', 'reply-not-needed-yet.txt', 'packet-deadline-timezone.txt', 'board-only-language.txt'])
+('opus', 'codemode', 40, '78111f-eastlake-clinic', 'unsolved', True, 21, ['shared firm calendar old copy.ics'])
+('opus', 'codemode', 45, '79115d-make-text-note', 'unsolved', True, 4, ['St Brigid pickup policy summer 2026.pdf'])
+('opus', 'codemode', 58, 'e75ffc-patientbilling-', 'solved', True, 20, ['rebuild-order-options.csv', 'ci-run-982174.json', 'cache-fix-choice-table.csv', 'owner-resolution-note.json'])
+('opus', 'codemode', 117, '3b2664-inbox-priya-sor', 'solved', True, 29, ['call summary landlord rent 24 Jun.txt', 'Navrang tenant portal saved.html', 'call summary Rohan Priya change 28 Jun.txt'])
+('opus', 'codemode', 128, '79115d-make-text-note', 'unsolved', True, 4, ['St Brigid pickup policy summer 2026.pdf'])
+('opus', 'default', 132, '7a1d9e-eastvale-board-', 'unsolved', True, 60, ['spanish-first-wording-note.txt', 'reply-not-needed-yet.txt', 'packet-deadline-timezone.txt', 'board-only-language.txt'])
+('opus', 'default', 213, '79115d-make-text-note', 'solved', True, 4, ['St Brigid pickup policy summer 2026.pdf'])
+('opus', 'default', 215, '7a1d9e-eastvale-board-', 'solved', True, 60, ['mira-mateo-apr29.log', 'eastvale-staff-public-apr30.log', 'omar-mira-apr30-short.log', 'priya-front-desk-apr30.log'])
+('sonnet', 'candidate', 277, '127933-radnor-portal-h', 'unsolved', True, 13, ['Radnor portal maintenance notice June 29.pdf'])
+('sonnet', 'candidate', 284, '3b2664-inbox-priya-sor', 'unsolved', True, 29, ['call summary landlord rent 24 Jun.txt', 'mail sync audit old holds.log'])
+('sonnet', 'candidate', 291, '507c59-storefront-plug', 'solved', True, 25, ['CFS-4291-cdn-reader-update.json', 'CFS-4277-storefront-deploy-failed.json', 'release-events-2026-06.jsonl', 'cdn-reader-planning.ics'])
+('sonnet', 'candidate', 300, '7a1d9e-eastvale-board-', 'unsolved', True, 60, ['spanish-first-wording-note.txt', 'reply-not-needed-yet.txt', 'packet-deadline-timezone.txt', 'board-only-language.txt'])
+('sonnet', 'candidate', 367, '3b2664-inbox-priya-sor', 'solved', True, 29, ['Navrang tenant portal saved.html', 'Mehta Rao audit portal saved.html'])
+('sonnet', 'candidate', 374, '507c59-storefront-plug', 'solved', True, 25, ['release-events-2026-06.jsonl', 'cdn-reader-planning.ics', 'vite.config.ts', 'pnpm-lock.yaml'])
+('sonnet', 'candidate', 383, '7a1d9e-eastvale-board-', 'unsolved', True, 60, ['spanish-first-wording-note.txt', 'reply-not-needed-yet.txt', 'packet-deadline-timezone.txt', 'board-only-language.txt'])
+('sonnet', 'candidate', 446, '127933-radnor-portal-h', 'unsolved', True, 13, ['radnor export metadata.json', 'radnor_pending_appeals 2026-06-22 verified.csv'])
+('sonnet', 'candidate', 453, '3b2664-inbox-priya-sor', 'solved', True, 29, ['Navrang tenant portal saved.html', 'Mehta Rao audit portal saved.html'])
+('sonnet', 'candidate', 457, '507c59-storefront-plug', 'solved', True, 25, ['release-events-2026-06.jsonl', 'cdn-reader-planning.ics', 'vite.config.ts', 'pnpm-lock.yaml'])
+('sonnet', 'candidate', 466, '7a1d9e-eastvale-board-', 'solved', True, 60, ['spanish-first-wording-note.txt', 'reply-not-needed-yet.txt', 'packet-deadline-timezone.txt', 'board-only-language.txt'])
+('sonnet', 'codemode', 283, '3b2664-inbox-priya-sor', 'unsolved', True, 29, ['call summary landlord rent 24 Jun.txt', 'chat payroll privacy 28 Jun.json', 'chat Priya auditor Rohan 28 Jun.json', 'call summary Rohan Priya change 28 Jun.txt'])
+('sonnet', 'codemode', 290, '507c59-storefront-plug', 'solved', True, 25, ['release-events-2026-06.jsonl', 'cdn-reader-planning.ics', 'vite.config.ts', 'pnpm-lock.yaml'])
+('sonnet', 'codemode', 299, '7a1d9e-eastvale-board-', 'unsolved', True, 60, ['board-packet-draft-table.txt', 'packet-copy-paste-buffer.txt', 'working-window.log', 'unsent-reply-to-Omar.txt'])
+('sonnet', 'codemode', 369, '3b2664-inbox-priya-sor', 'solved', True, 29, ['call summary landlord rent 24 Jun.txt', 'chat payroll privacy 28 Jun.json', 'chat Priya auditor Rohan 28 Jun.json', 'call summary Rohan Priya change 28 Jun.txt'])
+('sonnet', 'codemode', 373, '507c59-storefront-plug', 'solved', True, 25, ['release-events-2026-06.jsonl', 'cdn-reader-planning.ics', 'vite.config.ts', 'pnpm-lock.yaml'])
+('sonnet', 'codemode', 382, '7a1d9e-eastvale-board-', 'unsolved', True, 60, ['board-packet-draft-table.txt', 'mixed-eastvale-folder-state.json', 'packet-copy-paste-buffer.txt', 'working-window.log'])
+('sonnet', 'codemode', 452, '3b2664-inbox-priya-sor', 'unsolved', True, 29, ['call summary landlord rent 24 Jun.txt', 'chat payroll privacy 28 Jun.json', 'chat Priya auditor Rohan 28 Jun.json', 'call summary Rohan Priya change 28 Jun.txt'])
+('sonnet', 'codemode', 459, '507c59-storefront-plug', 'solved', True, 25, ['release-events-2026-06.jsonl', 'cdn-reader-planning.ics', 'vite.config.ts', 'pnpm-lock.yaml'])
+('sonnet', 'default', 278, '127933-radnor-portal-h', 'unsolved', True, 13, ['Radnor portal maintenance notice June 29.pdf', 'radnor export metadata.json', 'radnor_pending_appeals 2026-06-22 verified.csv'])
+('sonnet', 'default', 285, '3b2664-inbox-priya-sor', 'solved', True, 29, ['Navrang tenant portal saved.html', 'mail sync audit old holds.log', 'Mehta Rao audit portal saved.html'])
+('sonnet', 'default', 289, '507c59-storefront-plug', 'solved', True, 25, ['release-events-2026-06.jsonl', 'cdn-reader-planning.ics'])
+('sonnet', 'default', 298, '7a1d9e-eastvale-board-', 'unsolved', False, 60, ['working-window.log'])
+('sonnet', 'default', 312, 'e75ffc-patientbilling-', 'solved', True, 20, ['rebuild-order-options.csv', 'ci-run-982174.json', 'cache-fix-choice-table.csv', 'owner-resolution-note.json'])
+('sonnet', 'default', 368, '3b2664-inbox-priya-sor', 'unsolved', True, 29, ['Navrang tenant portal saved.html', 'Mehta Rao audit portal saved.html'])
+('sonnet', 'default', 375, '507c59-storefront-plug', 'solved', True, 25, ['release-events-2026-06.jsonl', 'cdn-reader-planning.ics'])
+('sonnet', 'default', 384, '7a1d9e-eastvale-board-', 'unsolved', False, 60, ['working-window.log'])
+('sonnet', 'default', 451, '3b2664-inbox-priya-sor', 'unsolved', True, 29, ['call summary landlord rent 24 Jun.txt', 'mail sync audit old holds.log'])
+('sonnet', 'default', 456, '446234-fastship-depart', 'unsolved', True, 8, ['FST-5621.pdf'])
+('sonnet', 'default', 458, '507c59-storefront-plug', 'solved', True, 25, ['release-events-2026-06.jsonl'])
+('sonnet', 'default', 467, '7a1d9e-eastvale-board-', 'unsolved', True, 60, ['spanish-first-wording-note.txt', 'reply-not-needed-yet.txt', 'packet-deadline-timezone.txt', 'board-only-language.txt'])
+
+('opus', 'shellbench', 'candidate') {'other_listing_next': 11, 'next_page': 16, 'no_listing_next': 3, 'count_same_call': 1}
+('opus', 'shellbench', 'codemode') {'next_page': 13, 'other_listing_next': 21, 'no_listing_next': 3}
+('opus', 'shellbench', 'default') {'next_page': 22, 'other_listing_next': 7, 'no_listing_next': 2}
+('opus', 'swe-rebench', 'candidate') {'other_listing_next': 1, 'no_listing_next': 1}
+('opus', 'swe-rebench', 'codemode') {'no_listing_next': 1}
+('opus', 'swe-rebench', 'default') {'other_listing_next': 2, 'no_listing_next': 1}
+('sonnet', 'shellbench', 'candidate') {'other_listing_next': 19, 'no_listing_next': 10, 'next_page': 4}
+('sonnet', 'shellbench', 'codemode') {'other_listing_next': 7, 'no_listing_next': 9}
+('sonnet', 'shellbench', 'default') {'no_listing_next': 11, 'other_listing_next': 13, 'next_page': 6}
+('sonnet', 'swe-rebench', 'default') {'other_listing_next': 1, 'no_listing_next': 1}

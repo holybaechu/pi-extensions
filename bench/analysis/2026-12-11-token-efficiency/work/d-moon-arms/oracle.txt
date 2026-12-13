@@ -1,0 +1,4 @@
+opus swe: oracle saving 9.7% of sum of cand medians (R 0.892); null mean 9.3% [p05 3.3, p95 16.1]; null R 0.908
+opus she: oracle saving 9.2% of sum of cand medians (R 0.917); null mean 6.8% [p05 3.6, p95 10.1]; null R 0.934
+sonnet swe: oracle saving 14.9% of sum of cand medians (R 0.865); null mean 11.2% [p05 4.1, p95 18.4]; null R 0.891
+sonnet she: oracle saving 11.3% of sum of cand medians (R 0.895); null mean 7.2% [p05 3.2, p95 11.2]; null R 0.928

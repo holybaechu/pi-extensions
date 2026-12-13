@@ -1,0 +1,174 @@
+run 358: confirm-sonnet-5-5-stock-pi sonnet candidate HKUDS__nanobot-4129 (swe-rebench) rep 2 solved  cost $0.0607  turns 6 calls 6 agent_sec 204
+  cost split: output $0.0330 cache-read $0.0036 cache-write $0.0241 warm $0.0000
+  trial_dir C:/Users/holybaechu/.t3/worktrees/epsilon/t3-1c2a0151-9d2eed2df218e3cc/bench/runs/confirm-sonnet-5-5-stock-pi/attempts/swe-rebench-HKUDS__nanobot-4129-candidate-r2-claude-sonnet-5-5/1/job/HKUDS__nanobot-4129__SuDL7Zs
+  session C:/Users/holybaechu/.t3/worktrees/epsilon/t3-1c2a0151-9d2eed2df218e3cc/bench/runs/confirm-sonnet-5-5-stock-pi/attempts/swe-rebench-HKUDS__nanobot-4129-candidate-r2-claude-sonnet-5-5/1/job/HKUDS__nanobot-4129__SuDL7Zs/agent/pi/sessions/2026-12-10T05-51-45-158Z_01a25e81-f605-702a-929e-b3b9a2b7f92b.jsonl
+
+== turn 0  out 111 tok | cache write 4145 | cache read 567 | $0.0115 | model 2122 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (search) args 119 chars, result 2687 chars, 20 ms 
+    $ cd /nanobot && grep -n "def retain_recent_legal_suffix" -A60 nanobot/session/manager.py
+    > 272:    def retain_recent_legal_suffix(self, max_messages: int) -> None:
+      273-        """Keep a legal recent suffix constrained by a hard message cap."""
+      274-        if max_messages <= 0:
+      275-            self.clear()
+      276-            return
+      277-        if len(self.messages) <= max_messages:
+      278-            return
+      279-
+      280-        retained = list(self.messages[-max_messages:])
+      281-
+      282-        # Pref …[2087 chars]… f.messages)
+      328-        if dropped_count <= 0:
+      329-            return
+      330-
+      331-        dropped = before[:dropped_count]
+      332-        already_consolidated = min(before_last_consolidated, dropped_count)
+      
+
+== turn 1  out 180 tok | cache write 1054 | cache read 4712 | $0.0049 | model 1756 ms | thinking 223 chars | text 0 chars
+  THINK: I'm settling on the return shape: a tuple of the dropped list and the count of already-consolidated items, so the dropped list has to be computed correctly. Next I'll look at the rest of the code and where it gets called.
+
+
+  CALL[0] bash (search) args 164 chars, result 1850 chars, 158 ms 
+    $ cd /nanobot && sed -n 330,360p nanobot/session/manager.py; grep -rn "retain_recent_legal_suffix" --include=*.py . | grep -v "def "
+    > 
+              dropped = before[:dropped_count]
+              already_consolidated = min(before_last_consolidated, dropped_count)
+              archive_chunk = dropped[already_consolidated:]
+              if archive_chunk and on_archive:
+                  on_archive(archive_chunk)
+              logger.info(
+                  "Session file cap hit for {}: dropped {}, raw-archived {}, kept {}",
+                  self.key,
+                  dropped_coun …[1250 chars]… _legal_suffix(4)
+      ./tests/agent/test_session_manager_history.py:538:    session.retain_recent_legal_suffix(6)
+      ./tests/agent/test_auto_compact.py:79:        probe.retain_recent_legal_suffix(max_suffix)
+      
+
+== turn 2  out 1533 tok | cache write 927 | cache read 5766 | $0.0182 | model 8808 ms | thinking 382 chars | text 0 chars
+  THINK: I'm working out which messages to keep: the window runs from the latest user message forward, so trailing messages might get dropped too, and the dropped list would be the prefix plus anything past the end of the window.
+
+I'm settling on a cap for the window, with the trailing messages going into the dropped list too. I'll track the indices directly and then update the callers.
+
+
+  CALL[0] bash (read) args 175 chars, result 1741 chars, 14 ms 
+    $ cd /nanobot && sed -n 800,820p nanobot/agent/memory.py; sed -n 72,86p tests/agent/test_auto_compact.py; sed -n 1025,1036p nanobot/cli/commands.py
+    >                 return ""
+      
+                  probe = Session(
+                      key=session.key,
+                      messages=tail.copy(),
+                      created_at=session.created_at,
+                      updated_at=session.updated_at,
+                      metadata={},
+                      last_consolidated=0,
+                  )
+                  probe.retain_recent_legal_suffix(max_suffix)
+                  kept = probe.messages
+               …[1141 chars]… t_or_create("heartbeat")
+                  session.retain_recent_legal_suffix(hb_cfg.keep_recent_messages)
+                  agent.sessions.save(session)
+      
+                  if not response:
+                      return None
+      
+  CALL[1] bash (edit) args 3344 chars, result 381 chars, 35280 ms 
+    $ cd /nanobot && python - <<'E'
+      import re
+      p='nanobot/session/manager.py'
+      s=open(p).read()
+      a=s.index("    def retain_recent_legal_suffix")
+      b=s.index("    def enforce_file_cap")
+      new='''    def retain_recent_legal_suffix(self, max_messages: int) -> tuple[list[dict[str, Any]], int]:
+              """Keep a legal recent suffix constrained by a hard message cap.
+      
+              Returns ``(dropped, already_consolidated)`` where ``dropped`` are the removed
+              messages (in original order) and ``already_consolidated`` is how many of them
+              were already inside the consolidated prefix.
+              """
+              if max_messages <= 0:
+                  dropped = list(self.messages)
+                  already = min(self.last_consolidated, len(dropped))
+                  self.clear()
+                  return dropped, already
+              if len(self.messages) <= max_messages:
+                  return [], 0
+      
+              total = len(self.messages)
+              begin = total - max_messages
+              end = total
+      
+              # Prefer starting at a user turn when on …[1712 chars]… ecent_legal_suffix(limit)
+              dropped_count = before_count - len(self.messages)
+              if dropped_count <= 0:
+                  return
+      
+              dropped = before[:dropped_count]
+              already_consolidated = min(before_last_consolidated, dropped_count)
+      ''','''        dropped, already_consolidated = self.retain_recent_legal_suffix(limit)
+              dropped_count = len(dropped)
+              if dropped_count <= 0:
+                  return
+      
+      ''')
+      open(p,'w').write(s)
+      E
+      python -m pytest tests/agent -q 2>&1 | tail -5
+    >   /usr/local/lib/python3.13/site-packages/websockets/legacy/__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+          warnings.warn(  # deprecated in 14.0 - 2024-11-09
+      
+      -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+      1052 passed, 4 warnings in 30.44s
+      
+
+== turn 3  out 461 tok | cache write 2328 | cache read 6693 | $0.0111 | model 3857 ms | thinking 0 chars | text 52 chars
+  TEXT: Now fix the two `cut` callers (the actual bug site).
+  CALL[0] bash (edit) args 775 chars, result 307 chars, 38701 ms 
+    $ cd /nanobot && python - <<'E'
+      for p in ['nanobot/agent/memory.py','tests/agent/test_auto_compact.py']:
+          s=open(p).read()
+          s=s.replace("retain_recent_legal_suffix(max_suffix)","retain_recent_legal_suffix(max_suffix)\n__I__kept = probe.messages")
+          import re
+          s=re.sub(r"( *)probe\.retain_recent_legal_suffix\(max_suffix\)\n__I__kept = probe\.messages\n( *)cut = len\(tail\) - len\(kept\)\n *archive_msgs = tail\[:cut\]",
+            lambda m: f"{m.group(1)}archive_msgs, _ = probe.retain_recent_legal_suffix(max_suffix)\n{m.group(1)}kept = probe.messages",s)
+          open(p,'w').write(s)
+      E
+      git diff nanobot/agent/memory.py tests/agent/test_auto_compact.py | grep '^[+-]'; python -m pytest tests -q 2>&1 | tail -2
+    > --- a/nanobot/agent/memory.py
+      +++ b/nanobot/agent/memory.py
+      +__I__kept = probe.messages
+      --- a/tests/agent/test_auto_compact.py
+      +++ b/tests/agent/test_auto_compact.py
+      +__I__kept = probe.messages
+      !!!!!!!!!!!!!!!!!! Interrupted: 102 errors during collection !!!!!!!!!!!!!!!!!!!
+      3 skipped, 102 errors in 37.45s
+      
+
+== turn 4  out 372 tok | cache write 638 | cache read 9021 | $0.0062 | model 2827 ms | thinking 0 chars | text 34 chars
+  TEXT: My regex botched it; fix manually.
+  CALL[0] bash (edit) args 607 chars, result 360 chars, 101710 ms 
+    $ cd /nanobot && git checkout nanobot/agent/memory.py && python - <<'E'
+      import re
+      p='nanobot/agent/memory.py'
+      s=open(p).read()
+      s,n=re.subn(r"( *)probe\.retain_recent_legal_suffix\(max_suffix\)\n *kept = probe\.messages\n *cut = len\(tail\) - len\(kept\)\n *archive_msgs = tail\[:cut\]",
+        lambda m: f"{m.group(1)}archive_msgs, _ = probe.retain_recent_legal_suffix(max_suffix)\n{m.group(1)}kept = probe.messages",s)
+      print(n); open(p,'w').write(s)
+      E
+      git checkout tests/agent/test_auto_compact.py
+      git diff --stat; python -m pytest tests -q 2>&1 | tail -2
+    > Updated 1 path from the index
+      1
+      Updated 1 path from the index
+       nanobot/agent/memory.py    |  4 +--
+       nanobot/session/manager.py | 62 +++++++++++++++++++++++++++-------------------
+       2 files changed, 37 insertions(+), 29 deletions(-)
+      -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+      3776 passed, 3 skipped, 122 warnings in 97.73s (0:01:37)
+      
+
+== turn 5  out 638 tok | cache write 551 | cache read 9659 | $0.0087 | model 6527 ms | thinking 0 chars | text 854 chars
+  TEXT: `retain_recent_legal_suffix` 现在返回 `(dropped, already_consolidated)`，归档与保留不再重叠。全量测试通过（3776 passed）。
+
+**根因：** 调用方用 `cut = len(tail) - len(kept)` 推算归档边界。这默认保留的消息是 tail 的末尾部分。但在 else 分支里，保留的是从最后一条用户消息开始的一 …[554 chars]… 这个上限，请告诉我。
+- `tests/agent/test_auto_compact.py:79` 的测试里有一份相同的 `cut` 推算，我没有改它。
+- 我没有新增针对这个 bug 场景的测试。

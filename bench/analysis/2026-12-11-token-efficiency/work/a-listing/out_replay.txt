@@ -1,0 +1,62 @@
+tok rates: prefix 0.281 basename 0.588; indent tok/line lo=1 mid=.5 hi=0
+('opus', 'shellbench', 'candidate') n=36 $/run=0.2754 listcalls/run=1.97 capped=2 paths/run=164
+   G: chars/run=1984  %cost lo/mid/hi = 1.13 / 1.32 / 1.50
+   S: chars/run=2948  %cost lo/mid/hi = 2.39 / 2.54 / 2.68
+('opus', 'shellbench', 'codemode') n=36 $/run=0.2689 listcalls/run=1.61 capped=0 paths/run=161
+   G: chars/run=2000  %cost lo/mid/hi = 1.08 / 1.25 / 1.42
+   S: chars/run=2881  %cost lo/mid/hi = 2.18 / 2.32 / 2.45
+('opus', 'shellbench', 'default') n=36 $/run=0.2700 listcalls/run=1.81 capped=0 paths/run=168
+   G: chars/run=2092  %cost lo/mid/hi = 1.19 / 1.38 / 1.56
+   S: chars/run=2928  %cost lo/mid/hi = 2.29 / 2.44 / 2.59
+('opus', 'swe-rebench', 'candidate') n=24 $/run=0.3483 listcalls/run=0.42 capped=2 paths/run=3
+   G: chars/run=7  %cost lo/mid/hi = 0.00 / 0.00 / 0.01
+   S: chars/run=7  %cost lo/mid/hi = 0.00 / 0.00 / 0.01
+('opus', 'swe-rebench', 'codemode') n=24 $/run=0.3634 listcalls/run=0.38 capped=0 paths/run=4
+   G: chars/run=22  %cost lo/mid/hi = 0.01 / 0.01 / 0.01
+   S: chars/run=22  %cost lo/mid/hi = 0.01 / 0.01 / 0.01
+('opus', 'swe-rebench', 'default') n=24 $/run=0.3637 listcalls/run=0.25 capped=0 paths/run=2
+   G: chars/run=3  %cost lo/mid/hi = 0.00 / 0.00 / 0.00
+   S: chars/run=3  %cost lo/mid/hi = 0.00 / 0.00 / 0.00
+('sonnet', 'shellbench', 'candidate') n=36 $/run=0.0883 listcalls/run=1.19 capped=1 paths/run=113
+   G: chars/run=1336  %cost lo/mid/hi = 1.08 / 1.26 / 1.44
+   S: chars/run=1968  %cost lo/mid/hi = 2.26 / 2.40 / 2.54
+('sonnet', 'shellbench', 'codemode') n=36 $/run=0.0868 listcalls/run=1.03 capped=0 paths/run=142
+   G: chars/run=1835  %cost lo/mid/hi = 1.49 / 1.72 / 1.95
+   S: chars/run=2657  %cost lo/mid/hi = 3.05 / 3.23 / 3.40
+('sonnet', 'shellbench', 'default') n=36 $/run=0.0881 listcalls/run=1.14 capped=0 paths/run=110
+   G: chars/run=1320  %cost lo/mid/hi = 1.05 / 1.23 / 1.40
+   S: chars/run=1953  %cost lo/mid/hi = 2.25 / 2.38 / 2.51
+('sonnet', 'swe-rebench', 'candidate') n=24 $/run=0.0804 listcalls/run=0.21 capped=0 paths/run=4
+   G: chars/run=64  %cost lo/mid/hi = 0.06 / 0.07 / 0.07
+   S: chars/run=64  %cost lo/mid/hi = 0.06 / 0.07 / 0.07
+('sonnet', 'swe-rebench', 'codemode') n=24 $/run=0.0916 listcalls/run=0.21 capped=0 paths/run=5
+   G: chars/run=85  %cost lo/mid/hi = 0.07 / 0.08 / 0.09
+   S: chars/run=85  %cost lo/mid/hi = 0.07 / 0.08 / 0.09
+('sonnet', 'swe-rebench', 'default') n=24 $/run=0.0753 listcalls/run=0.25 capped=0 paths/run=4
+   G: chars/run=37  %cost lo/mid/hi = 0.04 / 0.04 / 0.05
+   S: chars/run=37  %cost lo/mid/hi = 0.04 / 0.04 / 0.05
+per task candidate (mid) G / S
+opus 127933-radnor-portal-handoff 1.0 1.0
+opus 39f287-briarlane-review-note 1.2 1.2
+opus 3b2664-inbox-priya-sorting 2.1 4.8
+opus 446234-fastship-department-cha 1.4 2.3
+opus 507c59-storefront-plugin-deplo 2.7 6.7
+opus 78111f-eastlake-clinic-reply 1.9 5.2
+opus 79115d-make-text-note 0.8 0.8
+opus 7a1d9e-eastvale-board-pivot 1.3 1.3
+opus a2439e-marta-outbound-packet 1.5 5.3
+opus bb5136-ridership-publish-hold 1.9 3.9
+opus e75ffc-patientbilling-cache-ow 0.8 0.8
+sonnet 127933-radnor-portal-handoff 1.3 1.3
+sonnet 39f287-briarlane-review-note 1.3 1.3
+sonnet 3b2664-inbox-priya-sorting 1.0 2.7
+sonnet 446234-fastship-department-cha 2.1 3.4
+sonnet 507c59-storefront-plugin-deplo 1.9 6.3
+sonnet 78111f-eastlake-clinic-reply 0.3 1.1
+sonnet 79115d-make-text-note 0.6 0.6
+sonnet 7a1d9e-eastvale-board-pivot 1.7 1.7
+sonnet a2439e-marta-outbound-packet 2.6 8.3
+sonnet bb5136-ridership-publish-hold 2.5 5.0
+sonnet e75ffc-patientbilling-cache-ow 1.1 1.1
+sonnet fallow-rs__fallow-824 0.4 0.4
+sonnet langchain4j__langchain4j-5315 0.2 0.2

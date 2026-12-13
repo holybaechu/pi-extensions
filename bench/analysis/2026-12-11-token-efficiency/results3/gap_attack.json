@@ -1,0 +1,64 @@
+{
+ "summary": "I re-derived the gap with my own scripts in D:/Projects/epsilon/.audit/edge3/work/ho-gap-attack/ (gap.py, py3.py, py3b.py, turns.py, kills.py, miss.py, ops.py, arms7.py, arms7b.py). The headline numbers reproduce exactly. Held-out Opus SWE: Shellmode $0.4347 vs codemode $0.3456 per run, warming included (gap $0.0890, 20.5%, median-R 1.250; without warming $0.0818, R 1.246). Confirm Opus: -$0.0151 (R 0.992). Sonnet held-out: +$0.0127 (R 1.230). Held-out recorded cost leaves out c_warm, while edge3's cost includes it, so the designer handled warming correctly.\n\nThe designer's account of where the gap comes from does not hold up against the natural experiments. Of the five proposals, one holds (P3, Sonnet only, about 1.5%). P1 and P5 shrink to about 0 on the current bench. P2 and P4 fail: the default arm and the archived A/Bs contradict their mechanisms.\n\nSolved runs: held-out Opus Shellmode (c55632d) solved 21/24 against codemode's 24/24. The other six held-out Shellmode arms all solved 24/24 on SWE, so the three misses are noise in this one arm.",
+ "gap_verdict": "**The gap is real on these 8 held-out tasks.**\n- All 7 held-out Opus Shellmode arms sit at R 1.105-1.246 against the one codemode arm (arms7.py). Stock Pi default sits at about 1.13 against the same codemode arm: per task 1.19, 1.21, 1.26, 0.97, 1.09, 1.23, 1.11, 1.02.\n- Because every arm shares one codemode arm as denominator, consistency across arms does not rule out a codemode arm drawn low. Codemode-only rep noise (log SD about 0.03) plus arm shift (0.037) gives about 0.048. A 0.13 log gap is about 2.5-3 SD, so a lucky draw is unlikely but not excluded.\n- It does not generalise: confirm 0.992, with default/codemode about 1.0 on confirm; pooled over 16 tasks, n.s.\n- So this is an advantage of codemode over any per-call interface (stock Pi default included), on some tasks. It is not something specific to Shellmode's shell.\n\n**Where the designer's account breaks.** It decomposes the one c55632d arm (1.246) rather than the persistent gap of about 1.13-1.15.\n1. **python3, put at 16% of the gap.** The two PR #14 output-cap arms ran with python3 installed and still sit at R 1.127 and 1.153. The arms without python3 sit at 1.105-1.151. So python3 does not move R at arm level. It is real only as 9 one-per-run events in this arm: the failed calls' output alone is $0.0101/run Opus, measured. Default also hit it 6 times (Sonnet 9), which confirms it is the environment.\n2. **Check turns after a silent edit.** Default has Pi's edit tool, which throws on a mismatch, yet it shows as many or more short edit-only turns as Shellmode (my classifier, turns.py):\n   - held-out Opus: 1.71/run default, 1.50 Shellmode, 0.71 codemode;\n   - edit followed by a view: 0.67 default, 0.46 Shellmode, 0.25 codemode;\n   - confirm: 1.58 default, 1.04 Shellmode, 1.08 codemode.\n\n   The value of those view turns is $0.0094 default, $0.0070 Shellmode, $0.0036 codemode. The Shellmode-codemode difference is $0.0034 (0.8%), not $0.0082. Fail-loudness is not the mechanism; scripting the edit together with the next step is.\n3. **Kills.**\n   - Held-out: 8 of the 11 SWE kills end in a `go: downloading ...` tail, almost all of them `go build ./...` in typescript-go and restish (Sonnet default 270 ran a narrower `go test .` that downloaded too).\n   - Codemode run 53 timed out on the same download at a model-set 900 s.\n   - The models recovered with `GOPROXY=off` or a narrower package.\n   - A(t) also counts the edit output in the killed call, but that edit was applied, so the $0.0030 is overstated.\n4. **The 56% residual.**\n   - The designer calls it one-rep detours. The 7-arm view shows structure instead: typescript-go is 1.67-2.01 in 5 of 7 arms, while this arm's typescript-go is only 1.25. Codex-lb is 2.11 here but 1.04-1.27 elsewhere.\n   - The residual describes this arm's draw. The structural typescript-go excess is left unexplained.\n\n**What does differ (measured, ops.py).**\n- Held-out Opus codemode against default:\n  - turns 13.2 vs 17.3;\n  - output 6.9k vs 7.7k tokens;\n  - cache read $0.062 vs $0.084.\n- Against Shellmode: output $0.138 vs $0.184, cache read $0.062 vs $0.083, cache write $0.143 vs $0.157.\n- On confirm, codemode's output was not lower (8.6k vs 8.4k), so the cost was equal.\n- Shellmode already packs more commands per call (3.4 segments per tool turn on held-out Opus, against 2.6 for default). The difference is in how the model plans under codemode, not in what the shell can bundle, and no shell-layer proposal here reaches it.\n\n**Sonnet.** One experiment gives R 1.230, but over 7 arms it is 0.990, so there is no gap.",
+ "verdicts": [
+  {
+   "id": "P1",
+   "verdict": "shrinks",
+   "feasibility": "plausible",
+   "opus_swe": "0 / 0 / 0 (current bench, python3 present since PR #15); on images without python3 1.0 / 2.3 / 3.3",
+   "sonnet_swe": "0 / 0 / 0 (current bench); on images without python3 1.5 / 3.0 / 4.4",
+   "solve_risk": "None. All 18 held-out events (Opus and Sonnet) were recovered in the next call.",
+   "why": "**What I measured.** Held-out Opus Shellmode: 9/24 runs with exactly one python3 failure each. The failed calls' output was $0.2428 over 24 runs ($0.0101/run, 2.3%); designer's A(t) is $0.0142. Default had 6, codemode 0. Sonnet: 9 Shellmode, 9 default, 1 codemode. The model switched to node/sed/perl in the very next call every time, so a one-line notice would likely work.\n\n**Why it shrinks.** The current bench installs python3 (PR #15), so the sentence would never show. The output-cap arms, which ran with python3, still sit at R 1.127/1.153 against codemode, so this does not touch the persistent gap.\n\n**Feasibility.** prepareLoadout is synchronous (index.ts:150-175), so the probe must be a spawnSync at session_start or on first use. That is feasible but not verified. A real product value only exists on hosts without python3."
+  },
+  {
+   "id": "P2",
+   "verdict": "fails",
+   "feasibility": "verified-in-source",
+   "opus_swe": "-1.5 / -0.3 / 0.3",
+   "sonnet_swe": "-2.0 / -0.5 / 0.5",
+   "solve_risk": "Low, but a hung `go build ./...` now waits 900-1200 s against the 3000 s agent limit.",
+   "why": "**Feasibility.** Verified in source: params.timeout is in hand at index.ts execute before transport, and Pi's resolveTimeoutMs (bash.js:16-26) accepts any finite value.\n\n**Why it fails.**\n- 8 of the 11 held-out SWE kills (typescript-go 52 and 126, Sonnet 268, 270, 281, 282, 353, and codemode 53) end in a `go: downloading ...` tail: stalled module fetches, almost all from `go build ./...`.\n- Codemode run 53 asked for 900 s and was still killed at 900 s on the same download. The models recovered with GOPROXY=off or a narrower package after 1 turn.\n- A floor turns a 300 s kill into a 900 s one: about 2 more Opus warmings per event (about $0.005-0.01 at 30-40k context) and a likely Sonnet cache miss (about $0.03) unless P3 ships too.\n- The only kills a floor would plausibly fix are the confirm tiptap pnpm builds (180 s set, about 230-250 s needed: Sonnet runs 340, 258, 424).\n- The designer's kill cost (A(t) of the killed turn) also counts the edit output inside the killed call, which was applied and not wasted."
+  },
+  {
+   "id": "P3",
+   "verdict": "holds",
+   "feasibility": "verified-in-source",
+   "opus_swe": "0 / 0 / 0",
+   "sonnet_swe": "0.5 / 1.5 / 2.9",
+   "solve_risk": "None (cache only).",
+   "why": "**Feasibility.** Verified in source: cache-warmer.js refresh() emits cache_warming_decision with Pi's own 'stop' below the $0.05 threshold, and an extension's 'warm' overrides it. The timer is scheduled on every request.\n\n**Measured (miss.py).**\n- Sonnet Shellmode SWE misses: held-out 3, $0.0038/run (3.3%); confirm 3, $0.0014 (1.7%).\n- Estimated warming cost for calls over 270 s: $0.0004 and $0.0001 per run.\n- Net upper bound: 2.9% held-out, 1.6% confirm.\n- Opus: 0 misses in both databases, so 0.\n\n**Caveats.** The saving depends on tasks with tool calls over 5 minutes, so a fresh draw may give about 0. It is plumbing, not tool calling, so the scope is borderline in-scope/gray."
+  },
+  {
+   "id": "P4",
+   "verdict": "fails",
+   "feasibility": "plausible",
+   "opus_swe": "-0.8 / 0 / 0.4",
+   "sonnet_swe": "-1.3 / -0.1 / 0.2",
+   "solve_risk": "Neutral. Prevents rare silent no-op edits (tiptap 174).",
+   "why": "**The mechanism is refuted by three natural experiments.**\n1. **The default arm.** It has Pi's edit tool, which throws on a mismatch, yet shows as many or more short edit-only turns as Shellmode: held-out Opus 1.71/run against 1.50, confirm 1.58 against 1.04. It has as many or more edit-then-view turns: 0.67 against 0.46 held-out, 0.50 against 0.54 confirm. Codemode's lower rate (0.71 and 0.25) comes from scripting the edit together with other work, not from throwing.\n2. **Shellmode had this verb before.** It had `tool edit` (search/replace) and `tool write`. Sonnet used them in only 6 of 24 SWE baseline runs. Removing them gave SWE R 0.991 on Opus (shell-edits-prompt) and 0.906 on Sonnet, with equal SWE solves (24/24 and 17/17).\n3. **Default's edit tool is not chosen either.** Opus still wrote python heredocs (EVIDENCE: 19/74).\n\nMy cost for the view-after-edit difference is $0.0034/run (0.8%), not $0.0082.\n\n**Extra cost.** Any shellmode subcommand risks bringing in the roughly 300-token Shellmode section on coding tasks (0.7% Opus, 1.3% Sonnet) unless it is kept out of describeShell's section logic (command.ts:229-237)."
+  },
+  {
+   "id": "P5",
+   "verdict": "shrinks",
+   "feasibility": "verified-in-source",
+   "opus_swe": "-1.0 / 0 / 0.5",
+   "sonnet_swe": "-2.0 / 0 / 0.5",
+   "solve_risk": "Low on SWE. PR #14's Opus gate failure came from ShellBench (15 vs 20) and AutomationBench (18 vs 20), not SWE (24/24 in both arms). P5's source-file filter keeps it away from ShellBench outputs.",
+   "why": "**Feasibility.** Verified in source: params.command is available beside capOutput (index.ts:211), and describeCap can state the rule.\n\n**Evidence.**\n- PR #14 raised the cap to 32 KiB / 1000 lines for all output. On held-out SWE it gave Opus R 1.022 and Sonnet R 1.109: no saving, and on Sonnet a cost.\n- The designer's own replay gives +0.3% Opus as the held-out upper bound. The +2.9% confirm upper bound is tuned on confirm transcripts, which the brief forbids.\n- A narrower rule cannot beat a broad one that showed nothing.\n\nExpected net saving is about 0."
+  }
+ ],
+ "missed": [
+  "The PR #14 output-cap arms ran with python3 installed and still sit at R 1.127/1.153 against codemode, the same as the arms without python3 (1.105-1.151). So python3 explains none of the persistent held-out gap, only part of the c55632d arm's excess.",
+  "Stock Pi default is also about 1.13 dearer than codemode on held-out Opus SWE (per task 1.19, 1.21, 1.26, 0.97, 1.09, 1.23, 1.11, 1.02). The gap is codemode against any per-call interface, not shell against codemode, and all 8 non-codemode arms share one codemode denominator.",
+  "The default arm, which has a throwing edit tool, has more short edit-only turns and more view-after-edit turns than Shellmode on both databases. This refutes the 'check turn after an unguarded edit' mechanism behind P4.",
+  "Shellmode once shipped `tool edit` and `tool write`. Sonnet used them in 6 of 24 SWE runs, and removing them gave SWE R 0.991 on Opus and 0.906 on Sonnet with equal solves (bench/results/ab-heldout-*-shell-edits*).",
+  "8 of the 11 held-out SWE kills are `go: downloading` module-fetch stalls, almost all on `go build ./...`. Codemode run 53 was killed at a model-set 900 s on the same stall, so a timeout floor cannot help and adds wait time.",
+  "typescript-go is structurally dear (1.67-2.01 in 5 of 7 Shellmode arms) but only 1.25 in the analysed arm, while codex-lb is 2.11 here and 1.04-1.27 elsewhere. The designer's 'one-rep detour' residual describes this arm's draw, not the persistent per-task gap.",
+  "PR #14's cap raise lost no SWE solves (Opus 24/24 in both arms). Its gate failure came from ShellBench and AutomationBench, and on SWE it gave no saving (R 1.022 Opus, 1.109 Sonnet).",
+  "The designer's edit-check cost ($0.0082) is about 2.4x my measurement ($0.0034 Shellmode-codemode for view-after-edit turns). Kill A(t) also counts applied edit output as waste.",
+  "Held-out Opus Shellmode (c55632d) solved 21/24 against codemode's 24/24 and the other six Shellmode arms' 24/24. This is arm noise, but it worsens this arm's cost per solved run, and the designer did not report it.",
+  "`rg` is missing in some held-out images (restish run 137), another environment-only dead end of the python3 kind.",
+  "Minor: I count 173 confirm SWE calls containing 'python' across all arms, not the 413 python3 uses the designer cites."
+ ]
+}

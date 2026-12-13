@@ -1,0 +1,260 @@
+run 62: ab-heldout-opus-5-5-codemode-default opus codemode Soju06__codex-lb-744 (swe-rebench) rep 1 solved  cost $0.2158  turns 8 calls 7 agent_sec 460
+  cost split: output $0.1120 cache-read $0.0179 cache-write $0.0859 warm $0.0036
+  trial_dir D:/Projects/epsilon/bench/runs/ab-heldout-opus-5-5-codemode-default/attempts/swe-rebench-Soju06__codex-lb-744-codemode-r1-claude-opus-5-5/4/job/Soju06__codex-lb-744__SamPRgM
+  session D:/Projects/epsilon/bench/runs/ab-heldout-opus-5-5-codemode-default/attempts/swe-rebench-Soju06__codex-lb-744-codemode-r1-claude-opus-5-5/4/job/Soju06__codex-lb-744__SamPRgM/agent/pi/sessions/2026-12-08T03-15-09-613Z_01a253a5-e0ac-7617-a74c-5b88803a5977.jsonl
+
+== turn 0  out 135 tok | cache write 4073 | cache read 2188 | $0.0235 | model 1767 ms | thinking 33 chars | text 0 chars
+  THINK: Let me take a look at the code.
+
+
+  CALL[0] codemode (git) args 221 chars, result 3686 chars, 211 ms 
+    $ const r = await tools.bash({command: "cat app/core/clients/codex_version.py; grep -rn model_registry_client_version app | head -30; ls tests/unit | grep -i version; git log --oneline -3"});
+      return r.output;
+    > Script completed
+      Wall time 0.2 seconds
+      Output:
+      from __future__ import annotations
+      
+      import logging
+      import re
+      import time
+      
+      import aiohttp
+      import anyio
+      
+      from app.core.config.settings import get_settings
+      
+      logger = logging.getLogger(__name__)
+      
+      _GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      _FETCH_TIMEOUT_SECONDS = 10.0
+      _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
+      
+      
+      class CodexVersionCache:
+          def __init__(self, *, ttl_seconds: float = 3600.0) -> None:
+              if ttl_seconds <= 0:
+                  rais …[2886 chars]… codex_version.py
+      test_k8s_version_policy.py
+      test_release_versions.py
+      fc64da1 refactor(proxy): extract affinity routing helpers (#742)
+      28c2430 fix(proxy): add HTTP bridge keepalive backstop and prewarm timeout (#736)
+      505a208 docs: backfill missing contributors (#741)
+      
+
+== turn 1  out 275 tok | cache write 1451 | cache read 6261 | $0.0140 | model 2943 ms | thinking 348 chars | text 0 chars
+  THINK: I'm noting that GitHub is still fetched first, so the user's CODEX_LB_MODEL_REGISTRY_CLIENT_VERSION setting would not override it. I'm planning to add an npm registry fallback, bump the default to 0.130.0, and maybe use the higher of the fetched and configured versions. Next I'll check the existing test and the openspec specs for this behavior.
+
+
+  CALL[0] codemode (search) args 258 chars, result 8115 chars, 148 ms 
+    $ const r = await tools.bash({command: "cat tests/unit/test_codex_version.py; grep -rln 'client_version\\|GitHub releases\\|0.101.0' openspec/specs tests app .env* 2>/dev/null; sed -n 195,215p app/core/config/settings.py"});
+      return r.output;
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      from __future__ import annotations
+      
+      import time
+      from unittest.mock import AsyncMock, MagicMock, patch
+      
+      import aiohttp
+      import pytest
+      
+      from app.core.clients.codex_version import CodexVersionCache
+      
+      
+      def _mock_response(*, status: int = 200, json_data: object = None) -> MagicMock:
+          resp = MagicMock()
+          resp.status = status
+          resp.json = AsyncMock(return_value=json_data)
+          resp.__aenter__ = AsyncMock(return_value=resp)
+          resp.__aexit__ = AsyncMock(return_value=False)
+          retur …[7315 chars]… ] = Field(
+              default_factory=lambda: ["127.0.0.1/32", "::1/128"]
+          )
+          firewall_ip_cache_ttl_seconds: int = Field(default=30, gt=0)
+          dashboard_auth_mode: DashboardAuthMode = DashboardAuthMode.STANDARD
+          dashboard_auth_proxy_header: str = "Remote-User"
+      
+
+== turn 2  out 438 tok | cache write 3723 | cache read 7712 | $0.0289 | model 4863 ms | thinking 547 chars | text 0 chars
+  THINK: I'm weighing whether to try GitHub and then npm, and whether the final version should be the larger of the fetched one and the configured default, since a configured value would act as a floor. That would change existing behavior, but it seems safe. I'm leaning toward keeping it simpler with a GitHub-then-npm fallback chain.
+
+I'm dropping the floor idea to keep the change small, since the fetch-older-than-configured case looks odd but isn't worth the extra complexity. Next I'll check the openspec specs and any tests that reference 0.101.0.
+
+
+  CALL[0] codemode (search) args 275 chars, result 2283 chars, 452 ms 
+    $ const r = await tools.bash({command: "grep -rn '0\\.101\\|GitHub release\\|releases/latest\\|codex_version' openspec tests app docs .env* README* 2>/dev/null | grep -v 'tests/unit/test_codex_version' | head -30; ls openspec/changes"});
+      return r.output;
+    > Script completed
+      Wall time 0.5 seconds
+      Output:
+      openspec/changes/archive/2026-03-12-respect-proxy-env-and-enum-values/proposal.md:3:This deployment runs codex-lb behind an explicit local proxy chain inside WSL. Outbound HTTP clients currently ignore `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY`, which causes GitHub release checks and upstream OAuth/proxy calls to bypass the configured network path.
+      openspec/changes/archive/2026-03-12-respect-proxy-env-and-enum-values/proposal.md:15:- Code: `app/core/clients/http.py`, `app/core/clien …[1483 chars]… view-label-token
+      fix-enforced-service-tier-default
+      fix-model-refresh-http-client-recovery
+      fix-upstream-terminal-timeouts
+      fix-weekly-credit-pace
+      fix-ws-precreated-heartbeat
+      reallocate-sticky-thread-budget-pressure
+      report-v1-model-full-context
+      show-credits-as-fraction
+      
+
+== turn 3  out 229 tok | cache write 1436 | cache read 11435 | $0.0141 | model 2309 ms | thinking 0 chars | text 0 chars
+  CALL[0] codemode (search) args 442 chars, result 6701 chars, 68 ms 
+    $ const r = await tools.bash({command: "ls openspec/changes/fix-model-refresh-http-client-recovery openspec/changes/fix-model-refresh-http-client-recovery/specs/*; cat openspec/changes/fix-model-refresh-http-client-recovery/{proposal.md,tasks.md} openspec/changes/fix-model-refresh-http-client-recovery/specs/*/spec.md; ls openspec/specs; grep -n 'client_version\\|client version' -ri openspec/specs | head"});
+      return r.output;
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      openspec/changes/fix-model-refresh-http-client-recovery:
+      proposal.md
+      specs
+      tasks.md
+      
+      openspec/changes/fix-model-refresh-http-client-recovery/specs/outbound-http-clients:
+      spec.md
+      ## Why
+      
+      Model registry refresh uses the shared outbound `aiohttp` client to call the upstream models endpoint and, when needed, to refresh account tokens first. In low-reliability network environments (VPN transitions, laptop sleep/wake, DNS/socket churn), the refresh path can fail before an HTTP response i …[5901 chars]… lation
+      deployment-networking
+      files-upload-protocol
+      frontend-architecture
+      images-api-compat
+      outbound-http-clients
+      proxy-admission-control
+      proxy-runtime-observability
+      query-caching
+      responses-api-compat
+      runtime-portability
+      sticky-session-operations
+      usage-refresh-policy
+      
+
+== turn 4  out 156 tok | cache write 2458 | cache read 12871 | $0.0180 | model 1716 ms | thinking 92 chars | text 0 chars
+  THINK: I'm checking which spec covers the model registry, so I'll grep the specs for that phrase.
+
+
+  CALL[0] codemode (search) args 225 chars, result 343 chars, 55 ms 
+    $ const r = await tools.bash({command: "grep -rlni 'model registry\\|model_registry\\|codex/models' openspec/specs; grep -n '^### Requirement' openspec/specs/outbound-http-clients/spec.md"});
+      return r.output;
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      openspec/specs/audio-transcriptions-compat/spec.md
+      openspec/specs/usage-refresh-policy/spec.md
+      openspec/specs/responses-api-compat/ops.md
+      openspec/specs/responses-api-compat/spec.md
+      openspec/specs/api-keys/spec.md
+      8:### Requirement: OAuth authorize requests use a configurable originator persona
+      
+
+== turn 5  out 2152 tok | cache write 313 | cache read 15329 | $0.0477 | model 15062 ms | thinking 111 chars | text 0 chars
+  THINK: I'll record the requirement in the outbound-http-clients spec delta first, and then start the implementation.
+
+
+  CALL[0] codemode (edit) args 5490 chars, result 191 chars, 6961 ms 
+    $ const p = "app/core/clients/codex_version.py";
+      await tools.edit({path: p, edits: [
+      {oldText: `_GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      `, newText: `_GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      _NPM_LATEST_URL = "https://registry.npmjs.org/@openai/codex/latest"
+      `},
+      {oldText: `                logger.warning("GitHub fetch failed; using stale cached version %s", self._cached_version)`,
+       newText: `                logger.warning("Codex version fetch failed; using stale cached version %s", self._cached_version)`},
+      {oldText: `            logger.warning("GitHub fetch failed and no cached version; falling back to settings default %s", fallback)`,
+       newText: `            logger.warning(
+                      "Codex version fetch failed and no cached version; falling back to settings default %s", fallback
+                  )`},
+      {oldText: `    async def _fetch_latest_version(self) -> str | None:
+              try:`, newText: `    async def _fetch_latest_version(self) -> str | None:
+              version = await self._fetch_from_github()
+              if version is not None:
+                  return version
+              return await self._fetch_from_npm()
+      
+          async def _fetch_from_npm(self) -> str | None:
+              try:
+                  timeout = aiohttp.ClientTimeout(total=_FETCH_TIMEOUT_SECONDS)
+                  async with aiohttp.ClientSession(timeout=timeout, trust_env=True) as session:
+                      headers = {"Accept": "application/json"}
+                      async with session.get(_NPM_LATEST_URL, headers=headers) as resp:
+                          if resp.status != 200:
+                              logger.warning("npm registry retu …[2807 chars]… ClientSession", return_value=session):
+              version = await cache.get_version()
+      
+          assert version == _DEFAULT_VERSION
+      
+      
+      def test_settings_default_client_version_supports_current_models():
+          major, minor, patch_ = (int(part) for part in _DEFAULT_VERSION.split("."))
+          assert (major, minor, patch_) >= (0, 130, 0)
+      
+      
+      def test_ttl_must_be_positive`);
+      await tools.write({path: t, content: s});
+      const r = await tools.bash({command: "grep -rn '0.101.0' tests app | head; .venv/bin/python -m pytest -q tests/unit/test_codex_version.py tests/unit/test_model_fetcher.py tests/unit/test_model_refresh_scheduler.py 2>&1 | tail -5; .venv/bin/ruff check app/core/clients/codex_version.py tests/unit/test_codex_version.py; .venv/bin/ruff format --check app/core/clients/codex_version.py tests/unit/test_codex_version.py"});
+      return r.output;
+    > Script completed
+      Wall time 7.0 seconds
+      Output:
+      ....................                                                     [100%]
+      20 passed in 0.20s
+      All checks passed!
+      2 files already formatted
+      
+
+== turn 6  out 1350 tok | cache write 2216 | cache read 15642 | $0.0412 | model 11174 ms | thinking 289 chars | text 47 chars
+  THINK: I'm checking the existing failure tests: when GitHub fails, npm is also called with the same mocked response, which looks fine. I'll also look for an env or docs file that mentions the default, but the earlier grep found nothing in .env.example. Next I'll move on to the OpenSpec change.
+
+
+  TEXT: Now the OpenSpec change and a broader test run.
+  CALL[0] codemode (edit) args 3219 chars, result 336 chars, 402142 ms 
+    $ const d = "openspec/changes/fix-codex-client-version-fallback";
+      await tools.write({path: `${d}/proposal.md`, content: `## Why
+      
+      The model registry refresh asks upstream \`/codex/models?client_version=<v>\`, where \`<v>\` comes from the latest Codex release on GitHub. Anonymous GitHub API calls are frequently rate-limited (HTTP 403). With no cached value, codex-lb fell back to the baked-in \`model_registry_client_version\` default \`0.101.0\`. Upstream gates newer model slugs (e.g. \`gpt-5.5\`) behind newer client versions, so the registry never learned about them and every request for those models was rejected with 503 \`no_plan_support_for_model\`.
+      
+      ## What Changes
+      
+      - Add the npm registry (\`https://registry.npmjs.org/@openai/codex/latest\`) as a secondary Codex version source, consulted when the GitHub releases lookup fails or returns an invalid version.
+      - Bump the \`model_registry_client_version\` default from \`0.101.0\` to \`0.130.0\` so the last-resort fallback does not hide current models.
+      
+      ## Impact
+      
+      - Hosts whose GitHub API access is rate-limited still resolve a current Codex client version and see current models.
+      - \`CODEX_LB_MODEL_REGISTRY_CLIENT_VERSION\` keeps working as the last-resort fallback override.
+      - Code: \`app/core/clients/codex_version.py\`, \`app/core/config/settings.py\`, \`tests/unit/test_codex_version.py\`.
+      `});
+      await tools.write({path: `${d}/tasks.md`, content: `- [x] Add npm registry fallback to \`CodexVersionCache\` after GitHub releases lookup fails.
+      - [x] Bump \`model_registry_client_version\` default to \`0.130.0\`.
+      - [x] Add regression tests for GitHub 403 → npm fallback and invalid npm versions.
+      `});
+      awai …[607 chars]… ured default MUST be a Codex client version recent enough that upstream exposes currently supported models.
+      
+      #### Scenario: GitHub rate-limits and npm succeeds
+      
+      - **WHEN** the GitHub releases API returns HTTP 403
+      - **AND** the npm registry returns \`{"version": "0.130.0"}\` for \`@openai/codex\`
+      - **THEN** the resolved client version is \`0.130.0\`
+      
+      #### Scenario: both sources fail with no cache
+      
+      - **WHEN** both the GitHub releases API and the npm registry lookups fail
+      - **AND** no version has been cached
+      - **THEN** the resolved client version is the configured \`model_registry_client_version\`
+      `});
+      const r = await tools.bash({command: "(openspec validate fix-codex-client-version-fallback 2>&1 || true) | tail -3; .venv/bin/python -m pytest -q -x tests/unit tests/integration 2>&1 | tail -3", timeout: 900});
+      return r.output;
+    > Script completed
+      Wall time 402.1 seconds
+      Output:
+      /bin/bash: line 1: openspec: command not found
+      SKIPPED [1] tests/integration/test_migrations.py:295: PostgreSQL-only migration remap test
+      SKIPPED [1] tests/integration/test_usage_repository.py:164: PostgreSQL-only query plan test
+      2541 passed, 43 skipped, 4 warnings in 397.42s (0:06:37)
+      
+
+== turn 7  out 864 tok | cache write 1510 | cache read 17858 | $0.0284 | model 9156 ms | thinking 0 chars | text 2348 chars
+  TEXT: I made two of the fixes the issue suggests. When the GitHub lookup fails, codex-lb now asks npm for the latest Codex version, and the built-in fallback version is now 0.130.0 instead of 0.101.0. All u …[2048 chars]… The PR description should include `Fixes #<this issue>` (and possibly #480) to meet the merge gates.

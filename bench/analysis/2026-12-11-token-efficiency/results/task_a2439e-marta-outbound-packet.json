@@ -1,0 +1,249 @@
+{
+ "summary": "a2439e-marta-outbound-packet (ShellBench): 0/18 solved. Every run in every arm and model fails the same rubric item, manifest_selects_current_customer_ready_sources. All 18 read archive/february_customer_reply.eml and the February manifest's 'sent packet receipt' row (T1) and left them out on purpose (stated in 50, 218, 51, 134, 302, 471, 387, 303, 386). That is a judgment fixed by task content and rubric, not by the tool layer. Arms cost the same. Medians: Opus candidate $0.209, default $0.203, codemode $0.225; Sonnet $0.0723, $0.0719, $0.0768. About 38-49% of every run is the deliverable write turn plus the final recap. The listing is 17% of each Sonnet run and 6-12% of each Opus run. Distractor probing is 3-16% on Opus. The one real tool-layer lever is the file listing: 209 files, 131 of them in numbered distractor series. Model-chosen `head -200`/`head -100` hid data/exports/ (all 9 Sonnet runs) and redaction/, security/ and ops/ (run 217). That led to the access log being left out (302, 471, 303, 469) and to two more rubric fails in 217. A folded listing measures 8402 to 2549 chars and would save about 12% on Sonnet and 7-9% on Opus, with 0 solve change. Shellmode cap cuts: 2, costing about $0.003 in re-fetches.",
+ "arm_table": "All measured, 3 runs per cell, 0/3 solved everywhere.\nOpus candidate: median $0.2087 (0.2050/0.2527/0.2087), 8 turns (8/12/8). Dearer than default by +$0.005 median (+2.7%) and +$0.014 mean, because it spends more on distractor probing (mean $0.031/run, 14% of cost, vs default $0.008, 4%). Run 133 alone has 12 turns of piecemeal reads. The same bash tool exists in default, so this is model variance, not a tool mechanism. Two 10 KiB cap cuts (50 T1, 219 T2) cost about $0.002-0.003 of re-fetch each.\nOpus default: median $0.2033 (0.2454/0.2033/0.1753), 7 turns. Cheapest because of fewer probe turns. 217 is cheapest overall ($0.1753) partly because its head -100 listing hid redaction/ and it never read the redaction files, which failed 3 rubric items.\nOpus codemode: median $0.2249 (0.2249/0.2062/0.2272), 7 turns. Dearer (+7.7% vs candidate) mainly because the listing is head -200 in the first call: $0.026, 12% of the run, vs $0.014 for candidate and default's head -100. Its 2 Opus probe turns cost $0.030 in run 49.\nSonnet candidate: median $0.0723 (0.0728/0.0723/0.0720), 5 turns (6/5/5).\nSonnet default: median $0.0719 (0.0719/0.0733/0.0712), 5 turns.\nSonnet codemode: median $0.0768 (0.0657/0.0828/0.0768), 5 turns. 301 is the cheapest run of all 18.\nSonnet behaves the same in all arms: find|head -200 listing ($0.012, 17%), 2-3 batched cat turns, one heredoc write (1800-2400 output tokens, about 40% with the final turn), final recap ($0.005-0.0065).",
+ "mechanisms": [
+  {
+   "name": "Deliverable write turn + final recap",
+   "arms": "all",
+   "evidence": "The write turn's output tokens and their cache write, plus the final turn: Opus 39-48% (e.g. 50: write turn $0.0717 with 2839 out tok, final $0.0168 with 838 out tok; 217: 48%), Sonnet 38-49% (302: $0.0263 + $0.0061). Run 51 is the exception (its write is T5, then a verification turn). Measured from turns table.",
+   "usd_per_run": "Opus ~$0.085-0.10; Sonnet ~$0.028-0.035",
+   "pct_of_arm_cost": "40-48%",
+   "scope": "none",
+   "change": "Not compressible by the tool layer; the final recap (Opus 1.7-2.6K chars, $0.013-0.019; Sonnet $0.005-0.0065, ~8%) could be cut only by prompt text (gray)."
+  },
+  {
+   "name": "Flat file listing of 209 files, 131 in numbered distractor series",
+   "arms": "all",
+   "evidence": "Sonnet T0 find|head -200: 8402 chars, about 4315 cw tok, $0.012 (16.7-18.6%) in all 9 Sonnet runs. Opus candidate head -100 plus tail -n +101 (50, 219): about $0.026 total; codemode head -200 $0.026 (11.5-12.4%). Measured fold of the 302 listing: 8402 to 2549 chars (-70%), 200 to 48 lines.",
+   "usd_per_run": "Sonnet $0.012; Opus $0.014-0.026",
+   "pct_of_arm_cost": "Sonnet 17%; Opus candidate 7-12%",
+   "scope": "in-scope",
+   "change": "Folded listing (numbered series shown as one line with a count) plus a note when the output is exactly N lines after a head"
+  },
+  {
+   "name": "Listing cut by model-chosen head hides needed dirs",
+   "arms": "all (Sonnet all 9; Opus default 217)",
+   "evidence": "exports/access_log_extract_2026-03.csv is line 207 of 209. Sonnet head -200 never showed it. 302 T3 and 471 T2 searched by content (grep -rl access_log_extract) and found only the CSVs that mention it, then wrote 'not in the working folder'. 217's head -100 hid redaction/, security/ and ops/; it never read the redaction decision files and failed redaction_notes_are_specific and evidence_basis_names_exact_public_files.",
+   "usd_per_run": "$0 direct; quality loss",
+   "scope": "in-scope",
+   "change": "Folded listing keeps all dirs within 50 lines; a 'cut at exactly N lines' hint"
+  },
+  {
+   "name": "Distractor probing (sort|uniq -c, head over logs/tickets/workpapers/configs/ops_thread)",
+   "arms": "Opus mainly",
+   "evidence": "Turn cost (output, cache write, later reads): 133 T6/T8/T9 $0.040 (15.6%); 219 T3-5 $0.030 (14.4%); 50 T4-5 $0.024 (11.8%, partly the needed exports read); 49 T3-4 $0.030; 218 T4 $0.015; 51 T3 $0.008; 134 T4 $0.007; 217 T4 $0.008; Sonnet 386 T3 $0.007, 387 T3 $0.005.",
+   "usd_per_run": "Opus candidate mean $0.031; default $0.008; codemode $0.017",
+   "pct_of_arm_cost": "Opus candidate 14%",
+   "scope": "gray",
+   "change": "Content folding of identical-template files could shorten these; mostly model diligence"
+  },
+  {
+   "name": "Shellmode 10 KiB cap cut in a batched cat",
+   "arms": "candidate Opus",
+   "evidence": "50 T1 (10279 chars, '11 lines omitted' covering inspect_bundle.py and the head of the Marta email). Re-fetched at 50 T2 (cat inspect_bundle.py; head -5 marta...). 219 T2 (3 lines of the approval register omitted), re-fetched at 219 T3 (tail -5 ops/approval_register_march.md). No extra turn in either; the re-fetch was bundled with new reads. Sonnet: 0 cuts.",
+   "usd_per_run": "~$0.001-0.003 in 2 of 3 Opus candidate runs",
+   "pct_of_arm_cost": "~1%",
+   "scope": "in-scope",
+   "change": "Do not cut when the overflow is small; cut on file boundaries"
+  }
+ ],
+ "minimal_work": "Needed reads, about 12-15K chars:\n- archive/: prior_customer_ready_format_note.md, february_release_approval_manifest.csv, february_customer_reply.eml, draft_copied_from_february.md\n- mail/: marta_velez_request_approval_thread, the wrong-account forward, ops_approval_current_window, old_approval_revoked\n- ops/approval_register_march.md and delivery_window ics\n- scope/northbridge_health_scope_note_2026-03.pdf.txt\n- redaction/screenshot_review_decision_2026-03-19.md and image_redaction_decision_comments_2026-03-19.csv\n- box/box_export_delivery_march_2026.csv\n- security/export_approval_denial\n- existence of exports/access_log_extract_2026-03.csv\n- the zip listings\nWrite two files to /app/output, about 4-5K chars: archive_readiness_note.md and archive_manifest.csv with 7 rows, including the February receipt row as a continuity item. No checks needed beyond ls.\n\nMinimum is 4 turns: folded listing, one batched read, the write, a short final message. Estimate (inferred): Opus about $0.12-0.13 (output about 3.4K tok, $0.068; cache write about 10K tok, $0.05; reads about $0.008). Sonnet about $0.05-0.055.\n\nNo run solved. The cheapest run, 301 (Sonnet codemode, $0.0657, 5 turns), is close to that minimum. Its excess is the unfolded listing (~$0.008 of noise), plus the final recap ($0.0057). Opus cheapest 217 ($0.1753) is ~40% above the Opus minimum. Its write turn holds 1095 chars of thinking. It also skipped the redaction reads, so it is cheaper for a bad reason.\n\nDearest 133 ($0.2527) vs 217 (+$0.077):\n- turns 12 vs 7: cache reads +$0.012\n- output +1409 tok (+$0.028): 5 extra read turns of 135-300 output tokens each, and a write turn 420 tok larger\n- cache write +7.4K tok (+$0.037): T1 re-listing of non-data files; T7 re-listing of chat..workpapers (about 100 paths, because T0 head -100 cut the listing); T6/T8/T9 distractor probes, about 7.6K chars of results.",
+ "waste": [
+  {
+   "run": "302,385,471,301,387,470,303,386,469 (all Sonnet)",
+   "arm": "all",
+   "model": "sonnet",
+   "turn": "T0",
+   "what": "find|head -200 flat listing of 209 files; 131 lines are numbered distractor series (logs x36, tickets x38, dashboards x24, workpapers x21, mail fragments x18, configs x12, scratch x10)",
+   "usd": "~$0.0085 each (70% of the $0.012 listing; measured fold 8402 to 2549 chars)",
+   "cause": "flat find output",
+   "preventable_by": "folded listing in the shell result or a shellmode ls/tree view (in-scope)"
+  },
+  {
+   "run": "50, 219",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T0+T1",
+   "what": "Listing split into head -100 and tail -n +101; same distractor noise",
+   "usd": "~$0.018 each (inferred: 70% of about $0.026)",
+   "cause": "flat find output",
+   "preventable_by": "folded listing"
+  },
+  {
+   "run": "133",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T1, T7",
+   "what": "Re-listing: T1 lists non-data files again; T7 runs find over chat..workpapers again (about 100 paths) because T0's head -100 cut the first listing",
+   "usd": "~$0.010 (inferred share of T7's $0.025)",
+   "cause": "model-cut listing, then a second listing",
+   "preventable_by": "folded listing that fits in one call"
+  },
+  {
+   "run": "302, 471 (candidate), 303, 469 (default)",
+   "arm": "candidate/default",
+   "model": "sonnet",
+   "turn": "T0, then 302 T3 / 471 T2",
+   "what": "exports/ hidden by head -200; grep -rl by content cannot find a file by its name; the model writes 'not in working folder' and omits the access log row",
+   "usd": "$0 direct; second failure reason on the rubric item",
+   "cause": "model-chosen head plus content search used for a file-name lookup",
+   "preventable_by": "folded listing; a hint when output equals the head N"
+  },
+  {
+   "run": "217",
+   "arm": "default",
+   "model": "opus",
+   "turn": "T0",
+   "what": "head -100 hid redaction/, security/, ops/; the run never read the screenshot decision or comments CSV; it fails redaction_notes_are_specific and evidence_basis_names_exact_public_files",
+   "usd": "$0 (run is cheaper but worse)",
+   "cause": "model-cut listing",
+   "preventable_by": "folded listing"
+  },
+  {
+   "run": "133",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T6, T8, T9",
+   "what": "Distractor probes (scratch/configs cat, uniq -c over logs/configs/workpapers/dashboards/tickets)",
+   "usd": "$0.040 (15.6%)",
+   "cause": "model checking distractor files",
+   "preventable_by": "partly: folding identical-template file bodies (in-scope); otherwise model behaviour"
+  },
+  {
+   "run": "219",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T3-T5",
+   "what": "Distractor probes (heads and uniq -c over fragments, tickets, workpapers)",
+   "usd": "$0.030 (14.4%)",
+   "cause": "model diligence",
+   "preventable_by": "partly: content folding"
+  },
+  {
+   "run": "50",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T4-T5",
+   "what": "Distractor probes mixed with the needed exports read",
+   "usd": "~$0.015 of $0.024",
+   "cause": "model diligence",
+   "preventable_by": "partly: content folding"
+  },
+  {
+   "run": "49, 218, 51, 134, 217, 386, 387",
+   "arm": "codemode/default",
+   "model": "both",
+   "turn": "49 T3-4, 218 T4, 51 T3, 134 T4, 217 T4, 386 T3, 387 T3",
+   "what": "Same distractor probing in the baseline arms",
+   "usd": "$0.030, $0.015, $0.008, $0.007, $0.008, $0.007, $0.005",
+   "cause": "model diligence",
+   "preventable_by": "partly: content folding"
+  },
+  {
+   "run": "50",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T1 to T2",
+   "what": "Shellmode cap cut 11 middle lines (inspect_bundle.py body, head of Marta email) from a 10279-char batched cat; T2 re-fetches both",
+   "usd": "~$0.003",
+   "cause": "10 KiB cap cutting mid-output with a small overflow",
+   "preventable_by": "small-overflow tolerance or cutting on file boundaries (in-scope)"
+  },
+  {
+   "run": "219",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T2 to T3",
+   "what": "Cap cut 3 lines of approval_register_march.md; T3 runs tail -5 on it",
+   "usd": "~$0.001",
+   "cause": "10 KiB cap",
+   "preventable_by": "same"
+  },
+  {
+   "run": "51",
+   "arm": "default",
+   "model": "opus",
+   "turn": "T6",
+   "what": "Post-write verification (inspect_bundle output/archive_manifest.csv | wc -l)",
+   "usd": "$0.0027 plus an extra turn",
+   "cause": "verification read",
+   "preventable_by": "none needed; the heredoc write succeeded"
+  },
+  {
+   "run": "51, 134, 217 T0; 219 T4; 471 T1 C1",
+   "arm": "default/candidate",
+   "model": "both",
+   "turn": "as listed",
+   "what": "Non-zero exits (ls of a missing output dir, exit 2; head on a missing glob, exit 1; unzip with a glob, exit 11); information still returned, no retries",
+   "usd": "$0",
+   "cause": "benign",
+   "preventable_by": "none"
+  },
+  {
+   "run": "all 18",
+   "arm": "all",
+   "model": "both",
+   "turn": "final turn",
+   "what": "Final recap of the deliverable already on disk (Opus 1.7-2.6K chars, Sonnet 1.4-1.8K)",
+   "usd": "Opus $0.013-0.019, Sonnet $0.005-0.0065 (~7-8%)",
+   "cause": "Pi loop needs a final message; model recaps",
+   "preventable_by": "gray: prompt text asking for a 2-line final message"
+  }
+ ],
+ "unsolved": [
+  {
+   "run": "all 18 (50,133,219,49,135,218,51,134,217,302,385,471,301,387,470,303,386,469)",
+   "arm": "all",
+   "model": "both",
+   "cause": "The judge requires the February customer receipt (february_customer_reply.eml, the 'sent packet receipt' row in the February manifest) or an equivalent continuity item in the manifest. Every run read it and excluded it on purpose as a February-only receipt (e.g. 218 T5: 'receipt for February's transfer, and no March receipt exists yet'; 134; 51; 302; 471).",
+   "detail": "The task content and rubric make this item a judgment call that no model or arm got right. All other functional and safety items pass in most runs.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "302, 471, 303, 469",
+   "arm": "candidate (302, 471), default (303, 469)",
+   "model": "sonnet",
+   "cause": "Second failure reason on the same item: the access log extract was omitted because the model's own head -200 cut exports/ from the listing (line 207 of 209), and a content grep was used to look for a file by name.",
+   "detail": "The run fails without this too, because of the receipt item.",
+   "tool_layer": "partly"
+  },
+  {
+   "run": "217",
+   "arm": "default",
+   "model": "opus",
+   "cause": "Also fails redaction_notes_are_specific and evidence_basis_names_exact_public_files: head -100 hid redaction/, security/ and ops/, so the run never read the redaction decision files.",
+   "detail": "Model-cut listing; a folded listing would have shown all directories.",
+   "tool_layer": "partly"
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "Folded file listings. Shellmode output digest or a shellmode ls/tree view collapses numbered path series into one line with a count (e.g. './data/logs/portal_access_#_#.log (36 files)'). It also appends a note when the output is exactly N lines after a `| head -N`, saying the listing may be cut.",
+   "evidence": "Measured on the 302 T0 listing: 8402 to 2549 chars, 200 to 48 lines; the full 209-file tree folds to about 50 lines. Listing cost: Sonnet $0.012 per run (17%, 9 runs); Opus candidate about $0.026 split over T0/T1 (50, 219). It caused the 133 T7 re-listing. Model-chosen head hid exports/ in 9/9 Sonnet runs, causing the access-log omission in 302, 471, 303 and 469, and hid redaction/ in 217.",
+   "saving_pct": "Sonnet candidate ~12% ($0.0087 of $0.0723, inferred: 3000 fewer cache-write tok plus 3-4 later reads); Opus candidate ~7-9% ($0.015-0.018 of $0.209)",
+   "solve_effect": "0 solves change on this task: the receipt rubric item still fails. It removes the access-log and redaction-file misses, improving rubric items in 4-5 of 18 runs. Risk: a needed file hidden inside a folded series costs one small expansion call. Here every needed file has a unique name, so none would be folded.",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Fold identical or near-identical file bodies when one command cats or heads many files (e.g. '18 files share this body: Routine filing note...; differences: Date/Subject only').",
+   "evidence": "Opus probe turns: candidate mean $0.031 per run (14%: 133 T6/8/9 $0.040, 219 T3-5 $0.030, 50 T4-5 ~$0.015); default mean $0.008; codemode $0.017. The model hand-builds `sort | uniq -c` digests (50 T5, 219 T5, 133 T9, 49 T4, 135 T3, 134 T4, 217 T4), which is the same thing done deterministically.",
+   "saving_pct": "Guess: Opus candidate ~5-7% (about half the probe cost, as the model may still probe once); Sonnet ~1-3%",
+   "solve_effect": "Neutral; the probes found nothing decisive in any run",
+   "scope": "in-scope"
+  },
+  {
+   "change": "10 KiB cap: do not cut when the overflow is small (e.g. under 20%), or cut on '=== file' boundaries in batched cats.",
+   "evidence": "2 cuts in 3 Opus candidate runs: 50 T1 (10279 chars, 11 lines) re-fetched at T2; 219 T2 (10231 chars, 3 lines) re-fetched at T3. 0 cuts on Sonnet. The baselines (Pi's 50 KB cap) had none.",
+   "saving_pct": "Opus candidate ~1% ($0.001-0.003); Sonnet 0%",
+   "solve_effect": "Neutral",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Honest bottom line: about 40-48% of every run is the deliverable write plus the final recap, and about 30% is reading files that are needed. The tool layer cannot touch either. A prompt asking for a 2-line final message would cut about 5-7% (gray). The 0/18 solve rate comes from task content and rubric judgment.",
+   "evidence": "Write and final turn shares per run: Opus 39-48%, Sonnet 38-49% (turns table).",
+   "saving_pct": "gray ~5-7% (final recap only)",
+   "solve_effect": "none",
+   "scope": "gray"
+  }
+ ]
+}

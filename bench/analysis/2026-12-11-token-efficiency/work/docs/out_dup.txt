@@ -1,0 +1,21 @@
+('opus', 'candidate') dup total 1.50% dup_caplog=0.57% dup_content=1.33% dup_hdr=0.11% dup_list=0.06%
+('opus', 'codemode') dup total 0.81% dup_content=0.70% dup_hdr=0.03% dup_list=0.08%
+('opus', 'default') dup total 0.67% dup_content=0.59% dup_hdr=0.03% dup_list=0.04%
+('sonnet', 'candidate') dup total 1.49% dup_content=1.33% dup_hdr=0.03% dup_list=0.13%
+('sonnet', 'codemode') dup total 0.51% dup_caplog=0.16% dup_content=0.44% dup_hdr=0.01% dup_list=0.06%
+('sonnet', 'default') dup total 0.42% dup_caplog=0.01% dup_content=0.39% dup_hdr=0.00% dup_list=0.03%
+(142, 4, 'content', 'purge web-build-linux,none,all web builds,denied')
+(59, 2, 'hdr', '=== exports/ci-run-982174.json')
+(214, 3, 'content', 'Its value is provenance, not approval; a later owner message can still supersede what this file sugg')
+(122, 3, 'content', 'h1{font-size:25px;margin:0 0 8px;color:#22314b} h2{font-size:17px;margin-top:26px;color:#39495f}')
+(221, 3, 'content', 'From: sustainability.ops@aster-home.example')
+(203, 3, 'content', 'Content-Transfer-Encoding: quoted-printable')
+(221, 7, 'hdr', '=== customer_refund_carbon_notice.pdf')
+(221, 3, 'content', "[('A6', 'Use detail rows marked include=yes for the actual rollup.')]")
+(214, 3, 'content', 'The file helps locate the mistake-prone path while leaving the actual action decision to the current')
+(203, 1, 'list', './data/department_notes/pharmacy_may_note.txt')
+(221, 5, 'content', 'Reviewer notes and exceptions')
+(138, 9, 'hdr', '--- sheet Summary state=visible')
+(34, 2, 'content', 'Do not add subtotal rows to payable freight. Exclude June shipments from May =')
+(221, 3, 'content', "[('A3', 'Category'), ('B3', 'parcel')]")
+(138, 5, 'content', 'Reviewer notes and exceptions')

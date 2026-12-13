@@ -1,0 +1,13 @@
+per run: list_segs list_head list_head_exactN list_tail list_tail+ list_sedn | read_segs read_head read_tail
+('opus', 'shellbench', 'candidate') 36 list_segs=4.61 list_head=1.31 list_head_exactN=0.86 list_tail=0.03 list_tailplus=0.42 list_sedn=0.17 read_segs=12.47 read_head=1.19 read_tail=0.14 read_tailplus=0.00
+('opus', 'shellbench', 'codemode') 36 list_segs=4.31 list_head=1.44 list_head_exactN=1.03 list_tail=0.14 list_tailplus=0.22 list_sedn=0.14 read_segs=5.50 read_head=0.78 read_tail=0.00 read_tailplus=0.00
+('opus', 'shellbench', 'default') 36 list_segs=4.33 list_head=1.11 list_head_exactN=0.86 list_tail=0.08 list_tailplus=0.58 list_sedn=0.03 read_segs=8.25 read_head=0.92 read_tail=0.00 read_tailplus=0.00
+('opus', 'swe-rebench', 'candidate') 24 list_segs=2.71 list_head=1.08 list_head_exactN=0.08 list_tail=0.00 list_tailplus=0.00 list_sedn=0.00 read_segs=10.38 read_head=0.25 read_tail=0.04 read_tailplus=0.00
+('opus', 'swe-rebench', 'codemode') 24 list_segs=2.58 list_head=1.25 list_head_exactN=0.04 list_tail=0.00 list_tailplus=0.00 list_sedn=0.00 read_segs=6.33 read_head=0.04 read_tail=0.08 read_tailplus=0.00
+('opus', 'swe-rebench', 'default') 24 list_segs=3.12 list_head=1.17 list_head_exactN=0.12 list_tail=0.00 list_tailplus=0.00 list_sedn=0.00 read_segs=5.38 read_head=0.21 read_tail=0.00 read_tailplus=0.00
+('sonnet', 'shellbench', 'candidate') 36 list_segs=3.69 list_head=1.39 list_head_exactN=0.92 list_tail=0.00 list_tailplus=0.03 list_sedn=0.11 read_segs=9.36 read_head=1.08 read_tail=0.06 read_tailplus=0.00
+('sonnet', 'shellbench', 'codemode') 36 list_segs=2.28 list_head=1.33 list_head_exactN=0.44 list_tail=0.03 list_tailplus=0.00 list_sedn=0.00 read_segs=4.42 read_head=0.83 read_tail=0.08 read_tailplus=0.00
+('sonnet', 'shellbench', 'default') 36 list_segs=3.19 list_head=1.50 list_head_exactN=0.83 list_tail=0.00 list_tailplus=0.17 list_sedn=0.00 read_segs=7.50 read_head=1.03 read_tail=0.00 read_tailplus=0.00
+('sonnet', 'swe-rebench', 'candidate') 24 list_segs=1.38 list_head=0.42 list_head_exactN=0.00 list_tail=0.00 list_tailplus=0.00 list_sedn=0.00 read_segs=5.00 read_head=0.21 read_tail=0.00 read_tailplus=0.00
+('sonnet', 'swe-rebench', 'codemode') 24 list_segs=1.38 list_head=0.21 list_head_exactN=0.00 list_tail=0.00 list_tailplus=0.00 list_sedn=0.00 read_segs=3.79 read_head=0.12 read_tail=0.08 read_tailplus=0.00
+('sonnet', 'swe-rebench', 'default') 24 list_segs=1.54 list_head=0.33 list_head_exactN=0.08 list_tail=0.00 list_tailplus=0.00 list_sedn=0.00 read_segs=4.46 read_head=0.38 read_tail=0.00 read_tailplus=0.00

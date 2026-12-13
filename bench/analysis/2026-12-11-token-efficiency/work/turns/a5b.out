@@ -1,0 +1,8 @@
+opus swe-rebench cand-default : d$ -0.0154 (-4.4%) = out +0.0072 write -0.0169 read -0.0055 other -0.0003 | dturns +0.29 dresult_ch -6951 dout_tok +359 dthink_ch +86
+opus swe-rebench cand-codemode: d$ -0.0151 (-4.3%) = out -0.0027 write -0.0181 read +0.0035 other +0.0023 | dturns +2.38 dresult_ch -7009 dout_tok -137 dthink_ch -315
+opus shellbench  cand-default : d$ +0.0053 (+1.9%) = out +0.0085 write -0.0070 read +0.0039 other +0.0000 | dturns +1.64 dresult_ch -5096 dout_tok +424 dthink_ch +26
+opus shellbench  cand-codemode: d$ +0.0065 (+2.3%) = out +0.0149 write -0.0146 read +0.0061 other +0.0000 | dturns +3.03 dresult_ch -8701 dout_tok +746 dthink_ch +172
+sonnet swe-rebench cand-default : d$ +0.0051 (+6.3%) = out +0.0031 write +0.0017 read +0.0003 other +0.0000 | dturns +0.42 dresult_ch +1970 dout_tok +314 dthink_ch +261
+sonnet swe-rebench cand-codemode: d$ -0.0112 (-13.9%) = out -0.0048 write -0.0055 read -0.0009 other +0.0000 | dturns +0.71 dresult_ch -2714 dout_tok -481 dthink_ch -158
+sonnet shellbench  cand-default : d$ +0.0002 (+0.2%) = out +0.0020 write -0.0024 read +0.0006 other +0.0000 | dturns +0.75 dresult_ch -3305 dout_tok +198 dthink_ch -29
+sonnet shellbench  cand-codemode: d$ +0.0015 (+1.7%) = out +0.0035 write -0.0025 read +0.0004 other +0.0000 | dturns +1.19 dresult_ch -2693 dout_tok +355 dthink_ch +40

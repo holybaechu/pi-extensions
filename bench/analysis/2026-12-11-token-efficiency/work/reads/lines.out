@@ -1,0 +1,48 @@
+
+('opus', 'candidate', 'shellbench') runs=36: result chars/run 45385, re-shown 1838 (4.0%), $/run 0.0044 = 1.61% of arm cost
+   cat            re-shown    588 of  20507 chars/run ( 2.9%)  0.51%
+   sed_range      re-shown    519 of   5658 chars/run ( 9.2%)  0.47%
+   convert        re-shown    237 of   3271 chars/run ( 7.2%)  0.21%
+
+('opus', 'candidate', 'swe-rebench') runs=24: result chars/run 35430, re-shown 4584 (12.9%), $/run 0.0130 = 3.74% of arm cost
+   sed_range      re-shown   3076 of  19298 chars/run (15.9%)  2.63%
+   grep           re-shown    263 of   2496 chars/run (10.5%)  0.23%
+
+('opus', 'codemode', 'shellbench') runs=36: result chars/run 54087, re-shown 1063 (2.0%), $/run 0.0024 = 0.89% of arm cost
+   cat            re-shown    738 of  28213 chars/run ( 2.6%)  0.62%
+
+('opus', 'codemode', 'swe-rebench') runs=24: result chars/run 42439, re-shown 3107 (7.3%), $/run 0.0083 = 2.28% of arm cost
+   sed_range      re-shown   1661 of  15945 chars/run (10.4%)  1.30%
+   edit           re-shown    393 of   1301 chars/run (30.2%)  0.27%
+   test           re-shown    349 of   7164 chars/run ( 4.9%)  0.23%
+
+('opus', 'default', 'shellbench') runs=36: result chars/run 50481, re-shown 779 (1.5%), $/run 0.0018 = 0.67% of arm cost
+   cat            re-shown    535 of  27700 chars/run ( 1.9%)  0.46%
+
+('opus', 'default', 'swe-rebench') runs=24: result chars/run 42381, re-shown 3211 (7.6%), $/run 0.0092 = 2.53% of arm cost
+   sed_range      re-shown   1275 of   8667 chars/run (14.7%)  1.03%
+   pi_read_range  re-shown    795 of  13195 chars/run ( 6.0%)  0.66%
+   grep           re-shown    395 of   3321 chars/run (11.9%)  0.32%
+   cat            re-shown    281 of   7228 chars/run ( 3.9%)  0.22%
+
+('sonnet', 'candidate', 'shellbench') runs=36: result chars/run 30364, re-shown 1074 (3.5%), $/run 0.0013 = 1.42% of arm cost
+   convert        re-shown    347 of   2371 chars/run (14.6%)  0.45%
+   cat            re-shown    298 of  10584 chars/run ( 2.8%)  0.38%
+   sed_range      re-shown    211 of   2920 chars/run ( 7.2%)  0.29%
+
+('sonnet', 'candidate', 'swe-rebench') runs=24: result chars/run 17878, re-shown 1900 (10.6%), $/run 0.0023 = 2.84% of arm cost
+   sed_range      re-shown   1411 of  10450 chars/run (13.5%)  2.12%
+   test           re-shown    221 of   1385 chars/run (16.0%)  0.31%
+   grep_ctx       re-shown    170 of   1434 chars/run (11.8%)  0.24%
+
+('sonnet', 'codemode', 'shellbench') runs=36: result chars/run 33057, re-shown 591 (1.8%), $/run 0.0006 = 0.75% of arm cost
+   sed_range      re-shown    235 of   2479 chars/run ( 9.5%)  0.30%
+
+('sonnet', 'codemode', 'swe-rebench') runs=24: result chars/run 20592, re-shown 1478 (7.2%), $/run 0.0018 = 1.94% of arm cost
+   sed_range      re-shown    821 of   9299 chars/run ( 8.8%)  1.08%
+   cat            re-shown    292 of   6182 chars/run ( 4.7%)  0.37%
+
+('sonnet', 'default', 'shellbench') runs=36: result chars/run 33669, re-shown 322 (1.0%), $/run 0.0004 = 0.40% of arm cost
+
+('sonnet', 'default', 'swe-rebench') runs=24: result chars/run 15908, re-shown 1295 (8.1%), $/run 0.0015 = 2.00% of arm cost
+   sed_range      re-shown    895 of   8428 chars/run (10.6%)  1.38%

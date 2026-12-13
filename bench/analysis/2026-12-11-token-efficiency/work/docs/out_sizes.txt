@@ -1,0 +1,6 @@
+('opus', 'candidate') calls 355 >10k 28 >20k 0 chars in >10k calls/run 7929 total/run 45385 max 10300
+('opus', 'codemode') calls 205 >10k 70 >20k 30 chars in >10k calls/run 40092 total/run 54087 max 40231
+('opus', 'default') calls 287 >10k 56 >20k 10 chars in >10k calls/run 26477 total/run 50481 max 50604
+('sonnet', 'candidate') calls 231 >10k 20 >20k 0 chars in >10k calls/run 5671 total/run 30364 max 10296
+('sonnet', 'codemode') calls 162 >10k 37 >20k 12 chars in >10k calls/run 19306 total/run 33057 max 40231
+('sonnet', 'default') calls 196 >10k 27 >20k 10 chars in >10k calls/run 15791 total/run 33669 max 51281

@@ -1,0 +1,184 @@
+run 277: ab-heldout-sonnet-5-5-codemode-default sonnet candidate Soju06__codex-lb-744 (swe-rebench) rep 1 solved  cost $0.0454  turns 5 calls 5 agent_sec 50
+  cost split: output $0.0202 cache-read $0.0026 cache-write $0.0225 warm $0.0000
+  trial_dir D:/Projects/epsilon/bench/runs/ab-heldout-sonnet-5-5-codemode-default/attempts/swe-rebench-Soju06__codex-lb-744-candidate-r1-claude-sonnet-5-5/2/job/Soju06__codex-lb-744__aLeMPht
+  session D:/Projects/epsilon/bench/runs/ab-heldout-sonnet-5-5-codemode-default/attempts/swe-rebench-Soju06__codex-lb-744-candidate-r1-claude-sonnet-5-5/2/job/Soju06__codex-lb-744__aLeMPht/agent/pi/sessions/2026-12-08T02-42-51-981Z_01a25388-4fcd-7018-8332-7087f814000b.jsonl
+
+== turn 0  out 112 tok | cache write 4637 | cache read 0 | $0.0127 | model 1940 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (search) args 140 chars, result 3367 chars, 109 ms 
+    $ cd /codex-lb && cat app/core/clients/codex_version.py && grep -rn "model_registry_client_version" app | head
+    > from __future__ import annotations
+      
+      import logging
+      import re
+      import time
+      
+      import aiohttp
+      import anyio
+      
+      from app.core.config.settings import get_settings
+      
+      logger = logging.getLogger(__name__)
+      
+      _GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      _FETCH_TIMEOUT_SECONDS = 10.0
+      _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
+      
+      
+      class CodexVersionCache:
+          def __init__(self, *, ttl_seconds: float = 3600.0) -> None:
+              if ttl_seconds <= 0:
+                  raise ValueError("ttl_seconds must be positive")
+         …[2567 chars]… et_codex_version_cache() -> CodexVersionCache:
+          return _codex_version_cache
+      app/core/config/settings.py:206:    model_registry_client_version: str = "0.101.0"
+      app/core/clients/codex_version.py:50:            fallback = get_settings().model_registry_client_version
+      
+
+== turn 1  out 838 tok | cache write 1286 | cache read 4637 | $0.0121 | model 6557 ms | thinking 0 chars | text 53 chars
+  TEXT: I'll add an npm registry secondary source (option 2).
+  CALL[0] bash (edit) args 2037 chars, result 722 chars, 19333 ms 
+    $ cd /codex-lb && python3 - <<'E'
+      p='app/core/clients/codex_version.py'
+      s=open(p).read()
+      s=s.replace('''_FETCH_TIMEOUT''','''_NPM_LATEST_URL = "https://registry.npmjs.org/@openai/codex/latest"
+      _FETCH_TIMEOUT''',1)
+      s=s.replace('''            version = await self._fetch_latest_version()
+                  if version''','''            version = await self._fetch_latest_version()
+                  if version is None:
+                      version = await self._fetch_npm_version()
+                  if version''')
+      s=s.replace('''    async def _fetch_latest_version(''','''    async def _fetch_npm_version(self) -> str | None:
+              try:
+                  timeout = aiohttp.ClientTimeout(total=_FETCH_TIMEOUT_SECONDS)
+                  async with aiohttp.ClientSession(timeout=timeout, trust_env=True) as session:
+                      async with session.get(_NPM_LATEST_URL) as resp:
+                          if resp.status != 200:
+                              logger.warning("npm registry returned HTTP %d", resp.status)
+                              return None
+                          data = await resp.json(content_type=None)
+              except Exception:
+                  logger.warning("Failed to fetch latest Codex version from npm", exc_info=True)
+                  return None
+      
+              version = data.get("version") if isinstance(data, dict) else None
+              if not isinstance(version, str) or not _VERSION_RE.match(version):
+                  logger.warning("Unexpected version from npm: %r", version)
+                  return None
+              logger.info("Fetched latest Codex version from npm: %s", version)
+              return version
+      
+          async def _fetch_latest_version(''',1)
+      open(p,'w').write(s)
+      p='app/core/config/settings.py'
+      s=open(p).read().replace('model_registry_client_version: str = "0.101.0"','model_registry_client_version: str = "0.130.0"')
+      open(p,'w').write(s)
+      E
+      grep -rn "0\.101\.0" --include=*.py --include=*.md . 2>/dev/null | grep -v .venv | head
+      .venv/bin/python -m pytest tests -q -k codex_version 2>&1 | tail -5
+    > ./tests/unit/test_codex_version.py:88:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:100:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:136:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:149:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:180:    assert version == "0.101.0"
+      FAILED tests/unit/test_codex_version.py::test_rejects_alpha_version_name - As...
+      FAILED tests/unit/test_codex_version.py::test_fallback_to_settings_default_when_no_cache
+      FAILED tests/unit/test_codex_version.py::test_fallback_on_network_exception
+      FAILED tests/unit/test_codex_version.py::test_missing_name_field_falls_back
+      5 failed, 6 passed, 2602 deselected in 10.70s
+      
+
+== turn 2  out 243 tok | cache write 1163 | cache read 5923 | $0.0059 | model 2869 ms | thinking 225 chars | text 0 chars
+  THINK: The test failures look like they come from hitting the real npm registry and a changed default, so I need to mock the npm fetch and the default in the tests. I'll go through the test files to see exactly where that happens.
+
+
+  CALL[0] bash (read) args 91 chars, result 1939 chars, 9 ms 
+    $ cd /codex-lb && sed -n 1,60p tests/unit/test_codex_version.py
+    > from __future__ import annotations
+      
+      import time
+      from unittest.mock import AsyncMock, MagicMock, patch
+      
+      import aiohttp
+      import pytest
+      
+      from app.core.clients.codex_version import CodexVersionCache
+      
+      
+      def _mock_response(*, status: int = 200, json_data: object = None) -> MagicMock:
+          resp = MagicMock()
+          resp.status = status
+          resp.json = AsyncMock(return_value=json_data)
+          resp.__aenter__ = AsyncMock(return_value=resp)
+          resp.__aexit__ = AsyncMock(return_value=False)
+          return resp
+      
+      
+      def _mock_session(response: MagicMock) …[1139 chars]… 3"
+          # Only one HTTP call — second hit served from cache
+          session.get.assert_called_once()
+      
+      
+      @pytest.mark.asyncio
+      async def test_refetches_after_ttl_expires():
+          cache = CodexVersionCache(ttl_seconds=60)
+          resp1 = _mock_response(json_data={"name": "1.0.0"})
+      
+  CALL[1] bash (read) args 93 chars, result 841 chars, 11 ms 
+    $ cd /codex-lb && sed -n 75,100p tests/unit/test_codex_version.py
+    >     assert v2 == "2.0.0"
+      
+      
+      @pytest.mark.asyncio
+      async def test_rejects_invalid_version_name():
+          cache = CodexVersionCache(ttl_seconds=60)
+          resp = _mock_response(json_data={"name": "rust-v1.2.3"})
+          session = _mock_session(resp)
+      
+          with patch("app.core.clients.codex_version.aiohttp.ClientSession", return_value=session):
+              version = await cache.get_version()
+      
+          # Invalid name falls back to settings default
+          assert version == "0.101.0"
+      
+      
+      @pytest.mark.asyncio
+      async def test_rejects_alpha_version_name():
+          cac …[41 chars]…   resp = _mock_response(json_data={"name": "1.2.3-alpha.1"})
+          session = _mock_session(resp)
+      
+          with patch("app.core.clients.codex_version.aiohttp.ClientSession", return_value=session):
+              version = await cache.get_version()
+      
+          assert version == "0.101.0"
+      
+
+== turn 3  out 433 tok | cache write 1442 | cache read 7086 | $0.0086 | model 4174 ms | thinking 182 chars | text 0 chars
+  THINK: The mocks return the same data for npm, which has no "version" key, so it falls through to the default, now 0.130.0. I'll update the expected values to 0.130.0 and add an npm test.
+
+
+  CALL[0] bash (edit) args 731 chars, result 116 chars, 7496 ms 
+    $ cd /codex-lb && sed -i 's/"0\.101\.0"/"0.130.0"/' tests/unit/test_codex_version.py && cat >> tests/unit/test_codex_version.py <<'E'
+      
+      
+      @pytest.mark.asyncio
+      async def test_falls_back_to_npm_when_github_fails():
+          cache = CodexVersionCache(ttl_seconds=60)
+          gh = _mock_response(status=403)
+          npm = _mock_response(json_data={"version": "9.8.7"})
+          session = _mock_session(gh)
+          session.get = MagicMock(side_effect=[gh, npm])
+      
+          with patch("app.core.clients.codex_version.aiohttp.ClientSession", return_value=session):
+              version = await cache.get_version()
+      
+          assert version == "9.8.7"
+      E
+      .venv/bin/python -m pytest tests -q -k codex_version 2>&1 | tail -5
+    > ............                                                             [100%]
+      12 passed, 2602 deselected in 2.42s
+      
+
+== turn 4  out 398 tok | cache write 467 | cache read 8528 | $0.0060 | model 4372 ms | thinking 0 chars | text 1100 chars
+  TEXT: I made two changes so a GitHub 403 no longer leaves the model registry on a stale `client_version`. The `codex_version` tests pass (12). I didn't run the rest of the suite.
+
+- **npm fallback (`app/cor …[800 chars]… c change. The repo's AGENTS.md asks for one on behavior changes, so you may want one before merging.

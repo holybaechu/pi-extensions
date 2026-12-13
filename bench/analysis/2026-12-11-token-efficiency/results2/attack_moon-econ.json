@@ -1,0 +1,35 @@
+{
+ "summary": "I re-derived both proposals with my own scripts. One holds, one shrinks to about zero.\n\nP1 (split the system block at a stable prefix with a 4th cache breakpoint) holds.\n- Re-queried turn-0 cache reads. Opus SWE: 18 of 24 runs read exactly 567 and 6 read 0. Sonnet SWE: 20 of 24 and 4. SB and AB: 3 of 36 and 3 of 24 per model read 567; the rest read the full system (1254 SB, 1374 AB).\n- Pi's system prompt is only its named sections (system-prompt.js:68-119). It has no date line. The preamble, tools, rules and docs sections each have a single hash across all 156 candidate E1 runs.\n- Stable size is about 680 tokens (SB system is 687 tokens for 1777 chars). At 660-680 tokens the saving is Opus SWE 0.68-0.70%, Sonnet SWE 1.64-1.69%, SB 0.10/0.15%, AB 0.28/0.48%. E2 AB gains 0.\n- The minimum cacheable length is not a risk: the tools prefix already caches at 567 tokens.\n- Reps of one task are 99-231 minutes apart, so a 1-hour TTL would not help in this benchmark (confirms R7).\n\nP2 (copy-by-reference sentence) shrinks to about zero.\n- Contiguous blocks of 5 or more lines that the model typed verbatim from earlier results: 0 in all 72 SB runs. On SWE they price at 1.35% Opus and 0.53% Sonnet, but about half of that is edit anchors (old='''...'''). Pure new-file blocks are 0.71% Opus and 0.34% Sonnet gross.\n- The behaviour already happens without the sentence: head -16 of a neighbouring test, then cat >>, in 3 Opus candidate SWE calls.\n\nMissed lever (gray): drop Pi's ~500-token docs section through context_with_system. No candidate run ever reads the Pi docs.",
+ "verdicts": [
+  {
+   "id": "P1",
+   "verdict": "holds",
+   "opus_swe": "0.3 / 0.7 / 0.94",
+   "opus_sb": "0 / 0.1 / 0.15",
+   "sonnet_swe": "0.8 / 1.7 / 2.0",
+   "sonnet_sb": "0 / 0.15 / 0.2",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "- Hook: before_provider_request is wired to onPayload (pi-coding-agent/dist/core/sdk.js:224-229,273). A returned value replaces the payload (runner.js:1081-1108, docs/extensions.md:864-881). onPayload runs before prepareThreadRequest (pi-ai/dist/api/anthropic-messages.js:542-548). The thread hash strips cache_control (231-232), so the split is thread-safe.\n- Breakpoints in API-key mode: one system block (1041-1049), the last tool (1058-1069/1433), the last user/system message (1318-1341). That is 3, so adding one stays at the limit of 4. OAuth already has 4 (1024-1038), so P1 must move the identity block's marker rather than add one.\n- Section join: Pi sections only, no date (system-prompt.js:68-119). Order: preamble, tools, rules, docs, then addendum, project_context, skills, cwd. Split before the first of those that is not stable.\n- Unverified: whether the API inserts anything between two adjacent system text blocks. At worst the prompt changes by a separator; cost is unaffected as long as every request is split the same way. The cache warmer calls streamSimple with requestOptions built from the same options, so it appears to pass through onPayload as well.",
+   "scope": "gray",
+   "solve_risk": "None found. The token content is identical; I found no run where it could hide anything or end a run early.",
+   "why": "- Own query on edge3.db: turn-0 cache_read is 567 (tools prefix alive, system missed) in Opus SWE 18/24 and Sonnet SWE 20/24 runs. No SWE run ever read the full system: reps are 99-231 minutes apart. SB and AB: 3 runs each read 567. E2 AB: 0.\n- Stable tokens: SB system = 1254-567 = 687 tokens for 1777 chars (2.59 chars/token), minus the cwd section, gives about 680.\n- Saving per hit = 680 x (write - read) = $0.00326 Opus, $0.00163 Sonnet. Result: 0.70% Opus SWE, 1.69% Sonnet SWE, 0.10/0.15% SB, 0.28/0.48% AB. This matches the designer; the replay script has no bug.\n- The counterfactual is sound: tools come before system in the cache prefix. A 567 hit proves a run with the same tools existed within 5 minutes, and under P1 that run would have kept the same stable block warm.\n- The low end is lowered because the hit rate depends on how many same-arm, same-model runs overlap. In an interleaved held-out A/B, other arms have different tools and share nothing."
+  },
+  {
+   "id": "P2",
+   "verdict": "shrinks",
+   "opus_swe": "-0.05 / 0.1 / 0.4",
+   "opus_sb": "-0.05 / 0 / 0",
+   "sonnet_swe": "-0.05 / 0.05 / 0.2",
+   "sonnet_sb": "-0.05 / 0 / 0",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "The bash description text is built in src/output-cap.ts:35, the cap sentence. Adding a static sentence there is trivial. It changes the cross-run cached tool prefix once and stays fixed after that.",
+   "scope": "in-scope",
+   "solve_risk": "- I found no solved run that would lose anything.\n- Risk: a copied ported test keeps stale lines, or a str.replace no-op is not detected. There is no example of this, because a copy followed by patching is rare today.",
+   "why": "- Own script copyblocks.py: in each argument, find contiguous runs of 5 or more lines (at least 200 chars) whose stripped text appeared verbatim in an earlier result of the same run. Only such blocks can come from sed -n A,Bp or cp instead of retyping. Priced at output + write + later reads at 2.5 chars/token, minus a 60-char sed command.\n- SB: 0 blocks in 72 runs. The designer's 2.4-3.0% SB pool is 40-char shingles interleaved with new text, which no copy command can produce.\n- Opus SWE: 26 blocks, 1.35% of cost. 0.69% is edit anchors (old='''...''', owned by the edits lane), 0.71% is new-file text (mostly license headers and copied test scaffolds).\n- Sonnet SWE: 0.53% total, 0.34% new-file.\n- Natural experiment: Opus already does this unprompted in 3 candidate SWE calls (head -16 OtherTest.java > New.java; cat >> ...) and in 4 codemode and 2 default calls. Sonnet never does. What is left for the sentence to capture is small.\n- Realistic adoption is 10-30% of the 0.71%/0.34% pool, minus about 35 description tokens per run."
+  }
+ ],
+ "missed": [
+  "Gray, not found by the designer: drop or shorten Pi's docs section (1299 chars, about 500 tokens of Pi README/docs paths) per request through the existing context_with_system hook (src/index.ts:111 already rewrites sections). Deterministic. No candidate run read Pi docs (0 of 156 E1 candidate runs; the only readers are 4 default-arm AB runs reading codemode.md). Measured-usage replay, own: Opus SWE 1.09%, Opus SB 0.55%, Opus AB 0.90%, Sonnet SWE 1.98%, Sonnet SB 0.68%, Sonnet AB 1.12%. Combined with P1 (whose stable part shrinks to about 180 tokens): 1.27 / 0.58 / 2.42 / 0.72% (Opus SWE / Opus SB / Sonnet SWE / Sonnet SB). The cost is a real-user capability: Pi can no longer point to its own docs. That is a product call, not a solve risk on these tasks.",
+  "A 1-hour TTL on the task-specific system part does not reach this benchmark. Reps of the same SWE task start 133-231 minutes apart on Opus and 99-112 minutes on Sonnet, so the second and third reps can never hit. R7 is confirmed at about 0 for task-specific content."
+ ]
+}

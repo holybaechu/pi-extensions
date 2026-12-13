@@ -1,0 +1,4 @@
+opus swe default: obs 8.0% null 6.5% | codemode: obs 7.4% null 6.6%
+opus she default: obs 2.1% null 4.3% | codemode: obs 3.1% null 4.3%
+sonnet swe default: obs 4.7% null 7.9% | codemode: obs 13.0% null 7.9%
+sonnet she default: obs 4.4% null 5.0% | codemode: obs 4.8% null 5.0%

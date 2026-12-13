@@ -1,0 +1,41 @@
+('opus', 'E1', 'swe-rebench', 'candidate') 24 8.36 miss 0 0.0 piw 11 0.0687 0.82% W1 extra 0 0.0 save 0.0 net% 0.0
+('opus', 'E1', 'swe-rebench', 'codemode') 24 8.721 miss 0 0.0 piw 4 0.0138 0.16% W1 extra 1 0.0067 save 0.0 net% -0.08
+('opus', 'E1', 'swe-rebench', 'default') 24 8.73 miss 0 0.0 piw 13 0.0754 0.86% W1 extra 0 0.0 save 0.0 net% 0.0
+('sonnet', 'E1', 'swe-rebench', 'candidate') 24 1.93 miss 3 0.0334 piw 0 0.0 0.00% W1 extra 3 0.0014 save 0.0334 net% 1.66
+('sonnet', 'E1', 'swe-rebench', 'codemode') 24 2.197 miss 3 0.0596 piw 0 0.0 0.00% W1 extra 3 0.0025 save 0.0596 net% 2.6
+('sonnet', 'E1', 'swe-rebench', 'default') 24 1.807 miss 2 0.0238 piw 0 0.0 0.00% W1 extra 3 0.0017 save 0.0238 net% 1.22
+gaps>270 by cell: {('opus', 'E1', 'swe-rebench', 'candidate'): 10, ('opus', 'E1', 'swe-rebench', 'codemode'): 5, ('opus', 'E1', 'swe-rebench', 'default'): 10, ('sonnet', 'E1', 'swe-rebench', 'candidate'): 3, ('sonnet', 'E1', 'swe-rebench', 'codemode'): 3, ('sonnet', 'E1', 'swe-rebench', 'default'): 3}
+('opus', 'E1', 'swe-rebench', 'candidate', 7, 'kubernetes-sigs__kueue-11619', 11, 469, 466, 15688, False, 0, 1, True, 1, 0.0032, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 8, 'kubernetes-sigs__kueue-11619', 8, 488, 481, 15467, False, 0, 1, True, 1, 0.0031, 'solved')
+('opus', 'E1', 'swe-rebench', 'codemode', 9, 'kubernetes-sigs__kueue-11619', 6, 363, 351, 13637, False, 0, 1, True, 1, 0.0028, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 14, 'fallow-rs__fallow-824', 15, 609, 606, 34079, False, 0, 2, True, 2, 0.0137, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 15, 'fallow-rs__fallow-824', 15, 602, 599, 32132, False, 0, 2, True, 2, 0.0129, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 21, 'apache__hugegraph-3037', 20, 447, 441, 39633, False, 0, 1, True, 1, 0.008, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'default', 91, 'kubernetes-sigs__kueue-11619', 8, 368, 364, 15602, False, 0, 1, True, 1, 0.0031, 'solved')
+('opus', 'E1', 'swe-rebench', 'codemode', 92, 'kubernetes-sigs__kueue-11619', 6, 315, 309, 14629, False, 0, 1, True, 1, 0.003, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 93, 'kubernetes-sigs__kueue-11619', 9, 308, 300, 13372, False, 0, 1, True, 1, 0.0027, 'solved')
+('opus', 'E1', 'swe-rebench', 'codemode', 94, 'harbor-framework__harbor-176', 7, 277, 274, 33476, False, 0, 0, True, 1, 0.0067, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 97, 'fallow-rs__fallow-824', 8, 283, 273, 24759, False, 0, 1, True, 1, 0.005, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 97, 'fallow-rs__fallow-824', 20, 419, 416, 38914, False, 0, 1, True, 1, 0.0078, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 98, 'fallow-rs__fallow-824', 21, 403, 400, 45764, False, 0, 1, True, 1, 0.0092, 'solved')
+('opus', 'E1', 'swe-rebench', 'codemode', 99, 'fallow-rs__fallow-824', 6, 272, 264, 29112, False, 0, 1, True, 1, 0.0059, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 104, 'apache__hugegraph-3037', 22, 313, 306, 44106, False, 0, 1, True, 1, 0.0088, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'candidate', 104, 'apache__hugegraph-3037', 23, 333, 327, 45904, False, 0, 1, True, 1, 0.0092, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'default', 105, 'apache__hugegraph-3037', 17, 555, 553, 34290, False, 0, 2, True, 2, 0.0138, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'default', 105, 'apache__hugegraph-3037', 19, 551, 547, 35303, False, 0, 2, True, 2, 0.0142, 'unsolved')
+('opus', 'E1', 'swe-rebench', 'codemode', 175, 'kubernetes-sigs__kueue-11619', 4, 398, 386, 10915, False, 0, 1, True, 1, 0.0022, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 176, 'kubernetes-sigs__kueue-11619', 12, 499, 489, 17050, False, 0, 1, True, 1, 0.0034, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 177, 'kubernetes-sigs__kueue-11619', 8, 303, 300, 14595, False, 0, 1, True, 1, 0.0029, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 181, 'fallow-rs__fallow-824', 6, 271, 257, 23511, False, 0, 1, True, 1, 0.0047, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 181, 'fallow-rs__fallow-824', 9, 362, 354, 27812, False, 0, 1, True, 1, 0.0056, 'solved')
+('opus', 'E1', 'swe-rebench', 'default', 181, 'fallow-rs__fallow-824', 10, 406, 403, 29091, False, 0, 1, True, 1, 0.0058, 'solved')
+('opus', 'E1', 'swe-rebench', 'candidate', 183, 'fallow-rs__fallow-824', 18, 354, 352, 34329, False, 0, 1, True, 1, 0.0069, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'codemode', 256, 'ueberdosis__tiptap-7896', 5, 504, 499, 12108, True, 0.0291, 0, False, 1, 0.0012, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'candidate', 259, 'kubernetes-sigs__kueue-11619', 3, 375, 371, 4755, True, 0.0114, 0, False, 1, 0.0005, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'default', 260, 'kubernetes-sigs__kueue-11619', 3, 314, 309, 5674, True, 0.0102, 0, False, 1, 0.0006, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'default', 343, 'kubernetes-sigs__kueue-11619', 3, 304, 300, 5623, False, 0, 0, False, 1, 0.0006, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'codemode', 344, 'kubernetes-sigs__kueue-11619', 3, 403, 397, 6441, True, 0.0155, 0, False, 1, 0.0007, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'candidate', 345, 'kubernetes-sigs__kueue-11619', 3, 385, 380, 4579, True, 0.011, 0, False, 1, 0.0005, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'codemode', 427, 'kubernetes-sigs__kueue-11619', 3, 442, 437, 6299, True, 0.0151, 0, False, 1, 0.0006, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'candidate', 428, 'kubernetes-sigs__kueue-11619', 3, 342, 337, 4579, True, 0.011, 0, False, 1, 0.0005, 'solved')
+('sonnet', 'E1', 'swe-rebench', 'default', 429, 'kubernetes-sigs__kueue-11619', 3, 404, 400, 5678, True, 0.0136, 0, False, 1, 0.0006, 'solved')

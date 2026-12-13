@@ -1,0 +1,28 @@
+sonnet 268 microsoft__typescript- warm 0 0 turn 9 400s timeout 400 prefix 13811 next read 0 "cd /typescript-go/internal/project; python3 - <<'E'\ns=open('project.go"
+sonnet 282 rest-sh__restish-337 warm 0 0 turn 5 300s timeout 300 prefix 7503 next read 7503 "cd /restish && python3 - <<'E'\np='internal/content/registry.go'\ns=open"
+sonnet 342 microsoft__typescript- warm 0 0 turn 8 357s timeout 400 prefix 11383 next read 0 "cd /typescript-go/internal/project; python3 - <<'E'\ns=open('project.go"
+sonnet 353 rest-sh__restish-337 warm 0 0 turn 4 300s timeout 300 prefix 7500 next read 7500 "cd /restish && python3 - <<'E'\np='internal/content/registry.go'\ns=open"
+sonnet 360 oxc-project__oxc-22623 warm 0 0 turn 5 330s timeout 1800 prefix 13635 next read 563 "cd /oxc/crates/oxc_semantic/src && python3 - <<'E'\ns=open('builder.rs'"
+sonnet 413 microsoft__typescript- warm 1 0.0028 turn 18 328s timeout 400 prefix 27852 next read 27852 "cd /typescript-go/internal/project; sed -i 's/^\\(\\s*\\)p.commandLineWit"
+sonnet 431 oxc-project__oxc-22623 warm 0 0 turn 4 296s timeout 1500 prefix 12611 next read 12611 "cd /oxc/crates/oxc_semantic/src && python3 - <<'E'\ns=open('builder.rs'"
+opus 50 mui__base-ui-4903 warm 6 0.0548 turn 22 827s timeout 1800 prefix 43332 next read 43332 'cd /base-ui && pnpm test:jsdom packages/react --no-watch 2>&1 | grep -'
+opus 50 mui__base-ui-4903 warm 6 0.0548 turn 26 1039s timeout 1800 prefix 47791 next read 47791 'cd /base-ui && git checkout packages/react/src/internals/composite/lis'
+opus 52 microsoft__typescript- warm 1 0.0025 turn 8 300s timeout 300 prefix 12588 next read 12588 "cd /typescript-go && python3 - <<'EOF'\np='internal/project/project.go'"
+opus 52 microsoft__typescript- warm 1 0.0025 turn 9 252s timeout 1000 prefix 13366 next read 13366 "cd /typescript-go && python3 - <<'EOF'\np='internal/project/project.go'"
+opus 66 rest-sh__restish-337 warm 1 0.0027 turn 7 300s timeout 300 prefix 13587 next read 13587 "cd /restish && cat >> internal/content/registry_test.go <<'EOF'\n\nfunc "
+opus 70 oxc-project__oxc-22623 warm 1 0.0047 turn 9 246s timeout 1800 prefix 21413 next read 21413 "cd /oxc && python3 - <<'EOF'\np='crates/oxc_linter/src/rules/eslint/no_"
+opus 70 oxc-project__oxc-22623 warm 1 0.0047 turn 13 388s timeout 3600 prefix 23523 next read 23523 'cd /oxc && cat crates/oxc_semantic/tests/fixtures/typescript-eslint/de'
+opus 121 mui__base-ui-4903 warm 2 0.0139 turn 20 678s timeout 1800 prefix 34521 next read 34521 'cd /base-ui && pnpm test:jsdom --no-watch 2>&1 | grep -v "^\\s*$" | gre'
+opus 126 microsoft__typescript- warm 1 0.0046 turn 14 300s timeout 300 prefix 22840 next read 22840 "cd /typescript-go && python3 - <<'EOF'\nimport re\np='internal/project/p"
+opus 130 ArcadeData__arcadedb-4 warm 9 0.109 turn 25 255s timeout 1800 prefix 59540 next read 59540 "cd /arcadedb/engine && for i in 1 2 3; do ../mvnw -q -o test -Dtest='T"
+opus 130 ArcadeData__arcadedb-4 warm 9 0.109 turn 25 364s timeout 3000 prefix 59540 next read 59540 "cd /arcadedb/engine && ../mvnw -o test -Dtest='*TimeSeries*,*Timeserie"
+opus 144 oxc-project__oxc-22623 warm 1 0.0061 turn 19 355s timeout 3600 prefix 30510 next read 30510 'cd /oxc && just fmt >/dev/null 2>&1; cargo coverage 2>&1 | tail -5; gi'
+opus 195 mui__base-ui-4903 warm 2 0.0138 turn 13 611s timeout 1800 prefix 34371 next read 34371 'cd /base-ui; pnpm test:jsdom --no-watch 2>&1 | grep -E "FAIL|Test File'
+opus 197 microsoft__typescript- warm 1 0.0024 turn 7 300s timeout 300 prefix 11949 next read 11949 "cd /typescript-go; python3 - <<'E'\np='internal/project/project.go'\ns=o"
+opus 197 microsoft__typescript- warm 1 0.0024 turn 7 446s timeout 900 prefix 11949 next read 11949 'cd /typescript-go; go vet ./internal/project/ && go test ./internal/pr'
+opus 204 ArcadeData__arcadedb-4 warm 1 0.0119 turn 25 276s timeout 1800 prefix 59364 next read 59364 'cd /arcadedb/engine && for i in 1 2; do (../mvnw -q -o test -Dtest=Tim'
+opus 204 ArcadeData__arcadedb-4 warm 1 0.0119 turn 25 259s timeout 2400 prefix 59364 next read 59364 "cd /arcadedb/engine && (../mvnw -o test -Dtest='com.arcadedb.engine.ti"
+opus 206 Soju06__codex-lb-744 warm 2 0.0117 turn 12 395s timeout 1800 prefix 28360 next read 28360 'cd /codex-lb && .venv/bin/ty check app/core/clients/codex_version.py a'
+opus 206 Soju06__codex-lb-744 warm 2 0.0117 turn 14 446s timeout 2400 prefix 29989 next read 29989 'cd /codex-lb && .venv/bin/python -m pytest -q -n auto 2>&1 | tail -6'
+opus 215 oxc-project__oxc-22623 warm 1 0.0063 turn 15 248s timeout 1800 prefix 27877 next read 27877 'cd /oxc && cargo test -p oxc_semantic 2>&1 | grep -E "test result|FAIL'
+opus 215 oxc-project__oxc-22623 warm 1 0.0063 turn 21 487s timeout 3600 prefix 31326 next read 31326 'cd /oxc && (cargo coverage -- semantic && cargo coverage -- transforme'

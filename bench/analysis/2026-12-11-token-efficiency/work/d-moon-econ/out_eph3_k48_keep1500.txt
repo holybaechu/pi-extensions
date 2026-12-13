@@ -1,0 +1,16 @@
+('opus', 'shellbench') K 48 keep-tail 1500
+   test/build  any n   0 late   0% net +0.00% >=2k n   0 late   0% net +0.00%
+   git         any n   0 late   0% net +0.00% >=2k n   0 late   0% net +0.00%
+   python-run  any n  18 late  11% net +0.01% >=2k n  10 late  20% net +0.02%
+('opus', 'swe-rebench') K 48 keep-tail 1500
+   test/build  any n  74 late   3% net -0.20% >=2k n  12 late   8% net -0.03%
+   git         any n  20 late  20% net -0.30% >=2k n   9 late  44% net -0.28%
+   python-run  any n  29 late   0% net -0.04% >=2k n   1 late   0% net +0.02%
+('sonnet', 'shellbench') K 48 keep-tail 1500
+   test/build  any n   0 late   0% net +0.00% >=2k n   0 late   0% net +0.00%
+   git         any n   0 late   0% net +0.00% >=2k n   0 late   0% net +0.00%
+   python-run  any n  14 late   7% net +0.18% >=2k n   8 late  12% net +0.20%
+('sonnet', 'swe-rebench') K 48 keep-tail 1500
+   test/build  any n  50 late   0% net -0.06% >=2k n   4 late   0% net +0.13%
+   git         any n   4 late  50% net -0.34% >=2k n   3 late  67% net -0.34%
+   python-run  any n   6 late  17% net -0.22% >=2k n   2 late  50% net -0.20%

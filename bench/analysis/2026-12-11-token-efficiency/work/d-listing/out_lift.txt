@@ -1,0 +1,20 @@
+universe 127933-radnor-portal-hando 175 under /app/data: 174
+universe 39f287-briarlane-review-no 169 under /app/data: 168
+universe 3b2664-inbox-priya-sorting 231 under /app/data: 231
+universe 446234-fastship-department 192 under /app/data: 190
+universe 507c59-storefront-plugin-d 249 under /app/data: 249
+universe 78111f-eastlake-clinic-rep 152 under /app/data: 152
+universe 79115d-make-text-note 209 under /app/data: 209
+universe 7a1d9e-eastvale-board-pivo 165 under /app/data: 165
+universe a2439e-marta-outbound-pack 219 under /app/data: 218
+universe b6e11d-calculate-total-shi 71 under /app/data: 0
+universe bb5136-ridership-publish-h 174 under /app/data: 174
+universe e75ffc-patientbilling-cach 224 under /app/data: 224
+
+head-lift replay (SB, events = exact-N listing heads, N>=50); % of arm cost
+('opus', 'candidate') events=29 fits=29 hidden paths/event=98 add=2.02% page2_saved=1.54% net=-0.48%
+('opus', 'codemode') events=33 fits=33 hidden paths/event=92 add=2.08% page2_saved=1.40% net=-0.68%
+('opus', 'default') events=30 fits=30 hidden paths/event=94 add=2.04% page2_saved=1.77% net=-0.26%
+('sonnet', 'candidate') events=25 fits=25 hidden paths/event=82 add=2.27% page2_saved=0.76% net=-1.51%
+('sonnet', 'codemode') events=12 fits=12 hidden paths/event=71 add=1.00% page2_saved=0.26% net=-0.74%
+('sonnet', 'default') events=22 fits=22 hidden paths/event=88 add=2.00% page2_saved=0.44% net=-1.56%

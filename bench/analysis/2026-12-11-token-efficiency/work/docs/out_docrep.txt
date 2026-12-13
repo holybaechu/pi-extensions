@@ -1,0 +1,6 @@
+('opus', 'candidate') pdf/xlsx/docx blocks 283 repeated 40; doc content 3.8%, repeated 0.59%
+('opus', 'codemode') pdf/xlsx/docx blocks 282 repeated 19; doc content 5.4%, repeated 0.29%
+('opus', 'default') pdf/xlsx/docx blocks 273 repeated 6; doc content 5.2%, repeated 0.11%
+('sonnet', 'candidate') pdf/xlsx/docx blocks 125 repeated 12; doc content 3.3%, repeated 0.50%
+('sonnet', 'codemode') pdf/xlsx/docx blocks 176 repeated 1; doc content 6.5%, repeated 0.11%
+('sonnet', 'default') pdf/xlsx/docx blocks 165 repeated 1; doc content 6.4%, repeated 0.00%

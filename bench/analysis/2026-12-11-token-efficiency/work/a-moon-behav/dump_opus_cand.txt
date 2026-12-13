@@ -1,0 +1,670 @@
+##### 3 langchain4j__langchain4j-5315 solved 0.282 16
+  t0 $0.0166 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "createAgenticSystem\|ToolProviderSupplier\|toolProvider\|AgentConfigurator" AgenticServices.java | head -80
+  t1 $0.0092 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 280,440p AgenticServices.java; sed -n 570,680p AgenticServices.java; grep -rn "ToolProviderSupplier" --include=*.java . | grep -v "^./declarative/ToolProviderSup
+  t2 $0.0259 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 30,130p declarative/DeclarativeUtil.java; grep -n "configureAgent" -A30 AgenticServices.java | grep -v "^\S*-\s*$" | sed -n '/private static void configureAgent/
+  t3 $0.0186 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -rn "configureAgent(" --include=*.java . ; grep -n "AgentBuilder(Class\|public AgentBuilder\|AgentBuilder(" agent/AgentBuilder.java | head
+  t4 $0.0094 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 115,150p agent/AgentBuilder.java; sed -n 130,180p declarative/DeclarativeUtil.java; grep -n "agentBuilder(Class" -A5 AgenticServices.java
+  t5 $0.0233 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "chatModel\|streamingChatModel\|public B listener" -A3 agent/AgentBuilder.java | head -80
+  t6 $0.0185 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "public B tools\|public B contentRetriever\|public B retrievalAugmentor" -A4 agent/AgentBuilder.java
+  t7 $0.0272 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic/declarative; python3 - <<'EOF' 
+ p='DeclarativeUtil.java' 
+ s=open(p).read() 
+ old='''    public static void configureAgent(Class<?> agentType, ChatModel chatModel, Agen
+  t8 $0.0145 ex=None | cd langchain4j-agentic; grep -rln "ToolProviderSupplier\|AgentListenerSupplier" src/test | head; grep -n "artifactId" pom.xml | head -30
+  t9 $0.0086 ex=None | cd langchain4j-agentic; ls src/test/java/dev/langchain4j/agentic/ | head -50; grep -rln "mock(ChatModel\|ChatModelMock" src/test | head
+  t10 $0.0081 ex=None | cd langchain4j-agentic; sed -n 1,80p src/test/java/dev/langchain4j/agentic/ChatSupplierParameterResolverTest.java
+  t11 $0.0375 ex=None | cd langchain4j-agentic; grep -n "beforeAgentInvocation\|default" src/main/java/dev/langchain4j/agentic/observability/AgentListener.java | head -5 
+ cat > src/test/java/dev/langchain4j/agentic/DeclarativeToolProviderDeduplicationTe
+  t12 $0.0186 ex=None | cd /langchain4j/langchain4j-agentic; cat target/surefire-reports/*.txt | grep "Tests run"; git stash -q; cd ..; mvn -q -o test -pl langchain4j-agentic -Dtest='DeclarativeToolProviderDeduplicationTest' -Dspotless.skip 2>&1 | grep -
+  t13 $0.0132 ex=None | cd /langchain4j; mvn -q -o test -pl langchain4j-agentic -Dspotless.skip 2>&1 | grep -E "Tests run:|FAIL" | tail -15
+  t14 $0.0082 ex=None | cd /langchain4j/langchain4j-agentic; for f in target/surefire-reports/*.txt; do grep -h "Tests run" $f; done | awk '{print}' | head -30
+  t15 $0.0247 FINAL
+##### 5 ueberdosis__tiptap-7896 solved 0.225 11
+  t0 $0.0307 ex=None | cd packages/extension-table/src; ls -R | head -50; cat table/TableView.ts; grep -n "addNodeView" -A15 table/table.ts; grep -n "renderHTML" -A40 table/table.ts | head -60
+  t1 $0.0215 ex=None | cd packages/extension-table/src; grep -n "View\b\|View:\|columnResizing\|View(" table/table.ts | head -30; ls ../__tests__ ../../*/__tests__ 2>/dev/null | head; grep -rn "TableView" --include=*.ts ../../ | grep -v node_modules | g
+  t2 $0.0196 ex=None | cd packages/extension-table/src; sed -n 75,95p table/table.ts; sed -n 495,522p table/table.ts; ls ../; ls ../__tests__ 2>/dev/null; cat ../../../vitest.config.* 2>/dev/null | head -30
+  t3 $0.0345 ex=None | cd packages/extension-table/src/table; python3 - <<'EOF' 
+ p='TableView.ts' 
+ s=open(p).read() 
+ s=s.replace("""  constructor(node: ProseMirrorNode, cellMinWidth: number) { 
+     this.node = node 
+     this.cellMinWidth = cellMinW
+  t4 $0.0192 ex=None | cd packages/extension-table/src/table; python3 - <<'EOF' 
+ p='table.ts' 
+ s=open(p).read() 
+ s=s.replace("""export const Table = Node.create<TableOptions>({""","""/** 
+  * Binds the configured `HTMLAttributes` to a table node view
+  t5 $0.0082 ex=None | cd /tiptap/packages/extension-table/__tests__; head -30 colgroupUpdate.spec.ts
+  t6 $0.0234 ex=None | cd /tiptap/packages/extension-table/__tests__; cat > tableHTMLAttributes.spec.ts <<'EOF' 
+ import { Editor } from '@tiptap/core' 
+ import Document from '@tiptap/extension-document' 
+ import Paragraph from '@tiptap/extension-paragr
+  t7 $0.0127 ex=None | cd /tiptap && git stash push packages/extension-table/src -q && npx vitest run packages/extension-table/__tests__/tableHTMLAttributes.spec.ts 2>&1 | grep -E "Tests|✗|×" | head; git stash pop -q && pnpm -F @tiptap/extension-table b
+  t8 $0.0100 ex=None | cd /tiptap && cat > .changeset/table-view-html-attributes.md <<'EOF' 
+ --- 
+ '@tiptap/extension-table': patch 
+ --- 
+  
+ Fixed `TableView` ignoring the configured `HTMLAttributes`, so attributes like `class` are applied to the ren
+  t9 $0.0211 ex=None | cd /tiptap/packages/extension-table/src/table && python3 - <<'EOF' 
+ p='table.ts' 
+ s=open(p).read() 
+ doc="""/** 
+  * This extension allows you to create tables. 
+  * @see https://www.tiptap.dev/api/nodes/table 
+  */ 
+ """ 
+ s=s.
+  t10 $0.0244 FINAL
+##### 7 kubernetes-sigs__kueue-11619 solved 0.227 13
+  t0 $0.0222 ex=None | cd /kueue && grep -rn "GetWorkloadslicingRayClusterCustomAnnotations\|RayClusterGeneration" --include=*.go | grep -v _test | head -30
+  t1 $0.0085 ex=1 | cd /kueue && sed -n 270,380p pkg/controller/jobs/raycluster/common.go; grep -n "GetCustomAnnotations" -A8 pkg/controller/jobs/raycluster/raycluster_controller.go
+  t2 $0.0147 ex=1 | cd /kueue && grep -rn "GetCustomAnnotations\|CustomAnnotations" --include=*.go pkg | grep -v _test | head; grep -n "GetCustomAnnotations" -B3 -A10 pkg/controller/jobs/raycluster/*.go | grep -v _test
+  t3 $0.0094 ex=None | cd /kueue && grep -rn "CustomAnnotations\|RayClusterGenerationAnnotation" pkg/controller/jobs/raycluster/ ; sed -n 940,1000p pkg/controller/jobframework/reconciler.go; git log --oneline -3
+  t4 $0.0162 ex=None | cd /kueue && ls pkg/controller/jobs/raycluster/; grep -n "func (j \*RayCluster)" pkg/controller/jobs/raycluster/raycluster_controller.go; grep -n "func mergeAnnotations" -A25 pkg/controller/jobframework/*.go
+  t5 $0.0172 ex=None | cd /kueue && git branch -a | head; git log --oneline -S"GetWorkloadslicingRayClusterCustomAnnotations" | head; sed -n 1095,1210p pkg/controller/jobs/raycluster/common_test.go
+  t6 $0.0341 ex=None | cd /kueue && python3 - <<'EOF' 
+ p='pkg/controller/jobs/raycluster/common.go' 
+ s=open(p).read() 
+ old='''	if workloadslicing.Enabled(jobObject) { 
+ 		log := ctrl.LoggerFrom(ctx) 
+  
+ 		rayClusterGeneration := "" 
+ ''' 
+ new='''	i
+  t7 $0.0115 ex=None | cd /kueue && sed -n 1085,1094p pkg/controller/jobs/raycluster/common_test.go; sed -n 1205,1230p pkg/controller/jobs/raycluster/common_test.go
+  t8 $0.0231 ex=None | cd /kueue && python3 - <<'EOF' 
+ p='pkg/controller/jobs/raycluster/common_test.go' 
+ s=open(p).read() 
+ s=s.replace('''		createRayCluster bool 
+ 		wantAnnotation   map[string]string 
+ 		wantErr          bool 
+ 	}{ 
+ ''','''		creat
+  t9 $0.0098 ex=None | cd /kueue && grep -rn "func (j \*ClusterWrapper)" pkg/util/testingjobs/raycluster/*.go | grep -i annot
+  t10 $0.0116 ex=1 | cd /kueue && python3 - <<'EOF' 
+ p='pkg/controller/jobs/raycluster/common_test.go' 
+ s=open(p).read() 
+ s=s.replace('''				jobObject = testingrayutil.MakeCluster(tc.rayClusterName, "default").Annotations(tc.annotations).Obj()''','
+  t11 $0.0180 ex=None | cd /kueue && python3 - <<'EOF' 
+ p='pkg/controller/jobs/raycluster/common.go' 
+ s=open(p).read() 
+ s=s.replace('''	if _, ok := jobObject.(*rayv1.RayCluster); !ok { 
+ 		if _, ok := jobObject.(*RayCluster); !ok { 
+ 			return false 
+
+  t12 $0.0277 FINAL
+##### 12 harbor-framework__harbor-1764 unsolved 0.417 9
+  t0 $0.0448 ex=None | cd /harbor && git status --short && wc -l src/harbor/agents/installed/codex.py src/harbor/agents/installed/gemini_cli.py && grep -n "auth\|AUTH" src/harbor/agents/installed/codex.py | head -60 && ls tests/unit/agents/installed/ | 
+  t1 $0.0136 ex=None | cd /harbor && sed -n 640,839p src/harbor/agents/installed/codex.py && cat tests/unit/agents/installed/test_codex_auth.py
+  t1 $0.0136 ex=None | cd /harbor && sed -n 1,80p src/harbor/agents/installed/gemini_cli.py && grep -n "def \|_get_env\|GEMINI\|GOOGLE\|env\[\|env = \|exec_as_agent\|exec_as_root\|mkdir\|settings" src/harbor/agents/installed/gemini_cli.py | sed -n 1,200
+  t2 $0.0388 ex=None | cd /harbor && sed -n 95,132p src/harbor/agents/installed/gemini_cli.py && sed -n 590,715p src/harbor/agents/installed/gemini_cli.py && grep -n "import\|parse_bool" src/harbor/agents/installed/codex.py | head -30 && sed -n 1,60p te
+  t3 $0.0618 ex=None | cd /harbor && sed -n 676,700p src/harbor/agents/installed/gemini_cli.py && sed -n 760,839p src/harbor/agents/installed/codex.py && grep -n "_REMOTE_CODEX" src/harbor/agents/installed/codex.py | head -3 && grep -rn "CODEX_FORCE_AUT
+  t4 $0.0796 ex=None | cd /harbor && python3 - <<'EOF' 
+ from pathlib import Path 
+ p = Path("src/harbor/agents/installed/gemini_cli.py") 
+ s = p.read_text() 
+  
+ s = s.replace("from pathlib import Path\n", "from pathlib import Path, PurePosixPath\n", 1
+  t5 $0.0236 ex=None | cd /harbor && sed -n 60,110p tests/unit/agents/installed/test_codex_auth.py
+  t6 $0.0950 ex=None | cd /harbor && cat > tests/unit/agents/installed/test_gemini_cli_auth.py <<'EOF' 
+ """Unit tests for Gemini CLI "Login with Google" (oauth-personal) auth.""" 
+  
+ import json 
+ from pathlib import Path 
+ from unittest.mock import A
+  t7 $0.0317 ex=None | cd /harbor && git status --short && grep -rln "CODEX_FORCE_AUTH_JSON" --include=*.md --include=*.mdx . 2>/dev/null | grep -v node_modules | head
+  t8 $0.0282 FINAL
+##### 14 fallow-rs__fallow-824 solved 0.478 17
+  t0 $0.0353 ex=None | cd /fallow && git log --oneline -2 && grep -rn "package_name_from_path\|fn extract_package_name_from_node_modules\|node_modules" crates/graph/src/resolve*.rs crates/graph/src/resolve/ 2>/dev/null | head -40; ls crates/graph/src
+  t1 $0.0185 ex=None | cd /fallow && grep -rn "extract_package_name_from_node_modules_path\|try_pnpm_workspace_fallback\|extract_package_name_from_pnpm" crates --include=*.rs | grep -v "fn test" | grep -v "^crates/graph/src/resolve/fallbacks.rs:1[0-9][0
+  t2 $0.0303 ex=None | cd /fallow && sed -n 760,830p crates/graph/src/resolve/specifier.rs; echo ----; sed -n 930,990p crates/graph/src/resolve/specifier.rs; echo ----; sed -n 1120,1210p crates/graph/src/resolve/specifier.rs
+  t3 $0.0440 ex=None | cd /fallow && sed -n 1040,1120p crates/graph/src/resolve/specifier.rs; grep -n "fn extract_package_name\b\|pub fn extract_package_name(" -r crates | head
+  t4 $0.0278 ex=None | cd /fallow && sed -n 60,100p crates/graph/src/resolve/path_info.rs; sed -n 1,30p crates/graph/src/resolve/specifier.rs; sed -n 1,30p crates/graph/src/resolve/fallbacks.rs
+  t5 $0.0430 ex=None | cd /fallow && python3 - <<'EOF' 
+ p='crates/graph/src/resolve/fallbacks.rs' 
+ s=open(p).read() 
+ anchor="/// Try to map a pnpm virtual store path back to a workspace source file.\n" 
+ helper='''/// Recover the declared package nam
+  t6 $0.0206 ex=None | cd /fallow && python3 - <<'EOF' 
+ p='crates/graph/src/resolve/fallbacks.rs' 
+ s=open(p).read() 
+ start=s.index("    let package_root = {\n        let mut root") 
+ end=s.index("        root\n    };\n",start)+len("        root\n    
+  t7 $0.0244 ex=None | cd /fallow && python3 - <<'EOF' 
+ p='crates/graph/src/resolve/specifier.rs' 
+ s=open(p).read() 
+ s=s.replace("""    extract_package_name_from_node_modules_path, try_css_extension_fallback,""","""    extract_package_name_from_node_
+  t8 $0.0211 ex=None | cd /fallow && python3 - <<'EOF' 
+ p='crates/graph/src/resolve/specifier.rs' 
+ s=open(p).read() 
+ old="""    if let Some(pkg_name) = extract_package_name_from_node_modules_path(resolved_path) 
+         && !ctx.workspace_roots.conta
+  t9 $0.0325 ex=None | rm -rf /tmp/repro && mkdir -p /tmp/repro && cd /tmp/repro && cat > pnpm-workspace.yaml <<'EOF' 
+ packages: 
+   - apps/* 
+  
+ catalog: 
+   '@std/csv': jsr:1.0.6 
+   unstorage: npm:unstorage-nightly@2.0.0-alpha.5 
+ EOF 
+ echo '{"nam
+  t10 $0.0197 ex=None | cd /fallow && grep -n "tempfile\|\[dev-dependencies\]" crates/graph/Cargo.toml; grep -n "tempfile::\|symlink" crates/graph/src/resolve/*.rs crates/graph/src/resolve/tests* -r 2>/dev/null | head; tail -5 crates/graph/src/resolve/fa
+  t11 $0.0130 ex=None | cd /fallow && sed -n 1700,1760p crates/graph/src/resolve/tests.rs; grep -n "^fn \|^use\|^    use\|cfg(unix)" crates/graph/src/resolve/tests.rs | head -30
+  t12 $0.0190 ex=None | cd /fallow && sed -n 24,68p crates/graph/src/resolve/tests.rs; grep -n "resolve_specifier(" crates/graph/src/resolve/tests.rs | head -5; grep -n "pub.*fn resolve_specifier" -A8 crates/graph/src/resolve/specifier.rs
+  t13 $0.0490 ex=None | cd /fallow && cat >> crates/graph/src/resolve/tests.rs <<'EOF' 
+  
+ /// Build a pnpm-style layout where `<app>/node_modules/<declared>` is a 
+ /// symlink into `node_modules/.pnpm/<store>/node_modules/<source>`. 
+ #[cfg(unix)] 
+ f
+  t14 $0.0246 ex=None | cd /fallow && cargo clippy --workspace --all-targets -- -D warnings 2>&1 | tail -3 && cargo test --workspace --all-targets 2>&1 | grep -E "^test result|FAILED|panicked" | grep -v "ok\. " | head; echo done
+  t15 $0.0159 ex=None | cd /fallow && whoami && cargo test --workspace --all-targets --no-fail-fast 2>&1 | grep -E "^test result|FAILED|panicked" | grep -v "ok\. " | head; git stash -q && cargo test -p fallow-cli --test fix_tests fix_batch_aborts 2>&1 | 
+  t16 $0.0258 FINAL
+##### 16 helidon-io__helidon-11979 solved 0.362 17
+  t0 $0.0093 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; grep -n "IdleTimeout\|idle" ServerListener.java; cat IdleTimeoutHandler.java; git -C /helidon log --oneline -2
+  t1 $0.0089 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; cat ServerListener.java; ls ../../../../../test/java/io/helidon/webserver/ | head -80
+  t2 $0.0211 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 115,450p ServerListener.java
+  t3 $0.0214 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 240,330p ServerListener.java; sed -n 450,520p ServerListener.java; grep -n "suspend\|resume\|void start\|startIt" ServerListener.java
+  t4 $0.0243 ex=None | cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver; sed -n 1,200p ServerListenerSuspendTest.java; grep -n "new ServerListener\|@Test\|void \|Timer" ServerListenerLifecycleTest.java | head -60
+  t5 $0.0231 ex=None | cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver; sed -n 1,62p ServerListenerLifecycleTest.java; sed -n 590,660p ServerListenerLifecycleTest.java; grep -n "listenerThreadState\|Timer\|idle" ../../../../../main/ja
+  t6 $0.0230 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 95,125p LoomServer.java; sed -n 255,275p LoomServer.java; grep -n "idleConnectionTimer\|Timer" LoomServer.java
+  t7 $0.0192 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; grep -n "static" Router.java | head; grep -rn "new ServerListener(" /helidon/webserver --include=*.java
+  t8 $0.0461 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; python3 - <<'EOF' 
+ p='ServerListener.java' 
+ s=open(p).read() 
+ s=s.replace("""    private final Set<ConnectionHandler> connectionHandlers = ConcurrentHashMap.ne
+  t9 $0.0595 ex=None | cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver; head -16 ServerListenerSuspendTest.java > IdleTimeoutLifecycleTest.java; cat >> IdleTimeoutLifecycleTest.java <<'EOF' 
+ package io.helidon.webserver; 
+  
+ import 
+  t10 $0.0196 ex=None | java -version 2>&1; ls /usr/lib/jvm /opt 2>/dev/null; echo $JAVA_HOME
+  t11 $0.0123 ex=None | cd /helidon; grep -n "26" pom.xml applications/parent/pom.xml 2>/dev/null | grep -i "release\|version.java\|java" | head
+  t11 $0.0123 ex=None | cd /helidon; grep -rn "<release>\|maven.compiler.release\|>26<" pom.xml parent/pom.xml dependencies/pom.xml 2>/dev/null | head
+  t12 $0.0110 ex=None | cd /helidon/webserver/webserver && mvn -q -o test -Dversion.java=25 -Dtest='IdleTimeoutLifecycleTest,ServerListenerLifecycleTest,ServerListenerSuspendTest' -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -v "^Picked" | tail -4
+  t13 $0.0096 ex=None | cd /helidon/webserver/webserver && grep -h "Tests run" target/surefire-reports/*.txt
+  t14 $0.0115 ex=None | cd /helidon/webserver/webserver && mvn -q -o test -Dversion.java=25 2>&1 | grep -E "ERROR|FAIL" | head; grep -h "Tests run" target/surefire-reports/*.txt | awk -F, '{print $2,$3}' | sort | uniq -c; mvn -q -o checkstyle:check -Dver
+  t15 $0.0081 ex=None | cd /helidon && git diff
+  t16 $0.0335 FINAL
+##### 21 apache__hugegraph-3037 unsolved 0.625 22
+  t0 $0.0198 ex=None | cd /hugegraph && grep -rl "HugeCountStrategy" --include=*.java . ; git log --oneline -3
+  t1 $0.0073 ex=None | cd /hugegraph && cat hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -n "CountStrategy" hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/HugeGrap
+  t2 $0.0245 ex=None | cd /hugegraph && sed -n 95,200p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; cat hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrateg
+  t3 $0.0353 ex=None | cd /hugegraph && sed -n 175,215p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -rn "tinkerpop.version" pom.xml hugegraph-server/pom.xml | head; ls ~/.m2/reposito
+  t3 $0.0353 ex=None | cd /hugegraph && sed -n 1,140p hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java
+  t4 $0.0675 ex=None | cd /tmp && timeout 20 curl -sS -o cs.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.8/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/process/traversal/strategy/optimization/CountStrategy.java; ls -la cs.java;
+  t5 $0.0176 ex=None | cd /tmp && sed -n '/public void apply/,$p' cs.java; grep -n "^import" cs.java
+  t6 $0.0244 ex=None | cd /tmp && grep -n -A22 "if (parent instanceof ConnectiveStep)" cs.java
+  t7 $0.0192 ex=None | cd /tmp && curl -sS -o cs351.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.1/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/process/traversal/strategy/optimization/CountStrategy.java && diff cs351.java cs.ja
+  t8 $0.0333 ex=None | cd /hugegraph && grep -n "@Test" hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java | wc -l; grep -n "public void test" hugegraph-server/hugegraph-test/src/main/java/org/apache/hugeg
+  t9 $0.1013 ex=None | cd /hugegraph && python3 - <<'EOF' 
+ p='hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java' 
+ s=open(p).read() 
+ s=s.replace("""import org.apache.hugegraph.testutil.Assert; 
+ import 
+  t10 $0.0422 ex=None | cd /hugegraph && awk 'length > 100 {print FILENAME": "FNR}' hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java; (mvn -o -q install -pl hugegraph-server/hugegraph-test -am -DskipTests
+  t11 $0.0143 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -P core-test,memory -Dtest=CountStrategyCoreTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false > /tmp/t1.log 2>&1; grep -E "Tests run|FAIL|expected|E
+  t12 $0.0098 ex=None | cd /hugegraph && grep ERROR /tmp/t1.log | head -5
+  t13 $0.0122 ex=None | cd /hugegraph && grep -B2 -A8 "DependencyResolution\|Could not resolve\|Failed to" /tmp/t1.log | grep -v systemPath | head -20
+  t14 $0.0155 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P core-test,memory -Dtest=CountStrategyCoreTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false > /tmp/t1.log 2>&1; grep -E "Tests run:|FAIL|BUILD
+  t15 $0.0196 ex=None | cd /hugegraph && grep -E "Tests run:|BUILD|^\[ERROR\]   |<<< FAIL" /tmp/t1.log | head -30
+  t16 $0.0446 ex=None | cd /hugegraph && python3 - <<'EOF' 
+ p='hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java' 
+ s=open(p).read() 
+ old='''                        if (!dismissCountIs) { 
+    
+  t17 $0.0190 ex=None | cd /hugegraph && git diff pom.xml
+  t18 $0.0182 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P core-test,memory -Dtest=CountStrategyCoreTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false > /tmp/t2.log 2>&1; grep -E "Tests run:|BUILD|^\[E
+  t19 $0.0189 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P core-test,rocksdb -Dtest='CountStrategyCoreTest,EdgeCoreTest,VertexCoreTest' -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false > /tmp/t3.log 2>&1;
+  t20 $0.0154 ex=None | cd /hugegraph && git diff hugegraph-server/hugegraph-core
+  t21 $0.0374 FINAL
+##### 23 HKUDS__nanobot-4129 solved 0.241 7
+  t0 $0.0237 ex=None | cd /nanobot && grep -n "retain_recent_legal_suffix" -r nanobot tests | head -30; grep -n "def retain_recent_legal_suffix" -A70 nanobot/session/manager.py
+  t1 $0.0178 ex=None | cd /nanobot && sed -n 785,840p nanobot/agent/memory.py; sed -n 1015,1050p nanobot/cli/commands.py; sed -n 60,100p tests/agent/test_auto_compact.py; sed -n 125,185p tests/agent/test_session_manager_history.py; sed -n 515,560p tests
+  t2 $0.0417 ex=None | cd /nanobot && grep -rn "_RECENT_SUFFIX_MESSAGES\|max_suffix" nanobot | head; git log --oneline -8 -- nanobot/session/manager.py; git log -S"latest_user" --oneline | head
+  t3 $0.0454 ex=None | cd /nanobot && sed -n 40,75p nanobot/agent/autocompact.py; grep -n "def find_legal_message_start" -A25 nanobot/session/*.py nanobot/**/*.py | head -40
+  t4 $0.0537 ex=None | cd /nanobot && python - <<'EOF' 
+ p='nanobot/session/manager.py' 
+ s=open(p).read() 
+ start=s.index('    def retain_recent_legal_suffix') 
+ end=s.index('    def enforce_file_cap') 
+ new='''    def retain_recent_legal_suffix(self, 
+  t5 $0.0340 ex=None | cd /nanobot && cat >> tests/agent/test_session_manager_history.py <<'EOF' 
+  
+  
+ def test_retain_recent_legal_suffix_else_branch_no_overlap(): 
+     """Latest user sits before the tail: it must be kept, never also dropped.""" 
+  
+  t6 $0.0252 FINAL
+##### 86 langchain4j__langchain4j-5315 solved 0.275 13
+  t0 $0.0140 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "createAgenticSystem\|ToolProviderSupplier\|toolProvider\|AgentConfigurator" AgenticServices.java | head -80; ls
+  t1 $0.0089 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 270,440p AgenticServices.java; sed -n 570,720p AgenticServices.java; grep -rn "ToolProviderSupplier" --include=*.java . | grep -v "^./declarative/ToolProviderSup
+  t2 $0.0254 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "configureAgent" -A40 AgenticServices.java | sed -n 1,200p | grep -n "" | head -5; sed -n 40,140p declarative/DeclarativeUtil.java; grep -n "toolProvider" agent
+  t3 $0.0195 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "public static.*agentBuilder" -A12 AgenticServices.java; grep -rn "configureAgent(" --include=*.java . ; sed -n 120,135p agent/AgentBuilder.java; sed -n 295,310
+  t4 $0.0174 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 136,145p agent/AgentBuilder.java; sed -n 140,200p declarative/DeclarativeUtil.java; sed -n 575,600p AgenticServices.java; grep -n "public B tools\|public B liste
+  t5 $0.0228 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 545,560p agent/AgentBuilder.java; git -C /langchain4j log --oneline -3
+  t6 $0.0128 ex=None | cd /langchain4j; grep -rln "DeclarativeUtil\|configureAgent(" --include=*.java . | grep -v "^./langchain4j-agentic/src/main"
+  t7 $0.0339 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic/declarative; python3 - <<'EOF' 
+ p='DeclarativeUtil.java' 
+ s=open(p).read() 
+ old_start=s.index('    public static void configureAgent(Class<?> agentType, AgentBuilder<
+  t8 $0.0183 ex=None | cd /langchain4j/langchain4j-agentic; ls src/test/java/dev/langchain4j/agentic/ | head -50; grep -rln "ToolProviderSupplier" src/test | head
+  t9 $0.0096 ex=None | cd /langchain4j/langchain4j-agentic; sed -n 1,80p src/test/java/dev/langchain4j/agentic/ChatSupplierParameterResolverTest.java
+  t10 $0.0426 ex=None | cd /langchain4j/langchain4j-agentic; cat > src/test/java/dev/langchain4j/agentic/DeclarativeToolProviderTest.java <<'EOF' 
+ package dev.langchain4j.agentic; 
+  
+ import static org.assertj.core.api.Assertions.assertThat; 
+  
+ impor
+  t11 $0.0231 ex=None | cd /langchain4j/langchain4j-agentic && cat target/surefire-reports/*.txt | grep -E "Tests run|FAIL" ; git -C /langchain4j stash -q; mvn -q -o test -Dtest='DeclarativeToolProviderTest' 2>&1 | grep -E "Tests run|activate_skill|hasVa
+  t12 $0.0265 FINAL
+##### 88 ueberdosis__tiptap-7896 solved 0.244 12
+  t0 $0.0307 ex=None | cd packages/extension-table/src && ls -R | head -50 && cat table/TableView.ts && grep -n "addNodeView" -A15 table/table.ts && grep -n "HTMLAttributes\|View" table/table.ts | head -40
+  t1 $0.0199 ex=None | cd packages/extension-table/src/table && sed -n 280,320p table.ts && sed -n 495,522p table.ts && ls ../../__tests__ 2>/dev/null; ls ../../; git log --oneline -3
+  t2 $0.0284 ex=None | cd packages/core/src && grep -n "HTMLAttributes" ExtensionManager.ts | head; grep -n "export" index.ts | head -30; grep -rn "getRenderedAttributes" helpers/index.ts
+  t3 $0.0155 ex=None | cd packages/core/src && sed -n 240,275p ExtensionManager.ts; grep -n "attributes" ExtensionManager.ts | head
+  t4 $0.0366 ex=None | cd packages/extension-table/src/table && python3 - <<'EOF' 
+ p='TableView.ts' 
+ s=open(p).read() 
+ s=s.replace("""import type { NodeView, ViewMutationRecord } from '@tiptap/pm/view' 
+ ""","""import type { EditorView, NodeView, Vie
+  t5 $0.0145 ex=None | cd packages/extension-table/src/table && sed -n 3,10p table.ts
+  t6 $0.0097 ex=None | cd packages/extension-table/src/table && sed -i '7a\  getRenderedAttributes,' table.ts && cd /tiptap && pnpm -F @tiptap/extension-table build 2>&1 | tail -5 && npx tsc --noEmit -p packages/extension-table 2>&1 | tail -5; pnpm exec
+  t7 $0.0086 ex=None | cd /tiptap/packages/extension-table/__tests__ && sed -n 1,40p colgroupUpdate.spec.ts
+  t8 $0.0230 ex=None | cd /tiptap/packages/extension-table/__tests__ && cat > tableHTMLAttributes.spec.ts <<'EOF' 
+ import { Editor } from '@tiptap/core' 
+ import Document from '@tiptap/extension-document' 
+ import Paragraph from '@tiptap/extension-para
+  t9 $0.0137 ex=None | cd /tiptap && git stash push packages/extension-table/src -q && pnpm -F @tiptap/extension-table build >/dev/null 2>&1; pnpm exec vitest run packages/extension-table/__tests__/tableHTMLAttributes.spec.ts 2>&1 | grep -E "✓|×|FAIL|Te
+  t10 $0.0113 ex=None | cd /tiptap && ls .changeset | head -3 && cat > .changeset/table-view-html-attributes.md <<'EOF' 
+ --- 
+ '@tiptap/extension-table': patch 
+ --- 
+  
+ Fixed `TableView` ignoring the configured `HTMLAttributes`, so attributes like `cl
+  t11 $0.0318 FINAL
+##### 93 kubernetes-sigs__kueue-11619 solved 0.205 13
+  t0 $0.0217 ex=None | cd /kueue && grep -rn "GetWorkloadslicingRayClusterCustomAnnotations\|RayClusterGeneration\|raycluster-generation" --include=*.go | grep -v _test | head -30
+  t1 $0.0084 ex=1 | cd /kueue && sed -n 270,380p pkg/controller/jobs/raycluster/common.go; grep -n "GetCustomAnnotations" -A8 pkg/controller/jobs/raycluster/raycluster_controller.go
+  t2 $0.0126 ex=None | cd /kueue && grep -rn "GetCustomAnnotations\|RayClusterGenerationAnnotation" --include=*.go pkg | head -30
+  t3 $0.0130 ex=None | cd /kueue && ls pkg/controller/jobs/raycluster/; grep -n "Annotation\|func (j \*RayCluster)" pkg/controller/jobs/raycluster/raycluster_controller.go | head -40; sed -n 940,1000p pkg/controller/jobframework/reconciler.go; git log -
+  t4 $0.0176 ex=None | cd /kueue && sed -n 1080,1200p pkg/controller/jobs/raycluster/common_test.go
+  t5 $0.0159 ex=None | cd /kueue && sed -n 1200,1240p pkg/controller/jobs/raycluster/common_test.go; sed -n 60,80p pkg/controller/jobs/raycluster/raycluster_controller.go; git log --oneline -5 -- pkg/controller/jobs/raycluster/
+  t6 $0.0148 ex=None | cd /kueue && git branch -a | head; git log --all --oneline -S"GetWorkloadslicingRayClusterCustomAnnotations(ctx, c, j.Object(), podSets, j.Name)" | head
+  t7 $0.0097 ex=None | cd /kueue && sed -n 80,84p pkg/controller/jobs/raycluster/raycluster_controller.go
+  t8 $0.0255 ex=None | cd /kueue && python3 - <<'EOF' 
+ p='pkg/controller/jobs/raycluster/common.go' 
+ s=open(p).read() 
+ old='''func GetWorkloadslicingRayClusterCustomAnnotations(ctx context.Context, c client.Client, jobObject client.Object, podSets []
+  t9 $0.0249 ex=None | cd /kueue && cat >> pkg/controller/jobs/raycluster/common_test.go <<'EOF' 
+  
+ func TestGetWorkloadslicingCustomAnnotationsStandaloneRayCluster(t *testing.T) { 
+ 	features.SetFeatureGateDuringTest(t, features.ElasticJobsViaWorkloa
+  t10 $0.0126 ex=None | cd /kueue && sed -i '356s/err := c.Get/err = c.Get/' pkg/controller/jobs/raycluster/common.go && sed -n 352,360p pkg/controller/jobs/raycluster/common.go && timeout 1500 go test ./pkg/controller/jobs/raycluster/ ./pkg/controller/j
+  t11 $0.0080 ex=None | cd /kueue && gofmt -l pkg/controller/jobs/raycluster/ && go vet ./pkg/controller/jobs/raycluster/ && git diff --stat
+  t12 $0.0179 FINAL
+##### 95 harbor-framework__harbor-1764 unsolved 0.383 9
+  t0 $0.0443 ex=None | cd /harbor && git status && git log --oneline -3 && wc -l src/harbor/agents/installed/codex.py src/harbor/agents/installed/gemini_cli.py && ls tests/unit/agents/installed/ | grep -i -E "codex|gemini"
+  t1 $0.0100 ex=None | cd /harbor && grep -n -i "auth\|_resolve\|chown\|CODEX_HOME\|def \|upload" src/harbor/agents/installed/codex.py | head -80; cat tests/unit/agents/installed/test_codex_auth.py
+  t1 $0.0100 ex=None | cd /harbor && sed -n 1,60p src/harbor/agents/installed/gemini_cli.py; grep -n "def \|GEMINI\|GOOGLE\|env\[" src/harbor/agents/installed/gemini_cli.py
+  t2 $0.0352 ex=None | cd /harbor && sed -n 580,715p src/harbor/agents/installed/gemini_cli.py; sed -n 670,770p src/harbor/agents/installed/codex.py; sed -n 1,35p src/harbor/agents/installed/codex.py | grep import
+  t3 $0.0467 ex=None | cd /harbor && grep -n "def _get_env" -A15 src/harbor/agents/installed/base.py; sed -n 800,839p src/harbor/agents/installed/codex.py; sed -n 1,40p tests/unit/agents/installed/test_gemini_cli.py; grep -rn "CODEX_FORCE_AUTH_JSON" --i
+  t4 $0.0773 ex=None | cd /harbor && python3 - <<'EOF' 
+ from pathlib import Path 
+ p = Path("src/harbor/agents/installed/gemini_cli.py") 
+ s = p.read_text() 
+  
+ s = s.replace("""from pathlib import Path 
+ from typing import Any, Literal 
+ """, """from
+  t5 $0.0257 ex=None | cd /harbor && sed -n 40,105p tests/unit/agents/installed/test_codex_auth.py; grep -n "async def exec_as_agent\|async def exec_as_root" -A8 src/harbor/agents/installed/base.py
+  t6 $0.0887 ex=None | cd /harbor && cat > tests/unit/agents/installed/test_gemini_cli_auth.py <<'EOF' 
+ """Unit tests for Gemini CLI Login with Google (oauth_creds.json) resolution.""" 
+  
+ import json 
+ from pathlib import Path 
+ from unittest.mock im
+  t7 $0.0276 ex=None | cd /harbor && git status --short && grep -rln "CODEX_AUTH_JSON_PATH" docs/ 2>/dev/null | head
+  t8 $0.0276 FINAL
+##### 97 fallow-rs__fallow-824 solved 0.562 23
+  t0 $0.0350 ex=None | cd /fallow && git status --short | head; git log --oneline -3; grep -rn "fn extract_package_name\|package_name_from_path\|fn package_name_from" crates --include=*.rs | head -20
+  t1 $0.0084 ex=None | cd /fallow && grep -rn "extract_package_name_from_node_modules_path" crates --include=*.rs | grep -v "^.*tests" | head -20; sed -n 760,830p crates/graph/src/resolve/fallbacks.rs
+  t2 $0.0168 ex=None | cd /fallow && sed -n 30,110p crates/graph/src/resolve/fallbacks.rs; echo -----; sed -n 330,400p crates/graph/src/resolve/fallbacks.rs
+  t3 $0.0201 ex=None | cd /fallow && ls crates/graph/src/resolve/; grep -rn "NpmPackage(" crates/graph/src/resolve/*.rs | grep -v "^.*test" | head -30
+  t3 $0.0201 ex=None | cd /fallow && grep -n "NpmPackage\|fn \|canonical" crates/graph/src/resolve/specifier.rs | head -80
+  t4 $0.0265 ex=None | cd /fallow && sed -n 920,1300p crates/graph/src/resolve/specifier.rs
+  t5 $0.0229 ex=None | cd /fallow && sed -n 1045,1170p crates/graph/src/resolve/specifier.rs
+  t6 $0.0308 ex=None | cd /fallow && sed -n 25,75p crates/graph/src/resolve/specifier.rs; sed -n 1,60p crates/graph/src/resolve/types.rs
+  t7 $0.0414 ex=None | cd /fallow && cargo build --bin fallow 2>&1 | tail -2 
+ R=/tmp/pnpm-alias && rm -rf $R && mkdir -p $R/apps/cli/src $R/apps/native/src && cd $R 
+ cat > package.json <<'EOF' 
+ {"name":"root","private":true} 
+ EOF 
+ printf "packages:
+  t8 $0.0606 ex=None | cd /fallow && python3 - <<'EOF' 
+ p='crates/graph/src/resolve/fallbacks.rs' 
+ s=open(p).read() 
+ anchor="/// Try to map a pnpm virtual store path back to a workspace source file." 
+ helper='''/// Return the package name that shoul
+  t9 $0.0227 ex=None | cd /fallow && sed -i 's/                .is_ok_and(|target| target != resolved \&\& resolved.starts_with(&target));/                .is_ok_and(|target| resolved.starts_with(\&target));/' crates/graph/src/resolve/fallbacks.rs && gr
+  t10 $0.0188 ex=None | cd /fallow && grep -n "extract_package_name_from_node_modules_path" crates/graph/src/resolve/specifier.rs
+  t11 $0.0238 ex=None | cd /fallow && python3 - <<'EOF' 
+ import re 
+ p='crates/graph/src/resolve/specifier.rs' 
+ L=open(p).read().split('\n') 
+ for ln in [950,973,981,1139,1168,1195]: 
+     i=ln-1 
+     L[i]=re.sub(r'extract_package_name_from_node_modul
+  t12 $0.0175 ex=None | cd /fallow && grep -rln "symlink" crates/*/tests crates/graph/src/resolve/tests.rs crates/core/src 2>/dev/null | head; grep -n "symlink" crates/graph/src/resolve/fallbacks.rs | head
+  t13 $0.0132 ex=None | cd /fallow && grep -n "symlink" crates/core/tests/integration_test/workspaces.rs | head -5; grep -n "fn \|symlink" crates/core/tests/integration_test/workspace_cross_imports.rs | head -30; ls crates/core/tests/integration_test/ | 
+  t14 $0.0204 ex=None | cd /fallow && cat crates/core/tests/integration_test/issue_820_vercel_ts_config.rs | head -60; grep -n "issue_8" crates/core/tests/integration_test/main.rs crates/core/tests/integration_test.rs 2>/dev/null; grep -n "pub fn" crates
+  t15 $0.0176 ex=None | cd /fallow && grep -n "tempfile" crates/core/Cargo.toml; grep -rn "tempfile::\|TempDir" crates/core/tests/integration_test/*.rs | head -3; sed -n 16,30p crates/core/tests/integration_test/common.rs
+  t16 $0.0474 ex=None | cd /fallow && cat > crates/core/tests/integration_test/pnpm_package_source_aliases.rs <<'EOF' 
+ //! pnpm package sources (`jsr:` and `npm:<name>@<version>`) install a dependency 
+ //! under its declared name while the virtual stor
+  t17 $0.0214 ex=None | cd /fallow && cargo fmt --all && cargo test -p fallow-core --test integration_test pnpm_package_source 2>&1 | tail -5 
+ # verify test fails without fix 
+ git stash push crates/graph -q && cargo test -p fallow-core --test integrati
+  t18 $0.0148 ex=None | cd /fallow && sed -i 's/|d| d.package_name.as_str()/|d| d.dep.package_name.as_str()/' crates/core/tests/integration_test/pnpm_package_source_aliases.rs && cargo test -p fallow-core --test integration_test pnpm_package_source 2>&1 
+  t19 $0.0146 ex=None | cd /fallow && cargo clippy --workspace --all-targets -- -D warnings 2>&1 | grep -E "^(warning|error)|Finished" | head; cargo test -p fallow-graph -p fallow-core 2>&1 | grep -E "test result|FAILED|panicked" | sort | uniq -c | head 
+  t20 $0.0141 ex=None | cd /fallow && cargo test -p fallow-cli 2>&1 | grep -E "test result|FAILED|panicked" | grep -v "ok\." | head; cargo fmt --all -- --check && echo fmt-ok; git diff --stat
+  t21 $0.0146 ex=None | cd /fallow && id -u; git stash push crates/graph -q && cargo test -p fallow-cli --test fix_tests fix_batch_aborts 2>&1 | grep "test result"; git stash pop -q; git status --short
+  t22 $0.0261 FINAL
+##### 102 helidon-io__helidon-11979 solved 0.386 17
+  t0 $0.0094 ex=None | cd webserver/webserver/src/main/java/io/helidon/webserver; grep -n "IdleTimeout\|idle\|void stop\|void suspend\|void start\|private.*;$" ServerListener.java | head -60; cat IdleTimeoutHandler.java
+  t1 $0.0126 ex=None | cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 100,500p ServerListener.java; ls ../../../../../test/java/io/helidon/webserver/; grep -rn "new ServerListener\|idleConnectionTimer" --include=*.java /helidon/webser
+  t2 $0.0266 ex=None | cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 230,405p ServerListener.java; sed -n 500,700p ServerListener.java; cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver/; wc -l ServerListener*Test.ja
+  t2 $0.0266 ex=None | cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver/; cat ServerListenerLifecycleTest.java | head -150; cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; grep -n "cancel\|idle" LoomServer.java
+  t3 $0.0443 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -n 340,405p ServerListener.java; sed -n 520,560p ServerListener.java; grep -n "listenerThreadState" -A8 LoomServer.java; git -C /helidon status --short; git -
+  t4 $0.0270 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; grep -n "private void rollbackFailedStart" -A25 ServerListener.java; grep -n "suppressCleanupFailure" -A12 ServerListener.java | tail -14
+  t5 $0.0540 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; python3 - <<'EOF' 
+ p='ServerListener.java' 
+ s=open(p).read() 
+ def rep(a,b): 
+     global s 
+     assert s.count(a)==1,a 
+     s=s.replace(a,b) 
+ rep("""    pri
+  t6 $0.0269 ex=None | cd /helidon/webserver/webserver/src/main/java/io/helidon/webserver; sed -i 's/^    public boolean cancel() {/    public synchronized boolean cancel() {/; s/^    void start() {$/    synchronized void start() {/' IdleTimeoutHandler.
+  t7 $0.0480 ex=None | cd /helidon/webserver/webserver/src/test/java/io/helidon/webserver; cat > IdleTimeoutHandlerLifecycleTest.java <<'EOF' 
+ /* 
+  * Copyright (c) 2026 Oracle and/or its affiliates. 
+  * 
+  * Licensed under the Apache License, Version
+  t8 $0.0184 ex=2 | java -version 2>&1; ls /usr/lib/jvm /opt 2>/dev/null; ls ~/.sdkman/candidates/java 2>/dev/null
+  t9 $0.0082 ex=None | ls /opt/java; find / -maxdepth 4 -name "jdk-26*" -type d 2>/dev/null | head
+  t10 $0.0113 ex=None | cd /helidon/webserver/webserver && grep -rn "<release>\|maven.compiler.release\|version.java" /helidon/pom.xml /helidon/parent/pom.xml 2>/dev/null | head; mvn -q -o test -Dmaven.compiler.release=25 -Dtest='IdleTimeoutHandlerLifecy
+  t11 $0.0130 ex=None | cd /helidon/webserver/webserver && mvn -q -o test -Dversion.java=25 -Denforcer.skip -Dcheckstyle.skip -Dtest='IdleTimeoutHandlerLifecycleTest,ServerListener*Test' -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -v "^\s*at \|DE
+  t12 $0.0257 ex=None | cd /helidon/webserver/webserver && python3 - <<'EOF' 
+ p='src/test/java/io/helidon/webserver/IdleTimeoutHandlerLifecycleTest.java' 
+ s=open(p).read() 
+ s=s.replace("""            scheduled.incrementAndGet(); 
+             // do no
+  t13 $0.0139 ex=None | cd /helidon/webserver/webserver && grep -h "tests=" target/surefire-reports/TEST-*.xml | sed 's/.*name="\([^"]*\)".*tests="\([0-9]*\)".*failures="\([0-9]*\)".*/\1 \2 \3/' ; grep -ho 'testsuite [^>]*' target/surefire-reports/TEST-*
+  t14 $0.0128 ex=None | cd /helidon/webserver/webserver && mvn -q -o test -Dversion.java=25 -Denforcer.skip 2>&1 | grep -E "Tests run:|FAIL|ERROR\]" | tail -15; mvn -q -o checkstyle:check -Dversion.java=25 2>&1 | tail -10; git -C /helidon status --short
+  t15 $0.0111 ex=None | cd /helidon/webserver/webserver && cat target/surefire-reports/*.txt | grep "Tests run" | awk -F'[:,]' '{t+=$2;f+=$4;e+=$6} END {print t, f, e}'; git -C /helidon diff --stat
+  t16 $0.0231 FINAL
+##### 104 apache__hugegraph-3037 unsolved 0.719 25
+  t0 $0.0198 ex=None | cd /hugegraph && grep -rl "HugeCountStrategy" --include=*.java . ; git log --oneline -3
+  t1 $0.0071 ex=None | cd /hugegraph && cat hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -n "CountStrategy" hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/HugeGrap
+  t2 $0.0236 ex=None | cd /hugegraph && sed -n 95,180p hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; cat hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrateg
+  t3 $0.0241 ex=None | cd /hugegraph && sed -n 1,200p hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java
+  t3 $0.0241 ex=None | cd /hugegraph && grep -rn "tinkerpop.version\|<tinkerpop" hugegraph-server/pom.xml pom.xml | head; ls ~/.m2/repository/org/apache/tinkerpop/gremlin-core/ 2>/dev/null
+  t4 $0.0829 ex=None | cd /tmp && timeout 30 curl -sfL -o cs.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.8/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/process/traversal/strategy/optimization/CountStrategy.java; echo rc=$?; wc
+  t5 $0.0230 ex=None | cd /tmp && sed -n 85,230p cs.java; timeout 30 curl -sfL -o cst.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.8/gremlin-core/src/test/java/org/apache/tinkerpop/gremlin/process/traversal/strategy/optimization/CountStra
+  t6 $0.0270 ex=None | cd /tmp && sed -n 150,195p cs.java; sed -n 1,80p cst.java | grep -n "import\|class\|apply" ; sed -n 136,240p cst.java
+  t7 $0.0251 ex=None | cd /tmp && unzip -o -q ~/.m2/repository/org/apache/tinkerpop/gremlin-core/3.5.1/gremlin-core-3.5.1.jar org/apache/tinkerpop/gremlin/process/traversal/util/TraversalHelper.class -d tp && javap -cp tp org.apache.tinkerpop.gremlin.pr
+  t8 $0.0378 ex=None | cd /hugegraph && python3 - <<'EOF' 
+ p='hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java' 
+ s=open(p).read() 
+ old='''                        if (!dismissCountIs) { 
+    
+  t9 $0.0158 ex=None | cd /hugegraph && git diff pom.xml
+  t10 $0.0217 ex=None | cd /hugegraph/hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph && sed -n 18,200p unit/UnitTestSuite.java | grep -n "core\.\|Suite\|class" | head -40; sed -n 60,80p core/CoreTestSuite.java
+  t11 $0.0178 ex=None | cd /hugegraph/hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph && sed -n 95,130p unit/UnitTestSuite.java; sed -n 1,40p unit/core/TraversalUtilTest.java | tail -25
+  t12 $0.0516 ex=None | cd /hugegraph/hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph && head -16 core/CountStrategyCoreTest.java > unit/core/HugeCountStrategyTest.java && cat >> unit/core/HugeCountStrategyTest.java <<'EOF' 
+  
+ packag
+  t13 $0.0587 ex=None | cd /hugegraph/hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core && python3 - <<'EOF' 
+ p='CountStrategyCoreTest.java' 
+ s=open(p).read() 
+ anchor='''    @Test 
+     public void testWhereCountLtNegativeIsAlway
+  t14 $0.0215 ex=None | cd /hugegraph && (mvn -q -o install -pl hugegraph-server/hugegraph-core -am -DskipTests -Dmaven.javadoc.skip=true 2>&1 | tail -20) && mvn -o test -pl hugegraph-server/hugegraph-test -P unit-test -Dtest=HugeCountStrategyTest -Dfail
+  t15 $0.0211 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P unit-test -Dtest=HugeCountStrategyTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true 2>&1 | grep -E "Tests run|FAIL|
+  t16 $0.0282 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P unit-test -Dtest=HugeCountStrategyTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Dcheckstyle.skip 2>&1 | grep -
+  t17 $0.0183 ex=None | cd /hugegraph && grep -n -A12 "HugeGraph extracts RangeGlobalStep" hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java
+  t18 $0.0256 ex=None | cd /hugegraph && python3 - <<'EOF' 
+ p='hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/unit/core/HugeCountStrategyTest.java' 
+ s=open(p).read() 
+ old=s[s.index('    @Test\n    public void testNegativeBoundsStil
+  t19 $0.0183 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P core-test,memory -Dtest=CountStrategyCoreTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Dcheckstyle.skip 2>&1 |
+  t20 $0.0209 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P core-test,memory -Dtest=CountStrategyCoreTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Dcheckstyle.skip -Djaco
+  t21 $0.0235 ex=None | cd /hugegraph && F=hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java && cp $F /tmp/fixed.java && git checkout $F && \ 
+ mvn -o test -pl hugegraph-server/hugegraph-test -am
+  t22 $0.0295 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P core-test,memory -Dtest=CountStrategyCoreTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Djacoco.skip=true 2>&1 
+  t23 $0.0243 ex=None | cd /hugegraph && mvn -o test -pl hugegraph-server/hugegraph-test -am -P core-test,memory -Dtest=CountStrategyCoreTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.javadoc.skip=true -Dcheckstyle.skip -Djaco
+  t24 $0.0338 FINAL
+##### 106 HKUDS__nanobot-4129 solved 0.223 7
+  t0 $0.0237 ex=None | cd /nanobot && grep -n "retain_recent_legal_suffix" -r nanobot tests | head -30; grep -n "def retain_recent_legal_suffix" -A60 nanobot/session/manager.py
+  t1 $0.0202 ex=None | cd /nanobot && sed -n 314,360p nanobot/session/manager.py; sed -n 790,840p nanobot/agent/memory.py; sed -n 1015,1045p nanobot/cli/commands.py; sed -n 125,185p tests/agent/test_session_manager_history.py; sed -n 515,560p tests/agen
+  t2 $0.0440 ex=None | cd /nanobot && grep -n "def find_legal_message_start" -A30 nanobot/session/*.py nanobot/**/*.py | head -40; sed -n 840,860p nanobot/agent/memory.py
+  t3 $0.0499 ex=None | cd /nanobot && python - <<'EOF' 
+ import re 
+ p='nanobot/session/manager.py' 
+ s=open(p).read() 
+ start=s.index('    def retain_recent_legal_suffix') 
+ end=s.index('    def enforce_file_cap') 
+ new='''    def retain_recent_legal_s
+  t4 $0.0233 ex=None | cd /nanobot && python - <<'EOF' 
+ p='nanobot/session/manager.py' 
+ s=open(p).read() 
+ a=s.index('        old_last = min(self.last_consolidated, total)\n        dropped =') 
+ b=s.index('        self.messages = self.messages[lo:hi]'
+  t5 $0.0360 ex=None | cd /nanobot && sed -i 's/the session (in original order, never overlapping the kept messages)/the session (never overlapping the kept messages)/' nanobot/session/manager.py && cat >> tests/agent/test_session_manager_history.py <<'
+  t6 $0.0261 FINAL
+##### 169 langchain4j__langchain4j-5315 solved 0.268 13
+  t0 $0.0139 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "createAgenticSystem\|ToolProviderSupplier\|toolProvider\|AgentConfigurator" AgenticServices.java | head -80
+  t1 $0.0109 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 280,420p AgenticServices.java; sed -n 570,700p AgenticServices.java; grep -rn "ToolProviderSupplier\|toolProvider(" --include=*.java . | grep -v "^.*import"
+  t1 $0.0109 ex=None | cd /langchain4j; git log --oneline -3; git status
+  t2 $0.0263 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 40,140p declarative/DeclarativeUtil.java; grep -n "configureAgent" -A30 AgenticServices.java | head -80; sed -n 360,400p agent/AgentBuilder.java
+  t3 $0.0266 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "agentBuilder(Class" -A12 AgenticServices.java; grep -n "configureAgent\|AgentBuilder(" agent/AgentBuilder.java; sed -n 584,601p AgenticServices.java
+  t4 $0.0131 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 140,200p declarative/DeclarativeUtil.java; sed -n 125,150p agent/AgentBuilder.java; grep -n "toolProviders" agent/AgentBuilder.java
+  t5 $0.0180 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 126,142p declarative/DeclarativeUtil.java; grep -n "public B listener" -A8 agent/AgentBuilder.java
+  t6 $0.0126 ex=None | cd /langchain4j; grep -rn "configureAgent(" --include=*.java . | grep -v "/test/" 
+  t7 $0.0286 ex=None | cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic/declarative; python3 - <<'EOF' 
+ p='DeclarativeUtil.java' 
+ s=open(p).read() 
+ old='''    public static void configureAgent(Class<?> agentType, ChatModel chatModel, Agen
+  t8 $0.0144 ex=None | cd /langchain4j/langchain4j-agentic; grep -rln "Skills\b" src/test | head; grep -n "artifactId" pom.xml | head -30; ls src/test/java/dev/langchain4j/agentic/
+  t9 $0.0117 ex=None | cd /langchain4j/langchain4j-agentic; sed -n 1,80p src/test/java/dev/langchain4j/agentic/ChatSupplierParameterResolverTest.java
+  t10 $0.0459 ex=None | cd /langchain4j/langchain4j-agentic; cat > src/test/java/dev/langchain4j/agentic/DeclarativeToolProviderTest.java <<'EOF' 
+ package dev.langchain4j.agentic; 
+  
+ import static org.assertj.core.api.Assertions.assertThat; 
+  
+ impor
+  t11 $0.0202 ex=None | cd /langchain4j && mvn -o test -pl langchain4j-agentic -Dtest='*Test' -Dsurefire.failIfNoSpecifiedTests=false 2>&1 | grep -E "Tests run:|BUILD|ERROR" | tail -15; git diff --stat
+  t12 $0.0253 FINAL
+##### 174 ueberdosis__tiptap-7896 solved 0.319 13
+  t0 $0.0336 ex=None | cd packages/extension-table/src && ls -R | head -50 && cat table/TableView.ts && grep -n "addNodeView" -A15 table/table.ts && grep -n "HTMLAttributes\|renderHTML" -A3 table/table.ts | head -60
+  t1 $0.0183 ex=None | cd packages/extension-table && sed -n 1,20p src/table/table.ts; sed -n 50,120p src/table/table.ts; grep -n "View\b\|View:\|columnResizing" -A6 src/table/table.ts | sed -n 1,80p; ls __tests__ 2>/dev/null; ls src/**/__tests__ 2>/dev
+  t2 $0.0209 ex=None | cd packages/core/src && grep -n "HTMLAttributes" ExtensionManager.ts types.ts | head; cat ../../extension-table/__tests__/colgroupUpdate.spec.ts | head -50
+  t3 $0.0179 ex=None | cd packages/extension-table && sed -n 272,320p src/table/table.ts
+  t4 $0.0148 ex=None | cd packages/extension-table && grep -rn "style" src/types.ts src/table/table.ts | head; grep -rn "TableView\|updateColumns" ../*/src --include=*.ts | grep -v "^../extension-table" | head
+  t5 $0.0286 ex=None | cd packages/core/src && grep -rn "getRenderedAttributes\|getAttributesFromExtensions\|splitExtensions" helpers/index.ts; sed -n 240,275p ExtensionManager.ts
+  t6 $0.0369 ex=None | cd packages/extension-table/src/table && python3 - <<'EOF' 
+ p='TableView.ts' 
+ s=open(p).read() 
+ s=s.replace("""  constructor(node: ProseMirrorNode, cellMinWidth: number) { 
+     this.node = node 
+     this.cellMinWidth = cellMi
+  t7 $0.0432 ex=1 | cd packages/extension-table/src/table && python3 - <<'EOF' 
+ p='table.ts' 
+ s=open(p).read() 
+ old_plugins="""    const isResizable = this.options.resizable && this.editor.isEditable 
+  
+     return [ 
+       ...(isResizable 
+    
+  t8 $0.0339 ex=None | cd packages/extension-table/__tests__ && cat > tableHTMLAttributes.spec.ts <<'EOF' 
+ import { Editor } from '@tiptap/core' 
+ import Document from '@tiptap/extension-document' 
+ import Paragraph from '@tiptap/extension-paragraph' 
+
+  t9 $0.0163 ex=None | cd /tiptap && pnpm -F @tiptap/extension-table build 2>&1 | grep -iE "error|success|built" | head; npx tsc --noEmit -p packages/extension-table/tsconfig.json 2>&1 | head; ls packages/extension-table; pnpm exec oxlint packages/exten
+  t10 $0.0105 ex=None | cd /tiptap && pnpm -F @tiptap/extension-table build 2>&1 | grep -iE "DTS|error" | head; pnpm exec oxlint packages/extension-table 2>&1 | grep -E "Found|warning|error" | head; ls .changeset | head -3
+  t11 $0.0101 ex=None | cd /tiptap && cat .changeset/2026-05-29-placeholder-empty-node-class-function.md; cat > .changeset/table-view-html-attributes.md <<'EOF' 
+ --- 
+ '@tiptap/extension-table': patch 
+ --- 
+  
+ Fixed `HTMLAttributes` not being applied 
+  t12 $0.0344 FINAL
+##### 176 kubernetes-sigs__kueue-11619 solved 0.244 14
+  t0 $0.0212 ex=None | cd /kueue && grep -rn "GetWorkloadslicingRayClusterCustomAnnotations\|RayClusterGeneration\|raycluster-generation" --include=*.go | grep -v _test | head -30
+  t1 $0.0082 ex=1 | cd /kueue && sed -n 270,380p pkg/controller/jobs/raycluster/common.go; grep -n "CustomAnnotations" -A12 pkg/controller/jobs/raycluster/raycluster_controller.go
+  t2 $0.0138 ex=1 | cd /kueue && grep -rn "CustomAnnotations" pkg/controller/jobs/raycluster/ pkg/controller/jobframework/*.go | grep -v _test; grep -n "func (j \*RayCluster) GetCustomAnnotations" -A8 -r pkg/controller/jobs/raycluster/
+  t3 $0.0088 ex=None | cd /kueue && git log --oneline -3 && ls pkg/controller/jobs/raycluster/ && grep -rn "GetCustomAnnotations" pkg/ | grep -v "^pkg/controller/jobframework"; sed -n 940,1000p pkg/controller/jobframework/reconciler.go
+  t4 $0.0163 ex=None | cd /kueue && git branch -a; git log --oneline -5 -- pkg/controller/jobs/raycluster/; grep -n "rayClusterName\|GetCustomAnnotations" pkg/controller/jobs/raycluster/common_test.go | head
+  t5 $0.0123 ex=None | cd /kueue && grep -n "workloadslicing\|PodsetReplicaSizes\|func (j \*RayCluster)" pkg/controller/jobs/raycluster/raycluster_controller.go; sed -n 200,235p pkg/controller/jobs/rayjob/rayjob_controller.go; sed -n 763,800p pkg/contro
+  t6 $0.0219 ex=None | cd /kueue && grep -n "func mergeAnnotations" -A25 pkg/controller/jobframework/reconciler.go; sed -n 80,84p pkg/controller/jobs/raycluster/raycluster_controller.go
+  t7 $0.0277 ex=None | cd /kueue && python3 - <<'EOF' 
+ p='pkg/controller/jobs/raycluster/common.go' 
+ s=open(p).read() 
+ old=s[s.index("func GetWorkloadslicingRayClusterCustomAnnotations"):] 
+ old=old[:old.index("\n}\n")+3] 
+ new='''// isSameRayCluster
+  t8 $0.0126 ex=None | cd /kueue && sed -n 1,50p pkg/controller/jobs/raycluster/common_test.go; sed -n 225,250p pkg/controller/jobs/raycluster/common_test.go; sed -n 360,400p pkg/controller/jobs/raycluster/common_test.go
+  t9 $0.0169 ex=1 | cd /kueue && grep -n "func (c \*ClusterWrapper) \(Annotation\|Generation\)" pkg/util/testingjobs/raycluster/*.go; grep -n "MakeJob\|testingrayjob" pkg/controller/jobs/raycluster/common_test.go | head -3; grep -n "Generation" pkg/u
+  t10 $0.0068 ex=None | cd /kueue && ls pkg/util/testingjobs/raycluster/; grep -n "^func" pkg/util/testingjobs/raycluster/*.go | head -40
+  t11 $0.0388 ex=None | cd /kueue && cat >> pkg/controller/jobs/raycluster/common_test.go <<'EOF' 
+  
+ func TestGetWorkloadslicingRayClusterCustomAnnotations(t *testing.T) { 
+ 	podSets := []kueue.PodSet{ 
+ 		*utiltestingapi.MakePodSet(headGroupPodSetName
+  t12 $0.0139 ex=None | cd /kueue && go vet ./pkg/controller/jobs/raycluster/ && git diff --stat
+  t13 $0.0210 FINAL
+##### 178 harbor-framework__harbor-1764 unsolved 0.351 8
+  t0 $0.0422 ex=None | cd /harbor && grep -n "AUTH_JSON\|auth_json\|_resolve\|def \|chown\|upload" src/harbor/agents/installed/codex.py | head -80; wc -l src/harbor/agents/installed/gemini_cli.py; ls tests/unit/agents/installed/ | grep -i "codex\|gemini
+  t1 $0.0142 ex=None | cd /harbor && sed -n 1,30p src/harbor/agents/installed/codex.py; sed -n 670,800p src/harbor/agents/installed/codex.py; cat tests/unit/agents/installed/test_codex_auth.py
+  t1 $0.0142 ex=None | cd /harbor && sed -n 1,80p src/harbor/agents/installed/gemini_cli.py; grep -n "def \|GEMINI\|GOOGLE\|env\[\|env =\|exec_as_agent\|mkdir\|settings" src/harbor/agents/installed/gemini_cli.py | sed -n 1,200p
+  t2 $0.0374 ex=None | cd /harbor && sed -n 98,132p src/harbor/agents/installed/gemini_cli.py; sed -n 590,715p src/harbor/agents/installed/gemini_cli.py; grep -n "_get_env" -A12 src/harbor/agents/installed/base.py | head -30; sed -n 1,40p tests/unit/age
+  t3 $0.0872 ex=None | cd /harbor && python3 - <<'EOF' 
+ p='src/harbor/agents/installed/gemini_cli.py' 
+ s=open(p).read() 
+ s=s.replace("""from pathlib import Path 
+ from typing""","""from pathlib import Path, PurePosixPath 
+ from typing""",1) 
+ s=s.rep
+  t4 $0.0267 ex=None | cd /harbor && grep -rln "CODEX_FORCE_AUTH_JSON" --include=*.md --include=*.mdx . 2>/dev/null | grep -v node_modules; sed -n 40,110p tests/unit/agents/installed/test_codex_auth.py
+  t5 $0.0927 ex=None | cd /harbor && cat > tests/unit/agents/installed/test_gemini_cli_auth.py <<'EOF' 
+ """Unit tests for Gemini CLI Login-with-Google (oauth_creds.json) auth.""" 
+  
+ import json 
+ from pathlib import Path 
+ from unittest.mock import A
+  t6 $0.0272 ex=None | cd /harbor && git status --short
+  t7 $0.0235 FINAL
+##### 183 fallow-rs__fallow-824 solved 0.525 21
+  t0 $0.0375 ex=None | cd /fallow && git log --oneline -3 && grep -rn "package_name_from_path\|fn extract_package_name\|node_modules/.pnpm\|\.pnpm" crates/graph/src --include=*.rs | head -40
+  t1 $0.0157 ex=None | cd /fallow && grep -rn "extract_package_name_from_node_modules_path" crates --include=*.rs | grep -v "^crates/graph/src/resolve/fallbacks.rs:1[0-9][0-9][0-9]" ; sed -n 770,860p crates/graph/src/resolve/fallbacks.rs
+  t2 $0.0158 ex=None | cd /fallow && sed -n 930,990p crates/graph/src/resolve/specifier.rs; sed -n 1120,1210p crates/graph/src/resolve/specifier.rs
+  t3 $0.0296 ex=None | cd /fallow && sed -n 990,1120p crates/graph/src/resolve/specifier.rs; sed -n 1210,1300p crates/graph/src/resolve/specifier.rs
+  t4 $0.0435 ex=None | cd /fallow && grep -n "package_manifests" -r crates/graph/src | head; grep -n "symlinks\|fn is_bare_specifier\|fn is_path_alias" -r crates/graph/src | head
+  t5 $0.0339 ex=None | cd /fallow && cargo build --bin fallow 2>&1 | tail -1; R=/tmp/pnpmrepro; rm -rf $R; mkdir -p $R/apps/cli/src $R/apps/native/src && cd $R 
+ cat > pnpm-workspace.yaml <<'E' 
+ packages: 
+   - apps/* 
+ catalog: 
+   '@std/csv': jsr:1.0
+  t6 $0.0379 ex=None | cd /fallow && sed -n 1,30p crates/graph/src/resolve/specifier.rs; sed -n 25,70p crates/graph/src/resolve/path_info.rs
+  t7 $0.0411 ex=None | cd /fallow && python3 - <<'EOF' 
+ p='crates/graph/src/resolve/specifier.rs' 
+ s=open(p).read() 
+  
+ helper=''' 
+ /// Pick the dependency name to credit for a bare specifier that resolved into 
+ /// `node_modules`. 
+ /// 
+ /// Pack
+  t8 $0.0165 ex=None | cd /fallow && grep -n "^fn try_style_condition_package_resolution" -A25 crates/graph/src/resolve/specifier.rs | head -40
+  t9 $0.0215 ex=None | cd /fallow && python3 - <<'EOF' 
+ p='crates/graph/src/resolve/specifier.rs' 
+ s=open(p).read() 
+ start=s.index('fn try_style_condition_package_resolution(') 
+ end=s.index('\n}\n',start) 
+ seg=s[start:end] 
+ seg=seg.replace('''    
+  t10 $0.0142 ex=None | cd /fallow && grep -rln "symlink" crates/*/tests crates/graph/src/resolve/tests.rs | head; grep -rn "fn .*pnpm" crates/core/tests | head
+  t11 $0.0115 ex=None | cd /fallow && grep -n "symlink" -B5 -A40 crates/core/tests/integration_test/workspace_cross_imports.rs | head -90; ls crates/core/tests/integration_test/ | head -80; grep -n "mod " crates/core/tests/integration_test/main.rs 2>/dev
+  t12 $0.0221 ex=None | cd /fallow && cat crates/core/tests/integration_test/issue_820_vercel_ts_config.rs | head -60; grep -n "issue_820\|issue_818" crates/core/tests/integration_test.rs; grep -n "pub fn" crates/core/tests/integration_test/common.rs
+  t13 $0.0146 ex=None | cd /fallow && grep -n "tempfile" crates/core/Cargo.toml; grep -rn "tempfile::\|TempDir" crates/core/tests/integration_test/*.rs | head -3; sed -n 16,30p crates/core/tests/integration_test/common.rs
+  t14 $0.0453 ex=None | cd /fallow && cat > crates/core/tests/integration_test/pnpm_package_source_aliases.rs <<'EOF' 
+ //! pnpm package sources (`jsr:` and `npm:<name>@<version>` aliases) install a 
+ //! dependency under its declared name while the virt
+  t15 $0.0236 ex=None | cd /fallow && grep -n "unused_dependencies\b.*Vec\|unlisted_dependencies\b.*Vec" crates/types/src/results.rs; grep -rn "unused_dependencies\.iter()" -A2 crates/core/tests/integration_test/dependencies.rs | head -4
+  t15 $0.0236 ex=None | cd /fallow && grep -rn "unlisted_dependencies" -A3 crates/core/tests/integration_test/dependencies.rs | grep "\.map" | head -2
+  t16 $0.0135 ex=None | cd /fallow && cargo fmt --all && cargo test -p fallow-core --test integration_test pnpm_package_source 2>&1 | grep -E "^test |test result|error" ; git stash push crates/graph -q && cargo test -p fallow-core --test integration_test
+  t17 $0.0135 ex=None | cd /fallow && cargo test -p fallow-graph -p fallow-core -p fallow-cli 2>&1 | grep -E "test result|FAILED|panicked" | sort | uniq -c | head -30; cargo clippy -p fallow-graph -p fallow-core --all-targets -- -D warnings 2>&1 | tail -
+  t18 $0.0185 ex=None | cd /fallow && whoami; git stash -u -q && cargo test -p fallow-cli --test fix_tests read_only 2>&1 | grep -E "test result"; git stash pop -q; cargo test -p fallow-graph -p fallow-core -p fallow-cli --no-fail-fast 2>&1 | grep -E "te
+  t19 $0.0135 ex=None | cd /fallow && git diff crates/graph
+  t20 $0.0353 FINAL
+##### 185 helidon-io__helidon-11979 solved 0.397 19
+  t0 $0.0096 ex=None | cd webserver/webserver/src/main/java/io/helidon/webserver; grep -n "IdleTimeout\|idle\|void stop\|void suspend\|void start\|Timer\|private \|volatile" ServerListener.java | head -80; cat IdleTimeoutHandler.java
+  t1 $0.0153 ex=None | cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 100,480p ServerListener.java; git log --oneline -3; ls ../../../../../test/java/io/helidon/webserver/ | head -80
+  t2 $0.0246 ex=None | cd webserver/webserver/src/main/java/io/helidon/webserver; sed -n 236,408p ServerListener.java; sed -n 495,520p ServerListener.java
+  t2 $0.0246 ex=None | cd webserver/webserver/src/test/java/io/helidon/webserver; cat ServerListenerSuspendTest.java; grep -n "new ServerListener\|@Test\|void \|Timer" ServerListenerLifecycleTest.java | head -50
+  t3 $0.0323 ex=None | cd webserver/webserver/src; sed -n 590,660p test/java/io/helidon/webserver/ServerListenerLifecycleTest.java; grep -n "Timer\|listener(\|ServerListener" main/java/io/helidon/webserver/LoomServer.java
+  t4 $0.0147 ex=None | cd webserver/webserver/src; sed -n 180,200p main/java/io/helidon/webserver/LoomServer.java; sed -n 260,275p main/java/io/helidon/webserver/LoomServer.java
+  t5 $0.0172 ex=None | cd webserver/webserver/src; grep -n "idleConnectionTimer\|\.cancel()" main/java/io/helidon/webserver/*.java
+  t6 $0.0493 ex=None | cd webserver/webserver/src/main/java/io/helidon/webserver; python3 - <<'EOF' 
+ p='IdleTimeoutHandler.java' 
+ s=open(p).read() 
+ s=s.replace("""import java.util.TimerTask; 
+ ""","""import java.util.TimerTask; 
+ import java.util.con
+  t7 $0.0255 ex=2 | cd webserver/webserver/src; sed -n 95,125p main/java/io/helidon/webserver/LoomServer.java; grep -rn "static.*Router empty\|static.*create()" main/java/io/helidon/webserver/Router.java; grep -n "static.*create" /helidon/http/media/
+  t8 $0.0155 ex=None | cd webserver/webserver/src; grep -n "^import" main/java/io/helidon/webserver/LoomServer.java | grep -i "direct\|Context;"; sed -n 30,50p main/java/io/helidon/webserver/Router.java; grep -n "Router\.\|ListenerConfig.builder" test/j
+  t9 $0.0560 ex=None | cd webserver/webserver/src/test/java/io/helidon/webserver; cat > ServerListenerIdleTimeoutTest.java <<'EOF' 
+ /* 
+  * Copyright (c) 2026 Oracle and/or its affiliates. 
+  * 
+  * Licensed under the Apache License, Version 2.0 (the "
+  t10 $0.0253 ex=None | cd webserver/webserver/src/test/java/io/helidon/webserver; python3 - <<'EOF' 
+ p='ServerListenerIdleTimeoutTest.java' 
+ s=open(p).read() 
+ start=s.index("    @Test\n    void failedStartCancelsIdleTimeoutTask") 
+ end=s.index("    p
+  t11 $0.0111 ex=None | ls /usr/lib/jvm /opt 2>/dev/null; java -version 2>&1; ls ~/.sdkman/candidates/java 2>/dev/null; env | grep -i java
+  t12 $0.0127 ex=None | ls /opt/java; cd /helidon/webserver/webserver && mvn -q -o test -Dmaven.compiler.release=25 -Dtest='ServerListener*Test' -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip 2>&1 | tail -40
+  t13 $0.0107 ex=None | cd /helidon; grep -rn "26</" pom.xml applications/parent/pom.xml 2>/dev/null | head; grep -n "<release>\|version.java\|maven.compiler" pom.xml | head
+  t14 $0.0113 ex=None | cd /helidon/webserver/webserver && mvn -q -o test -Dversion.java=25 -Denforcer.skip -Dtest='ServerListener*Test' -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip 2>&1 | grep -v "^\s*at \|DEBUG\|INFO" | tail -40
+  t15 $0.0100 ex=None | cd /helidon/webserver/webserver && grep -h "Tests run" target/surefire-reports/*.txt
+  t16 $0.0132 ex=None | cd /helidon/webserver/webserver && mvn -q -o verify -Dversion.java=25 -Denforcer.skip -Dmaven.javadoc.skip 2>&1 | grep -E "ERROR|FAIL|Tests run:.*Fail" | head -20; grep -h "Tests run" target/surefire-reports/*.txt | awk '{s+=$3; f
+  t17 $0.0087 ex=None | cd /helidon && git diff
+  t18 $0.0339 FINAL
+##### 187 apache__hugegraph-3037 unsolved 0.215 6
+  t0 $0.0197 ex=None | cd /hugegraph && grep -rl "HugeCountStrategy" --include=*.java . | head; git log --oneline -3
+  t1 $0.0070 ex=None | cd /hugegraph && cat hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/traversal/optimize/HugeCountStrategy.java; grep -n "CountStrategy" hugegraph-server/hugegraph-core/src/main/java/org/apache/hugegraph/HugeGrap
+  t2 $0.0616 ex=None | cd /hugegraph && grep -rn "tinkerpop.version" --include=pom.xml . | head; ls ~/.m2/repository/org/apache/tinkerpop/gremlin-core/ 2>/dev/null; find / -name "gremlin-core*sources*" 2>/dev/null | head
+  t2 $0.0616 ex=None | cd /hugegraph && cat /tmp/pi-bash-cfdc685f6ea3813b.log | sed -n 95,180p; cat hugegraph-server/hugegraph-test/src/main/java/org/apache/hugegraph/core/CountStrategyCoreTest.java
+  t3 $0.0786 ex=None | cd /tmp && timeout 20 curl -sSfL -o cs.java https://raw.githubusercontent.com/apache/tinkerpop/3.6.3/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/process/traversal/strategy/optimization/CountStrategy.java && wc -l cs.ja
+  t4 $0.0215 ex=None | cd /tmp && curl -sSfL -o cs351.java https://raw.githubusercontent.com/apache/tinkerpop/3.5.1/gremlin-core/src/main/java/org/apache/tinkerpop/gremlin/process/traversal/strategy/optimization/CountStrategy.java; diff cs351.java cs.ja
+  t5 $0.0270 ex=None | cd /tmp && curl -sSfL https://raw.githubusercontent.com/apache/tinkerpop/3.6.3/gremlin-core/src/test/java/org/apache/tinkerpop/gremlin/process/traversal/strategy/optimization/CountStrategyTest.java | grep -n "and(\|or(" ; unzip -o
+##### 192 HKUDS__nanobot-4129 solved 0.184 6
+  t0 $0.0264 ex=None | cd /nanobot && grep -n "retain_recent_legal_suffix" -r nanobot tests | head -30; grep -n "def retain_recent_legal_suffix" -A60 nanobot/session/manager.py
+  t1 $0.0168 ex=None | cd /nanobot && sed -n 314,360p nanobot/session/manager.py; sed -n 790,840p nanobot/agent/memory.py; sed -n 1020,1045p nanobot/cli/commands.py; sed -n 60,100p tests/agent/test_auto_compact.py; sed -n 520,550p tests/agent/test_sessi
+  t2 $0.0273 ex=None | cd /nanobot && git log --oneline -5 -L272,312:nanobot/session/manager.py | grep -E "^[0-9a-f]{7,} " | head; sed -n 125,185p tests/agent/test_session_manager_history.py
+  t3 $0.0568 ex=None | cd /nanobot && python - <<'EOF' 
+ p='nanobot/session/manager.py' 
+ s=open(p).read() 
+ start=s.index('    def retain_recent_legal_suffix') 
+ end=s.index('    def enforce_file_cap') 
+ new='''    def retain_recent_legal_suffix(self, 
+  t4 $0.0322 ex=None | cd /nanobot && grep -rn "def find_legal_message_start" -A3 nanobot/ && cat >> tests/agent/test_session_manager_history.py <<'EOF' 
+  
+  
+ def test_retain_recent_legal_suffix_else_branch_does_not_duplicate_user(): 
+     """Tail is 
+  t5 $0.0246 FINAL

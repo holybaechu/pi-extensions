@@ -1,0 +1,22 @@
+== ab-heldout-opus-5-5-output-cap ['baseline', 'candidate']
+  automationbench  cand/baseline  R=1.061 n=8 solved 18 vs 20 turns 58 vs 61
+  shellbench       cand/baseline  R=0.969 n=8 solved 15 vs 20 turns 66 vs 74
+  swe-rebench      cand/baseline  R=1.022 n=8 solved 24 vs 24 turns 134 vs 141
+== ab-heldout-sonnet-5-5-output-cap ['baseline', 'candidate']
+  automationbench  cand/baseline  R=0.996 n=8 solved 19 vs 16 turns 50 vs 56
+  shellbench       cand/baseline  R=1.127 n=8 solved 17 vs 15 turns 50 vs 59
+  swe-rebench      cand/baseline  R=1.109 n=8 solved 17 vs 19 turns 83 vs 76
+== ab-heldout-opus-5-5-codemode-default ['candidate', 'codemode', 'default']
+  automationbench  cand/codemode  R=0.783 n=8 solved 19 vs 18 turns 61 vs 68
+  automationbench  cand/default   R=0.816 n=8 solved 19 vs 19 turns 61 vs 66
+  shellbench       cand/codemode  R=1.058 n=8 solved 20 vs 17 turns 79 vs 54
+  shellbench       cand/default   R=0.995 n=8 solved 20 vs 22 turns 79 vs 68
+  swe-rebench      cand/codemode  R=1.246 n=8 solved 21 vs 24 turns 142 vs 103
+  swe-rebench      cand/default   R=1.100 n=8 solved 21 vs 24 turns 142 vs 142
+== ab-heldout-sonnet-5-5-codemode-default ['candidate', 'codemode', 'default']
+  automationbench  cand/codemode  R=0.717 n=8 solved 16 vs 16 turns 55 vs 84
+  automationbench  cand/default   R=0.708 n=8 solved 16 vs 11 turns 55 vs 76
+  shellbench       cand/codemode  R=0.972 n=8 solved 15 vs 15 turns 55 vs 44
+  shellbench       cand/default   R=0.994 n=8 solved 15 vs 16 turns 55 vs 49
+  swe-rebench      cand/codemode  R=1.230 n=8 solved 20 vs 19 turns 86 vs 64
+  swe-rebench      cand/default   R=1.215 n=8 solved 20 vs 15 turns 86 vs 75

@@ -1,0 +1,93 @@
+{
+ "summary": "restish-337, heldout.db, 18 runs, all measured. Opus medians: Shellmode $0.2244 (14 turns), default $0.1752 (12), codemode $0.1713 (9). Shellmode is dearer than default in all 3 reps (+$0.049, +$0.029, +$0.082). Against codemode it is dearer in 2 of 3 reps; rep 2 is equal (137 $0.205 vs 138 $0.207). Sonnet medians: $0.0399 / $0.0374 / $0.0386, a tie (codemode's mean of $0.0451 is inflated by one cache miss in run 280). The Opus gap of $0.044-0.053 per run is extra turns in the test, verify and dead-end phases. Exploration cost is equal across arms, and Shellmode's first request is $0.003-0.004 cheaper. The causes are mostly the model's choices or one-rep chance: a guessed flag `--rsh-raw` (66 T11-13), a wrong test assertion (137 T10-11, 208 T9-10; codemode 209 hit the same one), the harness search spread over 3 turns (137 T7-9), and an extra integration run (208 T12). One cause touches the tool layer. Pi's bash schema has a `timeout` field the model must fill, and it sets 300 s on the first `go test`. A cold module download then kills the call: Opus 66 T7 and 65 (default) T9, Sonnet 282 T5, 353 T4 and 281 (default) T3. Codemode leaves the field out (0 of 3). Measured cost: $0.0071/run, 3.2% of Opus Shellmode. The output cap played no part: no result was over 7.5 KB, so the old 50 KB wording had no effect. Over the 7 Shellmode experiments this task's Opus range is 0.155-0.190-0.224, and this experiment sits at the maximum, which points to chance. Unsolved runs (Sonnet 424 Shellmode, Sonnet 281 default) each patched only one of the decompress call sites. Not tool layer.",
+ "arm_table": "Medians over 3 reps (heldout.db, measured). Columns: cost | turns | output tok | cache-write tok | result chars | solved; mean cost in brackets.\nOPUS Shellmode (66,137,208): $0.2244 | 14 | 4494 | 18697 | 24124 | 3/3 [$0.2263]\nOPUS default (65,136,210): $0.1752 | 12 | 3691 | 14936 | 17533 | 3/3 [$0.1730]\nOPUS codemode (64,138,209): $0.1713 | 9 | 3562 | 16938 | 21308 | 3/3 [$0.1825]\nSONNET Shellmode (282,353,424): $0.0399 | 7 | 1359 | 9125 | 10144 | 2/3 [$0.0379]\nSONNET default (281,352,426): $0.0374 | 6 | 1273 | 8483 | 6968 | 2/3 [$0.0375]\nSONNET codemode (280,354,425): $0.0386 | 6 | 1215 | 9053 | 10183 | 3/3 [$0.0451; 280 carries a $0.0276 cache-miss write]\nMedian cache-read tokens: Opus S/d/c 183k/117k/97k; Sonnet 36k/34k/38k. Median calls: Opus 14/12/8.\nPer-rep Opus Shellmode-minus-other: rep1 +0.053 vs codemode, +0.049 vs default; rep2 -0.002, +0.029; rep3 +0.080, +0.082.\nContext: across the 7 held-out experiments Shellmode Opus ran 0.155-0.190-0.224 on this task. This experiment's median, $0.2244, is the maximum of that range.",
+ "gap_decomposition": "Method: own per-turn classifier (scripts in D:/Projects/epsilon/.audit/edge3/work/ho-rest-sh__restish-337/lab.py and agg.py), with 14 turns relabelled by eye.\n- Step cost = the turn's output (split into args, thinking and text by character share) plus the next request's cache write and cache read. The first request is counted separately as the prefix.\n- Codemode scripts that edit and then test count as tests.\n- Means over 3 reps. Measured, except that the output split by character share is inferred.\n\nOPUS Shellmode minus default: +$0.0533/run (+31%).\n- By term: args +0.0161, thinking +0.0031, text +0.0032, cache write +0.0221, cache read +0.0121, prefix -0.0033.\n- By step: exploration +0.0115, edits -0.0042, tests and builds +0.0188, verification after the fix +0.0154, dead ends +0.0141, final message +0.0010, prefix -0.0033.\n\nOPUS Shellmode minus codemode: +$0.0438/run (+24%).\n- By term: args +0.0173, thinking +0.0011, text +0.0020, cache write +0.0121, cache read +0.0149, prefix -0.0038.\n- By step: exploration +0.0020, edits +0.0067, tests +0.0117, verification +0.0073, dead ends +0.0200, final -0.0003, prefix -0.0038.\n\nOpus step costs per arm (S/d/c):\n- Exploration 0.080/0.068/0.078, edits 0.037/0.042/0.031, tests 0.041/0.022/0.029, verification 0.021/0.006/0.014, dead ends 0.020/0.006/0, final 0.011/0.010/0.011.\n- Turns per run for test plus verify: 4.3/2.4/2.0. Dead-end turns: 1.7/0.3/0.\n- The extra cache reads follow from the turn count: about 17-18k context at $0.2/M is about $0.0035 per extra turn, plus about 65 tokens of output frame.\n\nSONNET Shellmode minus default: +$0.0004/run (noise).\n- By term: args +0.0003, thinking -0.0004, text +0.0007, write +0.0015, read 0, prefix -0.0017.\n- By step: exploration -0.0003, tests -0.0007, timed-out fix+test turn +0.0022, final +0.0008.\n\nSONNET Shellmode minus codemode: -$0.0072/run.\n- By term: write -0.0084 (280 T5 cache miss, $0.0276), args +0.0007, thinking +0.0006, text +0.0003.\n- By step: tests -0.0133, timed-out turns +0.0066, exploration -0.0012.\n- Sonnet has no separate edit step: every edit is fused with a test.",
+ "mechanisms": [
+  {
+   "name": "Model-chosen bash timeout of 300 s kills the first cold go test (module download takes 150-385 s), costing recovery turns",
+   "favours": "codemode (it omits timeout or sets 600-900)",
+   "evidence": "First go test timeout setting: Opus Shellmode 300 in 3 of 3 runs (66 T7, 137 T10, 208 T7); default 300 in 2 of 3 (65 T9, 136 T9); codemode none, 600 or 900 (64 T6 ran 314 s, 209 T6 ran 360 s, Sonnet 280 T4 ran 385 s, all fine). Kills: 66 T7, then T8-T9 git stash recovery because `git stash pop` never ran ($0.0214); 65 T9, then T10 rerun ($0.0089); Sonnet 282 T5 then T6 retest ($0.0025); 353 T4, after which it gave up testing at T5; 281 T3, gave up at T4.",
+   "cause": "tool-layer",
+   "usd_per_run": "Opus Shellmode $0.0071, default $0.0030, codemode 0. Sonnet Shellmode about $0.0018, default about $0.0009. Measured.",
+   "pct_of_shellmode_cost": "Opus 3.2%, Sonnet about 4.7%",
+   "still_true_at_991f1b0": "Yes. Shellmode keeps Pi's bash schema (index.ts line 51: the override keeps name, description and schema), and Pi 1.8.0 still declares the optional timeout, which strict sampling makes the model fill. The confirm data shows a timeout key on every call.",
+   "change": "Drop `timeout` from the bash schema Shellmode declares, and apply its own long default (for example 20-30 min). Or, when a model-set timeout fires, detach the process and return the output so far, a log path and 'still running'. Either also removes the 0.5-0.65% `timeout: null` overhead measured on the confirm runs."
+  },
+  {
+   "name": "Guessed a nonexistent flag (--rsh-raw) in the regression test, then searched for it",
+   "favours": "default and codemode",
+   "evidence": "66 T11 test fails with 'unknown flag: --rsh-raw'; T12-T13 grep for the flag ($0.0149); T14 sed fix plus stash check ($0.0129, partly needed anyway)",
+   "cause": "chance",
+   "usd_per_run": "$0.005 (one rep). Measured.",
+   "pct_of_shellmode_cost": "2.2% Opus",
+   "still_true_at_991f1b0": "Not interface-specific; could recur in any arm",
+   "change": ""
+  },
+  {
+   "name": "Test asserted that a 204 prints '204'; extra iterations to fix the assertion",
+   "favours": "codemode and default (fewer iterations when it happens)",
+   "evidence": "137 T10 fails, fixed and re-verified in T11 (one fused call). 208 T8 revert-check, T9 runs the single test ($0.0074), T10 writes a throwaway test to compare an uncompressed 204 ($0.0168), T11 fixes. Codemode 209 T7 hit the same assertion but fused fix and revert-check into one script. Default runs never asserted on output.",
+   "cause": "model-choice-under-this-interface",
+   "usd_per_run": "About $0.008 (mostly 208). Inferred.",
+   "pct_of_shellmode_cost": "3.6% Opus",
+   "still_true_at_991f1b0": "Unknown. It is the model's test design; 208 T10 shows a preference for seeing a result before writing the fix.",
+   "change": ""
+  },
+  {
+   "name": "Test-harness discovery spread over 3 single-call turns",
+   "favours": "codemode",
+   "evidence": "137 T7-T9 (sed cli_test.go; grep StatusNoContent; grep ^func Test) cost $0.032. Codemode found it in one call: 64 T5 and 209 T5 use `sed -n 600,640p output_test.go; grep newTestCLI -A12`. Shellmode 208 T6 ran that same single command. Default 65 T6-T8 and 136 T5-T7 also spread it over 3 turns.",
+   "cause": "chance",
+   "usd_per_run": "About $0.005 (one rep). Inferred.",
+   "pct_of_shellmode_cost": "2.4% Opus",
+   "still_true_at_991f1b0": "Not tool-specific",
+   "change": ""
+  },
+  {
+   "name": "Extra integration-suite run after the fast suite",
+   "favours": "codemode (never ran it)",
+   "evidence": "208 T12 `go test -tags=integration` after the fast suite at T11 ($0.0099). 137 T12 and default 210 T7 ran it instead of the fast suite (no extra turn). AGENTS.md asks for it.",
+   "cause": "model-choice-under-this-interface",
+   "usd_per_run": "$0.0033. Measured.",
+   "pct_of_shellmode_cost": "1.5% Opus",
+   "still_true_at_991f1b0": "Not tool-specific",
+   "change": ""
+  },
+  {
+   "name": "Smaller first request (tool block)",
+   "favours": "Shellmode",
+   "evidence": "Turn-0 write and read: Opus Shellmode $0.0160 against default $0.0171-0.0239 and codemode $0.0164-0.0269. Sonnet $0.0080 against $0.0085-0.0120 and $0.0082.",
+   "cause": "tool-layer",
+   "usd_per_run": "-$0.0033 vs default, -$0.0038 vs codemode (Opus); -$0.0017 vs default (Sonnet). Measured.",
+   "pct_of_shellmode_cost": "-1.5% Opus, -4.5% Sonnet",
+   "still_true_at_991f1b0": "Yes (EVIDENCE 3f: the first request is about 1,035 tokens under default)",
+   "change": ""
+  },
+  {
+   "name": "Cache miss after a tool call longer than 5 min on Sonnet",
+   "favours": "Shellmode and default (it hit codemode here)",
+   "evidence": "280 T4 script ran 385 s; T5 rewrote 11,037 tokens ($0.0276). Pi warms only when the miss would cost at least $0.05.",
+   "cause": "environment",
+   "usd_per_run": "+$0.0092 on codemode Sonnet mean. Measured.",
+   "pct_of_shellmode_cost": "n/a (codemode cost)",
+   "still_true_at_991f1b0": "Yes, a Pi warming threshold; any arm can hit it",
+   "change": "A cache_warming_decision handler that warms on Sonnet (EVIDENCE 3e)"
+  },
+  {
+   "name": "Output cap and the c55632d 50 KB description",
+   "favours": "none",
+   "evidence": "Largest Shellmode result 7,457 chars (208 T2). The truncated flag there is a regex false positive. No cut events. Self-cuts (`| tail -N`, `| head`) appear in all arms.",
+   "cause": "older-commit-only",
+   "usd_per_run": "$0",
+   "pct_of_shellmode_cost": "0%",
+   "still_true_at_991f1b0": "Not applicable: nothing was cut on this task",
+   "change": ""
+  }
+ ],
+ "codemode_scripts": "Codemode runs no loops or logic in its scripts. All 41 codemode calls are either one tools.bash wrapping one shell string (28) or tools.edit x1-2 followed by tools.bash (13).\n\nTypical examples:\n- 64 T6 (Opus): `await tools.edit({path:\".../registry_test.go\", edits:[...]}); await tools.edit({path:\".../output_test.go\",...}); const r=await tools.bash({command:\"cd /restish && go test ./internal/content/ ./internal/cli/ -run ... | tail\"}); return r.output`. This writes two test files and runs them in one call.\n- 64 T7: `tools.bash({command:\"cd /restish && cp internal/content/registry.go /tmp/r.go && git checkout internal/content/registry.go && go test ./internal/cli/ ./internal/content/ -run '...' | tail -15; cp /tmp/r.go internal/content/registry.go && go test ./... | tail -25\", timeout:900})`. This does the revert-check plus the full suite.\n- Sonnet 280/354/425 T4: tools.edit on registry.go, then `go build ./... && go test ./internal/...`.\n\nEach of these is a single shell command (heredoc or python3 edit, then `&& go test`), and the Shellmode arm does write them that way:\n- 66 T7: two `cat >>` test appends, then a stash, test, pop, test sequence in one command.\n- 208 T7: same shape.\n- 208 T8: character-for-character the 64 T7 revert-check, minus the full suite.\n- 137 T10 and T11: append or edit, then test.\n- All Sonnet Shellmode fixes: python heredoc, then `go build && go test`.\n\nShellmode Opus fused edit with a follow-on command in 11 of 43 calls, against codemode's 9 of 25. Its extra turns come from what it did after looking at results:\n- A result it wanted to see first: 208 T9-T10 ran a single test and then a throwaway comparison before fixing the assertion.\n- A failed guess: 66 T11-T13.\n- A killed call: 66 T8-T9 recovered stash state after the 300 s timeout.\n- Splitting the harness search: 137 T7-T9.\nThe output cap never fired, so it did not stop any fusion. Habit is visible in the timeout value (300 on every first go test).",
+ "unsolved": [
+  "424, Shellmode, Sonnet. Fix only in output/response.go decodeBody, which special-cases 204/304/HEAD and EOF. The verifier's TestGeneratedCommandNoContentWithEncodingHeader/gzip fails through the cli/http.go Decompress path. Cause: its own `| head -20` on the T2 grep output stopped at exactly 20 lines and hid the cli/http.go:667/689 call sites, so it read only response.go (T3). It wrote no regression test, and the existing tests passed at T4. Not tool layer: it was a self-cut. The c55632d description even claimed 50 KB, and Shellmode's 10 KiB cap would not have cut a roughly 40-line grep.",
+  "281, default (stock), Sonnet. Fix only in cli/http.go rawResponseBodyBytes and the stream path (responseHasNoBody). Verifier fails TestExplicitPrintBody.../204_gzip and TestNormalize_BodylessResponsesSkipContentEncoding/no_content_gzip through output/response.go. Cause: the T1 grep was limited to registry.go and cli/*.go, so it never saw output/response.go:83. Its only test run (T3) was killed at the model-set 300 s timeout during module download, and it gave up at T4. A completed run of the existing tests would not have caught the bug either. Not tool layer: wrong scope chosen by the model. The timeout, an environment and schema issue, removed its only feedback."
+ ],
+ "verdict": "On Opus the extra cost is real in this experiment against default (every rep: +0.049, +0.029, +0.082) and in 2 of 3 reps against codemode (rep 2 is equal). On Sonnet there is none: medians are within 7%, and the means favour Shellmode against codemode. So it does not hold on both models.\n\nIts content is mostly chance and model choice:\n- a guessed flag (66)\n- a wrong test assertion that leads to a throwaway test (208)\n- a 3-turn harness search (137)\n- an extra integration run (208)\nThese add about 4-5 test and verify turns at about $0.005 each, plus their content.\n\nAcross the 7 Shellmode experiments on this task the Opus cost ranges 0.155-0.224, and this experiment is at the top of that range. The task's contribution to the 13% held-out gap is therefore mostly rep noise.\n\nThe one tool-layer piece is the `timeout` field. It costs about $0.007 per Opus run (3.2%) and hits Sonnet too:\n- The model fills it with 300 on the first cold `go test`.\n- That timeout killed 66 T7, 282 T5 and 353 T4 (plus default 65 T9 and 281 T3). Codemode never set it below 600.\n\nThe single change that would most reduce the cost: have Shellmode declare bash without the `timeout` parameter, and apply a long default of its own (or detach and report when a model timeout fires). This removes the kills and also saves the 0.5-0.65% per-call `timeout: null` overhead seen on the confirm runs. It does not touch the solved count here: no unsolved run was caused by the timeout alone."
+}

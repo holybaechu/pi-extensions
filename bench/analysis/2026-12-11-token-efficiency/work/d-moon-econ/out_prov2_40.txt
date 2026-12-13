@@ -1,0 +1,24 @@
+('opus', 'shellbench') total arg chars 259557
+   newfile-heredoc    chars     63%  cov-res  14.5% of kind  own   0.3%
+   python-edit/write  chars      8%  cov-res   9.9% of kind  own   1.7%
+   python-other       chars      5%  cov-res   7.7% of kind  own   6.6%
+   sed-edit           chars      0%  cov-res   0.0% of kind  own   0.0%
+   other              chars     24%  cov-res  10.8% of kind  own   7.8%
+('opus', 'swe-rebench') total arg chars 229526
+   newfile-heredoc    chars     36%  cov-res  28.6% of kind  own   2.1%
+   python-edit/write  chars     42%  cov-res  38.0% of kind  own   4.3%
+   python-other       chars      0%  cov-res   0.0% of kind  own   0.0%
+   sed-edit           chars      1%  cov-res  12.4% of kind  own  34.8%
+   other              chars     21%  cov-res  13.6% of kind  own  17.4%
+('sonnet', 'shellbench') total arg chars 185309
+   newfile-heredoc    chars     64%  cov-res  15.8% of kind  own   0.2%
+   python-edit/write  chars      6%  cov-res  10.1% of kind  own   1.7%
+   python-other       chars      6%  cov-res   8.7% of kind  own   4.6%
+   sed-edit           chars      0%  cov-res   0.0% of kind  own   0.0%
+   other              chars     24%  cov-res  10.0% of kind  own   2.2%
+('sonnet', 'swe-rebench') total arg chars 96657
+   newfile-heredoc    chars     29%  cov-res  32.6% of kind  own   2.0%
+   python-edit/write  chars     47%  cov-res  33.7% of kind  own   6.6%
+   python-other       chars      0%  cov-res   0.0% of kind  own   0.0%
+   sed-edit           chars      1%  cov-res  16.5% of kind  own  27.8%
+   other              chars     24%  cov-res  18.7% of kind  own  13.5%

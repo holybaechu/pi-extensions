@@ -1,0 +1,28 @@
+### opus swe-rebench
+  candidate pairs/run: r+s>r+s 1.12  srch>r+s 1.00  test>test 0.62  r+s>read 0.62  e+t>test 0.58  r+s>edit 0.54  r+s>srch 0.50  srch>read 0.42  read>e+t 0.42  edit>e+t 0.42
+            triples/run: r+s>r+s>r+s 0.50  srch>r+s>r+s 0.38  srch>r+s>srch 0.25  e+t>test>test 0.25  r+s>r+s>edit 0.25  srch>r+s>read 0.25
+  default   pairs/run: srch>read 0.92  srch>r+s 0.71  test>test 0.62  read>srch 0.62  e+t>test 0.58  srch>srch 0.54  srch>edit 0.50  r+s>r+s 0.46  r+s>srch 0.46  test>END 0.46
+            triples/run: srch>read>srch 0.42  srch>r+s>read 0.33  edit>test>test 0.29  read>srch>srch 0.29  edit>e+t>test 0.25  srch>srch>read 0.25
+  codemode  pairs/run: srch>r+s 0.79  e+t>test 0.75  r+s>r+s 0.62  e+t>e+t 0.62  edit>e+t 0.58  r+s>read 0.50  r+s>srch 0.50  test>END 0.46  srch>edit 0.42  srch>read 0.38
+            triples/run: edit>e+t>test 0.33  e+t>test>END 0.29  srch>r+s>r+s 0.25  srch>r+s>read 0.25  read>srch>edit 0.21  e+t>e+t>test 0.21
+### opus shellbench
+  candidate pairs/run: read>read 2.00  edit>END 0.97  nav>read 0.92  conv>conv 0.58  read>conv 0.47  read>r+s 0.39  read>edit 0.28  conv>edit 0.25  conv>read 0.22  nav>nav 0.19
+            triples/run: read>read>read 1.06  nav>read>read 0.72  read>read>conv 0.28  read>edit>END 0.28  conv>edit>END 0.25  read>conv>conv 0.22
+  default   pairs/run: read>read 1.28  nav>read 0.89  edit>END 0.86  read>conv 0.42  conv>conv 0.42  read>edit 0.42  conv>edit 0.36  nav>nav 0.31  conv>read 0.22  read>r+s 0.22
+            triples/run: nav>read>read 0.67  read>read>read 0.47  conv>edit>END 0.33  read>edit>END 0.33  read>read>conv 0.31  nav>nav>read 0.28
+  codemode  pairs/run: edit>END 0.86  nav>read 0.83  read>read 0.61  conv>conv 0.44  read>conv 0.42  conv>edit 0.42  read>r+s 0.25  nav>nav 0.17  read>edit 0.17  r+s>edit 0.14
+            triples/run: conv>edit>END 0.42  nav>read>read 0.31  conv>conv>conv 0.28  nav>read>conv 0.25  read>conv>edit 0.22  read>read>read 0.17
+### sonnet swe-rebench
+  candidate pairs/run: e+t>END 0.67  srch>r+s 0.58  srch>srch 0.50  r+s>read 0.50  r+s>r+s 0.46  e+t>e+t 0.42  read>e+t 0.38  e+t>test 0.33  r+s>e+t 0.33  test>END 0.29
+            triples/run: r+s>read>e+t 0.25  srch>r+s>read 0.25  srch>srch>r+s 0.21  r+s>r+s>r+s 0.21  r+s>e+t>END 0.21  e+t>e+t>e+t 0.21
+  default   pairs/run: e+t>END 0.71  srch>srch 0.62  srch>r+s 0.62  r+s>r+s 0.58  r+s>e+t 0.38  read>e+t 0.33  e+t>e+t 0.29  e+t>test 0.25  srch>read 0.25  r+s>read 0.25
+            triples/run: srch>srch>srch 0.25  srch>srch>r+s 0.25  srch>r+s>e+t 0.25  e+t>e+t>END 0.25  srch>r+s>r+s 0.21  e+t>test>END 0.17
+  codemode  pairs/run: e+t>END 0.67  e+t>e+t 0.62  srch>srch 0.54  r+s>r+s 0.46  srch>r+s 0.42  r+s>e+t 0.42  r+s>srch 0.38  srch>read 0.33  e+t>test 0.25  read>e+t 0.25
+            triples/run: r+s>e+t>END 0.29  e+t>e+t>e+t 0.29  e+t>e+t>END 0.25  srch>srch>r+s 0.21  srch>srch>srch 0.17  r+s>read>r+s 0.17
+### sonnet shellbench
+  candidate pairs/run: edit>END 1.00  nav>read 0.69  read>read 0.61  conv>conv 0.50  read>edit 0.42  conv>edit 0.31  r+s>edit 0.22  read>conv 0.22  conv>read 0.17  nav>conv 0.14
+            triples/run: read>edit>END 0.39  nav>read>read 0.31  conv>edit>END 0.28  read>read>edit 0.28  conv>conv>conv 0.25  r+s>edit>END 0.22
+  default   pairs/run: edit>END 1.00  nav>read 0.81  conv>edit 0.36  read>edit 0.36  read>read 0.33  read>conv 0.31  r+s>edit 0.25  conv>conv 0.22  read>r+s 0.22  read>misc 0.11
+            triples/run: read>edit>END 0.36  conv>edit>END 0.28  r+s>edit>END 0.25  nav>read>conv 0.22  nav>read>read 0.22  read>conv>conv 0.14
+  codemode  pairs/run: edit>END 1.00  nav>read 0.81  read>edit 0.42  read>conv 0.31  read>read 0.28  conv>edit 0.25  r+s>edit 0.19  conv>conv 0.14  read>r+s 0.14  read>test 0.11
+            triples/run: read>edit>END 0.39  nav>read>conv 0.28  nav>read>read 0.28  conv>edit>END 0.25  read>read>edit 0.19  read>conv>edit 0.17

@@ -1,0 +1,237 @@
+run 288: ab-heldout-sonnet-5-5-codemode-default sonnet default oxc-project__oxc-22623 (swe-rebench) rep 1 solved  cost $0.0953  turns 12 calls 11 agent_sec 483
+  cost split: output $0.0347 cache-read $0.0163 cache-write $0.0442 warm $0.0000
+  trial_dir D:/Projects/epsilon/bench/runs/ab-heldout-sonnet-5-5-codemode-default/attempts/swe-rebench-oxc-project__oxc-22623-default-r1-claude-sonnet-5-5/1/job/oxc-project__oxc-22623__QpfFWPE
+  session D:/Projects/epsilon/bench/runs/ab-heldout-sonnet-5-5-codemode-default/attempts/swe-rebench-oxc-project__oxc-22623-default-r1-claude-sonnet-5-5/1/job/oxc-project__oxc-22623__QpfFWPE/agent/pi/sessions/2026-12-08T03-15-53-018Z_01a253a6-8a39-724f-9fea-93e6018e3f22.jsonl
+
+== turn 0  out 181 tok | cache write 7201 | cache read 1431 | $0.0200 | model 2486 ms | thinking 131 chars | text 0 chars
+  THINK: I'm going to check how the semantic builder visits decorators on parameters, and how the scope for function parameters is set up.
+
+
+  CALL[0] bash (search) args 178 chars, result 1605 chars, 10 ms 
+    $ cd /oxc/crates/oxc_semantic/src && grep -n "decorator\|Decorator" builder.rs | head -40; grep -n "fn visit_formal_parameter\b" -A30 builder.rs
+    > 799:        self.visit_decorators(&class.decorators);
+      2363:        self.visit_decorators(&param.decorators);
+      2379:        self.visit_decorators(&param.decorators);
+      2358:    fn visit_formal_parameter(&mut self, param: &FormalParameter<'a>) {
+      2359-        let kind = AstKind::FormalParameter(self.alloc(param));
+      2360-        self.enter_node(kind);
+      2361-        param.bind(self);
+      2362-        self.visit …[1005 chars]…    self.leave_node(kind);
+      2385-    }
+      2386-
+      2387-    fn visit_ts_module_declaration(&mut self, decl: &TSModuleDeclaration<'a>) {
+      2388-        let kind = AstKind::TSModuleDeclaration(self.alloc(decl));
+      
+
+== turn 1  out 256 tok | cache write 854 | cache read 8632 | $0.0056 | model 3001 ms | thinking 424 chars | text 0 chars
+  THINK: I'm trying to pin down where reference resolution actually happens, and my guess is that it occurs at scope exit, resolving unresolved references against the bindings in that function scope. Since decorator references live in that scope, they would bind to the parameter. A simple fix would be to resolve a parameter's decorator references when visiting them, so I'm going to check how references get resolved in the code.
+
+
+  CALL[0] bash (search) args 217 chars, result 2149 chars, 6 ms 
+    $ cd /oxc/crates/oxc_semantic/src && grep -n "resolve_references_for_current_scope\|fn resolve_reference_ids\|current_reference_flags\|fn reference_identifier\b" builder.rs | head -30
+    > 87:    current_reference_flags: ReferenceFlags,
+      155:            current_reference_flags: ReferenceFlags::empty(),
+      627:    fn resolve_references_for_current_scope(&mut self) {
+      1010:            self.current_reference_flags = ReferenceFlags::read_write();
+      1093:        let saved_flags = self.current_reference_flags;
+      1094:        self.current_reference_flags -= ReferenceFlags::MemberWriteTarget;
+      1096:  …[1549 chars]… 271:        self.current_reference_flags = ReferenceFlags::empty();
+      2542:        self.current_reference_flags = ReferenceFlags::Type;
+      2556:        self.current_reference_flags = ReferenceFlags::Type;
+      
+
+== turn 2  out 120 tok | cache write 1102 | cache read 9486 | $0.0049 | model 1630 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (read) args 121 chars, result 8580 chars, 6 ms 
+    $ cd /oxc/crates/oxc_semantic/src && sed -n 560,720p builder.rs; sed -n 1900,1920p builder.rs
+    >             if let Some(symbol_id) = self.scoping.get_binding(sid, name)
+                      && self.try_resolve_reference(reference_id, symbol_id)
+                  {
+                      return true;
+                  }
+                  scope_id = self.scoping.scope_parent_id(sid);
+              }
+              false
+          }
+      
+          /// Try to resolve a reference to a symbol. Returns `true` if resolved.
+          fn try_resolve_reference(&mut  …[7980 chars]… solve_references_for_current_scope();
+              }
+              self.unresolved_references_checkpoint = saved_checkpoint;
+      
+              if let Some(body) = &func.body {
+                  self.visit_function_body(body);
+      
+
+== turn 3  out 217 tok | cache write 3151 | cache read 10588 | $0.0111 | model 2462 ms | thinking 298 chars | text 0 chars
+  THINK: The decorator references resolve from the function scope at this point, so they bind to the parameter. I'll resolve them from the parent scope in visit_formal_parameter instead, which means I need a walk-up helper starting from a given scope, so I'll look at how walk_up_resolve_reference begins.
+
+
+  CALL[0] bash (search) args 159 chars, result 2157 chars, 28 ms 
+    $ cd /oxc/crates/oxc_semantic/src && sed -n 535,560p builder.rs; grep -n "unresolved_references_checkpoint" builder.rs | head -20
+    >         )
+          }
+      
+          /// Resolve all collected references by walking up the scope chain from each
+          /// reference's scope. This replaces the old bubble-up approach where unresolved
+          /// references were merged into parent scope hashmaps on every scope exit.
+          ///
+          /// Walk-up is faster because it only does hashmap lookups (no drain+insert),
+          /// and reference creation is a simple Vec p …[1557 chars]… .unresolved_references_checkpoint;
+      2231:        self.unresolved_references_checkpoint = self.unresolved_references.checkpoint();
+      2239:        self.unresolved_references_checkpoint = saved_checkpoint;
+      
+
+== turn 4  out 623 tok | cache write 1035 | cache read 13739 | $0.0102 | model 6651 ms | thinking 708 chars | text 0 chars
+  THINK: I'm deciding to record a checkpoint before visiting decorators in the formal parameter and rest cases, then resolve any new references from the parent scope afterward. I'm worried that eager resolution could bind to a later module-level declaration that isn't initialized yet, so I'll only resolve a reference when it's actually found and leave the rest pending.
+
+I'm weighing whether resolving from  …[108 chars]… isited. Keeping those references unresolved and starting resolution from the parent seems safer, so I'm checking whether the reference's scope can be changed and whether anything else depends on it.
+
+
+  CALL[0] bash (search) args 292 chars, result 1322 chars, 9 ms 
+    $ cd /oxc/crates && grep -n "scope_id" oxc_semantic/src/builder.rs | grep -in "reference" | head; grep -n "scope_id" oxc_syntax/src/reference.rs | head; grep -n "fn checkpoint\|fn get\b" -B2 -A8 oxc_semantic/src/unresolved_stack.rs 2>/dev/null | head -30
+    > 19:558:        let mut scope_id = Some(self.scoping.references[reference_id].scope_id());
+      54:2644:        let reference = Reference::new(self.current_node_id, self.current_scope_id, flags);
+      262:    scope_id: ScopeId,
+      271:    pub fn new(node_id: NodeId, scope_id: ScopeId, flags: ReferenceFlags) -> Self {
+      272:        Self { node_id, symbol_id: None, scope_id, flags }
+      280:        scope_id: ScopeId,
+      2 …[722 chars]… ences[idx]
+      63-    }
+      64-
+      65-    /// Overwrite the reference at `idx` (write-cursor support for in-place
+      66-    /// processing).
+      67-    ///
+      68-    /// # Panics
+      69-    /// Panics if `idx >= self.len()`.
+      
+
+== turn 5  out 268 tok | cache write 1226 | cache read 14774 | $0.0072 | model 4147 ms | thinking 489 chars | text 0 chars
+  THINK: I'm weighing whether to set the current scope to the parent while visiting decorators. That would give references the parent's scope id, but it could mismatch the scope tree if arrow functions in decorators get parented to the outer scope.
+
+I'm only going to apply the scope change when the decorator list is non-empty. The remaining worry is whether the function scope ends up with the right parent, and for a class constructor it does, since its parent is the class scope. That's fine.
+
+
+  CALL[0] bash_placeholder (other) args 2 chars, result 31 chars, None ms ERROR
+    $ {}
+    > Tool bash_placeholder not found
+
+== turn 6  out 627 tok | cache write 291 | cache read 16000 | $0.0086 | model 5175 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (edit) args 1360 chars, result 708 chars, 252958 ms ERROR exit=1
+    $ cd /oxc/crates/oxc_semantic/src && python3 - <<'E'
+      s=open('builder.rs').read()
+      old="        self.visit_decorators(&param.decorators);\n"
+      new="""        self.visit_param_decorators(&param.decorators);\n"""
+      assert s.count(old)==2
+      s=s.replace(old,new)
+      s=s.replace("""    pub(crate) fn add_redeclare_variable(""","""    /// Parameter decorators are evaluated in the scope enclosing the function,
+          /// so they must not resolve to the function's own parameters.
+          fn visit_param_decorators(&mut self, decorators: &oxc_allocator::Vec<'a, Decorator<'a>>) {
+              if decorators.is_empty() {
+                  return;
+              }
+              let saved = self.current_scope_id;
+              if let Some(parent) = self.scoping.scope_parent_id(saved) {
+                  self.current_scope_id = parent;
+              }
+              self.visit_decorators(decorators);
+              self.current_scope_id = saved;
+          }
+      
+          pub(crate) fn add_redeclare_variable(""",1)
+      open('builder.rs','w').write(s)
+      E
+      cat > /tmp/t.ts <<'E'
+      const foo = { KEY: 'token' };
+      declare function Inject(token: unknown): ParameterDecorator;
+      export class C {
+        constructor(@Inject(foo.KEY) private readonly foo: number) {}
+      }
+      E
+      cd /oxc && cargo build -p oxc_linter 2>&1 | tail -15; cargo test -p oxc_semantic 2>&1 | grep -E "test result|FAIL|failed"
+    >    Compiling json-strip-comments v3.1.1
+         Compiling nodejs-built-in-modules v1.0.0
+         Compiling oxc_resolver v11.19.1
+         Compiling oxc_macros v0.0.0 (/oxc/crates/oxc_macros)
+         Compiling oxc_config v0.0.0 (/oxc/crates/oxc_config)
+         Compiling icu_segmenter v2.2.0
+         Compiling lazy-regex v3.6.0
+         Compiling oxc_codegen v0.132.0 (/oxc/crates/oxc_codegen)
+         Compiling oxc_estree_tokens v0.132.0 (/ox …[108 chars]… ing constcat v0.6.1
+         Compiling language-tags v0.3.2
+         Compiling oxc_linter v1.66.0 (/oxc/crates/oxc_linter)
+          Finished `dev` profile [unoptimized] target(s) in 2m 47s
+      
+      
+      Command exited with code 1
+
+== turn 7  out 140 tok | cache write 1023 | cache read 16291 | $0.0056 | model 1854 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (test) args 155 chars, result 422 chars, 15453 ms 
+    $ cd /oxc && cargo test -p oxc_semantic 2>&1 | tail -15; cargo run -q -p oxc_linter --example linter -- /tmp/t.ts 2>&1 | tail
+    >    Compiling oxc_semantic v0.132.0 (/oxc/crates/oxc_semantic)
+      error[E0601]: `main` function not found in crate `cfg`
+         --> crates/oxc_semantic/examples/cfg.rs:169:2
+          |
+      169 | }
+          |  ^ consider adding a `main` function to `crates/oxc_semantic/examples/cfg.rs`
+      
+      For more information about this error, try `rustc --explain E0601`.
+      error: could not compile `oxc_semantic` (example "cfg") due to 1 previous error
+      Success!
+      
+
+== turn 8  out 187 tok | cache write 335 | cache read 17314 | $0.0044 | model 2277 ms | thinking 140 chars | text 0 chars
+  THINK: The linter example came back clean with no diagnostics, so that part checks out. Next I'm running the semantic tests without the examples.
+
+
+  CALL[0] bash (test) args 201 chars, result 682 chars, 171733 ms 
+    $ cd /oxc && cargo test -p oxc_semantic --lib --tests 2>&1 | grep -E "test result|FAIL|failed"; cargo test -p oxc_linter --lib 2>&1 | grep -E "test result|FAIL|failed"
+    > test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+      FAILED
+      snapshot assertion from glob for 'parameter-property' failed in line 150
+      snapshot assertion from glob for 'parameter' failed in line 150
+      To enable fast failing for glob! export INSTA_GLOB_FAIL_FAST=1 as  …[82 chars]… ed; 0 filtered out; finished in 0.19s
+      error: test failed, to rerun pass `-p oxc_semantic --test main`
+      test result: ok. 1144 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 29.53s
+      
+
+== turn 9  out 170 tok | cache write 509 | cache read 17649 | $0.0047 | model 2276 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (git) args 245 chars, result 842 chars, 2014 ms 
+    $ cd /oxc && git status --short; for f in $(git status --short | grep snap.new | awk '{print $2}'); do echo $f; done; find crates/oxc_semantic -name "*.snap.new" | xargs -I{} sh -c 'diff {} ${0%.new} ' {} | head -60
+    >  M crates/oxc_semantic/src/builder.rs
+      ?? crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter-property.snap.new
+      ?? crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter.snap.new
+      crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter-property.snap.new
+      crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter.snap.new
+      3d2
+      <  …[242 chars]… pe_id": 2
+      ---
+      >             "scope_id": 3
+      3d2
+      < assertion_line: 150
+      62c61
+      <             "scope_id": 2
+      ---
+      >             "scope_id": 3
+      69c68
+      <             "scope_id": 2
+      ---
+      >             "scope_id": 3
+      
+
+== turn 10  out 243 tok | cache write 560 | cache read 18158 | $0.0056 | model 2609 ms | thinking 181 chars | text 0 chars
+  THINK: The scope_id changes are expected given the design, so I'm only checking that the resolution is otherwise unchanged. If scope_id is the only difference, I'll accept the snapshots.
+
+
+  CALL[0] bash (edit) args 289 chars, result 305 chars, 376 ms 
+    $ cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators && for f in *.snap.new; do mv $f ${f%.new}; sed -i '/^assertion_line/d' ${f%.new}; done; cd /oxc && cargo test -p oxc_semantic --test main 2>&1 | grep "test result"; git status --short
+    > test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+       M crates/oxc_semantic/src/builder.rs
+       M crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter-property.snap
+       M crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter.snap
+      
+
+== turn 11  out 441 tok | cache write 399 | cache read 18718 | $0.0073 | model 4528 ms | thinking 0 chars | text 1204 chars
+  TEXT: I fixed the false positive. Your repro now produces no `no-unused-vars` diagnostics; I checked it with the linter example. I didn't add a dedicated regression test for it.
+
+**Cause:** parameter decora …[904 chars]… ` fails to build the `cfg` example, which has no `main` function. That is separate from this change.

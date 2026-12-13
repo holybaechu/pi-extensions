@@ -1,0 +1,242 @@
+{
+ "bytes-only 10K": {
+  "low": {
+   "op-she": 0.24,
+   "op-swe": 0.12,
+   "so-she": -0.14,
+   "so-swe": 0.07
+  },
+  "mid": {
+   "op-she": 0.38,
+   "op-swe": 0.19,
+   "so-she": -0.01,
+   "so-swe": 0.12
+  },
+  "high": {
+   "op-she": 1.3,
+   "op-swe": 0.3,
+   "so-she": 0.5,
+   "so-swe": 0.17
+  }
+ },
+ "20K/512": {
+  "low": {
+   "op-she": -0.7,
+   "op-swe": 0.85,
+   "so-she": -0.55,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": 1.36,
+   "op-swe": 2.48,
+   "so-she": 1.46,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": 4.78,
+   "op-swe": 5.42,
+   "so-she": 3.73,
+   "so-swe": 3.41
+  }
+ },
+ "30K/768": {
+  "low": {
+   "op-she": -2.02,
+   "op-swe": 0.48,
+   "so-she": -3.8,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": 1.19,
+   "op-swe": 2.33,
+   "so-she": 0.77,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": 5.05,
+   "op-swe": 5.26,
+   "so-she": 3.65,
+   "so-swe": 3.41
+  }
+ },
+ "50K (no cap)": {
+  "low": {
+   "op-she": -4.01,
+   "op-swe": 0.4,
+   "so-she": -5.67,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": -0.12,
+   "op-swe": 2.28,
+   "so-she": -0.48,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": 3.94,
+   "op-swe": 5.08,
+   "so-she": 1.68,
+   "so-swe": 3.41
+  }
+ },
+ "20K bytes-only": {
+  "low": {
+   "op-she": -0.81,
+   "op-swe": 0.85,
+   "so-she": -0.64,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": 1.44,
+   "op-swe": 2.48,
+   "so-she": 1.46,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": 5.0,
+   "op-swe": 5.42,
+   "so-she": 3.76,
+   "so-swe": 3.41
+  }
+ },
+ "30K bytes-only": {
+  "low": {
+   "op-she": -2.16,
+   "op-swe": 0.48,
+   "so-she": -3.8,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": 1.19,
+   "op-swe": 2.33,
+   "so-she": 0.77,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": 5.05,
+   "op-swe": 5.26,
+   "so-she": 3.65,
+   "so-swe": 3.41
+  }
+ },
+ "class: reads 30K, others 10K": {
+  "low": {
+   "op-she": -1.91,
+   "op-swe": 0.48,
+   "so-she": -2.66,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": 1.3,
+   "op-swe": 2.33,
+   "so-she": 1.19,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": 4.83,
+   "op-swe": 5.26,
+   "so-she": 4.07,
+   "so-swe": 3.41
+  }
+ },
+ "class: reads 20K, others 10K": {
+  "low": {
+   "op-she": -0.82,
+   "op-swe": 0.85,
+   "so-she": -0.35,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": 1.36,
+   "op-swe": 2.48,
+   "so-she": 1.49,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": 4.78,
+   "op-swe": 5.42,
+   "so-she": 3.79,
+   "so-swe": 3.41
+  }
+ },
+ "swe-like (view/multi w/o extract) 30K": {
+  "low": {
+   "op-she": -1.53,
+   "op-swe": 0.48,
+   "so-she": -1.01,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": -0.23,
+   "op-swe": 2.33,
+   "so-she": 1.06,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": 3.44,
+   "op-swe": 5.26,
+   "so-she": 1.91,
+   "so-swe": 3.41
+  }
+ },
+ "code-read 20K, else 10K/256": {
+  "low": {
+   "op-she": -0.0,
+   "op-swe": 0.85,
+   "so-she": -0.0,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": -0.0,
+   "op-swe": 2.48,
+   "so-she": -0.0,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": -0.0,
+   "op-swe": 5.42,
+   "so-she": -0.0,
+   "so-swe": 3.41
+  }
+ },
+ "code-read 30K, else 10K/256": {
+  "low": {
+   "op-she": -0.0,
+   "op-swe": 0.48,
+   "so-she": -0.0,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": -0.0,
+   "op-swe": 2.33,
+   "so-she": -0.0,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": -0.0,
+   "op-swe": 5.26,
+   "so-she": -0.0,
+   "so-swe": 3.41
+  }
+ },
+ "code-read 50K, else 10K/256": {
+  "low": {
+   "op-she": -0.0,
+   "op-swe": 0.4,
+   "so-she": -0.0,
+   "so-swe": 0.8
+  },
+  "mid": {
+   "op-she": -0.0,
+   "op-swe": 2.28,
+   "so-she": -0.0,
+   "so-swe": 1.79
+  },
+  "high": {
+   "op-she": -0.0,
+   "op-swe": 5.08,
+   "so-she": -0.0,
+   "so-swe": 3.41
+  }
+ }
+}

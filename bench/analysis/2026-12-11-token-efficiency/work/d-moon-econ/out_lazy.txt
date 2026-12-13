@@ -1,0 +1,8 @@
+('opus', 'shellbench') K 24 results>=200ch n 331 used 291 unused cost 3.1%  fetch penalty 14.7%  net -11.6%
+('opus', 'swe-rebench') K 24 results>=200ch n 277 used 223 unused cost 1.8%  fetch penalty 13.3%  net -11.5%
+('sonnet', 'shellbench') K 24 results>=200ch n 190 used 177 unused cost 3.1%  fetch penalty 10.6%  net -7.4%
+('sonnet', 'swe-rebench') K 24 results>=200ch n 141 used 110 unused cost 2.3%  fetch penalty 10.8%  net -8.6%
+('opus', 'shellbench') K 48 results>=200ch n 331 used 173 unused cost 19.9%  fetch penalty 8.7%  net +11.2%
+('opus', 'swe-rebench') K 48 results>=200ch n 277 used 152 unused cost 6.6%  fetch penalty 9.1%  net -2.5%
+('sonnet', 'shellbench') K 48 results>=200ch n 190 used 109 unused cost 17.8%  fetch penalty 6.5%  net +11.3%
+('sonnet', 'swe-rebench') K 48 results>=200ch n 141 used 66 unused cost 8.2%  fetch penalty 6.5%  net +1.7%

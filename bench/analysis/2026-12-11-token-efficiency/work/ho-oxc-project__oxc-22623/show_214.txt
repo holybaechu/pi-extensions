@@ -1,0 +1,406 @@
+run 214: ab-heldout-opus-5-5-codemode-default opus default oxc-project__oxc-22623 (swe-rebench) rep 3 solved  cost $0.2952  turns 19 calls 19 agent_sec 1021
+  cost split: output $0.1078 cache-read $0.0660 cache-write $0.1212 warm $0.0049
+  trial_dir D:/Projects/epsilon/bench/runs/ab-heldout-opus-5-5-codemode-default/attempts/swe-rebench-oxc-project__oxc-22623-default-r3-claude-opus-5-5/1/job/oxc-project__oxc-22623__vjNaTR9
+  session D:/Projects/epsilon/bench/runs/ab-heldout-opus-5-5-codemode-default/attempts/swe-rebench-oxc-project__oxc-22623-default-r3-claude-opus-5-5/1/job/oxc-project__oxc-22623__vjNaTR9/agent/pi/sessions/2026-12-08T08-05-20-179Z_01a254af-8ab2-72c8-8e8e-b20af749b535.jsonl
+
+== turn 0  out 165 tok | cache write 7201 | cache read 1431 | $0.0396 | model 2746 ms | thinking 97 chars | text 0 chars
+  THINK: I'm going to check the semantic builder to see how decorators on formal parameters get handled.
+
+
+  CALL[0] bash (search) args 170 chars, result 241 chars, 23 ms 
+    $ cd /oxc/crates/oxc_semantic/src && grep -n "decorator\|fn visit_formal_parameter\b\|fn visit_formal_parameters" builder.rs | head -50
+    > 799:        self.visit_decorators(&class.decorators);
+      2358:    fn visit_formal_parameter(&mut self, param: &FormalParameter<'a>) {
+      2363:        self.visit_decorators(&param.decorators);
+      2379:        self.visit_decorators(&param.decorators);
+      
+
+== turn 1  out 174 tok | cache write 271 | cache read 8632 | $0.0066 | model 5876 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (search) args 255 chars, result 4812 chars, 4 ms 
+    $ cd /oxc/crates/oxc_semantic/src && sed -n 2300,2420p builder.rs; grep -n "fn visit_function\b\|fn visit_arrow_function_expression\|fn visit_formal_parameters\|fn visit_method_definition\|fn visit_class\b" builder.rs
+    >         self.leave_node(kind);
+          }
+      
+          fn visit_ts_import_equals_declaration(&mut self, decl: &TSImportEqualsDeclaration<'a>) {
+              let kind = AstKind::TSImportEqualsDeclaration(self.alloc(decl));
+              self.enter_node(kind);
+              decl.bind(self);
+              self.visit_span(&decl.span);
+              self.visit_binding_identifier(&decl.id);
+              self.visit_ts_module_reference(&decl.module_re …[4212 chars]… self, class: &Class<'a>) {
+      1838:    fn visit_function(&mut self, func: &Function<'a>, flags: ScopeFlags) {
+      1949:    fn visit_arrow_function_expression(&mut self, expr: &ArrowFunctionExpression<'a>) {
+      
+
+== turn 2  out 358 tok | cache write 2123 | cache read 8903 | $0.0196 | model 4756 ms | thinking 582 chars | text 0 chars
+  THINK: The decorator references get created while the function scope is current, but they don't resolve until that scope exits. Since parameter `foo` is bound in that same scope, a decorator reference to `foo` should resolve to the parameter, so the fix is to handle decorators of formal parameters at that point.
+
+I'm considering whether to temporarily switch the current scope to the parent scope for the decorator, but the unresolved references are tracked per scope depth, so that change would affect where they get stored. I'll look at how the reference handling manages that stack.
+
+
+  CALL[0] bash (search) args 175 chars, result 2372 chars, 7 ms 
+    $ cd /oxc/crates/oxc_semantic/src && grep -n "unresolved_references" builder.rs | head -30; ls; grep -n "fn " unresolved_stack.rs 2>/dev/null
+    > 98:    pub(crate) unresolved_references: UnresolvedReferences<'a>,
+      101:    unresolved_references_checkpoint: usize,
+      162:            unresolved_references: UnresolvedReferences::new(),
+      163:            unresolved_references_checkpoint: 0,
+      291:        self.unresolved_references.reserve_exact(stats.references as usize);
+      516:        self.unresolved_references.push(name, reference_id);
+      545:        let r …[1772 chars]… t(&self, idx: usize) -> (Ident<'a>, ReferenceId) {
+      71:    pub(crate) fn set(&mut self, idx: usize, name: Ident<'a>, reference_id: ReferenceId) {
+      77:    pub(crate) fn truncate(&mut self, len: usize) {
+      
+
+== turn 3  out 135 tok | cache write 1382 | cache read 11026 | $0.0118 | model 2270 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (read) args 151 chars, result 9384 chars, 5 ms 
+    $ cd /oxc/crates/oxc_semantic/src && sed -n 495,560p builder.rs; sed -n 620,660p builder.rs; sed -n 1838,1960p builder.rs
+    >         }
+      
+              let flags = self.scoping.symbol_flags(symbol_id);
+              if flags.intersects(excludes) {
+                  let symbol_span = self.scoping.symbol_span(symbol_id);
+                  self.error(redeclaration(&name, symbol_span, span));
+              }
+      
+              Some(symbol_id)
+          }
+      
+          /// Declare an unresolved reference in the current scope.
+          ///
+          /// # Panics
+          #[inline]
+          pub(crate) f …[8784 chars]… ErrorEdgeKind::Implicit);
+                  let function_graph_ix = cfg.new_basic_block_function();
+                  cfg.ctx(None).new_function();
+                  (current_node_ix, error_harness, function_graph_ix)
+      
+
+== turn 4  out 302 tok | cache write 3469 | cache read 12408 | $0.0259 | model 4043 ms | thinking 408 chars | text 0 chars
+  THINK: I'm checking how references record their scope at creation. My idea is to briefly switch the current scope to the parent scope while visiting parameter decorators, the way typescript-eslint does. Next I need to confirm what `current_scope_id` is used for and where `Reference::new` sets the scope.
+
+Next I'm checking the identifier reference visitor, since that's where the reference's scope gets assigned.
+
+
+  CALL[0] bash (search) args 168 chars, result 1457 chars, 4 ms ERROR exit=1
+    $ cd /oxc/crates/oxc_semantic/src && grep -n "current_scope_id" builder.rs | head -40; grep -n "fn visit_decorator\b" -A12 builder.rs
+    > 82:    pub(crate) current_scope_id: ScopeId,
+      147:        let current_scope_id = scoping.root_scope_id();
+      156:            current_scope_id,
+      349:                .scope_ancestors(self.current_scope_id)
+      365:            self.current_scope_id,
+      418:        self.scoping.scope_flags(self.current_scope_id)
+      465:        self.declare_symbol_on_scope(span, name, self.current_scope_id, includes, excludes)
+      532:   …[857 chars]… ing.scope_flags_mut(self.current_scope_id).insert(ScopeFlags::DirectEval);
+      2644:        let reference = Reference::new(self.current_node_id, self.current_scope_id, flags);
+      
+      
+      Command exited with code 1
+
+== turn 5  out 934 tok | cache write 878 | cache read 15877 | $0.0263 | model 7695 ms | thinking 541 chars | text 0 chars
+  THINK: I'm checking how the nodes inside a decorator are scoped: enter_node records a scope_id for them, and they get the outer scope, which matches typescript-eslint. A direct eval in the decorator also marks the outer scope, and that seems fine.
+
+Now for TypeScript parameter decorators on the constructor: they're evaluated in the class scope, whose parent chain should hold up for methods too.
+
+Next I'm thinking about the decorator's `this` reference, but that's not relevant to the scope question. Time to go ahead and implement the change.
+
+
+  CALL[0] bash (edit) args 1693 chars, result 879 chars, 18 ms 
+    $ cd /oxc/crates/oxc_semantic/src && python3 - <<'EOF'
+      p='builder.rs'
+      s=open(p).read()
+      old="""        self.visit_span(&param.span);
+              self.visit_decorators(&param.decorators);
+      """
+      new="""        self.visit_span(&param.span);
+              self.visit_parameter_decorators(&param.decorators);
+      """
+      assert s.count(old)==2
+      s=s.replace(old,new)
+      anchor="""    pub(crate) fn add_redeclare_variable("""
+      helper="""    /// Visit decorators of a formal parameter.
+          ///
+          /// Parameter decorators are evaluated in the scope enclosing the function
+          /// (e.g. the class scope for constructor parameters), not in the function's
+          /// parameter scope. So references inside them must not resolve to the
+          /// function's parameters.
+          ///
+          /// ```ts
+          /// const foo = { KEY: 'token' };
+          /// class C {
+          ///   constructor(@Inject(foo.KEY) private readonly foo: number) {}
+          ///   //                  ^^^ refers to outer `foo`
+          /// }
+          /// ```
+          fn visit_parameter_decorators(&mut self, dec …[90 chars]… rn;
+              }
+              let function_scope_id = self.current_scope_id;
+              if let Some(parent_scope_id) = self.scoping.scope_parent_id(function_scope_id) {
+                  self.current_scope_id = parent_scope_id;
+                  self.visit_decorators(decorators);
+                  self.current_scope_id = function_scope_id;
+              } else {
+                  self.visit_decorators(decorators);
+              }
+          }
+      
+      """
+      s=s.replace(anchor,helper+anchor,1)
+      open(p,'w').write(s)
+      EOF
+      grep -n "^use\|Vec" builder.rs | head -20
+    > 3:use std::{
+      8:use rustc_hash::FxHashMap;
+      10:use oxc_allocator::Address;
+      11:use oxc_ast::{AstKind, ast::*};
+      12:use oxc_ast_visit::Visit;
+      14:use oxc_cfg::{
+      18:use oxc_diagnostics::OxcDiagnostic;
+      19:use oxc_span::{SourceType, Span};
+      20:use oxc_str::{Ident, IdentHashMap};
+      21:use oxc_syntax::{
+      28:use crate::{
+      41:use oxc_jsdoc::JSDocBuilder;
+      77:    pub(crate) errors: RefCell<Vec<OxcDiagnostic>>,
+      126:   …[279 chars]…  flat
+      665:    fn visit_parameter_decorators(&mut self, decorators: &OxcVec<'a, Decorator<'a>>) {
+      874:                    let parent_symbol_ids = parent_bindings.values().copied().collect::<Vec<_>>();
+      
+
+== turn 6  out 345 tok | cache write 1388 | cache read 16755 | $0.0172 | model 3035 ms | thinking 158 chars | text 0 chars
+  THINK: I'm checking whether `ast::*` re-exports `Vec` from oxc_ast, or whether I should import it from `oxc_allocator` directly. I'll go with `oxc_allocator::Vec`.
+
+
+  CALL[0] bash (edit) args 475 chars, result 89 chars, 195804 ms 
+    $ cd /oxc/crates/oxc_semantic/src && sed -i 's/decorators: &OxcVec<'"'"'a, Decorator/decorators: \&oxc_allocator::Vec<'"'"'a, Decorator/' builder.rs && cd /oxc && cat > /tmp/test.ts <<'EOF'
+      const foo = { KEY: 'token' };
+      declare function Inject(token: unknown): ParameterDecorator;
+      export class C {
+        constructor(@Inject(foo.KEY) private readonly foo: number) {}
+      }
+      EOF
+      cargo run -q -p oxlint --bin oxlint -- /tmp/test.ts 2>&1 | tail -5
+    > Found 0 warnings and 0 errors.
+      Finished in 25ms on 1 file with 95 rules using 1 threads.
+      
+
+== turn 7  out 170 tok | cache write 393 | cache read 18143 | $0.0090 | model 2708 ms | thinking 0 chars | text 57 chars
+  TEXT: Fixed. Now add a regression test and run the test suites.
+  CALL[0] bash (search) args 189 chars, result 353 chars, 11 ms 
+    $ cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars && ls; grep -n "fn test_typescript\|fn test_decorators\|let pass = vec!\[" tests/oxc.rs | head
+    > allowed.rs
+      binding_pattern.rs
+      diagnostic.rs
+      fixers
+      ignored.rs
+      mod.rs
+      options.rs
+      symbol.rs
+      tests
+      usage.rs
+      13:    let pass = vec![
+      28:    let pass = vec![
+      168:    let pass = vec![
+      224:    let pass = vec![
+      242:    let pass = vec![
+      323:    let pass = vec![
+      411:    let pass = vec![
+      507:    let pass = vec![
+      596:    let pass = vec![
+      612:    let pass = vec![
+      
+
+== turn 8  out 133 tok | cache write 349 | cache read 18536 | $0.0081 | model 1771 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (search) args 146 chars, result 1568 chars, 5 ms 
+    $ cd /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars && grep -n "^fn \|Inject\|@" tests/oxc.rs | head -60
+    > 12:fn test_debug() {
+      27:fn test_vars_simple() {
+      167:fn test_vars_self_use() {
+      223:fn test_vars_self_use_js() {
+      241:fn test_vars_discarded_reads() {
+      322:fn test_vars_reassignment() {
+      410:fn test_vars_destructure() {
+      506:fn test_vars_catch() {
+      595:fn test_vars_using() {
+      611:fn test_functions() {
+      787:fn test_self_call() {
+      841:fn test_imports() {
+      927:fn test_fix_options() {
+      973:fn test_used_declaratio …[968 chars]… erences() {
+      1592:fn test_ts_in_assignment() {
+      1616:fn test_loops() {
+      1641:fn test_report_vars_only_used_as_types() {
+      1668:fn test_should_run() {
+      1705:fn test_jsx_non_ascii() {
+      1721:fn test_ignore() {
+      
+
+== turn 9  out 131 tok | cache write 834 | cache read 18885 | $0.0106 | model 1638 ms | thinking 0 chars | text 0 chars
+  CALL[0] read (read) args 108 chars, result 957 chars, 5 ms 
+    $ /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs
+    > fn test_classes() {
+          let pass = vec![
+              "
+              export class Foo {
+                  public a = 4;
+                  private b;
+              }
+              ",
+              // TS constructor property definitions
+              "export class Foo { constructor(public a) {} }",
+              "export class Foo { constructor(private a) {} }",
+              "export class Foo { constructor(protected a) {} }",
+              "export class Foo { co …[357 chars]… lic set foo(value) { } }",
+              "
+              class Foo { }
+              class Bar extends Foo {}
+              console.log(new Bar());
+              ",
+              "
+      
+      [503 more lines in file. Use offset=1335 to continue.]
+
+== turn 10  out 521 tok | cache write 463 | cache read 19719 | $0.0167 | model 4449 ms | thinking 0 chars | text 0 chars
+  CALL[0] edit (edit) args 760 chars, result 104 chars, 10 ms 
+    $ /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs
+    > Successfully replaced 1 block(s) in /oxc/crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs.
+  CALL[1] bash (test) args 185 chars, result 113 chars, 259713 ms 
+    $ cd /oxc && cargo test -q -p oxc_linter no_unused_vars 2>&1 | tail -5 && cargo test -q -p oxc_semantic 2>&1 | grep -E "test result|FAIL|panicked" | head
+    > 
+      running 0 tests
+      
+      test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+      
+      
+
+== turn 11  out 177 tok | cache write 691 | cache read 20182 | $0.0110 | model 4536 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (test) args 239 chars, result 380 chars, 1169 ms 
+    $ cd /oxc && cargo test -p oxc_linter no_unused_vars 2>&1 | grep -E "test result: ok. [1-9]|FAIL|panicked|failed" | head; cargo test -p oxc_semantic 2>&1 | grep -E "test result|FAIL|panicked|failed" | head
+    > test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 1098 filtered out; finished in 0.71s
+      test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+      test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+      
+
+== turn 12  out 176 tok | cache write 375 | cache read 20873 | $0.0096 | model 1904 ms | thinking 177 chars | text 0 chars
+  THINK: I'm checking whether the semantic tests got filtered, so I'll run the full suite with output. I also want the complete linter tests and the semantic coverage run alongside it.
+
+
+  CALL[0] bash (test) args 174 chars, result 1240 chars, 6142 ms 
+    $ cd /oxc && cargo test -p oxc_semantic --all-targets 2>&1 | grep -E "test result|FAIL|panicked|failed|Running" | head -20; git status --short
+    >      Running unittests src/lib.rs (target/debug/deps/oxc_semantic-46cf5dc6fee7b96d)
+      test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+           Running tests/integration/main.rs (target/debug/deps/integration-681bd0cb60a1a7e1)
+      test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+           Running tests/main.rs (target/deb …[640 chars]… tic/src/builder.rs
+      ?? crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter-property.snap.new
+      ?? crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter.snap.new
+      
+
+== turn 13  out 144 tok | cache write 786 | cache read 21248 | $0.0111 | model 3109 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (read) args 190 chars, result 705 chars, 8 ms ERROR exit=1
+    $ cd /oxc/crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators && for f in parameter-property parameter; do cat $f.ts; diff $f.snap $f.snap.new; done
+    > function decorator() {}
+      class Foo {
+        constructor(
+          @decorator readonly a,
+          @decorator readonly b = 1,
+        ) {}
+      }
+      2a3
+      > assertion_line: 150
+      61c62
+      <             "scope_id": 3
+      ---
+      >             "scope_id": 2
+      68c69
+      <             "scope_id": 3
+      ---
+      >             "scope_id": 2
+      function decorator() {}
+      class A {
+        foo(@decorator a, @decorator [b], @decorator { c }, @decorator d = 1) {}
+      }
+      2a3
+      > asserti …[105 chars]… _id": 3
+      ---
+      >             "scope_id": 2
+      89c90
+      <             "scope_id": 3
+      ---
+      >             "scope_id": 2
+      96c97
+      <             "scope_id": 3
+      ---
+      >             "scope_id": 2
+      
+      
+      Command exited with code 1
+
+== turn 14  out 277 tok | cache write 463 | cache read 22034 | $0.0123 | model 3082 ms | thinking 488 chars | text 0 chars
+  THINK: I'm going with the class scope for these references, since that matches how typescript-eslint's scope manager treats parameter decorators. That settles it, so I'll accept the change. The remaining question is whether to strip the assertion line by renaming, or just run cargo insta accept.
+
+
+Decorator references now resolve to the class scope (2) instead of the method scope (3) in the snapshots only, matching typescript-eslint's scope manager, so I'm accepting the updated snapshots.
+
+
+  CALL[0] bash (test) args 172 chars, result 702 chars, 417 ms 
+    $ cd /oxc && cargo insta accept 2>&1 | tail -2; cargo test -p oxc_semantic --all-targets 2>&1 | grep -E "test result|FAIL" ; git diff --stat
+    > help: view all installed commands with `cargo --list`
+      help: find a package to install `insta` with `cargo search cargo-insta`
+      test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+      FAILED
+      To enable fast failing for glob! export INSTA_GLOB_FAIL_FAST=1 as environment …[102 chars]…  0.12s
+       .../src/rules/eslint/no_unused_vars/tests/oxc.rs   |  5 ++++
+       crates/oxc_semantic/src/builder.rs                 | 32 ++++++++++++++++++++--
+       2 files changed, 35 insertions(+), 2 deletions(-)
+      
+
+== turn 15  out 192 tok | cache write 617 | cache read 22497 | $0.0114 | model 1725 ms | thinking 0 chars | text 0 chars
+  CALL[0] bash (test) args 288 chars, result 2329 chars, 800 ms 
+    $ cd /oxc && INSTA_UPDATE=always cargo test -p oxc_semantic --test main 2>&1 | grep -E "test result"; INSTA_UPDATE=no cargo test -p oxc_semantic --all-targets 2>&1 | grep -E "test result"; git status --short; git diff crates/oxc_semantic/tests | head -30
+    > test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+      test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+      test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+      test result: ok. 0 pas …[1729 chars]… 2,28 @@ input_file: crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/para
+                   "id": 0,
+                   "name": "decorator",
+                   "node_id": 14,
+      -            "scope_id": 3
+      
+
+== turn 16  out 200 tok | cache write 1290 | cache read 23114 | $0.0151 | model 2134 ms | thinking 0 chars | text 99 chars
+  TEXT: Next I'll run the full linter tests and the semantic/transformer coverage to check for regressions.
+  CALL[0] bash (test) args 231 chars, result 1265 chars, 418217 ms 
+    $ cd /oxc && cargo test -q -p oxc_linter 2>&1 | grep -E "test result|FAIL|panicked" | head; cargo coverage -- semantic 2>&1 | tail -3; cargo coverage -- transformer 2>&1 | tail -3; git status --short
+    > test result: ok. 1144 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 24.12s
+      test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      test result: ok. 2 p …[665 chars]… xc_semantic/src/builder.rs
+       M crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter-property.snap
+       M crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter.snap
+      
+
+== turn 17  out 214 tok | cache write 806 | cache read 24404 | $0.0132 | model 3380 ms | thinking 182 chars | text 143 chars
+  THINK: I'm checking whether the coverage submodules are available, and I want to run the transformer tests quickly with cargo test for oxc_transformer. I'll also run formatting afterward.
+
+
+  TEXT: I couldn't run the coverage suites because the submodules aren't in this environment. I'll run the transformer tests and the formatter instead.
+  CALL[0] bash (test) args 154 chars, result 467 chars, 69740 ms 
+    $ cd /oxc && cargo test -q -p oxc_transformer 2>&1 | grep -E "test result|FAIL" | head -5; cargo fmt && git status --short
+    > test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+       M crates/oxc_linter/src/rules/eslint/no_unused_vars/tests/oxc.rs
+       M crates/oxc_semantic/src/builder.rs
+       M crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter-property.snap
+       M crates/oxc_semantic/tests/fixtures/typescript-eslint/decorators/parameter.snap
+      
+
+== turn 18  out 644 tok | cache write 457 | cache read 25210 | $0.0202 | model 6796 ms | thinking 0 chars | text 1811 chars
+  TEXT: I fixed the false positive: oxlint no longer reports `foo` as unused in your reproduction (0 warnings). The bug was in the scope analysis (`oxc_semantic`), not in the `no-unused-vars` rule.
+
+**Cause:* …[1511 chars]… uch larger test sets.
+
+Per the repo's AI policy, the PR should say that AI was used for this change.

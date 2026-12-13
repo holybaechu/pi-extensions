@@ -1,0 +1,178 @@
+{
+ "summary": "An extra turn costs Shellmode (cand) only $0.0047-0.0055 on Opus (1.6-1.7% of a run) and $0.0019 on Sonnet (2.2-2.4%). The money is in the content a turn brings, so cutting turns frees almost nothing. Opus's extra turns are almost all look turns: SWE vs codemode +2.16 of +2.38; ShellBench vs default +1.52 of +1.64, vs codemode +2.76 of +3.03. They come from reads the model splits to stay under the 10KB cap named in the bash description, plus follow-ups after a cut. Opus ShellBench: read>read 2.00/run (default 1.28, codemode 0.61), look results bunched under 10K. Codemode is the natural experiment for batching: 2.4-3.0 fewer turns on Opus, cost the same, because results grow. Opus ShellBench cand-codemode: output +$0.0149, cache read +$0.0061, cache write -$0.0146. Opus SWE: cand 4.3% cheaper despite +2.38 turns (write -$0.018). Thinking per run does not fall with fewer turns (Opus SWE 3161-3562 chars in all arms). Per-turn overhead summed over all turns after the first: 20%/15% of Opus cost (SWE/ShellBench), 16%/12% Sonnet. Independent adjacent look turns: 3.2-3.4/run Opus (merge value 4.4-5.3%), 1.1-1.4 Sonnet (2.3-3.0%); about half are really batchable, and merged reads hit the cap. Claim 4 mostly holds (88-100% single-call turns in every arm) but misses batching inside one call. At other arms' turn counts (signed): 0.5-5% on Opus, 1-3% on Sonnet; at the task's minimum solved turns, 8-11% Opus (upper bound). No turn lever above about 2.5% net; Sonnet's solved runs take more turns.",
+ "findings": [
+  {
+   "id": "T1",
+   "claim": "Turn cost model: a removed turn (its work moved into an adjacent turn, content unchanged) saves the context's cache read plus about 70 fixed output tokens plus about 85 fixed cache-write tokens. Thinking does not shrink when turns are merged. About 75-80% of a turn's marginal cost is its content: result writes, command text and thinking.",
+   "basis": "measured",
+   "evidence": "a2_turncost.py, a2b_overhead.py and a2c_pool.py, over every coding turn in E1. Fixed output = intercept of output tokens on call chars for turns with one call and no thinking or text (Opus 61-71, Sonnet 48-71). Cache write minus the previous turn's output minus result/2.5: p50 is 14 tokens on Opus and 9 on Sonnet. Context per turn: Opus SWE cand 18.4K tokens (by quarter 7.5K/16.4K/22.0K/26.8K), ShellBench 14.5K. Within-task slope of cost on turns, cand: Opus SWE $0.0248/turn, ShellBench $0.0174; Sonnet $0.0074/$0.0025. Thinking chars per run stay flat across arms with 2-3 different turn counts (Opus SWE 3161/3247/3562, ShellBench 1650-1822).",
+   "opus": "Removed turn: SWE $0.0055 (read $0.0037, output $0.0014, write $0.0004) = 1.6% of $0.348; last quarter $0.0063-0.0070. ShellBench $0.0047 = 1.7% of $0.275. Per-turn pool over all non-first turns: SWE $0.070/run = 20.2% (cache read 13.5%), ShellBench $0.041 = 14.9%. 24 and 36 cand runs.",
+   "sonnet": "Removed turn: SWE $0.0019 = 2.4% of $0.080; ShellBench $0.0019 = 2.2%. Per-turn pool: SWE 16.0%, ShellBench 12.3%.",
+   "scope": "none",
+   "change": "",
+   "saving": "Ceiling for any turn reduction at constant content: 15-20% Opus, 12-16% Sonnet, reached only at 1 turn per run. Per turn removed: 1.6-1.7% Opus, 2.2-2.4% Sonnet.",
+   "solve_effect": "n/a"
+  },
+  {
+   "id": "T2",
+   "claim": "Opus Shellmode's extra turns are look turns: reads chunked to fit the advertised 10KB cap, plus follow-ups after cuts. Edit, test and final turns are equal across arms. Opus SWE vs default: +0.29 turns in total; read+search turns +1.29 (8/8 tasks) offset by search -0.58 and test -0.33. Opus SWE vs codemode: look +2.16, git +0.25, edit/test equal (codemode turns 1.5 edit-then-test pairs into its 0.75 extra edit+test turns).",
+   "basis": "measured",
+   "evidence": "a1_decomp.py (own classifier cls.py: bash split into segments outside quotes and heredocs, codemode scripts parsed down to their tools.* calls; 70 calls checked by eye, a few misses such as echo $(...) labelled noop and 'uv run pytest' fixed). Paired per-task means. a3_seq.py: Opus ShellBench read>read 2.00/run cand, 1.28 default, 0.61 codemode. a_chunk.py: Opus ShellBench look results in the 8-10K bin 1.39/run cand vs 0.42 default; look result chars 42.0K cand, 47.5K default, 49.9K codemode, spread over 8.2/6.4/4.3 calls. The bash description given to cand states '256 lines or 10KB'.",
+   "opus": "ShellBench look turns 7.11 cand / 5.59 default / 4.35 codemode; SWE 7.70 / 7.00 / 5.54. At $0.0047/turn the ShellBench excess is $0.0071 vs default (2.6%) and $0.013 vs codemode (4.7%), before content. 36+24 runs per arm.",
+   "sonnet": "Small: ShellBench +0.75 vs default (read +0.31, convert/py +0.28); SWE +0.42 (test +0.29). Look results also bunch under 10K (8-10K bin 1.08/run vs 0.50 default).",
+   "scope": "in-scope",
+   "change": "Change the cap or how it is described (larger cap, or no number in the description) so the model stops splitting reads.",
+   "saving": "Net about 0 (-2% to +2%) on both models. In the natural experiment (default arm, 50KB cap) the turns saved come back as content: Opus ShellBench default has -1.64 turns but +5.1K result chars and costs 1.9% less; Opus SWE default has -0.29 turns, +6.95K chars and costs 4.4% more. Consistent with the dropped PR #14 A/B.",
+   "solve_effect": "Unknown. The cap A/B (PR #14) failed the Opus solved gate."
+  },
+  {
+   "id": "T3",
+   "claim": "Codemode decomposed: fewer turns, same dollars. Batching saves cache reads and fixed output but brings bigger results. Scripts hold 1.0 calls per turn but 1.5 tool operations per script on Opus SWE; they batch edit followed by test (edit+test turns 2.25 vs cand 1.50) and read bigger chunks (median look result 8.4K vs cand 4.8K on Opus ShellBench). JavaScript wrapper text costs about +1.1K argument chars per run on Opus SWE and Sonnet SWE.",
+   "basis": "measured",
+   "evidence": "a5_batch.py, a5b_decomp.py (paired per-task mean component deltas from runs.c_*). Codemode tool operations per run: Opus SWE 15.8 in 10.4 scripts, ShellBench 6.6 in 5.7. Shell segments per run: SWE 36.4 cand vs 33.5 codemode; ShellBench 23.0 vs 14.3. Argument chars per run: Opus SWE 11563 cand vs 12692 codemode; Sonnet SWE 4949 vs 6390; ShellBench lower in codemode.",
+   "opus": "cand minus codemode. SWE: +2.38 turns, cost -$0.0151 (-4.3%) = output -0.0027, write -0.0181, read +0.0035; result chars -7.0K. ShellBench: +3.03 turns, cost +$0.0065 (+2.3%) = output +0.0149 (+746 tok, i.e. 246 tok per extra turn), read +0.0061, write -0.0146; result chars -8.7K.",
+   "sonnet": "SWE: +0.71 turns, cand 13.9% cheaper (codemode writes and outputs more: arguments +1.4K chars, think chars +158). ShellBench: +1.19 turns, cand 1.7% dearer.",
+   "scope": "in-scope",
+   "change": "Batching in the shell (one compound command, or a multi-op shellmode subcommand) captures only the read and fixed-output part.",
+   "saving": "0-2% on both models. Codemode shows that batching which also enlarges reads nets 0 against Shellmode.",
+   "solve_effect": "Codemode solved 52 vs cand 52 (Opus) and 41 vs 43 (Sonnet). No solve signal from batching."
+  },
+  {
+   "id": "T4",
+   "claim": "Claim 4 mostly holds but its reasoning is incomplete. Single-call turns are about equally common: share of turns with more than one call is 3.9%/11.5% cand vs 8.0%/11.0% default vs 0-0.8% codemode on Opus SWE/ShellBench, and 3.8%/12.7% vs 7.4%/10.1% vs 0% on Sonnet. Batching happens inside one call (2.2-3.2 shell segments per call in every arm). Still, adjacent look turns whose targets were known before the previous result are 1.5x more common in cand on Opus ShellBench (3.36/run vs 2.25 default, 1.00 codemode). That is something to act on, but it is bounded.",
+   "basis": "measured",
+   "evidence": "a5_batch.py; a4_indep.py: a look turn counts as independent if every file name and quoted identifier in it appears in the prompt or the context before the previous turn's result. About 10 samples checked by eye (indep_eye.txt): about half are truly batchable (next directory group in an exploration), the rest follow the previous result semantically (a next range of the same file, test counts after a test run).",
+   "opus": "Independent look turns per run: SWE cand 3.21 (default 2.75, codemode 1.38), merge value $0.0153 = 4.4%. ShellBench 3.36 (2.25, 1.00), $0.0147 = 5.3%.",
+   "sonnet": "SWE 1.38 (1.12, 1.08) = 3.0%. ShellBench 1.08 (0.89, 0.78) = 2.3%.",
+   "scope": "in-scope",
+   "change": "Bash description or Shellmode prompt line: 'put independent reads in one command'. Merged reads would hit the 10KB cap, so this needs T2's cap change to pay.",
+   "saving": "Net 0-2.5% Opus, 0-1.5% Sonnet (inferred: half batchable, then the cap or content growth as in T3).",
+   "solve_effect": "No evidence either way. The codemode arm, which batches most, solves the same."
+  },
+  {
+   "id": "T5",
+   "claim": "Cap cuts are followed by a look turn. Opus SWE: 21 of 24 cuts are followed by a re-read of the same file, giving 'same-file range again' pairs at 0.83/run vs 0.08 default. Opus ShellBench: 18 of 47 cuts open the saved log and 24 lead to another look. Sonnet opens the saved log 0 of 41 times.",
+   "basis": "measured",
+   "evidence": "a_cut.py (marker regex on '[... N lines omitted. Full output: /tmp/...]'), a3b_predict.py. Cuts per run: Opus SWE 1.00, Opus ShellBench 1.31, Sonnet SWE 0.25, Sonnet ShellBench 0.97.",
+   "opus": "Follow-up turns about 0.9/run on SWE ($0.005, 1.4%) and 1.2/run on ShellBench ($0.0055, 2.0%), before the content those turns fetch.",
+   "sonnet": "SWE 0.2/run (0.5%), ShellBench 0.86/run ($0.0016, 1.9%).",
+   "scope": "in-scope",
+   "change": "Cut each segment of a compound command (each file in a for-loop or ';' chain) to its own head and tail instead of cutting the middle of the whole output, so a batched multi-file read does not drop whole files.",
+   "saving": "Net 0.3-1% Opus SWE, about 0-1% otherwise (inferred: the omitted text has to be shown somewhere).",
+   "solve_effect": "Unknown. Cap changes failed the Opus solved gate once (PR #14)."
+  },
+  {
+   "id": "T6",
+   "claim": "Counterfactual: cand at other arms' turn counts and at the task's minimum solved turn count, valued per removed turn (low = read + fixed output + fixed write; high = adds the mean visible thinking per turn, which T1 shows does not actually scale).",
+   "basis": "inferred",
+   "evidence": "a6_counterfactual.py. Signed figures = paired mean turn difference (a1) x T1 value. The one-sided figures that clip each run at the target are in a6.out.",
+   "opus": "Signed: SWE vs default +0.29 turns = $0.0016-0.0029 (0.5-0.8%); vs codemode +2.38 = $0.013-0.024 (3.8-6.8%). ShellBench vs default +1.64 = $0.0077-0.0138 (2.8-5.0%); vs codemode +3.03 = $0.014-0.026 (5.2-9.3%). Down to the minimum solved run across arms: SWE 5.1 turns/run = 8.4-14.4%; ShellBench 3.7 = 6.6-11.4%. Down to cand's own minimum solved run: 1.9-3.5% and 2.8-4.7%.",
+   "sonnet": "Signed: SWE vs default +0.42 = 1.0-1.7%; vs codemode +0.71 = 1.7-2.9%. ShellBench +0.75 = 1.6-2.5%; +1.19 = 2.6-3.9%. To the minimum solved run: SWE 5.2-8.3%, ShellBench 4.0-5.9%; to cand's own: 1.7-2.9% and 1.1-1.4%.",
+   "scope": "none",
+   "change": "",
+   "saving": "Mechanical upper bounds only. Codemode reaches the lower turn count at the same cost (T3).",
+   "solve_effect": "The minimum-turn target is not reachable in general (T7)."
+  },
+  {
+   "id": "T7",
+   "claim": "Turn count and solving go in opposite directions per model. On Opus, unsolved SWE runs are long (flailing). On Sonnet, unsolved runs are short (early stops). No relation on ShellBench. Turn-cutting nudges risk Sonnet's solves.",
+   "basis": "measured",
+   "evidence": "a7_solve.py: within-task demeaned turns, tasks with mixed outcomes only, all arms pooled. Examples: Opus hugegraph unsolved runs at 22-25 turns vs solved at 11-16; Sonnet kueue unsolved at 1 turn; Sonnet hugegraph unsolved at 7 vs solved at 9-11.",
+   "opus": "SWE (3 mixed tasks, 9 solved / 18 unsolved runs): solved -3.39 turns vs unsolved, 3/3 tasks; cost ratio 0.84 vs 1.08. ShellBench (6 tasks): solved +0.64, 2/6 tasks lower.",
+   "sonnet": "SWE (6 tasks, 43/11 runs): solved +1.38 turns, 5/6 tasks higher; cost ratio 1.04 vs 0.82. ShellBench (5 tasks): +0.31.",
+   "scope": "none",
+   "change": "Do not add 'use fewer turns' wording. Run-length caps would hit Opus failures only.",
+   "saving": "n/a",
+   "solve_effect": "Fewer turns correlates with failure on Sonnet SWE."
+  },
+  {
+   "id": "T8",
+   "claim": "The final no-call turn is 7-16% of run cost, mostly the summary text (about 2.1K chars) and the write of the last results. SWE is graded by tests; the ShellBench judge's reasons cite output files.",
+   "basis": "measured",
+   "evidence": "Inline final-turn query over E1 coding runs; ShellBench scorecard.json for run 30.",
+   "opus": "Final turn: SWE $0.0277 (8.0%), output 845 tok = $0.017 (4.9%). ShellBench $0.036 (13.2%), output 935 tok = $0.019 (6.8%).",
+   "sonnet": "Final turn: SWE $0.0098 (12.1%), output 486 tok (6.1%). ShellBench $0.0138 (15.6%), output 710 tok (8.1%).",
+   "scope": "gray",
+   "change": "Shellmode prompt line asking for a two-line final reply. Out of the turn focus; untested.",
+   "saving": "Guess: halving the final text saves 2-3% Opus, 3-4% Sonnet.",
+   "solve_effect": "Guess: none on SWE; there is risk if the ShellBench judge reads the final reply."
+  },
+  {
+   "id": "T9",
+   "claim": "Grep followed by a read around a grep hit is the most predictable pair, but prefetching it nets negative. Only about 24% of search turns are followed by a sed -n read whose range covers a hit from the grep before it.",
+   "basis": "measured",
+   "evidence": "a3c_grepread.py on SWE. Median read span 38-65 lines.",
+   "opus": "cand 1.33/run (default 0.54, codemode 0.50), merge value $0.0057 = 1.6%. Prefetching ±40 lines (about 1.6K chars, about $0.003 write plus re-reads) for every hit costs more than the turns saved at a 24% hit rate.",
+   "sonnet": "0.71/run, $0.0012 = 1.4%; same arithmetic.",
+   "scope": "in-scope",
+   "change": "none (grep -A/-C already exists)",
+   "saving": "Below 0 to 0.5% on both models.",
+   "solve_effect": "n/a"
+  }
+ ],
+ "ruled_out": [
+  "Thinking scales with turns: no. Visible thinking per run is flat across arms (Opus SWE 3161-3562 chars, ShellBench 1650-1822, Sonnet SWE 1032-1451) despite turn spreads of 2.4-3.0. Merging turns does not save thinking, so the high ends of T6 are not real.",
+  "Fixed per-turn cache-write overhead is about 85 tokens (p50 residual 14 on Opus, 9 on Sonnet beyond re-writing the previous output); the regression intercept of 181/333 was an artifact. That is $0.0004/turn on Opus and $0.0002 on Sonnet.",
+  "Batching consecutive edits: edit>edit after a clean edit is 0.67/run Opus SWE cand (1.1%; default 0.75, codemode 0.79), 0.17 Sonnet SWE (0.4%), at most 0.06 on ShellBench (0.2%).",
+  "Auto-rerunning tests after an edit: 0 edit>test pairs repeat a previous test command exactly (Opus SWE 0.75/run, all new commands).",
+  "Verify-read of the file just edited: 0.08/run Opus SWE cand, 0.04 Sonnet (0.1-0.2%), so an edit command printing context saves almost nothing in turns.",
+  "Parallel tool calls: multi-call turns are 3.8-12.7% in cand vs 7.4-11% in default; a second parallel call saves only the 70-token fixed output, $0.0014 Opus.",
+  "Opus SWE vs default turn gap is only +0.29 (4/4 tasks each way), worth 0.5-0.8%; the 13.8 vs 13.5 headline gap is noise. The real gap is vs codemode (+2.38), which costs the same.",
+  "The prefix/system prompt re-read per turn is included in the cache-read pool (13.5% Opus SWE); at $0.2/M even halving turns saves at most about 6.7% Opus SWE, and codemode shows content growth eats it.",
+  "Sonnet never opens the saved log after a cut (0 of 41 coding cuts), confirming the earlier pass. Opus opens it on ShellBench (18 of 47) but only 1 of 24 on SWE, where it re-reads the file instead."
+ ],
+ "architecture_ideas": [
+  {
+   "idea": "Turn-free batching: a shellmode subcommand that runs a list of independent read-only commands and returns each output capped on its own (multi-read)",
+   "mechanism": "Moves independent look turns into one call without one cap cutting across all files",
+   "scope": "in-scope",
+   "bound": "Independent look turns times removed-turn value: Opus 4.4-5.3%, Sonnet 2.3-3.0%. About half are truly batchable (eye check) and the outputs still have to be shown, so net at most 2.5% Opus and 1.5% Sonnet.",
+   "risk": "Codemode batches like this and nets 0 (T3), because the model reads more when allowed."
+  },
+  {
+   "idea": "Cap per segment instead of per call",
+   "mechanism": "Cut each ';'-joined command or for-loop item to its own head and tail, so a 5-file read loses part of each file instead of the middle files, removing same-file re-reads",
+   "scope": "in-scope",
+   "bound": "Cut follow-up turns: Opus SWE 0.9/run (1.4%), Opus ShellBench 1.2/run (2.0%), Sonnet ShellBench 0.86 (1.9%), Sonnet SWE 0.2 (0.5%). That is gross, before the omitted text is shown.",
+   "risk": "Touches the cap, which already failed the Opus solved gate once (PR #14)."
+  },
+  {
+   "idea": "Any architecture whose value comes from turn count alone",
+   "mechanism": "Fewer requests means fewer cache re-reads of the context plus fixed output",
+   "scope": "gray",
+   "bound": "Hard ceiling = per-turn pool over all non-first turns: 20.2% Opus SWE, 14.9% Opus ShellBench, 16.0% Sonnet SWE, 12.3% Sonnet ShellBench, reached only at 1 turn per run. Realistic at the codemode turn count: Opus 3.8-5.2% gross, about 0 net (measured on the codemode arm).",
+   "risk": "Content grows when turns shrink. Sonnet's short runs fail (T7)."
+  },
+  {
+   "idea": "Short final reply",
+   "mechanism": "Shellmode prompt asks for a brief final message; the final turn's output is 4.9-8.1% of cost",
+   "scope": "gray",
+   "bound": "Final-turn output: Opus 4.9% SWE, 6.8% ShellBench; Sonnet 6.1%, 8.1%. Halving it gives at most 2.5-4%.",
+   "risk": "The ShellBench judge may read the reply. Untested."
+  }
+ ],
+ "scripts": [
+  "D:/Projects/epsilon/.audit/edge3/work/turns/cls.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/build.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a1_decomp.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a2_turncost.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a2b_overhead.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a2c_pool.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a3_seq.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a3b_predict.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a3c_grepread.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a4_indep.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a5_batch.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a5b_decomp.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a6_counterfactual.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a7_solve.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a_cut.py",
+  "D:/Projects/epsilon/.audit/edge3/work/turns/a_chunk.py"
+ ],
+ "surprises": [
+  "The model splits its own reads to fit the 10KB limit named in the bash description: Opus ShellBench look results bunch in the 8-10K bin (1.39/run vs 0.42 default), so the cap creates turns even when it never cuts.",
+  "Codemode costs the same with 2.4-3.0 fewer Opus turns because it writes 7-9K more result chars. Fewer turns cost nothing extra only when read size stays bounded.",
+  "Each extra Opus ShellBench turn carries about 246 output tokens (cand vs codemode), not the 70-token fixed overhead: command text plus a little reasoning.",
+  "Opus opens the saved full-output log on ShellBench (18 of 47 cuts) but almost never on SWE (1 of 24), where it re-reads the file range instead."
+ ]
+}

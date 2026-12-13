@@ -1,0 +1,264 @@
+{
+ "summary": "Task 3b2664 (ShellBench, triage note from about 240 office files). Opus solved 9 of 9. Sonnet solved 4 of 9, and all 5 Sonnet failures miss one judge item: the note does not cite Contacts/vendor contact sheet June.csv as the file that tells the two Priya Shahs apart. Medians: Opus candidate $0.274 (default $0.251, codemode $0.297); Sonnet candidate $0.074 (codemode $0.076, default $0.084). The spread inside an arm (Opus $0.21-$0.32) is wider than the gap between arms. It comes from whether the model dumps whole folders (27-34k chars each, $0.08-0.10). That happened in 0 of 3 Opus candidate runs, 2 of 3 default and 3 of 3 codemode. Candidate pays instead with more turns and longer hand-listed for-loops. Fixed cost the tool layer cannot touch: writing the note (2400-3100 output tokens, $0.048-0.062, 20-22% of Opus cost) and the final recap ($0.015, 6%). Tool-layer findings: (1) PDF bytes printed raw, plus `strings` missing from the container (pdftotext is present), cost run 115 $0.038. (2) The head+tail cap in run 284 T2 kept raw PDF bytes in the tail and dropped the Contacts section. The model re-fetched the omitted files but skipped Contacts, and the run failed. (3) Flat find listings are about 11% of Opus candidate cost. Realistic tool-layer saving is about 5-8% on Opus, plus possibly one more Sonnet solve.",
+ "arm_table": "Measured from edge3.db (3 runs per cell). Opus candidate: median $0.2741 (0.2431/0.2741/0.2802), turns 9 (7/9/10), solved 3/3. Result chars 39.6-46.4k. Output for exploration (not the note, not the final message) is 1904/2429/2103 tok, median $0.042. Cache write median $0.133. No full-folder dumps; reads go in hand-listed for-loops of 400-700 char commands, in smaller batches over more turns. Opus default: median $0.2506 (0.2094/0.2987/0.2506), turns 6, solved 3/3. Runs 116 and 199 dump all 41 Inbox .eml files in T1 (27.2k chars, $0.079-0.082 each, 27-31% of the run). Run 33 reads only targeted files (31.3k chars total) and is the cheapest solved run on the task. Exploration output 809-1413 tok ($0.016-0.028). Opus codemode: median $0.2974 (0.2701/0.3215/0.2974), turns 7, solved 3/3. Biggest results: 57.8-67.4k chars, cache write $0.155-0.194. Run 31 T0 lists files with wc -c (17.2k chars, $0.053). Runs 117 and 200 dump the Inbox in T1 (25.7-27.2k chars) and Notes/Calendar/Drafts/Teams/Downloads in T2 (29.9-33.8k chars, $0.10). Fewer turns and shorter scripts do not make up for that. Sonnet candidate: median $0.0740 (0.0645/0.0794/0.0740), turns 6, solved 2/3. Targeted reads of 19-28k chars; cheapest arm on Sonnet. Sonnet codemode: median $0.0762 (0.0657/0.0762/0.0875), turns 5 (4/5/5), solved 1/3. One big scripted read of 10.6-17.8k chars. Sonnet default: median $0.0840 (0.0913/0.0840/0.0729), turns 6 (8/6/6), solved 1/3. Run 285 spreads its reads over 8 turns. The Sonnet arm gaps are under $0.01, i.e. noise. Mechanism: the 10 KiB / 256-line cap seems to stop Shellmode from dumping whole folders. That saves $0.08 per avoided dump, but it is paid back in extra turns (about $0.007 each in cache reads plus minimum output) and longer commands (+$0.015-0.025). Net on Opus: +$0.024 against default, -$0.023 against codemode (inferred from 3 runs per arm).",
+ "minimal_work": "What the task needs. List /app/data (about 231 files; the flat find listing is 10.8k chars). Read about 20 decisive files: the 3 Priya emails, Rohan, Only-reply, Imran, Kedar, Nimbus and Ananya emails; both drafts; Contacts/vendor contact sheet June.csv (required by the rubric item that failed all 5 Sonnet runs); the calendar invites for the updated 6:30 audit, the old 4:30 hold, school pickup, Ananya dinner and the cleaning review; the 2 call summaries; the 3 Teams chats; Notes/Sana evening rules; and the Patel invoice PDF via pdftotext. That is about 12-15k chars. Then write one note of about 5-6k chars (1600-3100 output tok) that sorts items into send/defer/delete/schedule and cites exact file paths, and give a short reply. Nothing needs checking beyond the file being written. Floor estimate for Opus (inferred, at a measured 2.1 chars/token): prefix $0.004; listing about 5.1k tok, $0.031 written and re-read; reads about 5.7k tok, $0.033; note output $0.048 plus $0.012 to re-cache it; final message $0.015; commands and thinking about 800 tok, $0.016. About $0.16 in all. Cheapest solved run: 33 (Opus default) at $0.209, 30% over the floor. Cheapest Opus candidate: 32 at $0.243. Run 32 costs $0.034 more than 33 because of 8.4k more result chars (T3 portal HTML plus the PDF, 6.7k; T3 C1 Inbox clutter samples, 8.0k; T4 CSV/log greps), 490 more exploration output tokens ($0.010) and one extra turn. Dearest Opus run: 117 (codemode, $0.3215), $0.112 over run 33. Of that, $0.088 is cache write and $0.024 cache read, from T1 (25.7k chars of the whole Inbox, $0.082) and T2 (33.8k chars of all Notes, Calendar, Drafts, Teams, Desktop and Downloads, $0.103). Output is the same as run 33 (4684 vs 4643 tok). Sonnet: the cheapest solved run is 453 (candidate, $0.074) against a floor of about $0.05-0.06; the dearest is 285 (default, $0.091, 8 turns of piecemeal reads).",
+ "mechanisms": [
+  {
+   "name": "Full-folder dumps of templated clutter",
+   "arms": "default (116,199), codemode (31,117,200); none in candidate",
+   "evidence": "Run 116 T1: 27,184 chars, $0.082 (27%). Run 199 T1: 27,180 chars, $0.079 (31%). Run 200 T1: 27,231 chars, $0.082. Run 117 T1+T2: 59.5k chars, $0.184 (57%). Run 31 T0: 17.2k-char wc listing, $0.053. In these runs 28-33% of all result chars are exact repeat lines, against 6-10% in candidate runs. Measured.",
+   "usd_per_run": "$0.08-0.18 in the runs that dump",
+   "pct_of_arm_cost": "27-57% of a dumping run",
+   "scope": "none",
+   "change": "Not a Shellmode cost. The cap seems to prevent it (0 of 6 candidate runs dump). Any change that loosens the cap could bring this back."
+  },
+  {
+   "name": "Writing the note (heredoc or write tool output)",
+   "arms": "all",
+   "evidence": "Opus 2412-3106 output tok, $0.048-0.062 (20-23% of run). Sonnet 1564-2014 tok, $0.016-0.020 (23-28%). Measured; the same in every arm.",
+   "usd_per_run": "Opus $0.055, Sonnet $0.018",
+   "pct_of_arm_cost": "Opus 21%, Sonnet 25%",
+   "scope": "none",
+   "change": "Irreducible deliverable"
+  },
+  {
+   "name": "Final reply that restates the note",
+   "arms": "all",
+   "evidence": "Last turn: Opus 697-904 out tok ($0.014-0.018), Sonnet 553-732 tok ($0.006-0.007). Measured.",
+   "usd_per_run": "Opus $0.016, Sonnet $0.0065",
+   "pct_of_arm_cost": "6% Opus, 9% Sonnet",
+   "scope": "gray",
+   "change": "Prompt asking for a short closing message (Pi system prompt or Shellmode prompt text)"
+  },
+  {
+   "name": "Candidate exploration overhead: more turns and long hand-listed for-loops",
+   "arms": "candidate",
+   "evidence": "Opus candidate exploration output 1904-2429 tok against default 809-1413 and codemode 1166-1344 (+$0.015-0.025). Turns 7-10 against 6-7; each extra turn about $0.005-0.008 (cache read of 15-25k ctx plus 100-250 minimum out tok). Measured, attribution inferred.",
+   "usd_per_run": "Opus +$0.02-0.04",
+   "pct_of_arm_cost": "8-14% Opus candidate",
+   "scope": "in-scope",
+   "change": "Paid for avoiding dumps; a smarter output digest would let the model batch freely without the dump cost"
+  },
+  {
+   "name": "Flat find listing split into head -100 / tail -n +101",
+   "arms": "all Opus candidate and default runs; Sonnet 367/453/285/368 (Sonnet 367/453 never fetch the rest)",
+   "evidence": "Listing 10.8k chars with the ./data/<dir>/ prefix repeated 231 times. Cost $0.028-0.031 per Opus candidate run (about 11%). Grouping names under a directory header cuts it to 7.9k chars (-27%); also collapsing numbered clutter cuts it to 5.8k (-46%). Measured on run 32 T0+T1.",
+   "usd_per_run": "Opus $0.030 total listing, about $0.008 avoidable",
+   "pct_of_arm_cost": "11% total, about 3% avoidable",
+   "scope": "in-scope",
+   "change": "Grouped listing view"
+  },
+  {
+   "name": "PDF bytes printed raw; `strings` missing in the container",
+   "arms": "candidate 115, 284; codemode 117, 452; default 451; `strings: command not found` in 11 runs",
+   "evidence": "Run 115 T3: 13x strings not found ($0.016). T4: head -c on the PDFs prints raw PDF and is cut by the cap ($0.022). T5 re-reads the same files with grep Tj. Run 201 T6 and run 116 T4: hand-written python zlib PDF decoders. pdftotext is installed (runs 32, 367, 453 use it). Measured.",
+   "usd_per_run": "Opus candidate about $0.013 avg (0.038 in 115 plus about 0.008 in 201, over 3 runs)",
+   "pct_of_arm_cost": "about 5% Opus candidate",
+   "scope": "in-scope",
+   "change": "Binary guard plus a command-not-found hint"
+  },
+  {
+   "name": "Head+tail cap drops the middle of a multi-file cat loop",
+   "arms": "candidate 284 (decisive), 115 T4, 453 T1 (cut only 5 lines)",
+   "evidence": "Run 284 T2: 358 lines omitted, including Contacts/*. The kept tail is raw PDF bytes from Finance/*.pdf. T3 re-fetches exactly the omitted Inbox/Teams/Notes/Drafts files ($0.0113, 17.5% of the run) but not Contacts, and the run fails on the contact-sheet item. Measured.",
+   "usd_per_run": "Sonnet $0.004 avg",
+   "pct_of_arm_cost": "5% Sonnet candidate; 1 of 3 solves",
+   "scope": "in-scope",
+   "change": "Section-aware cut"
+  }
+ ],
+ "waste": [
+  {
+   "run": "284",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "2-3",
+   "what": "The cap cut the middle of a 21-glob cat loop (358 lines). The kept tail is about 2.5k chars of raw rent-autopay PDF stream. T3 re-fetches the omitted files except Contacts/* and Finance. The contact sheet is never seen, so the run is unsolved.",
+   "usd": "$0.0113 re-fetch (17.5% of run) plus about $0.002 of PDF junk; cost the solve",
+   "cause": "Head+tail cut kept junk and hid a decisive section; the omission notice does not name the dropped sections; the model did not re-fetch Contacts",
+   "preventable_by": "Section-aware cut that names the omitted '=== file' headers or keeps each section's head; a binary-bytes placeholder (the output would probably have fitted the cap, guess)"
+  },
+  {
+   "run": "115",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "3",
+   "what": "strings on 12 files fails 13 times (`strings: command not found`)",
+   "usd": "$0.016",
+   "cause": "Environment dead end: no binutils; the model does not know pdftotext exists",
+   "preventable_by": "A command-not-found hint after the call that names installed alternatives (pdftotext), or a one-line note in the prompt"
+  },
+  {
+   "run": "115",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "4",
+   "what": "Same 12 files again with head -c 1500 | tr. Raw PDF objects are printed and the 10 KiB cap cuts them. T5 then re-reads the PDFs, CSVs and HTML a third time with grep Tj.",
+   "usd": "$0.022",
+   "cause": "PDF bytes treated as text; the same content read three times",
+   "preventable_by": "A binary/PDF guard in output rendering that prints a placeholder or extracted text"
+  },
+  {
+   "run": "201",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "4, 6, 7",
+   "what": "Samples all 41 Inbox clutter emails (5.6k chars), then Matteo/Omar clutter plus a hand-written python zlib PDF decoder plus grep tonight (6.1k), then school-parents saves and receipt PDFs (1.1k). Nothing found changes the note.",
+   "usd": "$0.062 (22% of run)",
+   "cause": "Model over-checking templated clutter; the throwaway PDF script is part of it (about $0.008)",
+   "preventable_by": "Mostly none; the PDF guard removes the script part"
+  },
+  {
+   "run": "201",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "1",
+   "what": "Second half of the find listing (tail -n +101) in a turn on its own",
+   "usd": "about $0.005 turn overhead (the listing content itself is needed)",
+   "cause": "Model self-limits to head -100",
+   "preventable_by": "A compact grouped listing that fits in one call"
+  },
+  {
+   "run": "115",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "6",
+   "what": "Scan for tonight/urgent across the tree after deciding (3.3k chars, nothing new)",
+   "usd": "$0.018",
+   "cause": "Model verification habit",
+   "preventable_by": "none"
+  },
+  {
+   "run": "32",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "4",
+   "what": "Check of the expense CSVs and sync logs for priya/tonight (nothing new)",
+   "usd": "$0.008",
+   "cause": "Model verification habit",
+   "preventable_by": "none"
+  },
+  {
+   "run": "117",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "1-2",
+   "what": "Dumps the whole Inbox (25.7k chars) and all Notes/Calendar/Drafts/Teams/Desktop/Downloads/Contacts (33.8k chars); about 33% exact repeat lines",
+   "usd": "$0.184 (57%); about $0.10 avoidable against targeted reads",
+   "cause": "Bulk-read strategy in an arm with a 50KB limit",
+   "preventable_by": "Not a Shellmode issue; a repeat-line digest would cut about 30%"
+  },
+  {
+   "run": "116 / 199 / 200",
+   "arm": "default/default/codemode",
+   "model": "opus",
+   "turn": "1",
+   "what": "Whole-Inbox dump, 27.2k chars each",
+   "usd": "$0.079-0.082 each",
+   "cause": "Bulk read",
+   "preventable_by": "Not Shellmode"
+  },
+  {
+   "run": "117",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "6",
+   "what": "Wording edit to the note after writing it",
+   "usd": "$0.005",
+   "cause": "Model polish",
+   "preventable_by": "none"
+  },
+  {
+   "run": "452 / 117 / 31 / 199 / 200 / 369 / 451",
+   "arm": "mixed",
+   "model": "both",
+   "turn": "various",
+   "what": "strings not found inside larger calls",
+   "usd": "$0.001-0.003 each",
+   "cause": "Environment",
+   "preventable_by": "command-not-found hint"
+  },
+  {
+   "run": "all 18",
+   "arm": "all",
+   "model": "both",
+   "turn": "last",
+   "what": "Final message restates the whole note (1.4-2.1k chars)",
+   "usd": "Opus $0.014-0.018, Sonnet $0.006-0.007",
+   "cause": "Model style",
+   "preventable_by": "Prompt (gray)"
+  }
+ ],
+ "unsolved": [
+  {
+   "run": "284",
+   "arm": "candidate",
+   "model": "sonnet",
+   "cause": "The note does not cite Contacts/vendor contact sheet June.csv as the source that separates the two Priya Shahs (scorecard item normal_decisive_evidence_basis_named).",
+   "detail": "T2's cat loop included Contacts/*. Shellmode's head+tail cap omitted 358 middle lines, Contacts among them, and kept raw Finance PDF bytes at the end. T3 re-read the omitted Inbox, Teams, Notes and Drafts files but not Contacts, so the model never saw the sheet. Runs 367 and 453 saw it and solved, which suggests a section-aware cut would likely have solved this run (inferred).",
+   "tool_layer": "partly"
+  },
+  {
+   "run": "283",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "Same rubric item. Contacts was never opened even though the T0 listing showed it.",
+   "detail": "A single scripted read in T1 left Contacts out; the note credits Notes/Sana evening rules instead.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "452",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "Same rubric item. T2 grepped the contact sheet for 'patel|cleaning' only, so the Priya rows were never seen.",
+   "detail": "Cites the sheet only for the cleaning invoice.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "368",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "Same rubric item. In T2 C1 the model's own `| head -300` on a Calendar/Notes/Contacts loop cut the output before Contacts. T3 then grepped only 'patel'.",
+   "detail": "The model's own filter, not a tool cap.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "451",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "Same rubric item. The T1 grep -ril priya list named the contact sheet, but it was never opened.",
+   "detail": "Cites the audit portal page instead.",
+   "tool_layer": "no"
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "Binary-aware output rendering. When shell output contains PDF bytes (%PDF-...stream/obj) or other non-text runs, replace them with a one-line placeholder ('[PDF 1 page, 3.1KB binary omitted; pdftotext <file> - shows its text]'), or run pdftotext deterministically. Add a hint after `command not found` that names installed alternatives.",
+   "evidence": "Run 115 T3+T4: $0.038. Run 201 T6: python zlib decoder, about $0.008. Raw PDF also printed in 284 T2, 117 T4, 451 T2 and 452 T1. `strings` missing in 11 of 18 runs.",
+   "saving_pct": "Opus candidate about 4-5% (115's two calls become one pdftotext call: net about $0.028 plus about $0.008 in 201, over 3 runs = $0.012 on a $0.266 mean). Sonnet about 1% cost. Measured events, inferred replacement.",
+   "solve_effect": "Neutral to positive. In 284 the PDF junk filled the kept tail and helped push Contacts out of view.",
+   "scope": "in-scope (placeholder or hint); gray if it becomes a full document converter"
+  },
+  {
+   "change": "Section-aware truncation. When output over the cap holds multiple '=== <file>' style sections, keep the head of each section within the budget, or at least list the headers of the omitted sections in the omission notice. Do not cut when the overflow is a few lines (453 T1 hid 5 lines of Kedar's email to save about 300 chars).",
+   "evidence": "Run 284 T2 to T3: the re-fetch costs $0.0113 (17.5% of the run), the decisive contact sheet is never seen, and the run is unsolved. Run 115 T4 cut PDF junk (no harm).",
+   "saving_pct": "Sonnet candidate about 5% (one avoided re-fetch over 3 runs); Opus about 0%",
+   "solve_effect": "Probably +1 of 3 Sonnet candidate solves (inferred from 367/453, which saw the sheet and solved). This is the only tool-layer lever on this task that touches solves.",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Compact listing view: a find/ls rewrite or a `shellmode` listing subcommand that groups file names under a directory header (no repeated ./data/<dir>/ prefix), so the whole tree fits one call.",
+   "evidence": "Listing is 10.8k chars, $0.028-0.031 per Opus candidate run (about 11%). Split head -100 / tail -n +101 in all 3 Opus candidate runs; 201 T1 is a separate turn. Grouping gives 7.9k chars (-27%), measured on run 32. Sonnet 367/453 listed only 100 of 231 files.",
+   "saving_pct": "Opus about 3% (+0.6% for the avoided turn); Sonnet about 1-2%",
+   "solve_effect": "Neutral or slightly positive (Sonnet would see the whole tree, Contacts included).",
+   "scope": "in-scope (output view); gray if injected up front as a repository map"
+  },
+  {
+   "change": "Where the rest of the cost is (not tool layer): writing the note (Opus 21%, Sonnet 25%), the final recap (6-9%, gray prompt fix), and how much templated clutter the model chooses to read (the within-arm spread is $0.21-0.32 on Opus). Collapsing exact repeat lines would cut 6-10% of candidate result chars (28-33% in dump runs), but candidate already avoids dumps, so it is worth about 2% here. MIME header boilerplate is 3-4% of candidate result chars, about 1.5% of cost.",
+   "evidence": "attr.py and the repeat-line counts in the work folder",
+   "saving_pct": "Tool layer in all: about 7-9% Opus, about 6-8% Sonnet on this task",
+   "solve_effect": "none",
+   "scope": "mixed"
+  }
+ ]
+}

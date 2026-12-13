@@ -1,0 +1,24 @@
+('opus', 'shellbench', 'candidate') edits 43 next: {'end': 36, 'edit-other': 5, 'edit-again': 2}
+   separate verify (reread+git-diff) 0 (0%), alone-in-turn 0, $ 0.000 = 0.00% of arm; in-call verify 15 (35%) res chars 20466 $ 0.044 = 0.44%; all edit-call results $ 0.060 = 0.60%
+('opus', 'shellbench', 'codemode') edits 34 next: {'end': 31, 'edit-again': 2, 'edit-other': 1}
+   separate verify (reread+git-diff) 0 (0%), alone-in-turn 0, $ 0.000 = 0.00% of arm; in-call verify 0 (0%) res chars 0 $ 0.000 = 0.00%; all edit-call results $ 0.066 = 0.69%
+('opus', 'shellbench', 'default') edits 42 next: {'end': 31, 'edit-other': 5, 'other': 3, 'reread': 2, 'edit-again': 1}
+   separate verify (reread+git-diff) 2 (5%), alone-in-turn 2, $ 0.014 = 0.14% of arm; in-call verify 6 (14%) res chars 8371 $ 0.017 = 0.18%; all edit-call results $ 0.029 = 0.30%
+('opus', 'swe-rebench', 'candidate') edits 72 next: {'other': 21, 'edit-other': 14, 'git-stat': 9, 'test/build': 9, 'edit-again': 8, 'end': 7, 'git-diff': 2, 'reread': 2}
+   separate verify (reread+git-diff) 4 (6%), alone-in-turn 4, $ 0.046 = 0.55% of arm; in-call verify 66 (92%) res chars 63931 $ 0.154 = 1.85%; all edit-call results $ 0.154 = 1.85%
+('opus', 'swe-rebench', 'codemode') edits 79 next: {'edit-other': 22, 'test/build': 11, 'git-stat': 10, 'edit-again': 10, 'other': 10, 'end': 9, 'reread': 7}
+   separate verify (reread+git-diff) 7 (9%), alone-in-turn 7, $ 0.124 = 1.42% of arm; in-call verify 0 (0%) res chars 0 $ 0.000 = 0.00%; all edit-call results $ 0.347 = 3.98%
+('opus', 'swe-rebench', 'default') edits 74 next: {'edit-other': 20, 'test/build': 17, 'other': 15, 'edit-again': 6, 'git-stat': 5, 'git-diff': 5, 'end': 4, 'reread': 2}
+   separate verify (reread+git-diff) 7 (9%), alone-in-turn 7, $ 0.101 = 1.16% of arm; in-call verify 40 (54%) res chars 92970 $ 0.211 = 2.42%; all edit-call results $ 0.220 = 2.52%
+('sonnet', 'shellbench', 'candidate') edits 40 next: {'end': 36, 'other': 2, 'edit-other': 1, 'edit-again': 1}
+   separate verify (reread+git-diff) 0 (0%), alone-in-turn 0, $ 0.000 = 0.00% of arm; in-call verify 9 (22%) res chars 23364 $ 0.028 = 0.87%; all edit-call results $ 0.033 = 1.03%
+('sonnet', 'shellbench', 'codemode') edits 40 next: {'end': 36, 'edit-other': 2, 'edit-again': 1, 'other': 1}
+   separate verify (reread+git-diff) 0 (0%), alone-in-turn 0, $ 0.000 = 0.00% of arm; in-call verify 0 (0%) res chars 0 $ 0.000 = 0.00%; all edit-call results $ 0.018 = 0.59%
+('sonnet', 'shellbench', 'default') edits 39 next: {'end': 36, 'edit-again': 2, 'edit-other': 1}
+   separate verify (reread+git-diff) 0 (0%), alone-in-turn 0, $ 0.000 = 0.00% of arm; in-call verify 4 (10%) res chars 3588 $ 0.004 = 0.12%; all edit-call results $ 0.005 = 0.17%
+('sonnet', 'swe-rebench', 'candidate') edits 42 next: {'end': 16, 'edit-other': 9, 'other': 5, 'edit-again': 5, 'test/build': 3, 'git-stat': 2, 'reread': 1, 'git-diff': 1}
+   separate verify (reread+git-diff) 2 (5%), alone-in-turn 2, $ 0.015 = 0.75% of arm; in-call verify 41 (98%) res chars 34144 $ 0.041 = 2.11%; all edit-call results $ 0.041 = 2.11%
+('sonnet', 'swe-rebench', 'codemode') edits 37 next: {'end': 15, 'edit-other': 14, 'other': 3, 'test/build': 2, 'edit-again': 2, 'git-stat': 1}
+   separate verify (reread+git-diff) 0 (0%), alone-in-turn 0, $ 0.000 = 0.00% of arm; in-call verify 0 (0%) res chars 0 $ 0.000 = 0.00%; all edit-call results $ 0.036 = 1.62%
+('sonnet', 'swe-rebench', 'default') edits 43 next: {'end': 17, 'edit-other': 13, 'test/build': 6, 'other': 5, 'git-stat': 1, 'edit-again': 1}
+   separate verify (reread+git-diff) 0 (0%), alone-in-turn 0, $ 0.000 = 0.00% of arm; in-call verify 41 (95%) res chars 33548 $ 0.039 = 2.14%; all edit-call results $ 0.039 = 2.15%

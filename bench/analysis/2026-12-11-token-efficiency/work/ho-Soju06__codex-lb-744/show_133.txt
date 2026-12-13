@@ -1,0 +1,388 @@
+run 133: ab-heldout-opus-5-5-codemode-default opus codemode Soju06__codex-lb-744 (swe-rebench) rep 2 solved  cost $0.2825  turns 10 calls 9 agent_sec 82
+  cost split: output $0.1614 cache-read $0.0252 cache-write $0.0957 warm $0.0000
+  trial_dir D:/Projects/epsilon/bench/runs/ab-heldout-opus-5-5-codemode-default/attempts/swe-rebench-Soju06__codex-lb-744-codemode-r2-claude-opus-5-5/1/job/Soju06__codex-lb-744__59GaTZC
+  session D:/Projects/epsilon/bench/runs/ab-heldout-opus-5-5-codemode-default/attempts/swe-rebench-Soju06__codex-lb-744-codemode-r2-claude-opus-5-5/1/job/Soju06__codex-lb-744__59GaTZC/agent/pi/sessions/2026-12-08T05-25-55-709Z_01a2541d-997d-70f6-a587-8faf045c4b66.jsonl
+
+== turn 0  out 164 tok | cache write 4073 | cache read 2188 | $0.0241 | model 2067 ms | thinking 75 chars | text 0 chars
+  THINK: I'm going to look at the relevant files first to understand what's there.
+
+
+  CALL[0] codemode (search) args 258 chars, result 3772 chars, 1772 ms 
+    $ const r = await tools.bash({command: "cat app/core/clients/codex_version.py; grep -rn 'model_registry_client_version\\|0.101.0' --include=*.py --include=*.md --include=*.toml --include=*.env* . | grep -v .venv | head -50"});
+      return r.output;
+    > Script completed
+      Wall time 1.8 seconds
+      Output:
+      from __future__ import annotations
+      
+      import logging
+      import re
+      import time
+      
+      import aiohttp
+      import anyio
+      
+      from app.core.config.settings import get_settings
+      
+      logger = logging.getLogger(__name__)
+      
+      _GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      _FETCH_TIMEOUT_SECONDS = 10.0
+      _VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
+      
+      
+      class CodexVersionCache:
+          def __init__(self, *, ttl_seconds: float = 3600.0) -> None:
+              if ttl_seconds <= 0:
+                  rais …[2972 chars]… _codex_version.py:100:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:136:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:149:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:180:    assert version == "0.101.0"
+      
+
+== turn 1  out 258 tok | cache write 1517 | cache read 6261 | $0.0140 | model 2672 ms | thinking 300 chars | text 0 chars
+  THINK: I'm adding an npm registry as a secondary source and bumping the default to 0.130.0. I'm also wondering whether an explicitly set environment variable should take precedence over the GitHub latest lookup, which currently overrides it. Next I'll check the tests and where the version lookup is used.
+
+
+  CALL[0] codemode (search) args 294 chars, result 7711 chars, 66 ms 
+    $ const r = await tools.bash({command: "cat tests/unit/test_codex_version.py; grep -rn 'codex_version\\|client_version' app --include=*.py | grep -v 'clients/codex_version.py'; grep -rln 'client_version\\|GitHub release' openspec/specs; ls openspec/changes"});
+      return r.output;
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      from __future__ import annotations
+      
+      import time
+      from unittest.mock import AsyncMock, MagicMock, patch
+      
+      import aiohttp
+      import pytest
+      
+      from app.core.clients.codex_version import CodexVersionCache
+      
+      
+      def _mock_response(*, status: int = 200, json_data: object = None) -> MagicMock:
+          resp = MagicMock()
+          resp.status = status
+          resp.json = AsyncMock(return_value=json_data)
+          resp.__aenter__ = AsyncMock(return_value=resp)
+          resp.__aexit__ = AsyncMock(return_value=False)
+          retur …[6911 chars]… view-label-token
+      fix-enforced-service-tier-default
+      fix-model-refresh-http-client-recovery
+      fix-upstream-terminal-timeouts
+      fix-weekly-credit-pace
+      fix-ws-precreated-heartbeat
+      reallocate-sticky-thread-budget-pressure
+      report-v1-model-full-context
+      show-credits-as-fraction
+      
+
+== turn 2  out 435 tok | cache write 3487 | cache read 7778 | $0.0277 | model 4795 ms | thinking 621 chars | text 0 chars
+  THINK: I'm going with GitHub first, then npm as the fallback, and keeping the stale value and settings default as the last resorts. I'm also bumping the default to 0.130.0, and I'm weighing whether to never return anything below the configured value, though I'm leaning toward keeping it simple. The tests already exist.
+
+I'm checking the existing tests: the ClientSession mock is reused for the npm call, and since npm's response has no "version" key it falls through to the stale value. A 500 should fail both sources. I still need to update the expected default values and look at the openspec specs for the model registry.
+
+
+  CALL[0] codemode (search) args 321 chars, result 4073 chars, 93 ms 
+    $ const r = await tools.bash({command: "grep -rn -i 'github\\|client.version' openspec/specs | head -20; ls openspec/changes/fix-model-refresh-http-client-recovery; cat openspec/changes/fix-model-refresh-http-client-recovery/*.md | head -60; sed -n 195,215p app/core/config/settings.py"});
+      return r.output;
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      proposal.md
+      specs
+      tasks.md
+      ## Why
+      
+      Model registry refresh uses the shared outbound `aiohttp` client to call the upstream models endpoint and, when needed, to refresh account tokens first. In low-reliability network environments (VPN transitions, laptop sleep/wake, DNS/socket churn), the refresh path can fail before an HTTP response is received. Before this change, those transport failures were treated like ordinary fetch failures, so the process could keep reusing a stale shared cl …[3273 chars]… ] = Field(
+              default_factory=lambda: ["127.0.0.1/32", "::1/128"]
+          )
+          firewall_ip_cache_ttl_seconds: int = Field(default=30, gt=0)
+          dashboard_auth_mode: DashboardAuthMode = DashboardAuthMode.STANDARD
+          dashboard_auth_proxy_header: str = "Remote-User"
+      
+
+== turn 3  out 183 tok | cache write 1941 | cache read 11265 | $0.0156 | model 2122 ms | thinking 0 chars | text 0 chars
+  CALL[0] codemode (search) args 333 chars, result 3104 chars, 55 ms 
+    $ const r = await tools.bash({command: "find openspec/changes/fix-model-refresh-http-client-recovery/specs; cat openspec/changes/fix-model-refresh-http-client-recovery/specs/*/spec.md | head -30; ls openspec/specs; grep -n '^### Requirement' openspec/specs/model-registry*/spec.md 2>/dev/null | head"});
+      return r.output;
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      openspec/changes/fix-model-refresh-http-client-recovery/specs
+      openspec/changes/fix-model-refresh-http-client-recovery/specs/outbound-http-clients
+      openspec/changes/fix-model-refresh-http-client-recovery/specs/outbound-http-clients/spec.md
+      ## ADDED Requirements
+      
+      ### Requirement: Model refresh recovers from shared HTTP client transport failures
+      
+      When the model registry refresh path fails before receiving an upstream HTTP response because of a transport-level error, the system MUST tre …[2304 chars]… lation
+      deployment-networking
+      files-upload-protocol
+      frontend-architecture
+      images-api-compat
+      outbound-http-clients
+      proxy-admission-control
+      proxy-runtime-observability
+      query-caching
+      responses-api-compat
+      runtime-portability
+      sticky-session-operations
+      usage-refresh-policy
+      
+
+== turn 4  out 1643 tok | cache write 1227 | cache read 13206 | $0.0416 | model 11873 ms | thinking 332 chars | text 0 chars
+  THINK: I'm going to implement the code now. I'm weighing whether to use max(configured, fetched) instead: the fallback should never drop below the configured value, and if the fetched version is lower, the configured one stands, since the operator's override acts as a floor. That seems like a sound way to handle the version comparison.
+
+
+  CALL[0] codemode (edit) args 4723 chars, result 190 chars, 52 ms ERROR
+    $ const p = "app/core/clients/codex_version.py";
+      let s = await tools.read({path: p});
+      s = s.replace(`_GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"`,
+      `_GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      _NPM_LATEST_URL = "https://registry.npmjs.org/@openai/codex/latest"`);
+      s = s.replace(`            version = await self._fetch_latest_version()
+                  if version is not None:
+                      self._cached_version = version
+                      self._cached_at = now
+                      return version
+      
+                  # Fallback: stale cache value
+                  if self._cached_version is not None:
+                      logger.warning("GitHub fetch failed; using stale cached version %s", self._cached_version)
+                      return self._cached_version
+      
+                  # Fallback: settings default
+                  fallback = get_settings().model_registry_client_version
+                  logger.warning("GitHub fetch failed and no cached version; falling back to settings default %s", fallback)
+                  return fallback`,
+      `            configured = get_settings().model_registry_client_version
+                  version = await self._fetch_latest_version()
+                  if version is None:
+                      version = await self._fetch_npm_version()
+                  if version is not None:
+                      version = _max_version(version, configured)
+                      self._cached_version = version
+                      self._cached_at = now
+                      return version
+      
+                  # Fallback: stale cache value
+                  if self._cached_version is not None:
+                      stale = _max_version(self._cached_version, configured)
+               …[2065 chars]… sion`` acts as a floor so an
+          operator override (or a newer baked-in default) is never downgraded by a
+          stale upstream lookup.
+          """
+          fetched_parsed = _parse_version(fetched)
+          configured_parsed = _parse_version(configured)
+          if fetched_parsed is None:
+              return configured
+          if configured_parsed is None:
+              return fetched
+          return configured if configured_parsed > fetched_parsed else fetched
+      `);
+      await tools.write({path: p, content: s});
+      await tools.edit({path: "app/core/config/settings.py", edits: [{oldText: `model_registry_client_version: str = "0.101.0"`, newText: `model_registry_client_version: str = "0.130.0"`}]});
+      return (await tools.bash({command: "grep -rn '0.101.0\\|CLIENT_VERSION' --exclude-dir=.venv --exclude-dir=node_modules --exclude-dir=.git . | grep -v CHANGELOG | head"})).output;
+    > Script failed
+      Wall time 0.1 seconds
+      Output:
+      Script error:
+      TypeError: not a function
+          at <anonymous> (codemode.js:81:1)
+      
+      Tool calls made before the failure (they are not undone): read (ok)
+
+== turn 5  out 156 tok | cache write 1732 | cache read 14433 | $0.0147 | model 2236 ms | thinking 205 chars | text 0 chars
+  THINK: Checking whether `read` returns a plain string or an object, since the "not a function" error at `s.replace` suggests `s` isn't what I expected. Switching to a bash `cat` to get the raw contents instead.
+
+
+  CALL[0] codemode (other) args 159 chars, result 354 chars, 45 ms 
+    $ const p = "app/core/clients/codex_version.py";
+      const r = await tools.read({path: p});
+      return typeof r + " " + JSON.stringify(r).slice(0,300);
+    > Script completed
+      Wall time 0.0 seconds
+      Output:
+      string "from __future__ import annotations\n\nimport logging\nimport re\nimport time\n\nimport aiohttp\nimport anyio\n\nfrom app.core.config.settings import get_settings\n\nlogger = logging.getLogger(__name__)\n\n_GITHUB_RELEASES_URL = \"https://api.github.com/repos/openai/codex/releases/latest\"\n_FETCH_T
+
+== turn 6  out 1759 tok | cache write 325 | cache read 16165 | $0.0400 | model 12757 ms | thinking 206 chars | text 0 chars
+  THINK: I think the "not a function" error comes from the backticks in my docstring: the `` `model_registry_client_version` `` text closes the surrounding template literal. Removing those backticks should fix it.
+
+
+  CALL[0] codemode (edit) args 4823 chars, result 401 chars, 175 ms 
+    $ const p = "app/core/clients/codex_version.py";
+      let s = await tools.read({path: p});
+      const rep = (a, b) => { if (!s.includes(a)) throw new Error("missing: " + a.slice(0,60)); s = s.replace(a, b); };
+      rep(`_GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"`,
+      `_GITHUB_RELEASES_URL = "https://api.github.com/repos/openai/codex/releases/latest"
+      _NPM_LATEST_URL = "https://registry.npmjs.org/@openai/codex/latest"`);
+      rep(`            version = await self._fetch_latest_version()
+                  if version is not None:
+                      self._cached_version = version
+                      self._cached_at = now
+                      return version
+      
+                  # Fallback: stale cache value
+                  if self._cached_version is not None:
+                      logger.warning("GitHub fetch failed; using stale cached version %s", self._cached_version)
+                      return self._cached_version
+      
+                  # Fallback: settings default
+                  fallback = get_settings().model_registry_client_version
+                  logger.warning("GitHub fetch failed and no cached version; falling back to settings default %s", fallback)
+                  return fallback`,
+      `            configured = get_settings().model_registry_client_version
+                  version = await self._fetch_latest_version()
+                  if version is None:
+                      version = await self._fetch_npm_version()
+                  if version is not None:
+                      version = _max_version(version, configured)
+                      self._cached_version = version
+                      self._cached_at = now
+                      return version
+      
+                  # Fallback: stale cache value
+                  if self._cached_versio …[2158 chars]… s a floor so an
+          operator override (or a newer baked-in default) is never downgraded by a
+          stale upstream lookup.
+          """
+          fetched_parsed = _parse_version(fetched)
+          configured_parsed = _parse_version(configured)
+          if fetched_parsed is None:
+              return configured
+          if configured_parsed is None:
+              return fetched
+          return configured if configured_parsed > fetched_parsed else fetched
+      `);
+      await tools.write({path: p, content: s});
+      await tools.edit({path: "app/core/config/settings.py", edits: [{oldText: `model_registry_client_version: str = "0.101.0"`, newText: `model_registry_client_version: str = "0.130.0"`}]});
+      return (await tools.bash({command: "grep -rn '0\\.101\\.0\\|REGISTRY_CLIENT_VERSION' --exclude-dir=.venv --exclude-dir=node_modules --exclude-dir=.git . | grep -v CHANGELOG | head"})).output;
+    > Script completed
+      Wall time 0.2 seconds
+      Output:
+      ./tests/unit/test_codex_version.py:88:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:100:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:136:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:149:    assert version == "0.101.0"
+      ./tests/unit/test_codex_version.py:180:    assert version == "0.101.0"
+      
+
+== turn 7  out 1469 tok | cache write 1941 | cache read 16490 | $0.0424 | model 10691 ms | thinking 206 chars | text 0 chars
+  THINK: I'm checking that the existing test versions all clear the 0.130.0 threshold, and they do. Next I'll swap out the 0.101.0 references for 0.130.0, and add new tests covering the npm fallback and the floor.
+
+
+  CALL[0] codemode (edit) args 3262 chars, result 308 chars, 12607 ms 
+    $ await tools.bash({command: "sed -i 's/\"0\\.101\\.0\"/\"0.130.0\"/' tests/unit/test_codex_version.py"});
+      const add = `
+      
+      @pytest.mark.asyncio
+      async def test_falls_back_to_npm_registry_when_github_rate_limited():
+          cache = CodexVersionCache(ttl_seconds=60)
+          github_resp = _mock_response(status=403, json_data={"message": "API rate limit exceeded"})
+          npm_resp = _mock_response(json_data={"name": "@openai/codex", "version": "0.131.0"})
+          session = MagicMock()
+          session.get = MagicMock(side_effect=[github_resp, npm_resp])
+          session.__aenter__ = AsyncMock(return_value=session)
+          session.__aexit__ = AsyncMock(return_value=False)
+      
+          with patch("app.core.clients.codex_version.aiohttp.ClientSession", return_value=session):
+              version = await cache.get_version()
+      
+          assert version == "0.131.0"
+          urls = [call.args[0] for call in session.get.call_args_list]
+          assert urls[0].startswith("https://api.github.com/")
+          assert urls[1] == "https://registry.npmjs.org/@openai/codex/latest"
+      
+      
+      @pytest.mark.asyncio
+      async def test_npm_invalid_version_falls_back_to_settings_default():
+          cache = CodexVersionCache(ttl_seconds=60)
+          github_resp = _mock_response(status=403, json_data=None)
+          npm_resp = _mock_response(json_data={"version": "0.131.0-alpha.1"})
+          session = MagicMock()
+          session.get = MagicMock(side_effect=[github_resp, npm_resp])
+          session.__aenter__ = AsyncMock(return_value=session)
+          session.__aexit__ = AsyncMock(return_value=False)
+      
+          with patch("app.core.clients.codex_version.aiohttp.ClientSession", return_value=session):
+              version = await cache.get_version()
+      
+          assert version == "0.130.0"
+      
+      
+      @pytest.ma …[619 chars]…     from app.core.config.settings import Settings
+      
+          default = Settings.model_fields["model_registry_client_version"].default
+          major, minor, patch_ = (int(part) for part in default.split("."))
+          assert (major, minor, patch_) >= (0, 130, 0)
+      `;
+      let t = await tools.read({path: "tests/unit/test_codex_version.py"});
+      await tools.write({path: "tests/unit/test_codex_version.py", content: t.trimEnd() + "\n" + add});
+      return (await tools.bash({command: ".venv/bin/python -m pytest -q tests/unit/test_codex_version.py 2>&1 | tail -5; .venv/bin/ruff check app/core/clients/codex_version.py tests/unit/test_codex_version.py; .venv/bin/ruff format --check app/core/clients/codex_version.py tests/unit/test_codex_version.py; .venv/bin/python -m pytest -q tests -k 'model_fetch or model_registry or codex_version' 2>&1 | tail -3"})).output;
+    > Script completed
+      Wall time 12.6 seconds
+      Output:
+      ...............                                                          [100%]
+      15 passed in 0.10s
+      All checks passed!
+      2 files already formatted
+      ...................................                                      [100%]
+      35 passed, 2582 deselected in 5.04s
+      
+
+== turn 8  out 1275 tok | cache write 1563 | cache read 18431 | $0.0370 | model 10782 ms | thinking 0 chars | text 34 chars
+  TEXT: Now the OpenSpec change artifacts.
+  CALL[0] codemode (edit) args 3283 chars, result 141 chars, 53 ms 
+    $ const d = "openspec/changes/fix-codex-client-version-fallback";
+      await tools.write({path: d + "/proposal.md", content: `## Why
+      
+      The model registry asks upstream \`/codex/models?client_version=<v>\`, and upstream hides newer model slugs (e.g. \`gpt-5.5\`) from older client versions. The version is resolved from the GitHub releases API. When that anonymous API is rate-limited (HTTP 403), codex-lb fell back to the baked-in default \`0.101.0\`, so the registry never learned about \`gpt-5.5\` and every request for it failed with 503 \`no_plan_support_for_model\` (issue: stale client_version fallback; related #480).
+      
+      ## What Changes
+      
+      - Add the npm registry (\`https://registry.npmjs.org/@openai/codex/latest\`) as a secondary source for the latest Codex version when the GitHub lookup fails.
+      - Bump the default \`model_registry_client_version\` to \`0.130.0\`.
+      - Treat the configured \`model_registry_client_version\` as a floor: fetched or stale-cached versions older than it are never used.
+      
+      ## Impact
+      
+      - Rate-limited GitHub lookups no longer downgrade the model registry to an ancient client version.
+      - Operators setting \`CODEX_LB_MODEL_REGISTRY_CLIENT_VERSION\` get a guaranteed minimum version.
+      `});
+      await tools.write({path: d + "/tasks.md", content: `- [x] Fall back to the npm registry \`@openai/codex\` latest version when the GitHub releases lookup fails.
+      - [x] Use the configured \`model_registry_client_version\` as a floor for fetched and stale-cached versions.
+      - [x] Bump the default \`model_registry_client_version\` to \`0.130.0\`.
+      - [x] Add unit coverage for npm fallback, invalid npm payloads, the configured floor, and the default version.
+      `});
+      a …[661 chars]… : GitHub rate-limited, npm available
+      
+      - **WHEN** the GitHub releases API returns HTTP 403
+      - **AND** the npm registry returns \`{"version": "0.131.0"}\` for \`@openai/codex\`
+      - **THEN** the resolved client version is \`0.131.0\`
+      
+      #### Scenario: all sources fail with no cache
+      
+      - **WHEN** both the GitHub and npm lookups fail and no version is cached
+      - **THEN** the resolved client version is the configured \`model_registry_client_version\`
+      
+      #### Scenario: configured version acts as a floor
+      
+      - **WHEN** the configured \`model_registry_client_version\` is \`0.140.0\`
+      - **AND** the fetched latest version is \`0.100.0\`
+      - **THEN** the resolved client version is \`0.140.0\`
+      `});
+      return (await tools.bash({command: "openspec validate fix-codex-client-version-fallback 2>&1 | tail -5; openspec validate --specs 2>&1 | tail -3"})).output;
+    > Script completed
+      Wall time 0.1 seconds
+      Output:
+      /bin/bash: line 1: openspec: command not found
+      /bin/bash: line 1: openspec: command not found
+      
+
+== turn 9  out 730 tok | cache write 1340 | cache read 19994 | $0.0253 | model 6364 ms | thinking 71 chars | text 2019 chars
+  THINK: Nothing new to add here; the thought just wraps up the earlier point.
+
+
+  TEXT: I fixed this so a rate-limited GitHub lookup no longer drops the model registry back to an old client version. The version tests pass (15 in `tests/unit/test_codex_version.py`), as do the related mode …[1719 chars]… _version` to pick the model list. The default value will also still need bumping on future releases.

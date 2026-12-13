@@ -1,0 +1,12 @@
+opus swe-rebench candidate look-turns after a call/run  7.04: indep 3.21 dep 2.17 novel 1.38 nokeys 0.29 | merge-value of indep turns $0.0153/run = 4.4%
+opus swe-rebench default   look-turns after a call/run  6.29: indep 2.75 dep 2.21 novel 1.17 nokeys 0.17 | merge-value of indep turns $0.0143/run = 3.9%
+opus swe-rebench codemode  look-turns after a call/run  4.62: indep 1.38 dep 1.83 novel 1.42 nokeys 0.00 | merge-value of indep turns $0.0078/run = 2.1%
+opus shellbench  candidate look-turns after a call/run  6.11: indep 3.36 dep 1.64 novel 0.75 nokeys 0.36 | merge-value of indep turns $0.0147/run = 5.3%
+opus shellbench  default   look-turns after a call/run  4.58: indep 2.25 dep 1.17 novel 0.78 nokeys 0.39 | merge-value of indep turns $0.0098/run = 3.6%
+opus shellbench  codemode  look-turns after a call/run  3.33: indep 1.00 dep 1.31 novel 1.03 nokeys 0.00 | merge-value of indep turns $0.0043/run = 1.6%
+sonnet swe-rebench candidate look-turns after a call/run  3.21: indep 1.38 dep 1.17 novel 0.62 nokeys 0.04 | merge-value of indep turns $0.0024/run = 3.0%
+sonnet swe-rebench default   look-turns after a call/run  3.00: indep 1.12 dep 1.21 novel 0.67 nokeys 0.00 | merge-value of indep turns $0.0020/run = 2.7%
+sonnet swe-rebench codemode  look-turns after a call/run  2.75: indep 1.08 dep 1.25 novel 0.42 nokeys 0.00 | merge-value of indep turns $0.0021/run = 2.3%
+sonnet shellbench  candidate look-turns after a call/run  3.19: indep 1.08 dep 1.64 novel 0.31 nokeys 0.17 | merge-value of indep turns $0.0020/run = 2.3%
+sonnet shellbench  default   look-turns after a call/run  2.64: indep 0.89 dep 1.33 novel 0.31 nokeys 0.11 | merge-value of indep turns $0.0014/run = 1.6%
+sonnet shellbench  codemode  look-turns after a call/run  2.14: indep 0.78 dep 1.17 novel 0.19 nokeys 0.00 | merge-value of indep turns $0.0015/run = 1.8%

@@ -1,0 +1,12 @@
+cf opus (A) single-call bash turns n=281 null:n=103 frame=77.1 num:n=178 frame=73.2 chars/tok=2.18
+cf opus    key-count variation: {'mcp__zapier__salesforce_find_records': [3, 4], 'mcp__zapier__google_sheets_get_spreadsheet_by_id': [0, 1, 2], 'mcp__zapier__google_sheets_get_many_rows': [0, 1, 2, 3], 'mcp__zapier__gmail_find_email': [2, 3], 'mcp__zapier__google_sheets_find_many_rows': [3, 5]}
+cf opus (B) FE fit turns=959 per key 24.6 (boot 10/50/90 23.8/24.2/24.9) per value char 0.431
+cf sonnet (A) single-call bash turns n=213 num:n=213 frame=68.8 chars/tok=2.05
+cf sonnet    key-count variation: {'bash': [1, 2], 'mcp__zapier__salesforce_find_records': [3, 4], 'mcp__zapier__google_sheets_find_many_rows': [3, 4, 5], 'mcp__zapier__google_drive_find_multiple_files': [1, 2], 'mcp__zapier__google_sheets_get_many_rows': [1, 3], 'mcp__zapier__gmail_find_email': [2, 3, 4], 'mcp__zapier__salesforce_query': [2, 3]}
+cf sonnet (B) per-key not identified
+ho opus (A) single-call bash turns n=286 null:n=151 frame=72.7 num:n=135 frame=71.1 chars/tok=2.11
+ho opus    key-count variation: {}
+ho opus (B) per-key not identified
+ho sonnet (A) single-call bash turns n=209 absent:n=2 frame=52.3 num:n=207 frame=69.6 chars/tok=2.13
+ho sonnet    key-count variation: {'bash': [1, 2]}
+ho sonnet (B) FE fit turns=732 per key 19.7 (boot 10/50/90 18.1/19.6/21.0) per value char 0.413

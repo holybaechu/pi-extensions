@@ -1,0 +1,4 @@
+opus turns 947 t0=6.11 calls=32.53 keys=13.02 chars=0.44 namechars=0.31 codemode_calls=-1.22 keynamechars=0.80  chars/token=2.26
+   keys coef bootstrap 10/50/90: 11.2 13.1 15.0
+sonnet turns 801 t0=-1.70 calls=46.54 keys=14.19 chars=0.43 namechars=0.29 codemode_calls=-12.33 keynamechars=0.28  chars/token=2.33
+   keys coef bootstrap 10/50/90: 9.9 14.0 16.8

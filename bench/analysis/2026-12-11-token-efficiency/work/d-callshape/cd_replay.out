@@ -1,0 +1,12 @@
+('opus', 'shellbench') runs 36 calls 355 leading-cd 320 | init 88 sticky 165 new 67 | all-cd 0.51% init 0.10% sticky 0.28% new 0.13% | ends-elsewhere 247 relcd 0 break_relcd 0 break_relpath 1
+('opus', 'swe-rebench') runs 24 calls 320 leading-cd 314 | init 195 sticky 71 new 48 | all-cd 1.17% init 0.40% sticky 0.46% new 0.32% | ends-elsewhere 116 relcd 62 break_relcd 50 break_relpath 0
+('sonnet', 'shellbench') runs 36 calls 231 leading-cd 191 | init 60 sticky 81 new 50 | all-cd 0.45% init 0.10% sticky 0.20% new 0.15% | ends-elsewhere 143 relcd 0 break_relcd 0 break_relpath 0
+('sonnet', 'swe-rebench') runs 24 calls 165 leading-cd 161 | init 59 sticky 53 new 49 | all-cd 1.99% init 0.25% sticky 0.87% new 0.87% | ends-elsewhere 85 relcd 0 break_relcd 0 break_relpath 0
+('opus', 'swe-rebench')
+    (3, 1, 'cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 280,440p AgenticServices.java; ', '/langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic')
+    (3, 2, 'cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 30,130p declarative/Declarative', '/langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic')
+    (3, 3, 'cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -rn "configureAgent(" --include=*', '/langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic')
+    (3, 4, 'cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; sed -n 115,150p agent/AgentBuilder.jav', '/langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic')
+    (3, 5, 'cd langchain4j-agentic/src/main/java/dev/langchain4j/agentic; grep -n "chatModel\\|streamingChatModel', '/langchain4j/langchain4j-agentic/src/main/java/dev/langchain4j/agentic')
+('opus', 'shellbench')
+    (43, 8, "mkdir -p /app/output/drafts && cd /app/output\ncat > friday-july-10-plan.txt <<'E'\nFRIDAY JULY 10 - T", '/app/data')

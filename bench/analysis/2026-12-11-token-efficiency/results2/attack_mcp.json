@@ -1,0 +1,106 @@
+{
+ "summary": "Re-derived on all 96 Shellmode AB runs (48 per model, E1+E2) with my own scripts in D:/Projects/epsilon/.audit/edge3/work/a-mcp/. Coding cells are 0 for every proposal: describeShell returns the base text when there are no tools or groups (command.ts:237), and coding runs make no shellmode calls. AB results, Opus / Sonnet, as % of the arm's AB cost: M1 write ack 6.9 / 6.8 deterministic (gross write results 8.0 / 7.7; designer 6.6 / 6.2). M2 repeat reference 2.7-4.0 / 2.0-2.9; the canned mock drive search drives it, so 0.2-0.5 on a real server. M3 fixed bash description 2.1 / 3.0 (measured redeclaration about 460 tok). M4 list in the first user message 1.7 / 2.4 if the model skips --list. M5 envelope rule 1.4 / 1.5. M6 compact --list 1.1 / 1.9 before any extra --help lookups. Joint deterministic (M1+M2+M3+M5+M6): about 14.8 / 15.6; without the mock-driven M2, about 11.5 / 13.2. That confirms the designer's 16.1 / 16.1 within noise. No solved run uses a dropped write field. All non-id later uses are in support-1574 (unsolved everywhere) or are echoes. Defects the designer missed: (a) the ack's '--full' hint invites re-running a write, which duplicates sends and issues. The ack must instead name a file that holds the record. (b) Pi reports missing MCP annotations as 'not read-only', so an annotation-only write test would ack reads. (c) The ack belongs in the view path (render.ts showViews), not in stdout, so pipes keep the JSON. (d) Opus has 6 --json write invocations (0.33%) that keep the full record. The largest lever in this lane that the designer missed: on AB the tool-free final turn costs 15.1% (Opus) and 18.7% (Sonnet), and AB grades only server state.",
+ "verdicts": [
+  {
+   "id": "M1",
+   "verdict": "holds",
+   "opus_swe": "0",
+   "opus_sb": "0",
+   "sonnet_swe": "0",
+   "sonnet_sb": "0",
+   "feasibility": "plausible",
+   "feasibility_detail": "Args and result are both in hand at runCommand (command.ts:388-396). showViews/renderView (render.ts:46-86) is the right place, so stdout, pipes and variables keep the JSON. pi.getAllTools() exposes annotations, but missing hints take MCP defaults, 'not read-only' (docs/extensions.md:2787-2789), so an annotation-only write test would turn every hint-less read into an ack. A name heuristic or an explicit hint is needed. No run pipes a write into jq or python (consume.py: 0 of 263 write lines), so the stdout design would also have worked here.",
+   "solve_risk": "No solved run used a dropped non-id field (uses.py). Opus: 20 id uses in solved runs, all kept by the ack. Non-id uses: Opus 237 and 542 (finance-4066, unsolved; the subject is the model's own echo); Sonnet 336, 502, 599 (support-1574, unsolved in every arm). Real hazard: '(+N fields: --full)' tells the model to re-run a write, which would send a second email or create a second issue. Put the full JSON in a file named in the ack.",
+   "why": "AB only (no coding cell applies): Opus 0 / 0.33 / 0.21 / 0.98 / 2.28 / 3.8 ... see below. writes.py: segments whose first key is message/event/row/task/campaign_member/opportunity/conversation, or a jira results record, from calls whose cmd names a write tool. Opus: 289 segments, gross 8.02% of $6.961. Sonnet: 161 segments, 7.66% of $2.068. An ack of ids not sent, plus the jira differs line, saves Opus 7.20% (6.87% without the 6 --json invocations that keep the full record) and Sonnet 6.80%. This uses the regression tokens/char of 0.48 / 0.50, measured on 385 / 233 turns. My first pass missed `$Z gmail_send_email` aliases. After fixing that, the numbers agree with the designer's 6.86 / 6.40. AB estimate low / expected / high: Opus 3.5 / 6.4 / 7.2, Sonnet 3.5 / 6.3 / 6.8. Low assumes the model adds verify reads or re-fetches. Natural evidence: writes the model already silenced (>/dev/null, 28 lines, mostly Sonnet) were not followed by verify reads. Real APIs echo less, so expect 2-3 points off this mock."
+  },
+  {
+   "id": "M2",
+   "verdict": "shrinks",
+   "opus_swe": "0",
+   "opus_sb": "0",
+   "sonnet_swe": "0",
+   "sonnet_sb": "0",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "Per-call printed texts already pass through report() (index.ts:202-205) and showViews (render.ts:71-86). Session closure state exists (index.ts:98). Reset events exist: session_compact and session_tree (types.d.ts:639, 690, 1244, 1249).",
+   "solve_risk": "None found: the earlier copy stays in context. sales-4 (Opus solved) is all canned identical output.",
+   "why": "AB only. repeats.py: a non-write segment over 80 chars that equals one already shown in the run, replaced by 80 chars. Opus 2.99%, Sonnet 2.15% at mean tokens/char. Drive results are id- and URL-dense at 0.586 tokens/char (designer's per-turn ratio), which scales this to about 3.6 / 2.6. The designer's 4.98 / 3.20 also counts about 23% more characters in its segments. Over 90% is google_drive_find_multiple_files returning the same 9 canned files whatever the query: a mock artifact. AB on this mock: Opus 2.7 / 3.3 / 4.0, Sonnet 2.0 / 2.4 / 2.9. On a real server: 0.2-0.5. The A/B on the held-out split (same mock) will flatter it."
+  },
+  {
+   "id": "M3",
+   "verdict": "holds",
+   "opus_swe": "0",
+   "opus_sb": "0",
+   "sonnet_swe": "0",
+   "sonnet_sb": "0",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "The seq-2 toolsAdded in every candidate AB run redeclares only bash, with the Shellmode section and 'zapier (N tools)' (system table; describeShell command.ts:229-256, called from prepareLoadout index.ts:150-176 with namespaced groups). Pi turns a changed description into a delta (pi-agent-core agent-loop.js:224-250) and sends it as a tool_addition (anthropic-messages.js:1160-1181). The tool list stays fixed with a cache breakpoint (1060-1065). The system text carries cache_control (1043-1049). Codemode servers do not delay the first prompt (mcp/index.js:969-1030). rewriteServersSection (command.ts:283-293) already names --list/--help at turn 0, so the move adds only about 50-120 tok. The mcp_servers section never changed mid-session (0 rows with seq>0).",
+   "solve_risk": "None found. The same text arrives earlier. Earlier prompt-text A/Bs on AB moved R by up to ±5% with no significance (shorter-section Opus 1.051), so expect noise.",
+   "why": "AB only. redecl.py: turn-1 residual (cw+in-out0-0.48 x result chars) has median 501 Opus / 480 Sonnet, against 45 / 31 on turn 2, and 82 / 80 in the direct arm. So the redeclaration is about 460 tok. m34.py: 460 x (w + r x later requests): gross 2.20 / 3.07. After 60 tok of added section text read on every request, net 2.11 / 2.98 with the cross-run hit (seen at turn 0 in 45/48 and 44/48 runs) and 1.91 / 2.63 without it. AB: Opus 1.9 / 2.1 / 2.2, Sonnet 2.6 / 3.0 / 3.1. Edge case: a namespace that Pi does not list in mcp_servers would lose its group line entirely."
+  },
+  {
+   "id": "M4",
+   "verdict": "shrinks",
+   "opus_swe": "0",
+   "opus_sb": "0",
+   "sonnet_swe": "0",
+   "sonnet_sb": "0",
+   "feasibility": "plausible",
+   "feasibility_detail": "context_with_system handlers are awaited, and their messages are used as returned (runner.js:1050-1058; types.d.ts:713-716, 1232). Shellmode already rewrites messages there (index.ts:109-123), so a user-message append and a wait are possible. No Pi API waits for a codemode server to connect, so Shellmode would have to poll pi.getAllTools() for up to 10 s (DEFAULT_STARTUP_WAIT_MS, mcp/index.js:40). The breakpoints keep the cross-run prefix (anthropic-messages.js:1043-1065).",
+   "solve_risk": "None expected; the same list content.",
+   "why": "AB only. m34.py counts runs whose turn 0 is exactly `shellmode zapier --list` (36/48 Opus, 41/48 Sonnet). Saving: out0 x (o + w + r x later) plus one request's read of the prefix. Result: 1.68 / 2.37 at full adoption (designer 1.37 / 2.46). Natural experiment: the direct arm (tools declared) does work at turn 0 in 24/24 runs. Default and codemode still open with describeNamespace in most runs (Sonnet default 22/24), so a list somewhere in the prompt is not enough unless it carries the flags. A model that still re-lists pays the list twice. AB: Opus 0 / 1.2 / 1.7, Sonnet 0 / 1.8 / 2.4."
+  },
+  {
+   "id": "M5",
+   "verdict": "holds",
+   "opus_swe": "0",
+   "opus_sb": "0",
+   "sonnet_swe": "0",
+   "sonnet_sb": "0",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "renderView members/table (render.ts:48-63, 175-183) are pure, view-only code. The exit code already carries success (command.ts:395).",
+   "solve_risk": "No later use of envelope values found. Minor: 'success: true' is today the visual separator between invocations in loops; table headers mostly still separate them.",
+   "why": "AB only. m5.py, excluding write and repeated segments: envelope lines 0.98 / 0.92, the same keys in raw JSON 0.07 / 0.04, false/null shared table constants 0.35 / 0.52. AB: Opus 1.0 / 1.3 / 1.4, Sonnet 1.1 / 1.4 / 1.5. Designer's 1.0 / 1.36 confirmed."
+  },
+  {
+   "id": "M6",
+   "verdict": "shrinks",
+   "opus_swe": "0",
+   "opus_sb": "0",
+   "sonnet_swe": "0",
+   "sonnet_sb": "0",
+   "feasibility": "verified-in-source",
+   "feasibility_detail": "synopsis/flagSynopsis/toolLine (command.ts:296-320) and formatList produce the list lines; this is a pure formatting change.",
+   "solve_risk": "Unknown. Flag names are unchanged, but `*name` and `name:int` without `--` are not standard CLI notation. Wrong-flag errors are near zero today.",
+   "why": "AB only. m6.py: list chars 84,150 to 59,322 Opus and 90,520 to 63,752 Sonnet (30%). Cost 1.12 / 1.90 at chars proportional to tokens, minus about 0.05 for a header line. --help is used 35-36 times per 48 runs today; a 20% rise in lookups (about 7 help results of about 300 tok, some costing a turn) would take back 0.3-0.6. AB: Opus 0.3 / 0.8 / 1.1, Sonnet 0.6 / 1.3 / 1.9."
+  },
+  {
+   "id": "M7",
+   "verdict": "shrinks",
+   "opus_swe": "0",
+   "opus_sb": "0",
+   "sonnet_swe": "0",
+   "sonnet_sb": "0",
+   "feasibility": "plausible",
+   "feasibility_detail": "The print happens at command.ts:389-394. The change affects pipe semantics: existing patterns such as `grep -o '\"title\":\"[^\"]*\"'` (run 68 turn 4, on --json) assume compact one-line JSON. `| head -2` on a write (run 66) would show JSON fragments, which have no view.",
+   "solve_risk": "It can break model-written filters that expect one-line JSON. None of these breaks is measured.",
+   "why": "AB only. The only simulable gains are the designer's 8 and 11 single-invocation calls. Opus's share sits inside M1 (writes). Sonnet reads: 0.37. AB: Opus 0 / 0.1 / 0.4, Sonnet 0 / 0.2 / 0.4."
+  },
+  {
+   "id": "M8",
+   "verdict": "unverifiable",
+   "opus_swe": "0",
+   "opus_sb": "0",
+   "sonnet_swe": "0",
+   "sonnet_sb": "0",
+   "feasibility": "plausible",
+   "feasibility_detail": "The usage-error path exists (command.ts:352-355). Description text is unreliable: get_many_rows says '(required)' on --range and --row_count, which have defaults (help text in AB results). Blocking on the word would reject valid calls unless defaults fill them.",
+   "solve_risk": "No run changes. Client-side blocks on loose '(required)' wording could add failed calls.",
+   "why": "AB only. The error text replaces the server's text at about the same size, so any saving needs shorter guess loops. Nothing in the data shows that. AB: 0 / 0.1 / 0.5 for both models."
+  }
+ ],
+ "missed": [
+  "The tool-free final turn on AutomationBench is the largest item in this lane. It costs Opus 15.1% and Sonnet 18.7% of the arm's AB cost (output 8.1% / 8.9%; median final text 1,476 / 1,052 chars). AutomationBench's assertion_results.json checks only server state in 96/96 runs; no assertion reads the final message. Pi's terminate path (execute() returning terminate: true; EVIDENCE 4) could end the run after the last write. That saves the input side, about 7.0% Opus and 9.8% Sonnet gross, plus some output if the summary moves into the tool call. It needs the model to call a finishing command, and in a real session the user loses the summary, so tag it gray. A/B it before claiming more than half of that.",
+  "M1 variant: render the ack as a view in showViews (render.ts:71-86) and write the full record to a temp file named in the ack, with no '--full' re-run hint. That keeps pipes and $(...) exact and removes the duplicate-write hazard. Classify writes by an explicit readOnlyHint/destructiveHint or by the tool name, never by the MCP default for missing hints.",
+  "M3 and M4 combined: once the bash description is constant, the list can go in the cached first user message with no redeclaration, about 3.8 / 5.4 together on AB if the model adopts it. Opening with --help is still possible, because --list carries no per-flag descriptions."
+ ]
+}

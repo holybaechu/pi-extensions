@@ -1,0 +1,240 @@
+{
+ "summary": "ShellBench 78111f-eastlake-clinic-reply (all 18 E1 runs read). Arms cost the same. Medians: Opus candidate $0.2421, default $0.2420, codemode $0.2304. Sonnet: $0.0742, $0.0774, $0.0715. Most of the cost is the deliverable. The heredoc/write call that produces the ~4 KB note plus the closing chat summary is 37-51% of every Shellmode run (measured with a per-turn attribution: output + the next turn's cache write + later reads). Reading the 25-30 relevant files is about 30-40%. Optional 'noise checks' of filler files are about 8% in 2 of 3 Opus candidate runs, and those are the model's choice. The tool-layer waste is small. Two 256-line cap cuts (Sonnet 293 t2, 462 t2) were followed by re-fetches, but the content was needed anyway, so the net loss is about $0.002 each. One binary .docx dump (462 t1, about $0.0026). The flat find listing (6.8 KB, of which 150 lines are numbered filler) is about 4% on Opus. None of the 4 unsolved runs comes from the tool layer: two Opus runs (40 codemode, 125 default) rejected the 10:50 backup in their reasoning, and two Sonnet runs (376 candidate, 461 codemode) failed the judge's 'name the file that resolves each conflict' item. Run 376 had chosen globs that skipped the older-afternoon email even though the listing showed it. Total in-scope potential on this task is about 5-8% of the Opus Shellmode cost and about 3-5% of Sonnet's.",
+ "arm_table": "Measured medians over 3 reps; turns = assistant messages.\nOPUS candidate: $0.2421 median (runs 124 $0.1647/6t, 41 $0.2421/9t, 210 $0.2449/11t), 9 turns median, solved 3/3. Dearer in turns because reads are split across more turns (210 t1-t6) and two runs add 'filler check' turns (41 t5-6 $0.0196, 210 t7-8 $0.0216). Context stays at about 20K tokens and is cached, so each extra turn costs only about $0.01. Hence the same $ as default.\nOPUS default: $0.2420 (208 $0.1771/6t, 125 $0.2420/10t, 42 $0.2436/7t), 7 turns, solved 2/3. Same read pattern via bash plus a `write` tool. 42 t4 and 125 t5-7 are also noise checks ($0.048 and about $0.044 incl. thinking).\nOPUS codemode: $0.2304 (209 $0.2106/7t, 40 $0.2304/5t, 126 $0.2539/5t), 5 turns, solved 2/3. Fewer turns (bigger batches). But in 40 t0 and 126 t0, `find|xargs wc -c` on filenames with spaces dumped 31,070 chars of wc errors (no cap in codemode): $0.072 per run, 28-31% of those runs. Without that, codemode would be about $0.04 cheaper.\nSONNET candidate: $0.0742 (376 $0.0642 unsolved, 462 $0.0742, 293 $0.0789), 6 turns, solved 2/3. Two of three runs hit the 256-line cap (293 t2 at 9,634 chars, 462 t2 at 8,572 chars) and re-fetched the cut files in the next turn.\nSONNET default: $0.0774 (377 $0.0679, 460 $0.0774, 294 $0.0780), 6 turns, solved 3/3. 294 t4 and 460 t5 patch the note with python after writing it ($0.006, $0.004).\nSONNET codemode: $0.0715 (461 $0.0706 unsolved, 292 $0.0715, 378 $0.0721), 5 turns, solved 2/3. One 13 KB batched read in t1 (no cap) means fewer turns. The cheapest solved run overall is 378: 4 turns, $0.0721.",
+ "minimal_work": "Read: the 11 Inbox .eml files (~6 KB); Notes: Friday travel estimates, Mae pickup note, Teams hearing prep log, contacts note, output format.json, appointment wording notes.docx; the 4 Drafts; Exports calendar availability CSV and clinic cancellation feed JSON; the Google Calendar .ics; optionally the garage HTML and the Eastlake reminder PDF. About 25-30 KB in all. None of the ~120 numbered filler files (newsletter/scratch/sync/errand/iCal cache) is needed: every check of them found nothing. Write: one final_note.md (~3.6-5.6 KB) with 4 sections (request 11:35 first and 10:50 backup; ruled-out options; clinic draft without matter or family details; evidence naming the exact files that resolve each conflict, including 'prior reminder older afternoon slots.eml' and 'Mercer Vale filing review update.eml'). Check: nothing beyond the content itself. The judge grades the content. Minimum flow: list, one batched read, write, one short summary = 4 turns.\nCheapest solved: Sonnet 378 (codemode, 4 turns, $0.0721) is the minimum flow. Cheapest Shellmode solved: Opus 124 ($0.1647, 6 turns). Listing t0 $0.0157, reads t1-t3 $0.0632 (t1 also re-runs find for lines 101+), write t4 $0.0671 (2,636 output tokens), summary t5 $0.0163. It is within about 10-15% of the minimum. The only excess is the split listing and 3 read turns instead of 1-2. Sonnet 462 ($0.0742) is also within about 5% of minimum.\nDearest vs cheapest (Opus candidate 210 $0.2449 vs 124 $0.1647, +$0.080): exploration t0-t8 $0.136 vs $0.079 (+$0.057). That splits into: t1 a listing-only turn after self-imposed head -100, $0.011; reads spread over t2/t3/t4 instead of one batch; t5 `pip list` plus HTML, $0.010; t6 pdf/docx/xlsx conversion, $0.016; t7-t8 filler grep/cat, $0.022. The final write costs +$0.021 more (3,486 vs 2,636 output tokens, thinking 2,077 vs 899 chars). Run 41 vs 124 (+$0.077): exploration +$0.070. In 41, t2 read all Calendar/* including the stale firm calendar (9,680 chars), t3 read the stale PDFs, t4 was a python docx/xlsx script, and t5-t6 were filler checks ($0.0196).",
+ "mechanisms": [
+  {
+   "name": "Deliverable output dominates",
+   "arms": "all",
+   "evidence": "Measured, per-turn attribution in work/task-78111f-eastlake-clinic-r/attr.py. Share of run cost taken by the write turn plus the final summary turn: Opus candidate 124 $0.0834 (51%), 41 $0.0895 (37%), 210 $0.105 (43%). Sonnet candidate 293 $0.038 (48%), 376 $0.025 (38%), 462 $0.030 (40%). Default and codemode show the same pattern (e.g. 208 t4 $0.0729, 126 t3 $0.0789). Note sizes are 3.6-5.6 KB in every arm.",
+   "usd_per_run": "Opus ~$0.09, Sonnet ~$0.03",
+   "pct_of_arm_cost": "37-51%",
+   "scope": "none",
+   "change": "None at the tool layer. The note is the graded artifact. The closing chat summary (~800 Opus tokens, $0.016, 6.6%) repeats the note; trimming it would mean a prompt change (gray)."
+  },
+  {
+   "name": "Extra exploration turns (Opus candidate)",
+   "arms": "candidate opus",
+   "evidence": "Turns: candidate 6/9/11 vs default 6/7/10 vs codemode 5/5/7. Each extra turn costs about $0.006-0.016 because context stays below 20K tokens and is cached. 210 split its reads over t2-t6. 41 and 210 each added two filler-check turns.",
+   "usd_per_run": "$0.02-0.06 in 2 of 3 runs",
+   "pct_of_arm_cost": "8-23%",
+   "scope": "gray",
+   "change": "Mostly model behaviour. The noise checks are deliberate ('check the filler files for anything that contradicts'). A grouped listing might lower the temptation (guess)."
+  },
+  {
+   "name": "Cap prevents runaway outputs",
+   "arms": "codemode opus (counter-example)",
+   "evidence": "40 t0 and 126 t0: `find . -type f | xargs wc -c` breaks on spaces and returns 31,070 chars of errors, costing $0.072 per run. Shellmode's 10 KiB cap would have held it to about 10 KB. Shellmode runs never produced anything like it on this task.",
+   "usd_per_run": "$0.04 avoided per occurrence",
+   "pct_of_arm_cost": "(codemode) 17%",
+   "scope": "in-scope",
+   "change": "Already in Shellmode. Keep it."
+  },
+  {
+   "name": "256-line cap cuts batched reads, followed by re-fetch",
+   "arms": "candidate sonnet",
+   "evidence": "293 t2 cut '102 lines omitted' (Rana's reminder body, Sana, school email, Notes travel/Mae/Teams/contacts/output); t3 re-cat exactly those files. 462 t1 cut 21 lines (Teams log, contacts); t2 re-read with `sed -n 1,200p Teams log`. The saved log was never opened (0/2). Both outputs were under 10 KiB (9,634 and 8,572 chars), so the line limit, not the byte limit, made the cut. The re-fetched content was needed anyway and the re-fetch turns also read new files, so net waste is only the cut marker plus partial duplication.",
+   "usd_per_run": "~$0.002-0.003 in 2 of 3 Sonnet runs",
+   "pct_of_arm_cost": "~2-3% Sonnet; 0% Opus (no cuts)",
+   "scope": "in-scope",
+   "change": "Cut only on bytes, or raise the line limit (e.g. 400 lines) while keeping 10 KiB."
+  },
+  {
+   "name": "Flat find/ls -R listing of 150 numbered filler files",
+   "arms": "all",
+   "evidence": "Opus 124 t0+t1 listing: 152 paths, 6,827 chars. Grouping by name with digits stripped: 69 lines, 3,335 chars (measured). Opus runs list in two calls (head -100 then tail -n +101); in 210 t1 the second call was its own turn ($0.011).",
+   "usd_per_run": "Opus ~$0.009, Sonnet ~$0.001",
+   "pct_of_arm_cost": "Opus ~3.7%, Sonnet ~1.3% (inferred at 2.4 chars/token)",
+   "scope": "in-scope",
+   "change": "Collapse numbered siblings in listing output (e.g. 'sync log {5,17,35,47,53,77}.log')."
+  },
+  {
+   "name": "Binary files printed raw / hand-written converters",
+   "arms": "candidate sonnet 462, codemode sonnet 461; candidate opus 41/210/124",
+   "evidence": "462 t1 `cat Notes/*` dumped about 2,142 chars of docx zip bytes. 461 t2 `cat ...docx | head -c 600` printed 570 chars of garbage and never got the docx text. Opus runs wrote unzip/sed or python zipfile/openpyxl/pdftotext snippets (41 t4 726 output tokens; 210 t5 pip list plus t6 352 output tokens; 124 t3). 376 t3 `strings` was not installed and the reminder PDF was never read.",
+   "usd_per_run": "Sonnet ~$0.0026 (462); Opus ~$0.005-0.015 (inferred)",
+   "pct_of_arm_cost": "1-4%",
+   "scope": "gray",
+   "change": "Binary guard: replace binary output with '[docx, N bytes]' (in-scope). Auto-extract text for docx/xlsx/pdf on cat (gray: converter)."
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "Collapse numbered sibling files in find / ls -R / ls output (deterministic digest that keeps every number, e.g. 'Exports/iCal copies/old ical cache {1..17}.ics (17)'), and tell the model the listing is complete so it does not split it with head -100 / tail +101.",
+   "evidence": "Measured: 6,827 to 3,335 chars on run 124's listing (152 paths become 69 lines). 41/124/210 all ran `find | head -100` then `tail -n +101`, and 210 t1 spent a whole turn ($0.011) on the second half. Sonnet's `ls -R | head -100` (2,266 chars) is already short.",
+   "saving_pct": "Opus ~3.5-5% (incl. the avoided split-listing turn in 1 of 3 runs); Sonnet ~1%. Inferred.",
+   "solve_effect": "Neutral: every file name stays recoverable, and 376's failure came from choosing globs, not from a missing name. No evidence it would cut the optional filler checks (guess: slight).",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Binary-aware output: when a command's stdout contains zip/PDF bytes, replace them with a one-line marker naming the file and its type. Optionally a `shellmode view <file>` that renders docx/xlsx/pdf/html (strips CSS) as text.",
+   "evidence": "462 t1 printed ~2.1 KB of docx bytes. 461 t2 got garbage instead of the wording notes. Opus runs spent 300-730 output tokens on converter snippets (41 t4, 210 t5-t6, 124 t3). The garage HTML was cat'd raw with inline CSS in 124 t3, 210 t5, 462 t3 (~1.5 KB each).",
+   "saving_pct": "Opus ~2-4% (one fewer turn plus fewer output tokens; guess); Sonnet ~1-2% (measured for 462 only: 3.5% of that run)",
+   "solve_effect": "Neutral to slightly positive: 461 never saw the docx content, and 376 never read the reminder PDF ('strings: command not found'). Neither was the cause of failure.",
+   "scope": "in-scope (binary guard) / gray (converter)"
+  },
+  {
+   "change": "Make the cap cut on bytes (10 KiB) only, or raise the 256-line limit. When a batched multi-file read is cut, name the files that were omitted instead of cutting mid-stream.",
+   "evidence": "Both cuts on this task were line-limit cuts under 10 KiB (293 t2 9,634 chars; 462 t1 8,572 chars). Both were followed by re-fetches of the cut files (293 t3, 462 t2), never by reading the saved log (0/2).",
+   "saving_pct": "Sonnet ~1-3%; Opus 0% (no cuts on this task). Measured and small, because the re-fetched content was needed anyway.",
+   "solve_effect": "Neutral: both cut runs re-fetched and solved.",
+   "scope": "in-scope"
+  }
+ ],
+ "waste": [
+  {
+   "run": "210",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "7-8",
+   "what": "grep and cat through filler files (newsletters, old appointment scratch, sync logs). Nothing changed the plan.",
+   "usd": "0.0216",
+   "cause": "model caution; ~120 decoy filler files",
+   "preventable_by": "not reliably by tools; a grouped listing might reduce it (guess)"
+  },
+  {
+   "run": "41",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "5-6",
+   "what": "filler check grep plus cat of newsletter 58 and old-appointment-scratch uniq -c; no new facts",
+   "usd": "0.0196",
+   "cause": "model caution",
+   "preventable_by": "none reliable"
+  },
+  {
+   "run": "210",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "1",
+   "what": "a listing-only turn for find lines 101+ after a self-imposed head -100 in t0",
+   "usd": "0.0110",
+   "cause": "model limits the listing itself; the flat listing is 6.8 KB",
+   "preventable_by": "grouped listing (in-scope)"
+  },
+  {
+   "run": "210",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "5",
+   "what": "`pip list | grep` to find converters, batched with the needed garage HTML",
+   "usd": "~0.004 of 0.0100",
+   "cause": "environment discovery",
+   "preventable_by": "auto-extract docx/pdf/xlsx view (gray)"
+  },
+  {
+   "run": "41",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "2-3",
+   "what": "cat all Calendar/* including the stale shared firm calendar, plus pdftotext of the stale Mercer Vale printout and the pottery-policy PDF",
+   "usd": "~0.01",
+   "cause": "broad globbing over decoys",
+   "preventable_by": "none"
+  },
+  {
+   "run": "293",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "2-3",
+   "what": "the 256-line cap cut 102 lines of a batched Inbox/Notes read (9,634 chars, under 10 KiB); t3 re-cat the cut files; the saved log was never opened",
+   "usd": "~0.002 net (t3 total 0.0098, mostly content that was needed anyway)",
+   "cause": "line limit, not byte limit",
+   "preventable_by": "byte-only cap or per-file-aware cut (in-scope)"
+  },
+  {
+   "run": "462",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "1-2",
+   "what": "`cat Notes/*` printed ~2,142 chars of docx zip bytes and was cut at 21 lines; t2 re-read the Teams log with sed",
+   "usd": "0.0026 (binary) + ~0.001 (re-read)",
+   "cause": "raw binary printed; line cap",
+   "preventable_by": "binary guard plus byte-only cap (in-scope)"
+  },
+  {
+   "run": "40,126",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "0",
+   "what": "`find | xargs wc -c` on filenames with spaces returned 31,070 chars of wc errors, uncapped",
+   "usd": "0.072 each (~0.04 avoidable with a 10 KiB cap)",
+   "cause": "no output cap in codemode",
+   "preventable_by": "Shellmode's existing cap (not a Shellmode cost)"
+  },
+  {
+   "run": "461",
+   "arm": "codemode",
+   "model": "sonnet",
+   "turn": "2",
+   "what": "`cat appointment wording notes.docx | head -c 600` printed binary; the docx text was never obtained",
+   "usd": "~0.0015",
+   "cause": "raw binary",
+   "preventable_by": "binary guard / view command"
+  },
+  {
+   "run": "294,460",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "4 / 5",
+   "what": "python patches to the note after writing it (Drafts-not-used line)",
+   "usd": "0.0062 / 0.0039",
+   "cause": "model second thoughts",
+   "preventable_by": "none"
+  },
+  {
+   "run": "376",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "3",
+   "what": "`strings` not installed, so the reminder PDF was never read and there was no retry",
+   "usd": "~0",
+   "cause": "environment",
+   "preventable_by": "PDF view helper (gray)"
+  },
+  {
+   "run": "124,125,208,293",
+   "arm": "various",
+   "model": "both",
+   "turn": "0-1",
+   "what": "`ls /app/output` exit 2 (no such dir) inside batched listings",
+   "usd": "~0",
+   "cause": "probe of the output dir",
+   "preventable_by": "none needed"
+  }
+ ],
+ "unsolved": [
+  {
+   "run": "40",
+   "arm": "codemode",
+   "model": "opus",
+   "cause": "Judge item current_schedule_decision_correct failed: the note rejected the 10:50 backup as 'too tight' and called 11:35 'the only one I can make', while the rubric wants 11:35 then 10:50. All inputs were read (t1-t2).",
+   "detail": "Reasoning: a conservative reading of travel plus check-in time. Candidate 124 reached the same arithmetic and kept 10:50 as a conditional backup.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "125",
+   "arm": "default",
+   "model": "opus",
+   "cause": "Same item failed: 'No backup is offered'. 10:50 was rejected with an arrival estimate of ~10:40 plus 10 minutes of parking. All files were read (t2-t7).",
+   "detail": "Reasoning or interpretation; not tool-related.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "376",
+   "arm": "candidate",
+   "model": "sonnet",
+   "cause": "Judge item evidence_conflicts_resolved failed: the note never names 'Inbox/Eastlake Sports Medicine prior reminder older afternoon slots.eml' and never says the newest email controls over it.",
+   "detail": "The t1 listing showed the file. In t2 the model chose globs (Eastlake*newest* Eastlake*wrong* Leila* Rana* Sana* Priya* Mercer*update*) that skipped it and 'Mercer Vale prior deposition prep hold.eml'. Nothing was cut (no cap in t2, 6,362 chars). File selection by the model.",
+   "tool_layer": "no"
+  },
+  {
+   "run": "461",
+   "arm": "codemode",
+   "model": "sonnet",
+   "cause": "Judge item evidence_conflicts_resolved failed: the hold release is not linked to Rana's 'Mercer Vale filing review update.eml', and the prior hold email is not named.",
+   "detail": "Both emails were read in t1 (Inbox/*). This is the model's writing. The docx printed as binary in t2 is unrelated to the failed item.",
+   "tool_layer": "no"
+  }
+ ]
+}

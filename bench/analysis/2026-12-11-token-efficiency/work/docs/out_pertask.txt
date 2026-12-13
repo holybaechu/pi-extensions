@@ -1,0 +1,28 @@
+opus 127933-radnor-portal-handoff R_def 1.15 R_cm 1.04 cuts/run 3.0 turns 15.0/11.7/10.0
+opus 39f287-briarlane-review-note R_def 0.83 R_cm 0.90 cuts/run 0.0 turns 6.7/8.0/5.0
+opus 3b2664-inbox-priya-sorting R_def 1.09 R_cm 0.92 cuts/run 0.3 turns 8.7/6.3/7.0
+opus 446234-fastship-department-c R_def 1.00 R_cm 1.11 cuts/run 0.7 turns 10.7/11.7/7.3
+opus 507c59-storefront-plugin-dep R_def 1.02 R_cm 1.12 cuts/run 0.0 turns 8.3/8.0/5.0
+opus 78111f-eastlake-clinic-reply R_def 1.00 R_cm 1.05 cuts/run 0.0 turns 8.7/7.7/5.7
+opus 79115d-make-text-note R_def 1.02 R_cm 0.97 cuts/run 2.3 turns 9.7/6.7/6.3
+opus 7a1d9e-eastvale-board-pivot R_def 1.01 R_cm 0.84 cuts/run 0.7 turns 8.0/6.7/6.7
+opus a2439e-marta-outbound-packet R_def 1.03 R_cm 0.93 cuts/run 0.7 turns 9.3/7.3/6.7
+opus b6e11d-calculate-total-shipp R_def 1.23 R_cm 1.13 cuts/run 4.7 turns 11.7/6.0/7.3
+opus bb5136-ridership-publish-hol R_def 0.90 R_cm 1.07 cuts/run 1.3 turns 9.7/9.0/7.0
+opus e75ffc-patientbilling-cache- R_def 1.03 R_cm 1.25 cuts/run 2.0 turns 10.3/8.0/6.3
+opus corr(cuts/run, log R) = 0.67 slope 0.048 per cut
+opus geo R tasks <1 cut/run: 0.992 (7), >=1: 1.061 (5)
+sonnet 127933-radnor-portal-handoff R_def 1.19 R_cm 1.74 cuts/run 0.7 turns 8.3/6.3/5.7
+sonnet 39f287-briarlane-review-note R_def 1.20 R_cm 0.99 cuts/run 0.3 turns 5.7/5.0/5.3
+sonnet 3b2664-inbox-priya-sorting R_def 0.88 R_cm 0.97 cuts/run 0.7 turns 6.0/6.7/4.7
+sonnet 446234-fastship-department-c R_def 1.00 R_cm 0.94 cuts/run 1.0 turns 6.3/6.0/7.0
+sonnet 507c59-storefront-plugin-dep R_def 0.80 R_cm 1.06 cuts/run 0.0 turns 5.3/6.0/5.3
+sonnet 78111f-eastlake-clinic-reply R_def 0.96 R_cm 1.04 cuts/run 0.7 turns 6.0/6.3/4.7
+sonnet 79115d-make-text-note R_def 1.21 R_cm 1.22 cuts/run 2.0 turns 7.0/6.3/5.3
+sonnet 7a1d9e-eastvale-board-pivot R_def 0.79 R_cm 0.73 cuts/run 0.3 turns 6.0/6.3/4.7
+sonnet a2439e-marta-outbound-packet R_def 1.01 R_cm 0.94 cuts/run 0.0 turns 5.3/5.3/5.3
+sonnet b6e11d-calculate-total-shipp R_def 1.11 R_cm 1.08 cuts/run 4.7 turns 11.0/5.7/7.0
+sonnet bb5136-ridership-publish-hol R_def 0.95 R_cm 0.85 cuts/run 0.3 turns 6.0/5.7/6.0
+sonnet e75ffc-patientbilling-cache- R_def 1.08 R_cm 1.21 cuts/run 1.0 turns 7.3/5.7/5.0
+sonnet corr(cuts/run, log R) = 0.41 slope 0.047 per cut
+sonnet geo R tasks <1 cut/run: 0.962 (8), >=1: 1.098 (4)

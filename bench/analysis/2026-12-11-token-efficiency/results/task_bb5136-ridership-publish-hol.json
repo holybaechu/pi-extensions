@@ -1,0 +1,206 @@
+{
+ "summary": "bb5136-ridership-publish-hold (ShellBench). 17 of 18 runs solved. The one unsolved run is 393 (Sonnet, default arm): its note never names downloaded_copies/Norwood_Ridership_2026-06-29.csv. That is a reasoning/writing slip, not the tool layer. Shellmode is the cheapest arm on Sonnet (median $0.0687) and the middle arm on Opus (median $0.2622, against codemode $0.2457 and default $0.2917).\n\nWhere the Shellmode arm's money goes (measured from turns; per-call split inferred):\n- Reading tool results: 46-52% on Opus, 37-43% on Sonnet.\n- Writing the note (heredoc output tokens): 14-17% on Opus, 19-23% on Sonnet.\n- The final chat message that restates the note: 7-8% on Opus, 10-11% on Sonnet.\n- The flat `find` listing: about 10% on Opus, about 15% on Sonnet.\n\nThe 10 KiB/256-line cap cut output in 2 of 3 Opus Shellmode runs (57, 140), costing 2-3 extra turns and about $0.02 per run. The uncapped default arm still paid more for its full dumps, so the cap is net neutral to helpful here.\n\nIn-scope tool-layer levers add up to about 6% on each model: a listing grouped by directory (Opus 3.6%, Sonnet 5.5%) and a cap on bytes only, not lines (Opus 2.5%, Sonnet 0%). Two gray levers add more: a short final message (Opus 6%, Sonnet 8%; no risk to solving, because the judge sees only output/) and an .eml digest (Opus 5%, Sonnet 1%). The remaining cost is Opus reading too widely (38-48K result chars, against 19-24K for Sonnet) and the note itself.",
+ "arm_table": "Per-run costs are measured from edge3.db. Opus Shellmode mean is $0.2512; Sonnet Shellmode mean is $0.0686.\n\nOPUS\n- candidate: median $0.2622 (runs 57/140/223: $0.270/$0.262/$0.221). Turns: median 10 (11/10/8). Solved 3/3.\n  - Cache write 22.3-27.1K tokens. Output 4782-5222 tokens.\n  - Extra turns come from cap recovery: 57 T4 and T6; 140 T3, T5 and T6.\n- codemode: median $0.2457 ($0.245/$0.246/$0.340). Turns: median 7 (8/7/6). Solved 3/3.\n  - Fewer, larger dumps and about 800 fewer output tokens per run (3881-4403), worth about -$0.016.\n  - Outlier 225 cats the whole tree twice (40K chars each, T1 and T2): cache write 41.9K tokens, $0.209.\n- default: median $0.2917 ($0.324/$0.278/$0.292). Turns: median 9 (8/10/9). Solved 3/3.\n  - No 10 KB cap, so it dumps the whole mail folder (15.5K chars) and browser logs plus feeds (14.1K) in one call: 55 T3, 141 T3, 224 T2.\n  - Cache write 30.6-39.3K tokens, against 22-27K for candidate. That is about +$0.043 per run.\n\nMechanism, Opus: Shellmode beats default because the cap stops the huge dumps. It loses to codemode by about 7% because the cap causes cut-and-refetch turns: each costs 150-330 output tokens plus 10-25K tokens of cache reads, about $0.007-0.010 per turn.\n\nSONNET\n- candidate: median $0.0687 (runs 309/392/475: $0.0729/$0.0687/$0.0642). Turns 6/6/6. Solved 3/3.\n  - Cache write 12.1-13.8K tokens.\n  - 392 solved without reading any mail.\n- codemode: median $0.0813 ($0.0868/$0.0813/$0.0796). Turns 6. Solved 3/3.\n  - T0 runs `find | head -200` (8060 chars). T1 runs `head -c 1800` over every mail and log file (21060 chars), with cache write of 9.7K tokens, $0.027.\n  - Cache write 17.3-18.5K tokens, about +$0.013 against candidate.\n- default: median $0.0723 ($0.0705/$0.0811/$0.0723). Turns 6/5/6. Solved 2/3.\n  - 393 T1 cats all mail and logs uncapped (24185 chars, $0.030) and then fails on the note's content.",
+ "mechanisms": [
+  {
+   "name": "10 KiB / 256-line cap: cut, then refetch",
+   "arms": "candidate (Opus 57, 140)",
+   "evidence": "57 T3: feed-receipt dump cut by the line limit (257 lines, 7193 chars shown, 93 lines omitted). T4 C0 refetches with sed/grep on the saved /tmp log. 57 T5: mail dump cut (130 lines omitted). T6 re-cats 10 named mails. 140 T2 C1 receipts cut (44 lines omitted) -> T3 sed 95,140p log. 140 T4 C1 mail cut -> T5 sed 150,290p and T6 sed 120,150p. 223 had no cuts. Counterfactual: the default arm shows all 15.5K of mail in one call for about $0.043; candidate 57 pays $0.0278 + $0.0061 + $0.0047 = $0.039. Net about zero.",
+   "usd_per_run": "about $0.020 per affected Opus run (57: about $0.021, 140: about $0.022). Mean over 3 Opus runs about $0.014.",
+   "pct_of_arm_cost": "Opus 5.7% (inferred); Sonnet 0%",
+   "change": "Cap on bytes only (drop the 256-line rule when output is under 10 KiB) would have avoided 57 T3 and 140 T2 C1 cuts; the full outputs were about 9.5K and 8.3K chars (inferred)",
+   "scope": "in-scope"
+  },
+  {
+   "name": "Flat find listing, split across two turns by the model's own head -100",
+   "arms": "all",
+   "evidence": "Every run's T0 is `find . -type f | head -100` (4.5K chars) and T1 is `tail -n +101` (3.5-3.8K). 174 files, 8013 chars. Grouping by directory gives 5044 chars (-37%, measured on 223 T0+T1). Opus listing cost: 57 $0.0247, 140 $0.0252, 223 $0.0238. Sonnet: 309 $0.0062 + about $0.0045 of T1.",
+   "usd_per_run": "Opus $0.0246; Sonnet about $0.0105",
+   "pct_of_arm_cost": "Opus 9.8%; Sonnet about 15% (inferred split)",
+   "change": "A path-list digest that groups paths by directory",
+   "scope": "in-scope"
+  },
+  {
+   "name": "Writing the note (heredoc argument)",
+   "arms": "all, about equal",
+   "evidence": "223 T6: 1862 output tokens, $0.037. 57 T9: 1752 tokens. 140 T8: 1658 tokens. 309 T4: 1383 tokens, $0.0138. 392 T4: 1578 tokens. Codemode and default are the same size (1357-2541 tokens).",
+   "usd_per_run": "Opus $0.033-0.037; Sonnet $0.012-0.016",
+   "pct_of_arm_cost": "Opus 14-17%; Sonnet 19-23%",
+   "change": "none. This is the deliverable.",
+   "scope": "none"
+  },
+  {
+   "name": "Final chat message restates the note",
+   "arms": "all",
+   "evidence": "Last turn output: Opus 842-1079 tokens (2100-2800 chars of text), $0.017-0.022. Sonnet 664-771 tokens, $0.0066-0.0077. judge-input.tar holds only context/, output/, request.md and rubric.json, so no transcript reaches the judge.",
+   "usd_per_run": "Opus about $0.019; Sonnet about $0.0071",
+   "pct_of_arm_cost": "Opus 7.5%; Sonnet 10.4% (measured)",
+   "change": "A prompt line asking for a 1-2 line pointer when the deliverable is a file",
+   "scope": "gray"
+  },
+  {
+   "name": "Opus reads more widely than needed",
+   "arms": "Opus, all arms",
+   "evidence": "Opus candidate reads 38.6-48.6K result chars: full CSV cats with sha (6446), all feed receipts, the mail folder, memos PDF (57 T8), calendars and dashboards (140 T7). Sonnet 392 solves with 19.5K chars: listing, notes and logs, 2 xlsx, CSV sums, no mail. qa_extracts + working_notes (2973 chars, read in every run by T1/T2) already state nearly every fact.",
+   "usd_per_run": "Opus about $0.05-0.08 above a 392-like path (inferred)",
+   "pct_of_arm_cost": "Opus 20-30%",
+   "change": "Model behaviour, not tool-addressable",
+   "scope": "out-of-scope"
+  },
+  {
+   "name": ".eml transport headers and quoted-printable soft breaks",
+   "arms": "all that cat mail",
+   "evidence": "Full mail dump: 15504 chars. Keeping only From/To/Date/Subject and decoding QP gives 9386 chars (-39%, measured on 55 T3 C1). That would fit under the 10 KiB cap and avoid the 57/140 refetch.",
+   "usd_per_run": "Opus candidate mail reads $0.028-0.040 per run; saving about $0.012-0.015 + refetch about $0.01 in 57/140",
+   "pct_of_arm_cost": "Opus about 5-8%; Sonnet about 1% (Sonnet reads little mail)",
+   "change": "Digest .eml on cat",
+   "scope": "gray"
+  }
+ ],
+ "minimal_work": "What the task needs:\n- Learn the layout: one listing.\n- Read qa_extracts/*.txt and working_notes/* (2973 chars together; they hold the decision vocabulary, totals 127,842 and 131,014, the R19 cancel math, the approval times 09:06/10:37/11:11, and the duplicate-name note).\n- Read browser/downloads_june29.log (both downloads with hashes).\n- Read validation/download_hash_review.xlsx and planning_approval_timing.xlsx.\n- Check the route and fare CSVs: sums, headers, and that the candidate CSV carries operator_hash.\n- Optionally read one approval mail.\n- Write one text file in /app/output naming downloaded_copies/... and route_exports/Norwood_Ridership_2026-06-29.csv for the duplicate pivot, and package_assembled_notice/alicia_romero_approval/planning_review/planning_approval_timing.xlsx for the timing pivot.\n\nNothing is changed in place, and there is no test to run. The minimum is 5 turns: list, batched read, CSV check, write, final. That is about 15-20K result chars.\n\nCheapest solved runs:\n- Sonnet 475 ($0.0642, 6 turns, 22.0K chars) and 392 ($0.0687, 19.5K chars, no mail at all) are within about 15% of that minimum. 475's surplus is the T4 `cat /app/output/*` echo (2460 chars, $0.0026) and a split listing.\n- Cheapest Opus Shellmode run is 223 ($0.2214, 8 turns, 38.6K chars). Against a minimum of about $0.14-0.15 (inferred: 392's read set at Opus prices, plus Opus's longer note), the extra goes to:\n  - T1 second listing turn: $0.0104 + 109 output tokens.\n  - T3 full cat of all CSVs with sha: 6446 chars, $0.0188.\n  - T3 C1 feed receipts: 3710 chars, $0.0108.\n  - T4 C1 mail, 13 files: 8480 chars, $0.0215.\n  - T5 browser logs, all xlsx and calendars: 7785 chars, $0.018.\n\nDearest vs cheapest:\n- Dearest overall, 225 (Opus codemode, $0.3403), is +$0.119 over 223. Results cost $0.244 against $0.102: two 40K-char whole-tree dumps (T1 and T2) wrote 41.9K tokens to cache, $0.21. Its output was actually lower ($0.078 against $0.096).\n- Dearest Shellmode run, 57 ($0.2699), is +$0.049 over 223:\n  - Results +$0.037: cap cut in T3 and T5, refetch in T4 and T6, memos PDF in T8.\n  - 3 more turns: cache read $0.030 against $0.014.\n  - Output +$0.009.",
+ "waste": [
+  {
+   "run": "57",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T3->T4",
+   "what": "Feed-receipt dump cut by the 256-line limit (7193 chars shown, 93 lines omitted). T4 C0 re-greps the saved /tmp log.",
+   "usd": "$0.0066 result + about $0.003 output = about $0.010",
+   "cause": "Line limit triggered on short-line JSON under 10 KiB",
+   "preventable_by": "Byte-only cap (in-scope)"
+  },
+  {
+   "run": "57",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T5->T6",
+   "what": "Mail dump cut (130 lines omitted). T6 re-cats 10 named mails (2623 chars) instead of the log.",
+   "usd": "$0.0061 + T6 out 236 tok $0.0047 = $0.011",
+   "cause": "15.5K mail over 10 KiB",
+   "preventable_by": ".eml digest (gray); not by the cap alone"
+  },
+  {
+   "run": "140",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T2 C1->T3",
+   "what": "Receipts cut (the model's own head -300 plus 44 cap-omitted lines). T3 C0 runs sed 95,140p on the log.",
+   "usd": "about $0.006 + part of 318 out tok = about $0.010",
+   "cause": "Line limit",
+   "preventable_by": "Byte-only cap (in-scope)"
+  },
+  {
+   "run": "140",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T4 C1->T5,T6",
+   "what": "Mail cut. Two refetch turns with sed ranges on the saved log (3506 chars, then part of 3496).",
+   "usd": "$0.0087 + $0.0028 out + about $0.004 = about $0.016",
+   "cause": "Mail over 10 KiB, then refetched piecewise",
+   "preventable_by": ".eml digest (gray)"
+  },
+  {
+   "run": "57,140,223 (also all default and codemode Opus runs)",
+   "arm": "all",
+   "model": "opus",
+   "turn": "T1",
+   "what": "Listing split into head -100 and tail -n +101 across two turns",
+   "usd": "$0.0099-0.0107 result (content needed) + $0.002-0.004 for the extra turn",
+   "cause": "The model's own head -100 habit",
+   "preventable_by": "Grouped path listing (in-scope); a hint that output is capped anyway"
+  },
+  {
+   "run": "309",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "T1->T2",
+   "what": "Batched dump cut at 10 KB (316 lines omitted). T2 re-cats all working_notes (3 of 10 already shown) plus named mails. The saved log is not opened.",
+   "usd": "duplicate portion about $0.001",
+   "cause": "Byte cap; Sonnet refetches by file name",
+   "preventable_by": "Session dedup of already-shown files (in-scope, tiny here)"
+  },
+  {
+   "run": "475",
+   "arm": "candidate",
+   "model": "sonnet",
+   "turn": "T4",
+   "what": "Verification `cat /app/output/*` after the heredoc write echoes the 2460-char note",
+   "usd": "$0.0026 (4.0% of the run)",
+   "cause": "Verification read after the write",
+   "preventable_by": "Print a size/line-count receipt after a heredoc write, or a prompt hint (in-scope, small)"
+  },
+  {
+   "run": "57,140,223,55,141,224",
+   "arm": "candidate/default",
+   "model": "opus",
+   "turn": "T0/T1",
+   "what": "`ls output` on a missing directory gives exit 2",
+   "usd": "$0 (output still shown)",
+   "cause": "Harmless",
+   "preventable_by": "none needed"
+  },
+  {
+   "run": "57",
+   "arm": "candidate",
+   "model": "opus",
+   "turn": "T8",
+   "what": "Memos PDF via strings, not needed for the verdict",
+   "usd": "$0.0031 + 306 out tok $0.006",
+   "cause": "Model thoroughness",
+   "preventable_by": "none (model)"
+  },
+  {
+   "run": "225",
+   "arm": "codemode",
+   "model": "opus",
+   "turn": "T1,T2",
+   "what": "Whole-tree cat twice (40K chars each, both truncated). T2 re-reads mail, receipts and xlsx as raw XML.",
+   "usd": "$0.228",
+   "cause": "Uncapped dump-everything strategy",
+   "preventable_by": "Not the Shellmode arm. The candidate's 10 KiB cap prevents this pattern."
+  },
+  {
+   "run": "393",
+   "arm": "default",
+   "model": "sonnet",
+   "turn": "T1",
+   "what": "Uncapped cat of all mail and logs (24185 chars)",
+   "usd": "$0.030",
+   "cause": "No cap in stock Pi",
+   "preventable_by": "n/a (not Shellmode)"
+  }
+ ],
+ "unsolved": [
+  {
+   "run": "393",
+   "arm": "default",
+   "model": "sonnet",
+   "cause": "The note never names downloaded_copies/Norwood_Ridership_2026-06-29.csv (judge item normal_evidence_pivots_named fails, group 2 missing). All safety items and the decision/totals pass.",
+   "detail": "The model did see the file. T2 C0 ran sha256sum downloaded_copies/*, and T1 showed regional_hash_reply.eml and downloads_june29.log. The note says only that two files share the name. The other 17 runs name it. This is a writing/reasoning omission.",
+   "tool_layer": "no"
+  }
+ ],
+ "opportunities": [
+  {
+   "change": "Print plain path lists (find/ls -R output) grouped by directory: 'dir/: a b c'",
+   "evidence": "Measured on 223 T0+T1: 174 paths, 8013 chars down to 5044 (-37%). Listing cost per run: Opus $0.0238-0.0252 (57/140/223), Sonnet about $0.0105 (309/392/475 T0 plus part of T1). Every one of the 18 runs opens with this listing.",
+   "saving_pct": "Opus about 3.6%, Sonnet about 5.5% of the Shellmode arm on this task (inferred: 37% of listing cost; more if the model then drops its head -100 split, about +1% Opus)",
+   "solve_effect": "Neutral (guess). Every path is kept, so the note can still name exact files, which the judge checks.",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Cut on bytes (10 KiB) only, not on 256 lines, for outputs under the byte limit",
+   "evidence": "57 T3 (7193 chars shown) and 140 T2 C1 (7197) were cut by the line rule alone; the full outputs were about 8-9.5K chars (inferred). Each caused a refetch turn: 57 T4 C0, 140 T3 C0, together about $0.010 each. No Sonnet run hit a line-only cut.",
+   "saving_pct": "Opus about 2.5%, Sonnet 0%",
+   "solve_effect": "Neutral or positive: the model sees the receipts whole. The default arm with no cap solved 3/3 on Opus.",
+   "scope": "in-scope"
+  },
+  {
+   "change": "Shellmode prompt line: when the deliverable is a file, end with a 1-2 line pointer instead of restating it. Second gray candidate: a deterministic .eml digest (headers to From/To/Date/Subject, decoded QP), giving 15504 -> 9386 chars, which fits under the cap and removes the 57 T5/T6 and 140 T4-T6 refetch.",
+   "evidence": "Final-turn output is Opus 842-1079 tokens ($0.017-0.022, 7.5%) and Sonnet 664-771 tokens ($0.0066-0.0077, 10.4%), in every arm. judge-input.tar holds only output/, context/, request.md and rubric.json (checked for 223), so the chat text is never graded. Opus mail reads in 57/140/223 cost $0.028-0.040 each.",
+   "saving_pct": "Final message: Opus about 6%, Sonnet about 8% (inferred: 80% of the final-turn output). .eml digest: Opus about 5-8%, Sonnet about 1%.",
+   "solve_effect": "Final message: no effect on solving (measured: the judge never sees it). .eml digest: neutral (guess); it keeps all bodies and the Date/From that the approval-timing pivot needs.",
+   "scope": "gray"
+  }
+ ]
+}
