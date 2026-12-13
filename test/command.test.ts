@@ -848,7 +848,7 @@ describe("rewriteServersSection", () => {
 		const many = renderServersSection(Array.from({ length: 200 }, (_, index) => server(`server_${index}`, "deferred"))) ?? "";
 		const rewritten = rewriteServersSection(many, "shellmode", (namespace) => (namespace === "mcp__server_0" ? undefined : nameOf(namespace)));
 		assert.equal(rewritten.split("\n")[0], many.split("\n")[0]);
-		assert.match(rewritten, /\n- … \d+ more servers; find their tools with searchTools\(\)$/);
+		assert.match(rewritten, /\n- … \d+ more servers; find their tools with api\(\)$/);
 	});
 
 	test("leaves text it does not know alone, such as a server description that quotes the section", () => {

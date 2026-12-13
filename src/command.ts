@@ -285,7 +285,7 @@ export function rewriteServersSection(section: string, command: string, nameOf: 
 			PI_REACH,
 			` Each server below is a group of the \`${command}\` shell command: \`${command} <server> --list\` lists its tools with their flags, \`${command} <server> <tool> --key value\` runs one, and \`${command} <server> <tool> --help\` describes it.`,
 		)
-		.replace(/^(- … \d+ more servers?; find their tools with) searchTools\(\)$/m, `$1 \`${command} --list\``);
+		.replace(/^(- … \d+ more servers?; find their tools with) (?:api|searchTools)\(\)$/m, `$1 \`${command} --list\``);
 }
 
 /** A tool as the section and `--list` show it: its flags, then the first line of its description. */
