@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import type { ToolInfo } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import {
 	type AttachImage,
 	BASH_SYNTAX,
@@ -12,6 +14,7 @@ import {
 	type ParsedCommand,
 	parseCommand,
 	PWSH_SYNTAX,
+	rewriteCodemodeSection,
 	rewriteServersSection,
 	runCommand,
 	sectionServers,
@@ -23,6 +26,7 @@ import {
 // Pi does not export the renderer of the MCP extension's `mcp_servers` section, the text Shellmode rewrites, so the test
 // reaches it by file.
 import { renderServersSection } from "../node_modules/@earendil-works/pi-coding-agent/dist/extensions/mcp/index.js";
+import { createCodemodeSection } from "../node_modules/@earendil-works/pi-coding-agent/dist/extensions/codemode/tool.js";
 
 const probe: ToolSpec = {
 	name: "probe",
@@ -861,6 +865,48 @@ describe("rewriteServersSection", () => {
 	test("sectionServers finds each listed server's namespace", () => {
 		const section = renderServersSection([server("docs", "codemode"), server("ci-runs", "deferred")]) ?? "";
 		assert.deepEqual(sectionServers(section), [{ namespace: "mcp__ci_runs" }, { namespace: "mcp__docs" }]);
+	});
+});
+
+describe("rewriteCodemodeSection", () => {
+	const tool = (name: string, namespace?: { name: string; description: string }, description = "Echo."): ToolInfo => ({
+		name,
+		description,
+		parameters: Type.Object({}),
+		exposure: "codemode",
+		namespace,
+		sourceInfo: { path: "test", source: "test", scope: "temporary", origin: "top-level" },
+	});
+	const docs = { name: "mcp__docs", description: "Product docs" };
+	const connecting = { namespace: { name: "mcp__git", description: "Git history" }, ready: new Promise<void>(() => {}) };
+	/** Pi's codemode section, with `budget` estimated tokens of declarations. */
+	const section = (tools: ToolInfo[], budget = 0) => createCodemodeSection(tools, [connecting], new Set(["bash", "codemode"]), "on", budget) ?? "";
+	const nameOf = (namespace: string) => namespace.replace(/^mcp__/, "");
+	const intro =
+		"Namespaces whose tools are not declared to you. Each namespace below is a group of the `shellmode` shell command: `shellmode <group> --list` lists its tools with their flags, `shellmode <group> <tool> --key value` runs one, and `shellmode <group> <tool> --help` describes it.";
+
+	test("names each namespace by its group, drops Pi's note that one is connecting, and says how to run one with the command", () => {
+		const pi = section([tool("mcp__docs__search", docs)]);
+		assert.match(pi, /api\("<namespace>"\)[^]*\n- mcp__git \(connecting: [^)]*\): Git history$/);
+		assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), `${intro}\n- docs: Product docs\n- git: Git history`);
+		assert.match(rewriteCodemodeSection(pi, "myagent", nameOf), /^Namespaces whose tools are not declared to you\. Each namespace below is a group of the `myagent` shell command: `myagent <group> --list`/);
+	});
+
+	test("leaves a namespace without a group, and the line that says api() shows them, as Pi wrote them", () => {
+		const pi = section([tool("mcp__docs__search", docs)]);
+		const rewritten = rewriteCodemodeSection(pi, "shellmode", (namespace) => (namespace === "mcp__docs" ? "docs" : undefined));
+		assert.equal(rewritten, pi.replace("- mcp__docs:", "- docs:"));
+	});
+
+	test("leaves the tools of no namespace, declarations, and text it does not know as Pi wrote them", () => {
+		const pi = section([tool("loose"), tool("mcp__docs__search", docs, "Search.\n- mcp__docs: not a namespace line")], 100_000);
+		assert.match(pi, /^\n### `loose`[^]*### `mcp__docs__search`/);
+		const rewritten = rewriteCodemodeSection(pi, "shellmode", nameOf);
+		assert.equal(rewritten.slice(0, rewritten.indexOf(intro)), pi.slice(0, pi.indexOf("Namespaces of tools scripts can call")));
+		assert.ok(rewritten.includes("\n- docs: Product docs\n"), rewritten);
+		assert.ok(rewritten.includes("Search.\n- docs: not a namespace line"), rewritten);
+		const text = "Tools you can call.\n- mcp__docs: Product docs";
+		assert.equal(rewriteCodemodeSection(text, "shellmode", nameOf), text);
 	});
 });
 

@@ -281,11 +281,35 @@ export function rewriteServersSection(section: string, command: string, nameOf: 
 	const lines = section.replace(SERVER_LINE, (line, namespace: string) => (nameOf(namespace) ? `- ${nameOf(namespace)}` : line));
 	if (!sectionServers(section).every(({ namespace }) => nameOf(namespace))) return lines;
 	return lines
-		.replace(
-			PI_REACH,
-			` Each server below is a group of the \`${command}\` shell command: \`${command} <server> --list\` lists its tools with their flags, \`${command} <server> <tool> --key value\` runs one, and \`${command} <server> <tool> --help\` describes it.`,
-		)
+		.replace(PI_REACH, ` Each server below is a group of the \`${command}\` shell command: ${groupUsage(command, "server")}`)
 		.replace(/^(- … \d+ more servers?; find their tools with) (?:api|searchTools)\(\)$/m, `$1 \`${command} --list\``);
+}
+
+/** How `command` lists, runs and describes the tools of the group the model writes as `<placeholder>`. */
+function groupUsage(command: string, placeholder: string): string {
+	return `\`${command} <${placeholder}> --list\` lists its tools with their flags, \`${command} <${placeholder}> <tool> --key value\` runs one, and \`${command} <${placeholder}> <tool> --help\` describes it.`;
+}
+
+/** The line of Pi's `codemode` section (Pi 1.9 and later) that heads its namespaces and says `api()` shows their tools. */
+const CODEMODE_NAMESPACES = 'Namespaces of tools scripts can call; a namespace is not a tool, api("<namespace>") shows its tools:';
+
+/** A namespace's line under {@link CODEMODE_NAMESPACES}: its name, Pi's note while it connects, then its summary, if any. */
+const NAMESPACE_LINE = /^- (\S+?)(?: \(connecting: [^)]*\))?(?=: |$)/gm;
+
+/**
+ * Pi's `codemode` section, with each namespace reached through `command`: each namespace line names the namespace's
+ * group, without Pi's note that it is connecting, as the first call waits for it. Once every namespace has a group, the
+ * line that heads them says how `command` runs one instead of `api()`. `nameOf` gives a namespace's group name. The
+ * rest, such as the tools of no namespace and declarations, stays as Pi wrote it.
+ */
+export function rewriteCodemodeSection(section: string, command: string, nameOf: (namespace: string) => string | undefined): string {
+	const start = section.indexOf(`${CODEMODE_NAMESPACES}\n`);
+	if (start === -1) return section;
+	const namespaces = section.slice(start + CODEMODE_NAMESPACES.length);
+	const lines = namespaces.replace(NAMESPACE_LINE, (line, namespace: string) => (nameOf(namespace) ? `- ${nameOf(namespace)}` : line));
+	const grouped = [...namespaces.matchAll(NAMESPACE_LINE)].every(([, namespace = ""]) => nameOf(namespace));
+	const head = grouped ? `Namespaces whose tools are not declared to you. Each namespace below is a group of the \`${command}\` shell command: ${groupUsage(command, "group")}` : CODEMODE_NAMESPACES;
+	return `${section.slice(0, start)}${head}${lines}`;
 }
 
 /** A tool as the section and `--list` show it: its flags, then the first line of its description. */

@@ -22,6 +22,7 @@ import {
 	type NamespaceName,
 	parseCommand,
 	PWSH_SYNTAX,
+	rewriteCodemodeSection,
 	rewriteServersSection,
 	runCommand,
 	sectionServers,
@@ -64,6 +65,9 @@ const SHELLS: Record<Shell, ShellEntry> = {
 		resolveSyntax: () => (windowsPowerShell() ? WINDOWS_POWERSHELL_SYNTAX : PWSH_SYNTAX),
 	},
 };
+
+/** Pi's system prompt sections that list namespaces, each with its rewrite that reaches them through the command. */
+const REWRITES = { mcp_servers: rewriteServersSection, codemode: rewriteCodemodeSection };
 
 /** Tools that the command replaces: `shellmode --list` finds what `tool_search` loads, and `shellmode` calls what codemode scripts call. */
 const REPLACED = new Set(["tool_search", "codemode"]);
@@ -111,18 +115,25 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 		let shimDir: string | undefined;
 
 		// Pi's MCP extension loads after every other extension and writes its `mcp_servers` section last, so each request
-		// rewrites it instead. The transcript keeps Pi's text. A server it lists has its group here, before it connects.
+		// rewrites it instead, and the `codemode` section, which lists the servers codemode reaches from Pi 1.9 on. The
+		// transcript keeps Pi's text. A server that `mcp_servers` lists, or that Pi has pending, has its group here, before
+		// it connects.
 		pi.on("context_with_system", (event) => {
 			if (activeShells().length === 0) return undefined;
 			const { command } = resolve().config;
 			const sections = event.messages.flatMap((message) => (message.role === "system" && typeof message.sections?.mcp_servers === "string" ? [message.sections.mcp_servers] : []));
 			const named = nameGroups(pi.getAllTools(), sections.flatMap(sectionServers));
+			const nameOf = (namespace: string) => named.get(namespace);
 			return {
-				messages: event.messages.map((message) =>
-					message.role === "system" && typeof message.sections?.mcp_servers === "string"
-						? { ...message, sections: { ...message.sections, mcp_servers: rewriteServersSection(message.sections.mcp_servers, command, (namespace) => named.get(namespace)) } }
-						: message,
-				),
+				messages: event.messages.map((message) => {
+					const prompt = message.role === "system" ? message.sections : undefined;
+					if (!prompt) return message;
+					const rewritten = Object.entries(REWRITES).flatMap(([name, rewrite]) => {
+						const section = prompt[name];
+						return typeof section === "string" ? [[name, rewrite(section, command, nameOf)]] : [];
+					});
+					return rewritten.length === 0 ? message : { ...message, sections: { ...prompt, ...Object.fromEntries(rewritten) } };
+				}),
 			};
 		});
 
