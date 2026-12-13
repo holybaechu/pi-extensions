@@ -879,34 +879,49 @@ describe("rewriteCodemodeSection", () => {
 	});
 	const docs = { name: "mcp__docs", description: "Product docs" };
 	const connecting = { namespace: { name: "mcp__git", description: "Git history" }, ready: new Promise<void>(() => {}) };
-	/** Pi's codemode section, with `budget` estimated tokens of declarations. */
-	const section = (tools: ToolInfo[], budget = 0) => createCodemodeSection(tools, [connecting], new Set(["bash", "codemode"]), "on", budget) ?? "";
+	/** Pi's codemode section as a request carries it, in its tag, with `budget` estimated tokens of declarations. */
+	const section = (tools: ToolInfo[], budget = 0, pending = [connecting]) => `<codemode>\n${createCodemodeSection(tools, pending, new Set(["bash", "codemode"]), "on", budget)}\n</codemode>`;
 	const nameOf = (namespace: string) => namespace.replace(/^mcp__/, "");
 	const intro =
 		"Namespaces whose tools are not declared to you. Each namespace below is a group of the `shellmode` shell command: `shellmode <group> --list` lists its tools with their flags, `shellmode <group> <tool> --key value` runs one, and `shellmode <group> <tool> --help` describes it.";
 
 	test("names each namespace by its group, drops Pi's note that one is connecting, and says how to run one with the command", () => {
 		const pi = section([tool("mcp__docs__search", docs)]);
-		assert.match(pi, /api\("<namespace>"\)[^]*\n- mcp__git \(connecting: [^)]*\): Git history$/);
-		assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), `${intro}\n- docs: Product docs\n- git: Git history`);
-		assert.match(rewriteCodemodeSection(pi, "myagent", nameOf), /^Namespaces whose tools are not declared to you\. Each namespace below is a group of the `myagent` shell command: `myagent <group> --list`/);
+		assert.match(pi, /api\("<namespace>"\)[^]*\n- mcp__git \(connecting: [^)]*\): Git history\n<\/codemode>$/);
+		assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), `<codemode>\n${intro}\n- docs: Product docs\n- git: Git history\n</codemode>`);
+		assert.match(rewriteCodemodeSection(pi, "myagent", nameOf) ?? "", /^<codemode>\nNamespaces whose tools are not declared to you\. Each namespace below is a group of the `myagent` shell command: `myagent <group> --list`/);
 	});
 
-	test("leaves a namespace without a group, and the line that says api() shows them, as Pi wrote them", () => {
+	test("leaves the section as Pi wrote it while a namespace has no group, as codemode stays declared and reaches it", () => {
 		const pi = section([tool("mcp__docs__search", docs)]);
-		const rewritten = rewriteCodemodeSection(pi, "shellmode", (namespace) => (namespace === "mcp__docs" ? "docs" : undefined));
-		assert.equal(rewritten, pi.replace("- mcp__docs:", "- docs:"));
+		assert.equal(rewriteCodemodeSection(pi, "shellmode", (namespace) => (namespace === "mcp__docs" ? "docs" : undefined)), pi);
 	});
 
-	test("leaves the tools of no namespace, declarations, and text it does not know as Pi wrote them", () => {
-		const pi = section([tool("loose"), tool("mcp__docs__search", docs, "Search.\n- mcp__docs: not a namespace line")], 100_000);
-		assert.match(pi, /^\n### `loose`[^]*### `mcp__docs__search`/);
-		const rewritten = rewriteCodemodeSection(pi, "shellmode", nameOf);
-		assert.equal(rewritten.slice(0, rewritten.indexOf(intro)), pi.slice(0, pi.indexOf("Namespaces of tools scripts can call")));
-		assert.ok(rewritten.includes("\n- docs: Product docs\n"), rewritten);
-		assert.ok(rewritten.includes("Search.\n- docs: not a namespace line"), rewritten);
-		const text = "Tools you can call.\n- mcp__docs: Product docs";
-		assert.equal(rewriteCodemodeSection(text, "shellmode", nameOf), text);
+	test("drops the declarations Pi inlines, whose lines are no namespaces, and the tools of no namespace, which the shell's description lists", () => {
+		const description = "Search.\nArguments:\n- `n`: how many\n- verbose\n- mcp__docs: not a namespace line";
+		const pi = section([tool("loose"), tool("mcp__docs__search", docs, description)], 100_000);
+		assert.match(pi, /^<codemode>\n\n### `loose`[^]*api\("<namespace>"\)[^]*\n- mcp__docs: Product docs\n\n### `mcp__docs__search`[^]*- verbose\n[^]*declare const tools/);
+		assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), `<codemode>\n${intro}\n- docs: Product docs\n- git: Git history\n</codemode>`);
+	});
+
+	test("drops Pi's line of the tools of no namespace that it does not declare", () => {
+		const pi = section([tool("loose"), tool("mcp__docs__search", docs)]);
+		assert.match(pi, /^<codemode>\nTools scripts can call: loose\n/);
+		assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), `<codemode>\n${intro}\n- docs: Product docs\n- git: Git history\n</codemode>`);
+	});
+
+	test("removes a section that lists only tools of no namespace", () => {
+		for (const budget of [0, 100_000]) {
+			const pi = section([tool("loose")], budget, []);
+			assert.match(pi, /loose/);
+			assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), null);
+		}
+	});
+
+	test("leaves text it does not know as it is", () => {
+		for (const text of ["Tools you can call.\n- mcp__docs: Product docs", "<codemode>\nTools you can call.\n- mcp__docs: Product docs\n</codemode>"]) {
+			assert.equal(rewriteCodemodeSection(text, "shellmode", nameOf), text);
+		}
 	});
 });
 

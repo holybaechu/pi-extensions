@@ -284,3 +284,80 @@ describe("guidelines of the tools the section lists", () => {
 		assert.match(testSession.session.systemPrompt, /Look users up by numeric id, not by login\./);
 	});
 });
+
+/** A codemode tool that takes `--n`, in `namespace` or none. */
+function codemodeTool(name: string, description: string, namespace?: { name: string; description: string }) {
+	return (api: ExtensionAPI) =>
+		api.registerTool({
+			name,
+			label: name,
+			description,
+			exposure: "codemode",
+			...(namespace && { namespace }),
+			parameters: Type.Object({ n: Type.Integer() }),
+			execute: async (_toolCallId, params) => ({ content: [{ type: "text", text: `${name} ${params.n}` }], details: undefined }),
+		});
+}
+
+/** Each `codemode` section of a request's system prompt. */
+function codemodeSections(system: string): string[] {
+	return [...system.matchAll(/<codemode>\n([^]*?)\n<\/codemode>/g)].map(([, section = ""]) => section);
+}
+
+describe("codemode tools whose declarations Pi's codemode section inlines", () => {
+	let testSession: TestSession;
+
+	before(async () => {
+		testSession = await openSession({
+			extensionFactories: [
+				createShellmodeExtension(),
+				createCodemodeExtension({ inlineBudget: 100_000 }),
+				codemodeTool("loose", "A tool of no namespace."),
+				codemodeTool("docs_search", "Search the docs.\nArguments:\n- `n`: how many\n- verbose", { name: "docs", description: "Product docs" }),
+			],
+			tools: ["+codemode"],
+		});
+	});
+
+	after(async () => {
+		await testSession?.dispose();
+	});
+
+	test("the codemode section names each namespace's group and declares no tool, as requests declare bash alone", async () => {
+		const { declared, system } = await testSession.bash("true");
+		assert.deepEqual([...declared.keys()], ["bash"]);
+		assert.deepEqual(codemodeSections(system), [
+			"Namespaces whose tools are not declared to you. Each namespace below is a group of the `shellmode` shell command: `shellmode <group> --list` lists its tools with their flags, `shellmode <group> <tool> --key value` runs one, and `shellmode <group> <tool> --help` describes it.\n- docs: Product docs",
+		]);
+	});
+
+	test("shellmode runs the tools the section no longer declares", async () => {
+		for (const [command, output] of [
+			["shellmode tools loose --n 1", "loose 1"],
+			["shellmode docs docs_search --n 2", "docs_search 2"],
+		] as const) {
+			const result = await testSession.bash(command);
+			assert.equal(result.isError, false, result.output);
+			assert.equal(result.output.trim(), output);
+		}
+	});
+});
+
+describe("codemode tools of no namespace", () => {
+	let testSession: TestSession;
+
+	before(async () => {
+		testSession = await openSession({ extensionFactories: [createShellmodeExtension(), createCodemodeExtension(), codemodeTool("loose", "A tool of no namespace.")], tools: ["+codemode"] });
+	});
+
+	after(async () => {
+		await testSession?.dispose();
+	});
+
+	test("requests carry no codemode section, as the bash description lists the tools it named", async () => {
+		const { declared, system } = await testSession.bash("true");
+		assert.deepEqual([...declared.keys()], ["bash"]);
+		assert.deepEqual(codemodeSections(system), []);
+		assert.match(declared.get("bash")?.description ?? "", /\n- tools \(1 tool\):\n {2}- loose --n <int>: A tool of no namespace\.$/);
+	});
+});
