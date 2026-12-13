@@ -96,9 +96,13 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 		 * keeps the first name it gets, and a later one never takes it.
 		 */
 		const groups = new Map<string, string | undefined>();
-		/** Names the namespaces of `tools` and the `servers` listed that have none yet, and returns every group by namespace. */
+		/**
+		 * Names the namespaces of `tools`, the pending namespaces, such as an MCP server's while it connects, and the
+		 * `servers` listed that have none yet, and returns every group by namespace. Pi before 1.10 has no pending namespaces.
+		 */
 		const nameGroups = (tools: readonly { readonly namespace?: ToolNamespace }[], servers: readonly NamespaceName[] = []) => {
-			const fresh = [...tools.flatMap(({ namespace }) => (namespace ? [namespaceName(namespace)] : [])), ...servers].filter(({ namespace }) => !groups.has(namespace));
+			const pending = pi.getPendingNamespaces?.() ?? [];
+			const fresh = [...[...tools, ...pending].flatMap(({ namespace }) => (namespace ? [namespaceName(namespace)] : [])), ...servers].filter(({ namespace }) => !groups.has(namespace));
 			const named = groupNames(fresh, new Set([...groups.values()].filter((name) => name !== undefined)));
 			for (const { namespace } of fresh) groups.set(namespace, named.get(namespace));
 			return new Map([...groups].filter((entry): entry is [string, string] => entry[1] !== undefined));

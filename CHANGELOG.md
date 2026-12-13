@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- On Pi 1.10, the first `shellmode <server>` call waits for an MCP server that is still connecting, as it does on earlier Pi. It failed with `unknown group`.
 - `shellmode` works in a standalone Pi, the one Bun-compiled binary. It used to start Pi's own CLI, which printed `Unknown option` or hung.
 - `shellmode` replaces `tool`, with no alias. Every call is `shellmode <group> <tool> --key value`: the tools of no namespace are the group `tools`, and each MCP server or other namespace is a group of its own. `shellmode --list` lists the groups, and `shellmode <group> --list` a group's tools.
 - A tool's name without its group, such as `shellmode get_issue`, is a usage error that lists the groups.
