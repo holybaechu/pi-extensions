@@ -293,23 +293,46 @@ function groupUsage(command: string, placeholder: string): string {
 /** The line of Pi's `codemode` section (Pi 1.9 and later) that heads its namespaces and says `api()` shows their tools. */
 const CODEMODE_NAMESPACES = 'Namespaces of tools scripts can call; a namespace is not a tool, api("<namespace>") shows its tools:';
 
-/** A namespace's line under {@link CODEMODE_NAMESPACES}: its name, Pi's note while it connects, then its summary, if any. */
-const NAMESPACE_LINE = /^- (\S+?)(?: \(connecting: [^)]*\))?(?=: |$)/gm;
+/** Pi's line before {@link CODEMODE_NAMESPACES} that names the tools of no namespace it does not declare. */
+const CODEMODE_UNLISTED = "Tools scripts can call: ";
 
 /**
- * Pi's `codemode` section, with each namespace reached through `command`: each namespace line names the namespace's
- * group, without Pi's note that it is connecting, as the first call waits for it. Once every namespace has a group, the
- * line that heads them says how `command` runs one instead of `api()`. `nameOf` gives a namespace's group name. The
- * rest, such as the tools of no namespace and declarations, stays as Pi wrote it.
+ * A declaration Pi inlines in its `codemode` section, by budget or because mode "only" hides the tool: an empty line,
+ * its heading, its description, which may hold any text, then its `declare const tools` block and an empty line.
  */
-export function rewriteCodemodeSection(section: string, command: string, nameOf: (namespace: string) => string | undefined): string {
-	const start = section.indexOf(`${CODEMODE_NAMESPACES}\n`);
-	if (start === -1) return section;
-	const namespaces = section.slice(start + CODEMODE_NAMESPACES.length);
-	const lines = namespaces.replace(NAMESPACE_LINE, (line, namespace: string) => (nameOf(namespace) ? `- ${nameOf(namespace)}` : line));
-	const grouped = [...namespaces.matchAll(NAMESPACE_LINE)].every(([, namespace = ""]) => nameOf(namespace));
-	const head = grouped ? `Namespaces whose tools are not declared to you. Each namespace below is a group of the \`${command}\` shell command: ${groupUsage(command, "group")}` : CODEMODE_NAMESPACES;
-	return `${section.slice(0, start)}${head}${lines}`;
+const CODEMODE_DECLARATION = /(?:^|\n)\n### `[^]*?\ncodemode tool declaration:\n```ts\ndeclare const tools: \{ [^]*?\n```\n/g;
+
+/** A namespace's line under {@link CODEMODE_NAMESPACES}: its name, Pi's note while it connects, then its summary, if any. */
+const NAMESPACE_LINE = /^- (\S+?)(?: \(connecting: [^)]*\))?(: .*)?$/;
+
+/** Pi's `codemode` section as requests carry it: Pi's text in the section's tag. */
+const CODEMODE_SECTION = /^<codemode>\n([^]*)\n<\/codemode>$/;
+
+/**
+ * Pi's `codemode` section, with each namespace reached through `command`, or `null` when it lists none. Pi writes the
+ * declarations it inlines, its line of the tools of no namespace, then {@link CODEMODE_NAMESPACES} and a line for each
+ * namespace, each followed by its declarations. Once every namespace has a group, codemode is hidden and `command`
+ * reaches each tool, so the result keeps only the namespace lines: each names its group, without Pi's note that it is
+ * connecting, as the first call waits for it, under a line that says how `command` runs one. The shell's description
+ * lists the tools of no namespace. `nameOf` gives a namespace's group name. While a namespace has no group, codemode
+ * stays declared, and so does Pi's text, as it does when its lines are not Pi's.
+ */
+export function rewriteCodemodeSection(section: string, command: string, nameOf: (namespace: string) => string | undefined): string | null {
+	const pi = CODEMODE_SECTION.exec(section)?.[1];
+	if (pi === undefined) return section;
+	const [heading, ...lines] = pi
+		.replace(CODEMODE_DECLARATION, "")
+		.split("\n")
+		.filter((line) => line !== "" && !line.startsWith(CODEMODE_UNLISTED));
+	if (heading === undefined) return null;
+	const grouped = lines.map((line) => {
+		const [, namespace = "", summary = ""] = NAMESPACE_LINE.exec(line) ?? [];
+		const group = nameOf(namespace);
+		return group && `- ${group}${summary}`;
+	});
+	if (heading !== CODEMODE_NAMESPACES || !grouped.every(Boolean)) return section;
+	const intro = `Namespaces whose tools are not declared to you. Each namespace below is a group of the \`${command}\` shell command: ${groupUsage(command, "group")}`;
+	return `<codemode>\n${[intro, ...grouped].join("\n")}\n</codemode>`;
 }
 
 /** A tool as the section and `--list` show it: its flags, then the first line of its description. */
