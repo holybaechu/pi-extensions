@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="422" viewBox="0 0 720 422" role="img" aria-labelledby="t">
+<title id="t">Shellmode&#x27;s cost against stock Pi 1.8.0, per model and benchmark</title>
+<g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+<circle cx="181" cy="12" r="5" fill="#338ced"/>
+<text x="191" y="16" fill="#9198a1">vs Pi default</text>
+<circle cx="303.8" cy="12" r="5" fill="#e76624"/>
+<text x="313.8" y="16" fill="#9198a1">vs codemode (only mode)</text>
+<circle cx="492.6" cy="12" r="5" fill="#00a888"/>
+<text x="502.6" y="16" fill="#9198a1">vs direct MCP tools</text>
+<circle cx="181" cy="32" r="5" fill="#9198a1"/>
+<text x="191" y="36" fill="#9198a1">costs less or more (p &lt; 0.05, 10% or more)</text>
+<circle cx="495.2" cy="32" r="4" fill="#0d1117" stroke="#9198a1" stroke-width="2"/>
+<text x="505.2" y="36" fill="#9198a1">no measurable difference</text>
+<rect x="402.0" y="50" width="72.1" height="326" fill="#161b22"/>
+<line x1="176.0" x2="176.0" y1="50" y2="376" stroke="#21262d" stroke-width="1"/>
+<line x1="329.3" x2="329.3" y1="50" y2="376" stroke="#21262d" stroke-width="1"/>
+<line x1="438.0" x2="438.0" y1="50" y2="376" stroke="#484f58" stroke-width="1.5"/>
+<line x1="591.3" x2="591.3" y1="50" y2="376" stroke="#21262d" stroke-width="1"/>
+<line x1="700.0" x2="700.0" y1="50" y2="376" stroke="#21262d" stroke-width="1"/>
+<text x="478.0" y="70" fill="#9198a1" font-size="11">±10%</text>
+<text x="0" y="70" fill="#e6edf3" font-weight="600">Opus 5.5</text>
+<text x="0" y="100.0" fill="#e6edf3">All tasks<tspan fill="#9198a1"> · 28</tspan></text>
+<g><title>Opus 5.5, All tasks, vs Pi default: R 0.957, p 0.1481, 52 vs 55 solved</title>
+<circle cx="421.5" cy="87.0" r="4.5" fill="#0d1117" stroke="#338ced" stroke-width="2"/>
+</g>
+<g><title>Opus 5.5, All tasks, vs codemode (only mode): R 0.947, p 0.1459, 52 vs 52 solved</title>
+<circle cx="417.2" cy="96.0" r="4.5" fill="#0d1117" stroke="#e76624" stroke-width="2"/>
+</g>
+<text x="0" y="132.0" fill="#e6edf3">SWE-rebench<tspan fill="#9198a1"> · 8</tspan></text>
+<g><title>Opus 5.5, SWE-rebench, vs Pi default: R 1.005, p 0.9766, 18 vs 17 solved</title>
+<circle cx="439.8" cy="119.0" r="4.5" fill="#0d1117" stroke="#338ced" stroke-width="2"/>
+</g>
+<g><title>Opus 5.5, SWE-rebench, vs codemode (only mode): R 0.992, p 0.9375, 18 vs 19 solved</title>
+<circle cx="435.0" cy="128.0" r="4.5" fill="#0d1117" stroke="#e76624" stroke-width="2"/>
+</g>
+<text x="0" y="164.0" fill="#e6edf3">ShellBench<tspan fill="#9198a1"> · 12</tspan></text>
+<g><title>Opus 5.5, ShellBench, vs Pi default: R 1.020, p 0.5234, 28 vs 28 solved</title>
+<circle cx="445.6" cy="151.0" r="4.5" fill="#0d1117" stroke="#338ced" stroke-width="2"/>
+</g>
+<g><title>Opus 5.5, ShellBench, vs codemode (only mode): R 1.022, p 0.5259, 28 vs 22 solved</title>
+<circle cx="446.1" cy="160.0" r="4.5" fill="#0d1117" stroke="#e76624" stroke-width="2"/>
+</g>
+<text x="0" y="196.0" fill="#e6edf3">AutomationBench<tspan fill="#9198a1"> · 8</tspan></text>
+<g><title>Opus 5.5, AutomationBench, vs Pi default: R 0.829, p 0.0156, 6 vs 10 solved</title>
+<circle cx="367.2" cy="183.0" r="7" fill="#0d1117"/>
+<circle cx="367.2" cy="183.0" r="5" fill="#338ced"/>
+</g>
+<g><title>Opus 5.5, AutomationBench, vs codemode (only mode): R 0.805, p 0.0078, 6 vs 11 solved</title>
+<circle cx="356.1" cy="192.0" r="7" fill="#0d1117"/>
+<circle cx="356.1" cy="192.0" r="5" fill="#e76624"/>
+<text x="366.1" y="196.0" fill="#9198a1" font-size="11">solves fewer</text>
+</g>
+<g><title>Opus 5.5, AutomationBench, vs direct MCP tools: R 0.685, p 0.0078, 11 vs 8 solved</title>
+<circle cx="294.8" cy="201.0" r="7" fill="#0d1117"/>
+<circle cx="294.8" cy="201.0" r="5" fill="#00a888"/>
+</g>
+<text x="0" y="238" fill="#e6edf3" font-weight="600">Sonnet 5.5</text>
+<text x="0" y="268.0" fill="#e6edf3">All tasks<tspan fill="#9198a1"> · 28</tspan></text>
+<g><title>Sonnet 5.5, All tasks, vs Pi default: R 0.970, p 0.5137, 43 vs 41 solved</title>
+<circle cx="426.3" cy="255.0" r="4.5" fill="#0d1117" stroke="#338ced" stroke-width="2"/>
+</g>
+<g><title>Sonnet 5.5, All tasks, vs codemode (only mode): R 0.948, p 0.2848, 43 vs 41 solved</title>
+<circle cx="417.6" cy="264.0" r="4.5" fill="#0d1117" stroke="#e76624" stroke-width="2"/>
+</g>
+<text x="0" y="300.0" fill="#e6edf3">SWE-rebench<tspan fill="#9198a1"> · 8</tspan></text>
+<g><title>Sonnet 5.5, SWE-rebench, vs Pi default: R 1.070, p 0.3984, 19 vs 16 solved</title>
+<circle cx="463.6" cy="287.0" r="4.5" fill="#0d1117" stroke="#338ced" stroke-width="2"/>
+</g>
+<g><title>Sonnet 5.5, SWE-rebench, vs codemode (only mode): R 0.976, p 0.8672, 19 vs 17 solved</title>
+<circle cx="429.0" cy="296.0" r="4.5" fill="#0d1117" stroke="#e76624" stroke-width="2"/>
+</g>
+<text x="0" y="332.0" fill="#e6edf3">ShellBench<tspan fill="#9198a1"> · 12</tspan></text>
+<g><title>Sonnet 5.5, ShellBench, vs Pi default: R 1.005, p 0.8970, 20 vs 19 solved</title>
+<circle cx="440.0" cy="319.0" r="4.5" fill="#0d1117" stroke="#338ced" stroke-width="2"/>
+</g>
+<g><title>Sonnet 5.5, ShellBench, vs codemode (only mode): R 1.040, p 0.5732, 20 vs 18 solved</title>
+<circle cx="452.9" cy="328.0" r="4.5" fill="#0d1117" stroke="#e76624" stroke-width="2"/>
+</g>
+<text x="0" y="364.0" fill="#e6edf3">AutomationBench<tspan fill="#9198a1"> · 8</tspan></text>
+<g><title>Sonnet 5.5, AutomationBench, vs Pi default: R 0.832, p 0.1719, 4 vs 6 solved</title>
+<circle cx="368.6" cy="351.0" r="4.5" fill="#0d1117" stroke="#338ced" stroke-width="2"/>
+</g>
+<g><title>Sonnet 5.5, AutomationBench, vs codemode (only mode): R 0.800, p 0.0391, 4 vs 6 solved</title>
+<circle cx="353.4" cy="360.0" r="7" fill="#0d1117"/>
+<circle cx="353.4" cy="360.0" r="5" fill="#e76624"/>
+</g>
+<g><title>Sonnet 5.5, AutomationBench, vs direct MCP tools: R 0.606, p 0.0078, 6 vs 7 solved</title>
+<circle cx="248.6" cy="369.0" r="7" fill="#0d1117"/>
+<circle cx="248.6" cy="369.0" r="5" fill="#00a888"/>
+</g>
+<text x="176.0" y="394" fill="#9198a1" text-anchor="middle">0.5×</text>
+<text x="329.3" y="394" fill="#9198a1" text-anchor="middle">0.75×</text>
+<text x="438.0" y="394" fill="#9198a1" text-anchor="middle">1×</text>
+<text x="591.3" y="394" fill="#9198a1" text-anchor="middle">1.5×</text>
+<text x="700.0" y="394" fill="#9198a1" text-anchor="middle">2×</text>
+<text x="176" y="414" fill="#9198a1">← Shellmode cheaper</text>
+<text x="700" y="414" fill="#9198a1" text-anchor="end">Shellmode dearer →</text>
+<text x="438" y="414" fill="#9198a1" text-anchor="middle">cost, Shellmode ÷ stock Pi</text>
+</g>
+</svg>
