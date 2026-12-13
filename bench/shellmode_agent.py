@@ -33,7 +33,7 @@ from harbor.models.trajectories import Metrics
 import runs
 from arms import McpExposure
 
-PI_VERSION = "1.8.0"
+PI_VERSION = "1.10.0"
 AGENT_IMPORT = "shellmode_agent:ShellmodePi"
 ANTHROPIC_URL = "https://api.anthropic.com"
 TOKEN_FILE_ENV = "SHELLMODE_BENCH_TOKEN_FILE"
@@ -219,7 +219,7 @@ class ShellmodePi(Pi):
                 "pi": self._version,
                 **({"preset": self.options.pi, "settings.json": self.options.settings or None} if self.options.pi
                    else {"shellmode": self.options.shellmode, "package": Path(self.options.package).name}),
-                # Unset means Pi's default, which a user gets: defaultThinkingLevel "medium" in Pi 1.8.
+                # Unset means Pi's default, which a user gets: defaultThinkingLevel "medium" in Pi 1.10.
                 "thinking": self.options.reasoning_effort or "pi default (medium)",
                 "mcp_servers": [server.name for server in self._task_mcp_servers],
                 # With no exposure, mcp.json as `pi mcp add <name> --url <url>` writes it: no key, so codemode.

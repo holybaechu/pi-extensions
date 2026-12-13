@@ -69,7 +69,7 @@ def reply_events(model: str, turn: int, block: dict, delta: dict, stop: str) -> 
 
 
 def turns_so_far(body: dict) -> int:
-    """Assistant replies already in the conversation. Pi 1.8 also sends empty system-role messages."""
+    """Assistant replies already in the conversation. Pi 1.10 also sends empty system-role messages."""
     return sum(message.get("role") == "assistant" for message in body.get("messages") or [])
 
 
