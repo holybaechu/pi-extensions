@@ -142,6 +142,10 @@ describe("capOutput", () => {
 		assert.equal(execFileSync("bash", ["-c", quoted.command!], { encoding: "utf8" }), `${numbers(1, 90).join("\n")}\n`);
 		const ps = parseCapped(text(await withTempDir(odd, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "powershell"))));
 		assert.equal(ps.command, `Get-Content -LiteralPath '${ps.path.replaceAll("'", "''")}' | Select-Object -First 90`);
+		const short = await mkdtemp(join(tmpdir(), "RUNNER~1-"));
+		const plain = parseCapped(text(await withTempDir(short, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "bash"))));
+		assert.equal(plain.command, `sed -n 1,90p ${plain.path}`);
+		assert.equal(execFileSync("bash", ["-c", plain.command!], { encoding: "utf8" }), `${numbers(1, 90).join("\n")}\n`);
 	});
 
 	test("caps a thrown error's message, and rethrows a short one as it is", async () => {

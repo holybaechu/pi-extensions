@@ -119,8 +119,8 @@ function notice(lines: FileLines | undefined, file: string, shell: Shell): strin
 
 const range = (from: number, to: number): string => (from === to ? `line ${from}` : `lines ${from}-${to}`);
 
-/** A path any shell reads as one word, unquoted. */
-const PLAIN_PATH = /^[\w./:-]+$/;
+/** A path any shell reads as one word, unquoted. A `~` past its start stays itself, as in Windows short names (`RUNNER~1`). */
+const PLAIN_PATH = /^[\w./:-][\w./:~-]*$/;
 
 /** A command that prints the first `lines` lines of the file at `path`. */
 const PRINT_FIRST: Record<Shell, (path: string, lines: number) => string> = {
