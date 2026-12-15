@@ -1,0 +1,4 @@
+* text=auto
+
+# The tests compare these byte for byte.
+test/fixtures/** text eol=lf

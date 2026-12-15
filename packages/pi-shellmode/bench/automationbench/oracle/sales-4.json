@@ -1,0 +1,8 @@
+[
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_campaign_rules"}},
+ {"tool": "salesforce_query", "args": {"object_type": "Contact", "where_clause": "title LIKE '%Director%'"}},
+ {"tool": "salesforce_contact_add_to_campaign", "args": {"campaign_id": "701xx000001STU1", "contact_id": "003xx000004MNO1"}},
+ {"tool": "salesforce_contact_add_to_campaign", "args": {"campaign_id": "701xx000001STU1", "contact_id": "003xx000004MNO2"}},
+ {"tool": "salesforce_contact_add_to_campaign", "args": {"campaign_id": "701xx000001STU1", "contact_id": "003xx000004MNO4"}},
+ {"tool": "salesforce_contact_add_to_campaign", "args": {"campaign_id": "701xx000001STU1", "contact_id": "003xx000004MNO7"}}
+]

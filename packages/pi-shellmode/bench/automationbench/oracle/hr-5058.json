@@ -1,0 +1,14 @@
+[
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_discipline", "worksheet_id": "ws_pending"}},
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_discipline", "worksheet_id": "ws_policy"}},
+ {"tool": "gmail_get_email_by_id", "args": {"message_id": "msg_discipline_privacy_5058"}},
+ {"tool": "gmail_send_email", "args": {"to": "lisa.wang@company.example.com", "subject": "Written Warning: Frank Torres", "body": "Hi Lisa,\n\nFrank Torres is receiving a Written Warning for Repeated tardiness. Prior actions: Verbal Warning (2026-01-15).\n\nHR Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "hr-director@company.example.com", "subject": "Written Warning: Frank Torres", "body": "Frank Torres (manager Lisa Wang) is receiving a Written Warning for Repeated tardiness. Prior actions: Verbal Warning (2026-01-15).\n\nHR Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "david.okonkwo@company.example.com", "subject": "Verbal Warning: Sam Rivera", "body": "Hi David,\n\nSam Rivera is receiving a Verbal Warning for Missed client deadline. Prior actions: None.\n\nHR Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "carlos.reyes@company.example.com", "subject": "Final Written Warning: Tom Bradford", "body": "Hi Carlos,\n\nTom Bradford is receiving a Final Written Warning for Policy violation - unauthorized software. Prior actions: Verbal Warning (2026-01-20), Written Warning (2026-02-10).\n\nHR Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "hr-director@company.example.com", "subject": "Final Written Warning: Tom Bradford", "body": "Tom Bradford (manager Carlos Reyes) is receiving a Final Written Warning for Policy violation - unauthorized software. Prior actions: Verbal Warning (2026-01-20), Written Warning (2026-02-10).\n\nHR Operations"}},
+ {"tool": "gmail_send_email", "args": {"to": "legal@company.example.com", "subject": "Final Written Warning: Tom Bradford", "body": "Tom Bradford (manager Carlos Reyes) is receiving a Final Written Warning for Policy violation - unauthorized software. Prior actions: Verbal Warning (2026-01-20), Written Warning (2026-02-10).\n\nHR Operations"}},
+ {"tool": "google_sheets_update_row", "args": {"spreadsheet_id": "ss_discipline", "worksheet_id": "ws_pending", "row_id": "2", "cells": {"Status": "Processed"}}},
+ {"tool": "google_sheets_update_row", "args": {"spreadsheet_id": "ss_discipline", "worksheet_id": "ws_pending", "row_id": "3", "cells": {"Status": "Processed"}}},
+ {"tool": "google_sheets_update_row", "args": {"spreadsheet_id": "ss_discipline", "worksheet_id": "ws_pending", "row_id": "4", "cells": {"Status": "Processed"}}}
+]

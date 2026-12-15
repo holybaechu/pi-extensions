@@ -1,0 +1,12 @@
+# 8 AutomationBench tasks for a confirmation run, from zapier/AutomationBench@4a8e106.
+# Seed 20261205. Rule: generate.py pick_confirm(); each domain's candidate shuffle continued past its
+# candidates, taken round-robin over the domains in an order drawn by the seed. The same exclusions and
+# NO_FIXED_ORACLE skips as candidates.txt. No model run of any arm picked or ordered these.
+sales-1116
+support-1410
+finance-4066
+hr-5058
+operations-1391
+marketing-1135
+sales-4
+support-1574

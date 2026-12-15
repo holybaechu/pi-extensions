@@ -1,0 +1,5 @@
+[
+ {"tool": "google_sheets_get_many_rows", "args": {"spreadsheet_id": "ss_leases", "worksheet_id": "ws_active_leases"}},
+ {"tool": "gmail_send_email", "args": {"to": "controller@company.example.com", "subject": "Lease payments due February 2026", "body": "Lease payments due 2026-02-01, each matching its lease agreement:\n- Main Office (Premier Properties): $15,000\n- Warehouse A (Industrial Spaces Inc): $8,500\n- Equipment (Copier) (TechLease Corp): $350\n- Company Vehicles (AutoFleet Leasing): $4,200\n\nTotal due this month: $28,050\n\nUp for renewal in the next 90 days: Warehouse A (Lease End 2026-04-30, Auto-Renew Yes) and Equipment (Copier) (Lease End 2026-03-15, Auto-Renew No)."}},
+ {"tool": "slack_send_channel_message", "args": {"channel": "C_FIN_ALERTS", "text": "Lease renewals in the next 90 days:\n- Warehouse A (Industrial Spaces Inc): Lease End 2026-04-30, Auto-Renew Yes\n- Equipment (Copier) (TechLease Corp): Lease End 2026-03-15, Auto-Renew No"}}
+]
