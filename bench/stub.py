@@ -14,6 +14,7 @@ import hashlib
 import http.server
 import itertools
 import json
+import re
 import threading
 from pathlib import Path
 from typing import NamedTuple
@@ -26,10 +27,29 @@ PROBE = (
     # Last, because Pi's shells keep only the end of output too long for them.
     "python3 --version; jq --version"
 )
-# In a codemode script, `tools.bash` resolves to an object whose `output` holds what the command printed.
-# A script that reads ALL_TOOLS waits for every MCP server to connect, so the names show what scripts can call.
-CODEMODE_PROBE = (f"const probe = (await tools.bash({{ command: {json.dumps(PROBE)} }})).output;\n"
-                  "return probe + ALL_TOOLS.map((tool) => tool.name).join(\"\\n\");")
+# The namespaces Pi 1.10's codemode section lists, connecting or not: "- mcp__zapier (connecting: ...)".
+CODEMODE_NAMESPACE = re.compile(r"^- (mcp__[\w-]+)", re.MULTILINE)
+
+
+def codemode_section(system: str) -> str:
+    return system[system.find("<codemode>"):system.find("</codemode>")]
+
+
+def codemode_probe(system: str) -> str:
+    """A codemode script that runs PROBE and lists the tools scripts can call. In a script, `tools.bash` resolves to
+    an object whose `output` holds what the command printed. ALL_TOOLS leaves out a server still connecting, so the
+    script first looks up each namespace the section lists, which waits for its server."""
+    namespaces = CODEMODE_NAMESPACE.findall(codemode_section(system))
+    lookups = "".join(f"\\n${{JSON.stringify(await api({json.dumps(name)}))}}" for name in namespaces)
+    return (f"const probe = (await tools.bash({{ command: {json.dumps(PROBE)} }})).output;\n"
+            f"return probe + ALL_TOOLS.map((tool) => tool.name).join(\"\\n\") + `{lookups}`;")
+
+
+def system_text(body: dict) -> str:
+    system = body.get("system")
+    if isinstance(system, list):
+        return "\n".join(part.get("text", "") for part in system)
+    return system or ""
 
 
 class Usage(NamedTuple):
@@ -156,7 +176,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             reply = "tool_use"
             # Codemode first, so an arm that has it shows that its scripts reach the task's MCP servers.
             if "codemode" in tools:
-                name, probe = tools["codemode"], {"code": CODEMODE_PROBE}
+                name, probe = tools["codemode"], {"code": codemode_probe(system_text(body))}
             else:
                 name, probe = tools["bash"], {"command": PROBE}
             events = reply_events(model, 0, {"type": "tool_use", "id": "toolu_stub0", "name": name, "input": {}},

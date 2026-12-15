@@ -15,7 +15,7 @@ import suite
 from arms import agent_kwargs
 from runs import MAX_CONCURRENT
 from shellmode_agent import AGENT_IMPORT, TOKEN_FILE_ENV
-from stub import USAGE, Stub, fingerprint
+from stub import CODEMODE_NAMESPACE, USAGE, Stub, codemode_section, fingerprint, system_text
 from suite import Task
 from telltale import hits
 
@@ -63,13 +63,6 @@ class Outcome:
 def requests(capture: Path) -> list[dict]:
     records = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(capture.glob("*.json"))]
     return [record for record in records if record["reply"] != "404"]
-
-
-def system_text(body: dict) -> str:
-    system = body.get("system")
-    if isinstance(system, list):
-        return "\n".join(part.get("text", "") for part in system)
-    return system or ""
 
 
 def prompt_chars(body: dict) -> int:
@@ -161,7 +154,7 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
     for server in mcp_servers:
         if reach == "shellmode" and server not in probe:
             failures.append(f"probe output does not list the {server} MCP server's tools")
-        if reach == "codemode" and f"- mcp__{server} (codemode)" not in system:
+        if reach == "codemode" and f"mcp__{server}" not in CODEMODE_NAMESPACE.findall(codemode_section(system)):
             failures.append(f"system prompt does not offer the {server} MCP server through codemode")
         if reach == "codemode" and f"mcp__{server}__" not in probe:
             failures.append(f"the codemode probe's ALL_TOOLS does not list the {server} MCP server's tools")
