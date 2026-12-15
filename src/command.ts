@@ -355,8 +355,56 @@ function synopsis(tool: ToolSpec): string {
 
 function flagSynopsis({ key, kind, choices }: Flag): string {
 	if (kind === "boolean") return `--${key}`;
+	return `--${key} <${shortChoices(choices) ?? PLACEHOLDERS[kind]}>`;
+}
+
+/** The choices as the synopsis shows them, `a|b|c`, or undefined when they would not read plainly or pass {@link CHOICES_LIMIT}. */
+function shortChoices(choices: readonly unknown[]): string | undefined {
 	const listed = choiceList(choices);
-	return `--${key} <${listed !== undefined && listed.length <= CHOICES_LIMIT ? listed : PLACEHOLDERS[kind]}>`;
+	return listed !== undefined && listed.length <= CHOICES_LIMIT ? listed : undefined;
+}
+
+/**
+ * `--list` cuts each part of a flag's hint to this many characters. In AutomationBench's Zapier tools, 299 of the 303
+ * flag descriptions fit whole, and the 4 longer ones are lists of values. Pi's codemode listing cuts each argument's
+ * description to 117 characters and `…`.
+ */
+const HINT_LIMIT = 120;
+
+/** What `--list` says of a flag beyond its synopsis, each part on one line and cut to {@link HINT_LIMIT}. */
+interface FlagHint {
+	readonly key: string;
+	/** Its choices, when the synopsis shows its type instead. */
+	readonly choices?: string;
+	/** Its default, as JSON. */
+	readonly default?: string;
+	/** Its description. */
+	readonly about?: string;
+}
+
+function flagHint({ key, choices, schema }: Flag): FlagHint {
+	return {
+		key,
+		choices: choices.length === 0 || shortChoices(choices) !== undefined ? undefined : cut(choiceList(choices) ?? JSON.stringify(choices)),
+		default: Object.hasOwn(schema, "default") ? cut(JSON.stringify(schema.default) ?? "") : undefined,
+		about: typeof schema.description === "string" && schema.description.trim() !== "" ? cut(schema.description) : undefined,
+	};
+}
+
+/** `--key (one of a|b; default "a"): about`, or undefined when the hint has nothing to say. */
+function hintLine({ key, choices, default: fallback, about }: FlagHint): string | undefined {
+	const notes = [...(choices === undefined ? [] : [`one of ${choices}`]), ...(fallback === undefined ? [] : [`default ${fallback}`])];
+	if (notes.length === 0 && about === undefined) return undefined;
+	return `--${key}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}${about === undefined ? "" : `: ${about}`}`;
+}
+
+/** `text` on one line, cut at a space to at most {@link HINT_LIMIT} characters, ending with `…`, when it is longer. */
+function cut(text: string): string {
+	const line = text.replace(/\s+/g, " ").trim();
+	if (line.length <= HINT_LIMIT) return line;
+	const head = line.slice(0, HINT_LIMIT - 1).replace(/[\uD800-\uDBFF]$/, "");
+	const space = head.lastIndexOf(" ");
+	return `${(space > 0 ? head.slice(0, space) : head).trimEnd()}…`;
 }
 
 /** `a|b|c`, or undefined when there are none or one would not read plainly there, as `a|b`, ``, ` a` or a newline would not. */
@@ -648,12 +696,16 @@ function parseValue(kind: FlagKind, raw: string): { value: unknown } | { error: 
 	}
 }
 
-/** Each group that has tools, or the group's tools, each with its guidelines. */
+/** Each group that has tools, or the group's tools, each with its flags' hints and its guidelines. */
 function formatList(scope: CommandScope | GroupScope): string {
 	const lines =
 		"groups" in scope
 			? scope.groups.flatMap(({ name, tools: { length } }) => (length === 0 ? [] : [`${name}: ${count(length)}. ${scope.command} ${name} --list lists ${length === 1 ? "it" : "them"}`]))
-			: scope.tools.flatMap((tool) => [toolLine(tool), ...items(tool.guidelines ?? [], "  ")]);
+			: scope.tools.flatMap((tool) => [
+					toolLine(tool),
+					...flagsOf(tool.parameters as ObjectSchema).flatMap((flag) => hintLine(flagHint(flag)) ?? []).map((line) => `  ${line}`),
+					...items(tool.guidelines ?? [], "  "),
+				]);
 	return lines.join("\n");
 }
 

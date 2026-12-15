@@ -135,7 +135,7 @@ for (const exposure of ["deferred", "codemode"] as const) {
 
 		test("shellmode <server> --list lists the server's tools by their own names, and --help names the server", async () => {
 			const list = await testSession.bash("shellmode demo --list");
-			assert.equal(list.output, "echo [--text <str>]: Echo text back\nupper --text <str>: Upper-case text\n");
+			assert.equal(list.output, "echo [--text <str>]: Echo text back\n  --text: Text to echo\nupper --text <str>: Upper-case text\n");
 			const usage = await testSession.bash("shellmode demo --help");
 			assert.match(usage.output, /^Usage:\n {2}shellmode demo \[--json\] <tool> \[--key value \| --key=value\]\.\.\.\n/);
 			const help = await testSession.bash("shellmode demo upper --help");
@@ -177,7 +177,7 @@ describe("one codemode MCP server named zapier, with bash alone", () => {
 		// Pi lists the server while it connects, and again once it connected, as the section changed.
 		const section = `${CODEMODE_INTRO}\n- zapier: Echoes text back`;
 		const calls = [
-			["shellmode zapier --list", "echo [--text <str>]: Echo text back\nupper --text <str>: Upper-case text\n"],
+			["shellmode zapier --list", "echo [--text <str>]: Echo text back\n  --text: Text to echo\nupper --text <str>: Upper-case text\n"],
 			[
 				"shellmode zapier echo --help",
 				"Echo text back\n\nUsage: shellmode zapier [--json] echo [flags]\nFlags:\n  --text <string>  Text to echo\n",

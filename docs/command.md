@@ -18,7 +18,15 @@ The tools of no namespace, such as your extensions' tools, are in the group `too
 shellmode tools get_issue --number 42
 ```
 
-`shellmode <group> --list` prints each tool's line, as the shell's description does, so `shellmode tools --list | grep issue` shows the issue tools and their flags. For a flag that takes JSON, `shellmode <group> <tool> --help` also shows its schema. A tool's name without its group is a usage error, as is a group that does not exist.
+`shellmode <group> --list` prints each tool's line, as the shell's description does, so `shellmode tools --list | grep issue` shows the issue tools and their flags. Under each tool's line, a line for each flag gives what its schema says of it: its choices when the tool's line shows only its type, its default, and its description, each on one line and cut at 120 characters:
+
+```
+find_records [--object <str>] [--searchResults <str>] [--object_type <str>]: Find record(s) in Salesforce by field value.
+  --object: Salesforce object type. Valid types: Contact, Account, Lead, Opportunity, Campaign, Case, Event, Task, Note,…
+  --searchResults (default "first"): "first" for first match, "all" for all matches (default: "first")
+```
+
+A flag whose schema says none of these gets no line. The shell's description shows each tool's line alone. For a flag that takes JSON, `shellmode <group> <tool> --help` also shows its schema. A tool's name without its group is a usage error, as is a group that does not exist.
 
 ## Servers
 
