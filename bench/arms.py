@@ -62,6 +62,22 @@ def named(candidate: str, baselines: list[str]) -> dict[str, str]:
     return specs
 
 
+def probe_named(entries: list[str]) -> dict[str, str]:
+    """Each probe arm's spec by name: name=spec as given, or a bare spec named after its preset or its git ref."""
+    specs = {}
+    for entry in entries:
+        name, equals, spec = entry.partition("=")
+        if not equals:
+            spec, name = entry, re.sub(r"[^a-z0-9]+", "-", entry.removeprefix(STOCK).lower()).strip("-")
+        if not NAME.fullmatch(name):
+            raise ValueError(f"{entry}: an arm name matches [a-z][a-z0-9-]*; name it as name=spec")
+        if name in specs:
+            raise ValueError(f"{name}: two arms have this name")
+        preset(spec)
+        specs[name] = spec
+    return specs
+
+
 def agent_kwargs(arm: dict) -> dict:
     """ShellmodePi's kwargs for one plan["arms"] entry. A plan made before presets had an exposure has none."""
     if "pi" in arm:

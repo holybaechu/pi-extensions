@@ -17,7 +17,7 @@ from pathlib import Path
 import harbor_io
 import pack
 import suite
-from arms import CANDIDATE, PRESETS, describe, named, preset
+from arms import CANDIDATE, NAME, PRESETS, describe, named, preset, probe_named
 from runs import MAX_CONCURRENT
 from suite import BENCH, PLAIN, UPSTREAM, Task
 
@@ -379,6 +379,67 @@ def ab(args: argparse.Namespace) -> int:
     return start(exp, plan)
 
 
+def probe_cmd(args: argparse.Namespace) -> int:
+    if not NAME.fullmatch(args.name):
+        print(f"refusing: {args.name}: a probe name matches [a-z][a-z0-9-]*")
+        return 1
+    exp = RUNS / f"probe-{args.name}"
+    if (exp / "plan.json").is_file():
+        if args.arms or args.tasks:
+            print(f"{exp.name}: already launched; showing its table. `resume {exp.name}` continues it.")
+        return probe_table(exp, args.reference)
+    return probe_launch(exp, args)
+
+
+def probe_table(exp: Path, reference: str | None) -> int:
+    import probe
+    import report
+
+    plan = json.loads((exp / "plan.json").read_text(encoding="utf-8"))
+    name = reference or plan["reference"]
+    beside = (name, *probe.experiment_records(probe.find_reference(name, RUNS, RESULTS))) if name else None
+    print(probe.table(plan, report.records(exp), beside), end="")
+    return 0
+
+
+def probe_launch(exp: Path, args: argparse.Namespace) -> int:
+    import probe
+
+    if not (args.arms and args.tasks and args.model):
+        print(f"{exp.name}: not launched yet; give --arms, --tasks and --model")
+        return 1
+    try:
+        specs = probe_named(args.arms)
+    except ValueError as error:
+        print(f"refusing: {error}")
+        return 1
+    if args.reference:
+        probe.find_reference(args.reference, RUNS, RESULTS)
+    tasks = [find_task(key) for key in dict.fromkeys(args.tasks)]
+    if unfetched(tasks):
+        return 1
+    runs = [{"key": {"task": task.key, "arm": arm, "rep": rep, "model": args.model}, "source": task.source,
+             "name": task.name, "split": None}
+            for rep in range(1, args.reps + 1) for index, task in enumerate(tasks)
+            for arm in arm_order(list(specs), index, rep)]
+    print(probe.LABEL)
+    print("arms: " + ", ".join(f"{arm} = {spec}" for arm, spec in specs.items()))
+    if not confirm(runs, args.n, args.yes):
+        return 0
+    path = token_file(args)
+    exp = new_experiment(exp.name)
+    plan = {"name": exp.name, "kind": "probe", "created": stamp(), "model": args.model,
+            "judge_model": args.judge_model, "reps": args.reps, "reference": args.reference,
+            "arms": plan_arms(exp, specs), "runs": runs, "max_concurrent": args.n, "token_file": path.as_posix()}
+    if args.endpoint:
+        plan["endpoint"] = args.endpoint
+    for arm, info in plan["arms"].items():
+        print(arm_line(arm, info))
+    status = start(exp, plan)
+    print(f"  table:  uv run --project bench python bench/cli.py probe {args.name}")
+    return status
+
+
 def experiment(name: str | None) -> Path:
     if name and Path(name).is_dir():
         return Path(name).resolve()
@@ -617,12 +678,13 @@ def parser() -> argparse.ArgumentParser:
     tool_schemas_arg(command)
     command.set_defaults(run=dry_cmd)
 
-    def experiment_args(command: argparse.ArgumentParser) -> None:
-        command.add_argument("--model", required=True, choices=MODELS)
+    def experiment_args(command: argparse.ArgumentParser, *, model_required: bool = True, named: bool = True) -> None:
+        command.add_argument("--model", required=model_required, choices=MODELS)
         command.add_argument("--judge-model", default="claude-sonnet-5-5", choices=JUDGE_MODELS,
                              help="the ShellBench judge, as preregistration.md fixes it")
         command.add_argument("-n", type=int, default=MAX_CONCURRENT, choices=range(1, MAX_CONCURRENT + 1))
-        command.add_argument("--name", help="experiment dir name under bench/runs")
+        if named:
+            command.add_argument("--name", help="experiment dir name under bench/runs")
         command.add_argument("--token-file", help="default: $SHELLMODE_BENCH_TOKEN_FILE or "
                                                   "~/.config/shellmode-bench/anthropic-token")
         command.add_argument("--endpoint", help=argparse.SUPPRESS)
@@ -658,6 +720,17 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--frozen", type=Path, default=FROZEN, help="the pinned tasks; default bench/frozen.json")
     experiment_args(command)
     command.set_defaults(run=ab)
+
+    command = commands.add_parser("probe", help="exploratory: a few tasks, any arms, in the background; run it "
+                                                "again for each task's table beside a reference experiment's")
+    command.add_argument("name", help="the experiment is bench/runs/probe-<name>")
+    command.add_argument("--arms", nargs="+", help="git ref or pi:<preset>, each optionally as name=spec")
+    command.add_argument("--tasks", nargs="+", help="source:name keys, candidates or confirm tasks")
+    command.add_argument("--reps", type=int, default=1)
+    command.add_argument("--reference", help="experiment beside whose runs of the same tasks the table shows the "
+                                             "probe's: a name under bench/runs or bench/results, or a path")
+    experiment_args(command, model_required=False, named=False)
+    command.set_defaults(run=probe_cmd)
 
     for name, run, help_text in (("status", status_cmd, "done, errored and remaining runs; pause state"),
                                  ("resume", resume, "start the supervisor again; safe to repeat"),

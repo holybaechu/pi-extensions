@@ -26,6 +26,8 @@ ab --baseline <spec> --model claude-sonnet-5-5 --split dev --prereg <file> --yes
 ab --baseline codemode=pi:codemode default=pi:default ...   # several baselines, each named; the report compares the candidate with each
 ab ... --tool-schemas plain             # AutomationBench tasks with plain tool schemas; dry takes it too
 report --out <name>                     # runs.jsonl and report.md, copied to bench/results/<name>
+probe <name> --arms <spec>... --tasks <source:name>... --model claude-opus-5-5 --reference <exp> --yes   # exploratory; see below
+probe <name>                            # its table so far
 ```
 
 `pi:default` and `pi:codemode` reach a task's MCP tools through codemode scripts, Pi's default. `pi:direct` declares each one to the model. Pi turns its `codemode` tool on only for a server reached through it, so `pi:direct` has `read`, `bash`, `edit`, `write` and the MCP tools, and no `codemode`.
@@ -45,6 +47,18 @@ uv run --project bench python bench/cli.py resume
 ```
 
 Tests: `uv run --project bench pytest bench`.
+
+## Probe
+
+A probe is exploratory. It has no pre-registration and no split, so its table can suggest what to pre-register but is never a result. To test a Shellmode change on a few chosen tasks, give it any arms, the tasks and the reps:
+
+```sh
+probe cap-tail --arms exp/cap-tail pi:default --tasks swe-rebench:apache__hugegraph-3037 swe-rebench:HKUDS__nanobot-4129 \
+  --reps 2 --model claude-opus-5-5 --reference confirm-opus-5-5-stock-pi-1-10 --yes
+probe cap-tail
+```
+
+An arm is a git ref or `pi:<preset>`, named after it (`exp-cap-tail`, `default`) or as `name=spec`. A task is a candidate or confirm task, as `dry --tasks` takes it. The runs go under `bench/runs/probe-<name>` and run in the background like `ab`'s, with the same token file, limit pauses, reruns and `status`, `resume` and `stop`. Run `probe <name>` again for each task's table: solved runs, then the median cost, turns, output tokens and truncation notices in the tool results of the transcript. Rows marked `ref:` are the same tasks' runs in the reference experiment, a name under `bench/runs` or `bench/results`, or a path. A reference under `bench/results` has no transcripts, so its truncation notices show as `-`.
 
 ## AutomationBench tool schemas
 
