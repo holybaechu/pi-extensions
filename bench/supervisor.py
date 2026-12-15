@@ -99,6 +99,7 @@ def job_config(plan: dict, run: dict, jobs_dir: Path) -> tuple[dict, dict[str, s
             **agent_timeouts(task),
         }],
         "override_error_policy": {name: {"should_grade": False} for name in UNGRADED},
+        "verifier": suite.verifier(task.source),
         **suite.harbor_target(task),
     }
     env = {TOKEN_FILE_ENV: plan["token_file"]}

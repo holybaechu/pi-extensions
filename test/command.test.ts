@@ -269,7 +269,18 @@ describe("a required parameter with a default", () => {
 
 	test("is optional in --list, and --help shows each default", async () => {
 		const list = await runCommand(parseCommand(["tools", "--list"], scope), nothing, noImages);
-		assert.equal(list.stdout, "find_email --query <str> [--max_results <int>] [--include_spam_trash] [--format <full|minimal>] [--labels <json>] [--page <int>]: Find email.\n");
+		assert.equal(
+			list.stdout,
+			[
+				"find_email --query <str> [--max_results <int>] [--include_spam_trash] [--format <full|minimal>] [--labels <json>] [--page <int>]: Find email.",
+				"  --max_results (default 10): How many to return",
+				"  --include_spam_trash (default false)",
+				'  --format (default "full")',
+				'  --labels (default ["INBOX"])',
+				"  --page (default 1)",
+				"",
+			].join("\n"),
+		);
 		const help = await runCommand(parseFind(["--help"]), nothing, noImages);
 		assert.deepEqual(help.stdout.split("\n").filter((line) => line.startsWith("  --")), [
 			"  --query <string> (required)",
@@ -279,6 +290,40 @@ describe("a required parameter with a default", () => {
 			'  --labels <array as JSON> (default ["INBOX"])',
 			"  --page <integer> (default 1)",
 		]);
+	});
+});
+
+describe("a flag's hint in --list", () => {
+	// As AutomationBench's salesforce_find_records declares them.
+	const properties = {
+		object: {
+			anyOf: [{ type: "string" }, { type: "null" }],
+			description: "Salesforce object type. Valid types: Contact, Account, Lead,\nOpportunity, Campaign, Case, Event, Task, Note, CampaignMember, User",
+		},
+		searchResults: { anyOf: [{ type: "string" }, { type: "null" }], default: "first", description: '"first" for first match, "all" for all matches (default: "first")' },
+		object_type: { anyOf: [{ type: "string" }, { type: "null" }] },
+		region: { type: "string", enum: ["us-east-1", "us-west-2", "eu-west-1", "eu-central-1", "ap-south-1"], default: "us-east-1" },
+	};
+	const scope = only({ name: "find_records", description: "Find record(s) in Salesforce.", parameters: { type: "object", properties, required: ["object", "searchResults", "object_type"] } });
+
+	test("shows its description on one line, cut at a space to 120 characters, its default, and the choices its synopsis leaves out", async () => {
+		const list = await runCommand(parseCommand(["tools", "--list"], scope), nothing, noImages);
+		assert.equal(
+			list.stdout,
+			[
+				"find_records [--object <str>] [--searchResults <str>] [--object_type <str>] [--region <str>]: Find record(s) in Salesforce.",
+				"  --object: Salesforce object type. Valid types: Contact, Account, Lead, Opportunity, Campaign, Case, Event, Task, Note,…",
+				'  --searchResults (default "first"): "first" for first match, "all" for all matches (default: "first")',
+				'  --region (one of us-east-1|us-west-2|eu-west-1|eu-central-1|ap-south-1; default "us-east-1")',
+				"",
+			].join("\n"),
+		);
+	});
+
+	test("is no part of the shell's description, which shows each tool's line alone", () => {
+		const description = describeShell(BASH_SYNTAX, "shellmode", "Run bash.", scope.groups[0]!.tools, []);
+		assert.match(description, /^ {2}- find_records \[--object <str>\] .*: Find record\(s\) in Salesforce\.$/m);
+		assert.doesNotMatch(description, /Valid types|default "first"/);
 	});
 });
 
@@ -353,7 +398,14 @@ describe("a flag whose every alternative pins its value with enum or const", () 
 
 	test("shows its choices in --list up to the limit, and all of them in --help, and none when an alternative is open", async () => {
 		const list = await runCommand(parseCommand(["tools", "--list"], scope), nothing, noImages);
-		assert.equal(list.stdout, "ticket --status <open|closed> [--priority <low|high>] [--state <str>] [--type <1|2|3|8>] [--size <1|2>] [--mode <str>]: Update a ticket.\n");
+		assert.equal(
+			list.stdout,
+			[
+				"ticket --status <open|closed> [--priority <low|high>] [--state <str>] [--type <1|2|3|8>] [--size <1|2>] [--mode <str>]: Update a ticket.",
+				"  --state (one of submitted|in_progress|waiting_on_customer|resolved): Its new state",
+				"",
+			].join("\n"),
+		);
 		const help = await runCommand(parseCommand(["tools", "ticket", "--help"], scope), nothing, noImages);
 		assert.deepEqual(help.stdout.split("\n").filter((line) => line.startsWith("  --")), [
 			"  --status <open|closed> (required)",
@@ -374,7 +426,7 @@ describe("a flag whose every alternative pins its value with enum or const", () 
 		};
 		const oddScope = only({ name: "sort", description: "Sort rows.", parameters: { type: "object", properties: odd } });
 		const list = await runCommand(parseCommand(["tools", "--list"], oddScope), nothing, noImages);
-		assert.equal(list.stdout, "sort [--sep <str>] [--empty <str>] [--spaced <in progress|done>] [--mixed <1|2>]: Sort rows.\n");
+		assert.equal(list.stdout, 'sort [--sep <str>] [--empty <str>] [--spaced <in progress|done>] [--mixed <1|2>]: Sort rows.\n  --sep (one of [",","|","\\t"])\n  --empty (one of ["","asc"])\n');
 		const help = await runCommand(parseCommand(["tools", "sort", "--help"], oddScope), nothing, noImages);
 		assert.deepEqual(help.stdout.split("\n").filter((line) => line.startsWith("  --")), [
 			'  --sep <string, one of [",","|","\\t"]>',
@@ -511,12 +563,13 @@ describe("runCommand", () => {
 		assert.equal(called, false);
 	});
 
-	test("shellmode tools --list prints each tool's flags and first description line, without excluded tools", async () => {
+	test("shellmode tools --list prints each tool's flags and first description line, and what each flag's schema says of it, without excluded tools", async () => {
 		const reply = await run(parse(["--list"]), nothing);
 		assert.equal(
 			reply.stdout,
 			[
 				"probe --text <str> [--count <num>] [--limit <int>] [--force] [--options <json>] [--items <json>] [--either <json>]: Exercise every flag type.",
+				"  --text: Some text",
 				"upload --path <str> --content <str>: Upload a file.",
 				"",
 			].join("\n"),
@@ -800,9 +853,9 @@ describe("a namespace's group", () => {
 		assert.equal((await run(["zapier", "upload", "--path", "a", "--content", "b", "--json"])).stderr, "--json goes before the tool name: shellmode zapier --json <tool> ...\n");
 	});
 
-	test("lists its tools by their leaf names, each with its guidelines", async () => {
+	test("lists its tools by their leaf names, each with its flags' hints, then its guidelines", async () => {
 		assert.equal((await run(["zapier", "--list"])).stdout, "upload --path <str> --content <str>: Upload a file.\n  - Use absolute paths.\n");
-		assert.equal((await run(["tools", "--list"])).stdout, "probe --text <str> [--count <num>] [--limit <int>] [--force] [--options <json>] [--items <json>] [--either <json>]: Exercise every flag type.\n  - Use absolute paths.\n");
+		assert.equal((await run(["tools", "--list"])).stdout, "probe --text <str> [--count <num>] [--limit <int>] [--force] [--options <json>] [--items <json>] [--either <json>]: Exercise every flag type.\n  --text: Some text\n  - Use absolute paths.\n");
 	});
 
 	test("gets one line in shellmode --list, after the tools group", async () => {
