@@ -106,7 +106,7 @@ def oracle(args: argparse.Namespace) -> int:
                 "jobs_dir": JOBS.as_posix(),
                 "n_concurrent_trials": MAX_CONCURRENT,
                 "agents": [{"name": "oracle"}],
-                "verifier": {"disable": label == "unverified"},
+                "verifier": {**suite.verifier(args.source), "disable": label == "unverified"},
                 **merge_targets(group),
             }
             print(f"{name}: {len(group)} tasks, -n {MAX_CONCURRENT}", flush=True)

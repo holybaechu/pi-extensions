@@ -63,3 +63,7 @@ Upstream's schemas mark every parameter required, even one with a default. `fetc
 ## Environment
 
 Before Pi installs, every arm's container gets `python3` and `jq`, as a user's machine would have them, and `dry` checks both run. Results recorded before this change ran without them in some task images.
+
+## Grading
+
+A SWE-rebench verifier runs the task's tests, then collects their reports from the build's report dirs, where the agent's own test runs also write. Before the verifier runs, the bench deletes every Maven Surefire, Maven Failsafe and Gradle test report dir in the container (`grading.py`), so the grade comes from the verifier's run alone. It lists the dirs it deleted in the trial's `verifier/cleared-reports.txt`. Before this change a stale report could be graded with the verifier's, and on a verifier that copies `TEST-*.xml` to one file, two reports made it grade no test at all: Opus Shellmode runs 1 and 2 of `apache__hugegraph-3037` in `confirm-opus-5-5-stock-pi-1-10` graded no test for that reason and count as unsolved.

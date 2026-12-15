@@ -154,5 +154,11 @@ def harbor_target(task: Task, config: dict | None = None) -> dict:
     return {"datasets": [{"name": dataset, "ref": ref, "task_names": [name]}]}
 
 
+def verifier(source: str, config: dict | None = None) -> dict:
+    """Harbor's job-level verifier config for the source's tasks: its own verifier class, or Harbor's."""
+    import_path = (config or load())["sources"][source].get("verifier")
+    return {"import_path": import_path} if import_path else {}
+
+
 def agent_timeout_sec(source: str, config: dict | None = None) -> float | None:
     return (config or load())["sources"][source].get("agent_timeout_sec")
