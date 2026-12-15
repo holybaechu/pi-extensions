@@ -20,6 +20,17 @@ export type ShellExecute = ReturnType<typeof createBashToolDefinition>["execute"
 
 export type ShellResult = Awaited<ReturnType<ShellExecute>>;
 
+/** The words of Pi's shell tool descriptions that {@link describeCwd} names the directory in. */
+export const PI_CWD = "in the current working directory.";
+
+/**
+ * A shell tool's description that names the session's directory, so the model does not `cd` there before each command.
+ * A Pi that words it otherwise keeps its description.
+ */
+export function describeCwd(description: string, cwd: string): string {
+	return description.replace(PI_CWD, () => `in the current working directory, \`${cwd}\`. Each call starts there in a new shell, so it needs no \`cd\` to it, and a \`cd\` lasts only for its call.`);
+}
+
 /** Builds a shell tool override's `execute` that runs each call after `adjust` has changed its spawn. */
 export type ShellTransport = (pi: ExtensionAPI, adjust: (spawn: BashSpawnContext) => BashSpawnContext) => ShellExecute;
 

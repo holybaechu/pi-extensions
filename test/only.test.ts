@@ -7,6 +7,7 @@ import { createCodemodeExtension, createToolSearchExtension, type ExtensionAPI }
 import { Type } from "typebox";
 import { createShellmodeExtension } from "../src/index.ts";
 import { DEFAULT_OUTPUT_CAP, describeCap } from "../src/output-cap.ts";
+import { describeCwd } from "../src/transport.ts";
 import { openSession, type TestSession } from "./session.ts";
 
 describe("Pi's default tools, and no extension tools", () => {
@@ -26,12 +27,12 @@ describe("Pi's default tools, and no extension tools", () => {
 		assert.deepEqual(testSession.session.getActiveToolNames().sort(), ["bash", "edit", "read", "write"]);
 	});
 
-	test("the bash description is Pi's own with the cap's limit, because shellmode has nothing to call", async () => {
+	test("the bash description is Pi's own with the cap's limit and the directory, because shellmode has nothing to call", async () => {
 		const plain = await openSession({});
 		try {
 			const pis = (await plain.declarations()).get("bash")?.description;
 			assert.ok(pis, "Pi declared no bash");
-			assert.equal((await testSession.declarations()).get("bash")?.description, describeCap(pis, DEFAULT_OUTPUT_CAP));
+			assert.equal((await testSession.declarations()).get("bash")?.description, describeCwd(describeCap(pis, DEFAULT_OUTPUT_CAP), "<cwd>"));
 		} finally {
 			await plain.dispose();
 		}

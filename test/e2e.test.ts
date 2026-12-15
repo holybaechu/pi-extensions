@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { type ExtensionAPI, getShellConfig } from "@earendil-works/pi-coding-agent";
+import { createBashToolDefinition, createPowerShellToolDefinition, type ExtensionAPI, getShellConfig } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { createShellmodeExtension } from "../src/index.ts";
-import { pathKey } from "../src/transport.ts";
+import { PI_CWD, pathKey } from "../src/transport.ts";
 import { openSession, probeTool, recordUI, type ShellResult, type TestSession, waitForFile } from "./session.ts";
 
 const EXTENSION = fileURLToPath(new URL("../src/index.ts", import.meta.url));
@@ -53,6 +53,17 @@ test("the default export declares bash alone, while the other tools stay active"
 	const { declared } = await testSession.bash("true");
 	assert.deepEqual([...declared.keys()], ["bash"]);
 	assert.deepEqual(testSession.session.getActiveToolNames().sort(), ["bash", "edit", "find", "grep", "ls", "probe", "read", "write"]);
+});
+
+test("Pi's shell tools still word the directory that the description names", () => {
+	assert.ok(createBashToolDefinition(process.cwd()).description.includes(PI_CWD));
+	assert.ok(createPowerShellToolDefinition(process.cwd()).description.includes(PI_CWD));
+});
+
+test("bash's description names the session's directory, where each call starts", async () => {
+	const { declared } = await testSession.bash("mkdir -p away && cd away");
+	assert.ok(declared.get("bash")?.description.includes("in the current working directory, `<cwd>`. Each call starts there"), declared.get("bash")?.description);
+	assert.equal((await testSession.bash("ls -d away")).output, "away\n");
 });
 
 test("shellmode output pipes into ordinary commands", async () => {

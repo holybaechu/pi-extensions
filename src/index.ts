@@ -39,7 +39,7 @@ import { ENV } from "./protocol.mjs";
 import { shellShowsWhole, showViews } from "./render.ts";
 import { isCommandName, resolveConfig, type ShellmodeOptions } from "./settings.ts";
 import { writeShims } from "./shims.ts";
-import { bashExecute, findProgram, pathKey, powershellExecute, type ShellTransport } from "./transport.ts";
+import { bashExecute, describeCwd, findProgram, pathKey, powershellExecute, type ShellTransport } from "./transport.ts";
 
 export type { OutputCap } from "./output-cap.ts";
 export type { ShellmodeOptions } from "./settings.ts";
@@ -113,6 +113,8 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 		};
 		/** The directory that holds the command's shims, from the session's first shell call to its end. */
 		let shimDir: string | undefined;
+		/** The session's directory, which the shells' descriptions name. */
+		let cwd: string | undefined;
 
 		// Pi's MCP extension loads after every other extension and writes its `mcp_servers` section last, so each request
 		// rewrites it instead, and the `codemode` section, which lists the servers codemode reaches from Pi 1.9 on. The
@@ -135,6 +137,12 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 					return rewritten.length === 0 ? message : { ...message, sections: { ...prompt, ...Object.fromEntries(rewritten) } };
 				}),
 			};
+		});
+
+		// Pi sets up each prompt's tools after this event. Unlike `session_start`, it fires even in an SDK session that
+		// never binds its extensions.
+		pi.on("before_agent_start", (_event, ctx) => {
+			cwd = ctx.cwd;
 		});
 
 		pi.on("session_start", (_event, ctx) => {
@@ -184,8 +192,9 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 					const groups = namespaced.flatMap(({ name, tools }): ToolGroup[] =>
 						tools[0] ? [{ name, description: loadout.getNamespace(tools[0].piName ?? tools[0].name)?.description, count: tools.length }] : [],
 					);
+					const capped = outputCap ? describeCap(base.description, outputCap) : base.description;
 					return {
-						descriptions: { [shell]: describeShell(syntaxOf(shell), command, outputCap ? describeCap(base.description, outputCap) : base.description, own, declared, groups) },
+						descriptions: { [shell]: describeShell(syntaxOf(shell), command, cwd === undefined ? capped : describeCwd(capped, cwd), own, declared, groups) },
 						hiddenDeclarations: hidden,
 					};
 				},
