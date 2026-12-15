@@ -6,11 +6,12 @@
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/holybaechu/pi-shellmode.git"
+    "url": "git+https://github.com/holybaechu/pi-extensions.git",
+    "directory": "packages/pi-shellmode"
   },
-  "homepage": "https://github.com/holybaechu/pi-shellmode#readme",
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-shellmode#readme",
   "bugs": {
-    "url": "https://github.com/holybaechu/pi-shellmode/issues"
+    "url": "https://github.com/holybaechu/pi-extensions/issues"
   },
   "type": "module",
   "types": "./dist/index.d.ts",
@@ -23,7 +24,7 @@
   "files": ["src", "dist", "README.md", "CHANGELOG.md"],
   "pi": {
     "extensions": ["./src/index.ts"],
-    "image": "https://raw.githubusercontent.com/holybaechu/pi-shellmode/main/docs/assets/cover.png"
+    "image": "https://raw.githubusercontent.com/holybaechu/pi-extensions/main/packages/pi-shellmode/docs/assets/cover.png"
   },
   "scripts": {
     "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",
@@ -36,11 +37,10 @@
     "@earendil-works/pi-coding-agent": "^1.7.0"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "1.10.0",
-    "@earendil-works/pi-coding-agent": "1.10.0",
-    "@types/node": "^26.6.11",
-    "typebox": "1.3.27",
-    "typescript": "^7.0.2"
-  },
-  "packageManager": "pnpm@12.25.1"
+    "@earendil-works/pi-ai": "catalog:",
+    "@earendil-works/pi-coding-agent": "catalog:",
+    "@types/node": "catalog:",
+    "typebox": "catalog:",
+    "typescript": "catalog:"
+  }
 }

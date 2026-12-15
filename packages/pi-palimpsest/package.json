@@ -6,11 +6,12 @@
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/holybaechu/pi-palimpsest.git"
+    "url": "git+https://github.com/holybaechu/pi-extensions.git",
+    "directory": "packages/pi-palimpsest"
   },
-  "homepage": "https://github.com/holybaechu/pi-palimpsest#readme",
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-palimpsest#readme",
   "bugs": {
-    "url": "https://github.com/holybaechu/pi-palimpsest/issues"
+    "url": "https://github.com/holybaechu/pi-extensions/issues"
   },
   "type": "module",
   "files": ["src", "README.md", "CHANGELOG.md"],
@@ -26,11 +27,10 @@
     "@earendil-works/pi-coding-agent": "^1.7.0"
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "1.7.0",
-    "@earendil-works/pi-coding-agent": "1.7.0",
-    "@types/node": "^26.6.11",
-    "typebox": "1.3.27",
-    "typescript": "^7.0.2"
-  },
-  "packageManager": "pnpm@12.25.1"
+    "@earendil-works/pi-ai": "catalog:",
+    "@earendil-works/pi-coding-agent": "catalog:",
+    "@types/node": "catalog:",
+    "typebox": "catalog:",
+    "typescript": "catalog:"
+  }
 }

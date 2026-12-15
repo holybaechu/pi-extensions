@@ -1,14 +1,8 @@
-node_modules/
-*.tgz
-dist/
-
 # bench/: the Python env, fetched tasks, Harbor jobs and experiment dirs stay local.
 bench/.venv/
 bench/cache/
 bench/jobs/
 bench/runs/
-__pycache__/
-.pytest_cache/
 # An experiment commits only its runs.jsonl, report.md and filled-in pre-registration.
 bench/results/*/*
 !bench/results/*/runs.jsonl
