@@ -415,7 +415,8 @@ def probe_launch(exp: Path, args: argparse.Namespace) -> int:
         return 1
     if args.reference:
         probe.find_reference(args.reference, RUNS, RESULTS)
-    tasks = [find_task(key) for key in dict.fromkeys(args.tasks)]
+    tasks = [replace(find_task(key), tool_schemas=args.tool_schemas) for key in dict.fromkeys(args.tasks)]
+    variant = {"tool_schemas": args.tool_schemas} if any(task.source in suite.PLAIN_TASKS for task in tasks) else {}
     if unfetched(tasks):
         return 1
     runs = [{"key": {"task": task.key, "arm": arm, "rep": rep, "model": args.model}, "source": task.source,
@@ -424,12 +425,14 @@ def probe_launch(exp: Path, args: argparse.Namespace) -> int:
             for arm in arm_order(list(specs), index, rep)]
     print(probe.LABEL)
     print("arms: " + ", ".join(f"{arm} = {spec}" for arm, spec in specs.items()))
+    if variant:
+        print(f"AutomationBench tool schemas: {args.tool_schemas}")
     if not confirm(runs, args.n, args.yes):
         return 0
     path = token_file(args)
     exp = new_experiment(exp.name)
     plan = {"name": exp.name, "kind": "probe", "created": stamp(), "model": args.model,
-            "judge_model": args.judge_model, "reps": args.reps, "reference": args.reference,
+            "judge_model": args.judge_model, **variant, "reps": args.reps, "reference": args.reference,
             "arms": plan_arms(exp, specs), "runs": runs, "max_concurrent": args.n, "token_file": path.as_posix()}
     if args.endpoint:
         plan["endpoint"] = args.endpoint
@@ -730,6 +733,7 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--reference", help="experiment beside whose runs of the same tasks the table shows the "
                                              "probe's: a name under bench/runs or bench/results, or a path")
     experiment_args(command, model_required=False, named=False)
+    tool_schemas_arg(command)
     command.set_defaults(run=probe_cmd)
 
     for name, run, help_text in (("status", status_cmd, "done, errored and remaining runs; pause state"),
