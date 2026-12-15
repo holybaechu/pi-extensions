@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import subprocess
+import sys
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -13,15 +15,27 @@ import suite
 from arms import agent_kwargs
 from runs import MAX_CONCURRENT
 from shellmode_agent import AGENT_IMPORT, TOKEN_FILE_ENV
-from stub import USAGE, Stub, fingerprint
+from stub import CODEMODE_NAMESPACE, USAGE, Stub, codemode_section, fingerprint, system_text
 from suite import Task
 from telltale import hits
 
-# Pi 1.8's catalog prices, $ per million tokens: input, output, cache read, cache write.
+# Pi 1.10's catalog prices, $ per million tokens: input, output, cache read, cache write.
 PRICES = {"claude-opus-5-5": (4, 20, 0.2, 5), "claude-sonnet-5-5": (2, 10, 0.1, 2.5)}
-# Pi 1.8 declares this with every tool set ("Reserved placeholder. Never available. Never call this.").
+# Pi 1.10 declares this with every tool set ("Reserved placeholder. Never available. Never call this.").
 PI_PLACEHOLDER = "__pi_deferred_placeholder__"
 DRY_TIMEOUT_SEC = 900
+
+
+def host_url(port: int) -> str:
+    """The stub's URL from inside a task container. Docker Engine on Linux has no host.docker.internal, as Docker
+    Desktop has; its default bridge's gateway is the host on every network the containers join."""
+    def docker(*args: str) -> str:
+        return subprocess.run(["docker", *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    host = "host.docker.internal"
+    if sys.platform == "linux" and "Docker Desktop" not in docker("info", "-f", "{{.OperatingSystem}}"):
+        host = docker("network", "inspect", "bridge", "-f", "{{(index .IPAM.Config 0).Gateway}}")
+    return f"http://{host}:{port}"
 
 
 def fake_token() -> str:
@@ -49,13 +63,6 @@ class Outcome:
 def requests(capture: Path) -> list[dict]:
     records = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(capture.glob("*.json"))]
     return [record for record in records if record["reply"] != "404"]
-
-
-def system_text(body: dict) -> str:
-    system = body.get("system")
-    if isinstance(system, list):
-        return "\n".join(part.get("text", "") for part in system)
-    return system or ""
 
 
 def prompt_chars(body: dict) -> int:
@@ -95,7 +102,7 @@ def declared_tools(arm: dict, mcp_servers: list[str]) -> list[str]:
         return ["bash"]
     if arm["pi"] == "codemode":
         return ["codemode"]
-    # Pi 1.8 turns codemode on from mcp.json, before the servers connect, so its scripts can call their tools.
+    # Pi 1.10 turns codemode on from mcp.json, before the servers connect, so its scripts can call their tools.
     return ["read", "bash", "edit", "write", *(["codemode"] if mcp_servers and mcp_reach(arm) == "codemode" else [])]
 
 
@@ -147,7 +154,7 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
     for server in mcp_servers:
         if reach == "shellmode" and server not in probe:
             failures.append(f"probe output does not list the {server} MCP server's tools")
-        if reach == "codemode" and f"- mcp__{server} (codemode)" not in system:
+        if reach == "codemode" and f"mcp__{server}" not in CODEMODE_NAMESPACE.findall(codemode_section(system)):
             failures.append(f"system prompt does not offer the {server} MCP server through codemode")
         if reach == "codemode" and f"mcp__{server}__" not in probe:
             failures.append(f"the codemode probe's ALL_TOOLS does not list the {server} MCP server's tools")
@@ -214,7 +221,7 @@ def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_fi
             "agents": [{
                 "import_path": AGENT_IMPORT,
                 "model_name": f"anthropic/{model}",
-                "kwargs": {**agent_kwargs(arm), "endpoint": f"http://host.docker.internal:{stub.server_address[1]}"},
+                "kwargs": {**agent_kwargs(arm), "endpoint": host_url(stub.server_address[1])},
                 "override_timeout_sec": DRY_TIMEOUT_SEC,
                 "max_timeout_sec": DRY_TIMEOUT_SEC,
             }],
@@ -248,7 +255,7 @@ def run_judge(task: Task, model: str, root: Path, token: str) -> Outcome:
             **suite.harbor_target(task),
         }
         harbor_io.run_job(config, root / f"{name}.json", env={
-            "AGENT_JUDGE_API_URL": f"http://host.docker.internal:{stub.server_address[1]}",
+            "AGENT_JUDGE_API_URL": host_url(stub.server_address[1]),
             "AGENT_JUDGE_MODEL": model,
             "AGENT_JUDGE_API_KEY": token,
         })

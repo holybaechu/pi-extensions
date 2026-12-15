@@ -281,11 +281,58 @@ export function rewriteServersSection(section: string, command: string, nameOf: 
 	const lines = section.replace(SERVER_LINE, (line, namespace: string) => (nameOf(namespace) ? `- ${nameOf(namespace)}` : line));
 	if (!sectionServers(section).every(({ namespace }) => nameOf(namespace))) return lines;
 	return lines
-		.replace(
-			PI_REACH,
-			` Each server below is a group of the \`${command}\` shell command: \`${command} <server> --list\` lists its tools with their flags, \`${command} <server> <tool> --key value\` runs one, and \`${command} <server> <tool> --help\` describes it.`,
-		)
-		.replace(/^(- … \d+ more servers?; find their tools with) searchTools\(\)$/m, `$1 \`${command} --list\``);
+		.replace(PI_REACH, ` Each server below is a group of the \`${command}\` shell command: ${groupUsage(command, "server")}`)
+		.replace(/^(- … \d+ more servers?; find their tools with) (?:api|searchTools)\(\)$/m, `$1 \`${command} --list\``);
+}
+
+/** How `command` lists, runs and describes the tools of the group the model writes as `<placeholder>`. */
+function groupUsage(command: string, placeholder: string): string {
+	return `\`${command} <${placeholder}> --list\` lists its tools with their flags, \`${command} <${placeholder}> <tool> --key value\` runs one, and \`${command} <${placeholder}> <tool> --help\` describes it.`;
+}
+
+/** The line of Pi's `codemode` section (Pi 1.9 and later) that heads its namespaces and says `api()` shows their tools. */
+const CODEMODE_NAMESPACES = 'Namespaces of tools scripts can call; a namespace is not a tool, api("<namespace>") shows its tools:';
+
+/** Pi's line before {@link CODEMODE_NAMESPACES} that names the tools of no namespace it does not declare. */
+const CODEMODE_UNLISTED = "Tools scripts can call: ";
+
+/**
+ * A declaration Pi inlines in its `codemode` section, by budget or because mode "only" hides the tool: an empty line,
+ * its heading, its description, which may hold any text, then its `declare const tools` block and an empty line.
+ */
+const CODEMODE_DECLARATION = /(?:^|\n)\n### `[^]*?\ncodemode tool declaration:\n```ts\ndeclare const tools: \{ [^]*?\n```\n/g;
+
+/** A namespace's line under {@link CODEMODE_NAMESPACES}: its name, Pi's note while it connects, then its summary, if any. */
+const NAMESPACE_LINE = /^- (\S+?)(?: \(connecting: [^)]*\))?(: .*)?$/;
+
+/** Pi's `codemode` section as requests carry it: Pi's text in the section's tag. */
+const CODEMODE_SECTION = /^<codemode>\n([^]*)\n<\/codemode>$/;
+
+/**
+ * Pi's `codemode` section, with each namespace reached through `command`, or `null` when it lists none. Pi writes the
+ * declarations it inlines, its line of the tools of no namespace, then {@link CODEMODE_NAMESPACES} and a line for each
+ * namespace, each followed by its declarations. Once every namespace has a group, codemode is hidden and `command`
+ * reaches each tool, so the result keeps only the namespace lines: each names its group, without Pi's note that it is
+ * connecting, as the first call waits for it, under a line that says how `command` runs one. The shell's description
+ * lists the tools of no namespace. `nameOf` gives a namespace's group name. While a namespace has no group, codemode
+ * stays declared, and so does Pi's text, as it does when its lines are not Pi's.
+ */
+export function rewriteCodemodeSection(section: string, command: string, nameOf: (namespace: string) => string | undefined): string | null {
+	const pi = CODEMODE_SECTION.exec(section)?.[1];
+	if (pi === undefined) return section;
+	const [heading, ...lines] = pi
+		.replace(CODEMODE_DECLARATION, "")
+		.split("\n")
+		.filter((line) => line !== "" && !line.startsWith(CODEMODE_UNLISTED));
+	if (heading === undefined) return null;
+	const grouped = lines.map((line) => {
+		const [, namespace = "", summary = ""] = NAMESPACE_LINE.exec(line) ?? [];
+		const group = nameOf(namespace);
+		return group && `- ${group}${summary}`;
+	});
+	if (heading !== CODEMODE_NAMESPACES || !grouped.every(Boolean)) return section;
+	const intro = `Namespaces whose tools are not declared to you. Each namespace below is a group of the \`${command}\` shell command: ${groupUsage(command, "group")}`;
+	return `<codemode>\n${[intro, ...grouped].join("\n")}\n</codemode>`;
 }
 
 /** A tool as the section and `--list` show it: its flags, then the first line of its description. */
@@ -308,8 +355,56 @@ function synopsis(tool: ToolSpec): string {
 
 function flagSynopsis({ key, kind, choices }: Flag): string {
 	if (kind === "boolean") return `--${key}`;
+	return `--${key} <${shortChoices(choices) ?? PLACEHOLDERS[kind]}>`;
+}
+
+/** The choices as the synopsis shows them, `a|b|c`, or undefined when they would not read plainly or pass {@link CHOICES_LIMIT}. */
+function shortChoices(choices: readonly unknown[]): string | undefined {
 	const listed = choiceList(choices);
-	return `--${key} <${listed !== undefined && listed.length <= CHOICES_LIMIT ? listed : PLACEHOLDERS[kind]}>`;
+	return listed !== undefined && listed.length <= CHOICES_LIMIT ? listed : undefined;
+}
+
+/**
+ * `--list` cuts each part of a flag's hint to this many characters. In AutomationBench's Zapier tools, 299 of the 303
+ * flag descriptions fit whole, and the 4 longer ones are lists of values. Pi's codemode listing cuts each argument's
+ * description to 117 characters and `…`.
+ */
+const HINT_LIMIT = 120;
+
+/** What `--list` says of a flag beyond its synopsis, each part on one line and cut to {@link HINT_LIMIT}. */
+interface FlagHint {
+	readonly key: string;
+	/** Its choices, when the synopsis shows its type instead. */
+	readonly choices?: string;
+	/** Its default, as JSON. */
+	readonly default?: string;
+	/** Its description. */
+	readonly about?: string;
+}
+
+function flagHint({ key, choices, schema }: Flag): FlagHint {
+	return {
+		key,
+		choices: choices.length === 0 || shortChoices(choices) !== undefined ? undefined : cut(choiceList(choices) ?? JSON.stringify(choices)),
+		default: Object.hasOwn(schema, "default") ? cut(JSON.stringify(schema.default) ?? "") : undefined,
+		about: typeof schema.description === "string" && schema.description.trim() !== "" ? cut(schema.description) : undefined,
+	};
+}
+
+/** `--key (one of a|b; default "a"): about`, or undefined when the hint has nothing to say. */
+function hintLine({ key, choices, default: fallback, about }: FlagHint): string | undefined {
+	const notes = [...(choices === undefined ? [] : [`one of ${choices}`]), ...(fallback === undefined ? [] : [`default ${fallback}`])];
+	if (notes.length === 0 && about === undefined) return undefined;
+	return `--${key}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}${about === undefined ? "" : `: ${about}`}`;
+}
+
+/** `text` on one line, cut at a space to at most {@link HINT_LIMIT} characters, ending with `…`, when it is longer. */
+function cut(text: string): string {
+	const line = text.replace(/\s+/g, " ").trim();
+	if (line.length <= HINT_LIMIT) return line;
+	const head = line.slice(0, HINT_LIMIT - 1).replace(/[\uD800-\uDBFF]$/, "");
+	const space = head.lastIndexOf(" ");
+	return `${(space > 0 ? head.slice(0, space) : head).trimEnd()}…`;
 }
 
 /** `a|b|c`, or undefined when there are none or one would not read plainly there, as `a|b`, ``, ` a` or a newline would not. */
@@ -601,12 +696,16 @@ function parseValue(kind: FlagKind, raw: string): { value: unknown } | { error: 
 	}
 }
 
-/** Each group that has tools, or the group's tools, each with its guidelines. */
+/** Each group that has tools, or the group's tools, each with its flags' hints and its guidelines. */
 function formatList(scope: CommandScope | GroupScope): string {
 	const lines =
 		"groups" in scope
 			? scope.groups.flatMap(({ name, tools: { length } }) => (length === 0 ? [] : [`${name}: ${count(length)}. ${scope.command} ${name} --list lists ${length === 1 ? "it" : "them"}`]))
-			: scope.tools.flatMap((tool) => [toolLine(tool), ...items(tool.guidelines ?? [], "  ")]);
+			: scope.tools.flatMap((tool) => [
+					toolLine(tool),
+					...flagsOf(tool.parameters as ObjectSchema).flatMap((flag) => hintLine(flagHint(flag)) ?? []).map((line) => `  ${line}`),
+					...items(tool.guidelines ?? [], "  "),
+				]);
 	return lines.join("\n");
 }
 

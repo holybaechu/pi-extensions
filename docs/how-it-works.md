@@ -34,9 +34,9 @@ Every call is `shellmode <group> <tool>`. The tools of no namespace are the grou
 
 A namespace whose Pi name is reserved or taken too has no group, and requests keep `tool_search` and `codemode`, which still reach its tools. No other word is reserved, so a server named `config` or `install` is the group `config` or `install`.
 
-Shellmode names a namespace the first time it sees it: in a request's tools, in the servers Pi's `mcp_servers` section lists, or in a shell call. The namespace keeps that name until the session ends, so the description, the section, `--list` and each call agree. Pi's namespace names are unique, and no namespace takes a name another has or wants, so no name runs two things. A tool's name never comes first, so it takes no name from a group.
+Shellmode names a namespace the first time it sees it: in a request's tools, in the servers Pi's `mcp_servers` section lists, in a namespace Pi has pending, such as an MCP server's while it connects, or in a shell call. The namespace keeps that name until the session ends, so the description, the section, `--list` and each call agree. Pi's namespace names are unique, and no namespace takes a name another has or wants, so no name runs two things. A tool's name never comes first, so it takes no name from a group.
 
-Requests declare no MCP server's tools, whatever exposure Pi's MCP extension gives them. The shell's description gives each server's group one line, and `shellmode <server> --list` lists its tools. Requests leave out `tool_search` and `codemode`, which `shellmode` replaces, and the tools `tool_search` loaded. Pi's `mcp_servers` system prompt section says to load MCP tools with `tool_search` or call them from codemode, so each request gets it rewritten to list each server by its group and say how `shellmode` runs one. The session file keeps Pi's text.
+Requests declare no MCP server's tools, whatever exposure Pi's MCP extension gives them. The shell's description gives each server's group one line, and `shellmode <server> --list` lists its tools. Requests leave out `tool_search` and `codemode`, which `shellmode` replaces, and the tools `tool_search` loaded. Pi's `mcp_servers` system prompt section says to load MCP tools with `tool_search` or call them from codemode, so each request gets it rewritten to list each server by its group and say how `shellmode` runs one. From Pi 1.9 on, Pi lists the servers that codemode reaches in its `codemode` section instead, which says `api()` shows a namespace's tools, and each request gets that section's namespaces rewritten the same way. Once every namespace has a group, the section keeps only those lines: the declarations Pi writes there for codemode scripts and the tools of no namespace go, as the shell's description lists those tools. While a namespace has no group, codemode stays declared and the section stays as Pi wrote it. The session file keeps Pi's text.
 
 ## Images
 
@@ -44,17 +44,17 @@ A nested call's images go into the shell call's result, after its text, and `she
 
 ## Output cap
 
-When a shell call prints more than 256 lines or 10 KiB, the model gets the start and the end, with one line between them that names a file holding all of it:
+Pi's shell tools keep the last 2,000 lines or 50 KiB of longer output, save all of it to a file, and add a line after it that names the file. Shellmode caps the text the model gets at the same limits by default, so the shell's own output reaches the model as Pi kept it. In place of Pi's line, the model gets one that names the lines it does not see and a command, in the shell's own syntax, that prints them:
 
 ```
-[... 744 lines omitted. Full output: C:/Users/me/AppData/Local/Temp/pi-bash-3a485f16ad0f72af.log]
+[Showing lines 1001-3000 of 3000. Lines 1-1000 are in /tmp/pi-bash-3a485f16ad0f72af.log: sed -n 1,1000p /tmp/pi-bash-3a485f16ad0f72af.log]
 ```
 
-Pi's shell tools keep only the last 2,000 lines or 50 KiB of longer output, so then the start the model gets is the start of what Pi kept. The file still holds all of it. If Pi could not save the file, the model gets all Pi kept.
+In PowerShell the command is `Get-Content -LiteralPath <file> | Select-Object -First 1000`. A smaller cap keeps less of the end, and its line counts the lines of the same file. When Pi kept all of the output, Shellmode saves it to a file of its own in the temp dir. If no file could be saved, the model gets all Pi kept, and Pi's line that says why.
 
-Each shell's description states these limits in place of Pi's own.
+Each shell's description keeps Pi's words with the default cap, and states a smaller cap's limits in their place.
 
-The cap counts the shorter view of each call's JSON ([Output](command.md#output)). When that view is over the cap and the shell's own output is not, the model gets the shell's output. When both are over, the line says it counts lines of the view: `[... 746 lines of the view omitted. Full output, with the JSON as printed: <file>]`. The file always holds the shell's output, never the view.
+The cap counts the shorter view of each call's JSON ([Output](command.md#output)). When that view is over the cap and the shell's own output is not, the model gets the shell's output. When both are over, which takes a cap smaller than Pi's, or when Pi cut the output and its view fits, the model gets the end of the view, and the line names no lines, as the view's lines are not the file's: `[Showing the end of the output, with its JSON as a view. Full output, with the JSON as printed: <file>]`. The file always holds the shell's output, never the view.
 
 The exit code, the structured output and the images do not change. The `outputCap` option in [Configuration](configuration.md) changes the limits or turns the cap off.
 

@@ -102,6 +102,32 @@ def test_a_refused_credential_halts_the_queue(sup):
     assert "credential refused" in sup.state["halted"]
 
 
+def token_file(sup, token: str) -> str:
+    path = sup.exp / "token"
+    path.write_text(token)
+    sup.plan["token_file"] = path.as_posix()
+    return sup.token()
+
+
+def test_a_token_revoked_by_its_refresh_reruns_the_run_and_leaves_the_queue_going(sup):
+    started_with = token_file(sup, "sk-ant-oat01-old")
+    attempt(sup, error='401 {"type":"error","error":{"type":"authentication_error","message":"OAuth access token has been revoked."}}')
+    sup.children[KEY]["token"] = started_with
+    token_file(sup, "sk-ant-oat01-new")
+    sup.finish(KEY)
+    assert last_status(sup) is Status.FATAL
+    assert "halted" not in sup.state
+    assert runs.pending([KEY], runs.read_ledger(sup.exp / "ledger.jsonl")) == [KEY]
+
+
+def test_a_refused_token_the_file_still_holds_halts_the_queue(sup):
+    sup_token = token_file(sup, "sk-ant-oat01-same")
+    attempt(sup, error="401 authentication_error: invalid bearer token")
+    sup.children[KEY]["token"] = sup_token
+    sup.finish(KEY)
+    assert "credential refused" in sup.state["halted"]
+
+
 def test_the_watchdog_ends_a_run_past_its_wall_cap_as_errored(sup):
     attempt(sup, reward=1.0)
     sup.children[KEY]["proc"].returncode = None
@@ -116,7 +142,7 @@ def test_a_run_whose_files_sit_unchanged_for_45_min_keeps_running_inside_its_wal
     # Harbor copies the agent's logs to the host only when the agent ends, so a working agent
     # changes nothing in its attempt dir until then.
     key = RunKey("terminal-bench:layout-config-recreation2", "baseline", 1, "claude-sonnet-5-5")
-    plan = {"model": "claude-sonnet-5-5",
+    plan = {"model": "claude-sonnet-5-5", "token_file": (tmp_path / "no-token").as_posix(),
             "runs": [{"key": asdict(key), "source": "terminal-bench", "name": "layout-config-recreation2"}]}
     (tmp_path / "plan.json").write_text(json.dumps(plan))
     monkeypatch.setattr(supervisor, "job_config", lambda plan, run, jobs_dir: ({}, {}))
@@ -183,7 +209,7 @@ def test_a_reader_holding_state_json_open_only_delays_the_write(tmp_path):
 
 def test_state_json_lists_each_attempt_before_the_next_one_starts(tmp_path, monkeypatch, clock):
     keys = [RunKey(f"shellbench:t{i}", "baseline", 1, "claude-sonnet-5-5") for i in (1, 2)]
-    plan = {"model": "claude-sonnet-5-5", "runs": [{"key": asdict(k), "source": "shellbench", "name": k.task[11:]}
+    plan = {"model": "claude-sonnet-5-5", "token_file": (tmp_path / "no-token").as_posix(), "runs": [{"key": asdict(k), "source": "shellbench", "name": k.task[11:]}
                                                    for k in keys]}
     (tmp_path / "plan.json").write_text(json.dumps(plan))
     seen = []

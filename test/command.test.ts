@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import type { ToolInfo } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import {
 	type AttachImage,
 	BASH_SYNTAX,
@@ -12,6 +14,7 @@ import {
 	type ParsedCommand,
 	parseCommand,
 	PWSH_SYNTAX,
+	rewriteCodemodeSection,
 	rewriteServersSection,
 	runCommand,
 	sectionServers,
@@ -23,6 +26,7 @@ import {
 // Pi does not export the renderer of the MCP extension's `mcp_servers` section, the text Shellmode rewrites, so the test
 // reaches it by file.
 import { renderServersSection } from "../node_modules/@earendil-works/pi-coding-agent/dist/extensions/mcp/index.js";
+import { createCodemodeSection } from "../node_modules/@earendil-works/pi-coding-agent/dist/extensions/codemode/tool.js";
 
 const probe: ToolSpec = {
 	name: "probe",
@@ -265,7 +269,18 @@ describe("a required parameter with a default", () => {
 
 	test("is optional in --list, and --help shows each default", async () => {
 		const list = await runCommand(parseCommand(["tools", "--list"], scope), nothing, noImages);
-		assert.equal(list.stdout, "find_email --query <str> [--max_results <int>] [--include_spam_trash] [--format <full|minimal>] [--labels <json>] [--page <int>]: Find email.\n");
+		assert.equal(
+			list.stdout,
+			[
+				"find_email --query <str> [--max_results <int>] [--include_spam_trash] [--format <full|minimal>] [--labels <json>] [--page <int>]: Find email.",
+				"  --max_results (default 10): How many to return",
+				"  --include_spam_trash (default false)",
+				'  --format (default "full")',
+				'  --labels (default ["INBOX"])',
+				"  --page (default 1)",
+				"",
+			].join("\n"),
+		);
 		const help = await runCommand(parseFind(["--help"]), nothing, noImages);
 		assert.deepEqual(help.stdout.split("\n").filter((line) => line.startsWith("  --")), [
 			"  --query <string> (required)",
@@ -275,6 +290,40 @@ describe("a required parameter with a default", () => {
 			'  --labels <array as JSON> (default ["INBOX"])',
 			"  --page <integer> (default 1)",
 		]);
+	});
+});
+
+describe("a flag's hint in --list", () => {
+	// As AutomationBench's salesforce_find_records declares them.
+	const properties = {
+		object: {
+			anyOf: [{ type: "string" }, { type: "null" }],
+			description: "Salesforce object type. Valid types: Contact, Account, Lead,\nOpportunity, Campaign, Case, Event, Task, Note, CampaignMember, User",
+		},
+		searchResults: { anyOf: [{ type: "string" }, { type: "null" }], default: "first", description: '"first" for first match, "all" for all matches (default: "first")' },
+		object_type: { anyOf: [{ type: "string" }, { type: "null" }] },
+		region: { type: "string", enum: ["us-east-1", "us-west-2", "eu-west-1", "eu-central-1", "ap-south-1"], default: "us-east-1" },
+	};
+	const scope = only({ name: "find_records", description: "Find record(s) in Salesforce.", parameters: { type: "object", properties, required: ["object", "searchResults", "object_type"] } });
+
+	test("shows its description on one line, cut at a space to 120 characters, its default, and the choices its synopsis leaves out", async () => {
+		const list = await runCommand(parseCommand(["tools", "--list"], scope), nothing, noImages);
+		assert.equal(
+			list.stdout,
+			[
+				"find_records [--object <str>] [--searchResults <str>] [--object_type <str>] [--region <str>]: Find record(s) in Salesforce.",
+				"  --object: Salesforce object type. Valid types: Contact, Account, Lead, Opportunity, Campaign, Case, Event, Task, Note,…",
+				'  --searchResults (default "first"): "first" for first match, "all" for all matches (default: "first")',
+				'  --region (one of us-east-1|us-west-2|eu-west-1|eu-central-1|ap-south-1; default "us-east-1")',
+				"",
+			].join("\n"),
+		);
+	});
+
+	test("is no part of the shell's description, which shows each tool's line alone", () => {
+		const description = describeShell(BASH_SYNTAX, "shellmode", "Run bash.", scope.groups[0]!.tools, []);
+		assert.match(description, /^ {2}- find_records \[--object <str>\] .*: Find record\(s\) in Salesforce\.$/m);
+		assert.doesNotMatch(description, /Valid types|default "first"/);
 	});
 });
 
@@ -349,7 +398,14 @@ describe("a flag whose every alternative pins its value with enum or const", () 
 
 	test("shows its choices in --list up to the limit, and all of them in --help, and none when an alternative is open", async () => {
 		const list = await runCommand(parseCommand(["tools", "--list"], scope), nothing, noImages);
-		assert.equal(list.stdout, "ticket --status <open|closed> [--priority <low|high>] [--state <str>] [--type <1|2|3|8>] [--size <1|2>] [--mode <str>]: Update a ticket.\n");
+		assert.equal(
+			list.stdout,
+			[
+				"ticket --status <open|closed> [--priority <low|high>] [--state <str>] [--type <1|2|3|8>] [--size <1|2>] [--mode <str>]: Update a ticket.",
+				"  --state (one of submitted|in_progress|waiting_on_customer|resolved): Its new state",
+				"",
+			].join("\n"),
+		);
 		const help = await runCommand(parseCommand(["tools", "ticket", "--help"], scope), nothing, noImages);
 		assert.deepEqual(help.stdout.split("\n").filter((line) => line.startsWith("  --")), [
 			"  --status <open|closed> (required)",
@@ -370,7 +426,7 @@ describe("a flag whose every alternative pins its value with enum or const", () 
 		};
 		const oddScope = only({ name: "sort", description: "Sort rows.", parameters: { type: "object", properties: odd } });
 		const list = await runCommand(parseCommand(["tools", "--list"], oddScope), nothing, noImages);
-		assert.equal(list.stdout, "sort [--sep <str>] [--empty <str>] [--spaced <in progress|done>] [--mixed <1|2>]: Sort rows.\n");
+		assert.equal(list.stdout, 'sort [--sep <str>] [--empty <str>] [--spaced <in progress|done>] [--mixed <1|2>]: Sort rows.\n  --sep (one of [",","|","\\t"])\n  --empty (one of ["","asc"])\n');
 		const help = await runCommand(parseCommand(["tools", "sort", "--help"], oddScope), nothing, noImages);
 		assert.deepEqual(help.stdout.split("\n").filter((line) => line.startsWith("  --")), [
 			'  --sep <string, one of [",","|","\\t"]>',
@@ -507,12 +563,13 @@ describe("runCommand", () => {
 		assert.equal(called, false);
 	});
 
-	test("shellmode tools --list prints each tool's flags and first description line, without excluded tools", async () => {
+	test("shellmode tools --list prints each tool's flags and first description line, and what each flag's schema says of it, without excluded tools", async () => {
 		const reply = await run(parse(["--list"]), nothing);
 		assert.equal(
 			reply.stdout,
 			[
 				"probe --text <str> [--count <num>] [--limit <int>] [--force] [--options <json>] [--items <json>] [--either <json>]: Exercise every flag type.",
+				"  --text: Some text",
 				"upload --path <str> --content <str>: Upload a file.",
 				"",
 			].join("\n"),
@@ -796,9 +853,9 @@ describe("a namespace's group", () => {
 		assert.equal((await run(["zapier", "upload", "--path", "a", "--content", "b", "--json"])).stderr, "--json goes before the tool name: shellmode zapier --json <tool> ...\n");
 	});
 
-	test("lists its tools by their leaf names, each with its guidelines", async () => {
+	test("lists its tools by their leaf names, each with its flags' hints, then its guidelines", async () => {
 		assert.equal((await run(["zapier", "--list"])).stdout, "upload --path <str> --content <str>: Upload a file.\n  - Use absolute paths.\n");
-		assert.equal((await run(["tools", "--list"])).stdout, "probe --text <str> [--count <num>] [--limit <int>] [--force] [--options <json>] [--items <json>] [--either <json>]: Exercise every flag type.\n  - Use absolute paths.\n");
+		assert.equal((await run(["tools", "--list"])).stdout, "probe --text <str> [--count <num>] [--limit <int>] [--force] [--options <json>] [--items <json>] [--either <json>]: Exercise every flag type.\n  --text: Some text\n  - Use absolute paths.\n");
 	});
 
 	test("gets one line in shellmode --list, after the tools group", async () => {
@@ -848,7 +905,7 @@ describe("rewriteServersSection", () => {
 		const many = renderServersSection(Array.from({ length: 200 }, (_, index) => server(`server_${index}`, "deferred"))) ?? "";
 		const rewritten = rewriteServersSection(many, "shellmode", (namespace) => (namespace === "mcp__server_0" ? undefined : nameOf(namespace)));
 		assert.equal(rewritten.split("\n")[0], many.split("\n")[0]);
-		assert.match(rewritten, /\n- … \d+ more servers; find their tools with searchTools\(\)$/);
+		assert.match(rewritten, /\n- … \d+ more servers; find their tools with api\(\)$/);
 	});
 
 	test("leaves text it does not know alone, such as a server description that quotes the section", () => {
@@ -861,6 +918,63 @@ describe("rewriteServersSection", () => {
 	test("sectionServers finds each listed server's namespace", () => {
 		const section = renderServersSection([server("docs", "codemode"), server("ci-runs", "deferred")]) ?? "";
 		assert.deepEqual(sectionServers(section), [{ namespace: "mcp__ci_runs" }, { namespace: "mcp__docs" }]);
+	});
+});
+
+describe("rewriteCodemodeSection", () => {
+	const tool = (name: string, namespace?: { name: string; description: string }, description = "Echo."): ToolInfo => ({
+		name,
+		description,
+		parameters: Type.Object({}),
+		exposure: "codemode",
+		namespace,
+		sourceInfo: { path: "test", source: "test", scope: "temporary", origin: "top-level" },
+	});
+	const docs = { name: "mcp__docs", description: "Product docs" };
+	const connecting = { namespace: { name: "mcp__git", description: "Git history" }, ready: new Promise<void>(() => {}) };
+	/** Pi's codemode section as a request carries it, in its tag, with `budget` estimated tokens of declarations. */
+	const section = (tools: ToolInfo[], budget = 0, pending = [connecting]) => `<codemode>\n${createCodemodeSection(tools, pending, new Set(["bash", "codemode"]), "on", budget)}\n</codemode>`;
+	const nameOf = (namespace: string) => namespace.replace(/^mcp__/, "");
+	const intro =
+		"Namespaces whose tools are not declared to you. Each namespace below is a group of the `shellmode` shell command: `shellmode <group> --list` lists its tools with their flags, `shellmode <group> <tool> --key value` runs one, and `shellmode <group> <tool> --help` describes it.";
+
+	test("names each namespace by its group, drops Pi's note that one is connecting, and says how to run one with the command", () => {
+		const pi = section([tool("mcp__docs__search", docs)]);
+		assert.match(pi, /api\("<namespace>"\)[^]*\n- mcp__git \(connecting: [^)]*\): Git history\n<\/codemode>$/);
+		assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), `<codemode>\n${intro}\n- docs: Product docs\n- git: Git history\n</codemode>`);
+		assert.match(rewriteCodemodeSection(pi, "myagent", nameOf) ?? "", /^<codemode>\nNamespaces whose tools are not declared to you\. Each namespace below is a group of the `myagent` shell command: `myagent <group> --list`/);
+	});
+
+	test("leaves the section as Pi wrote it while a namespace has no group, as codemode stays declared and reaches it", () => {
+		const pi = section([tool("mcp__docs__search", docs)]);
+		assert.equal(rewriteCodemodeSection(pi, "shellmode", (namespace) => (namespace === "mcp__docs" ? "docs" : undefined)), pi);
+	});
+
+	test("drops the declarations Pi inlines, whose lines are no namespaces, and the tools of no namespace, which the shell's description lists", () => {
+		const description = "Search.\nArguments:\n- `n`: how many\n- verbose\n- mcp__docs: not a namespace line";
+		const pi = section([tool("loose"), tool("mcp__docs__search", docs, description)], 100_000);
+		assert.match(pi, /^<codemode>\n\n### `loose`[^]*api\("<namespace>"\)[^]*\n- mcp__docs: Product docs\n\n### `mcp__docs__search`[^]*- verbose\n[^]*declare const tools/);
+		assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), `<codemode>\n${intro}\n- docs: Product docs\n- git: Git history\n</codemode>`);
+	});
+
+	test("drops Pi's line of the tools of no namespace that it does not declare", () => {
+		const pi = section([tool("loose"), tool("mcp__docs__search", docs)]);
+		assert.match(pi, /^<codemode>\nTools scripts can call: loose\n/);
+		assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), `<codemode>\n${intro}\n- docs: Product docs\n- git: Git history\n</codemode>`);
+	});
+
+	test("removes a section that lists only tools of no namespace", () => {
+		for (const budget of [0, 100_000]) {
+			const pi = section([tool("loose")], budget, []);
+			assert.match(pi, /loose/);
+			assert.equal(rewriteCodemodeSection(pi, "shellmode", nameOf), null);
+		}
+	});
+
+	test("leaves text it does not know as it is", () => {
+		for (const text of ["Tools you can call.\n- mcp__docs: Product docs", "<codemode>\nTools you can call.\n- mcp__docs: Product docs\n</codemode>"]) {
+			assert.equal(rewriteCodemodeSection(text, "shellmode", nameOf), text);
+		}
 	});
 });
 

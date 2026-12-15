@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -98,6 +99,7 @@ def job_config(plan: dict, run: dict, jobs_dir: Path) -> tuple[dict, dict[str, s
             **agent_timeouts(task),
         }],
         "override_error_policy": {name: {"should_grade": False} for name in UNGRADED},
+        "verifier": suite.verifier(task.source),
         **suite.harbor_target(task),
     }
     env = {TOKEN_FILE_ENV: plan["token_file"]}
@@ -240,6 +242,13 @@ class Supervisor:
             remove_containers(job_dir / "job")
         self.state["running"] = {}
 
+    def token(self) -> str | None:
+        """The token file's current token, hashed; None when it cannot be read."""
+        try:
+            return hashlib.sha256(read_token(Path(self.plan["token_file"])).encode()).hexdigest()
+        except TokenError:
+            return None
+
     def record_start(self, key: RunKey, attempt: int) -> None:
         """Ledger the attempt before Harbor starts, so recover() finds it if state.json never lists it."""
         self.append(runs.start_line(key, attempt, now()))
@@ -262,7 +271,8 @@ class Supervisor:
                                 stdout=output, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                 creationflags=flags, start_new_session=os.name != "nt")
         self.children[key] = {"proc": proc, "n": attempt, "job_dir": jobs_dir, "output": output,
-                              "started": now(), "cap": source_cap(self.runs[key]["source"]) + SLACK_SEC}
+                              "started": now(), "cap": source_cap(self.runs[key]["source"]) + SLACK_SEC,
+                              "token": self.token()}
         self.save()
         log(f"start {key.slug} attempt {attempt}")
 
@@ -290,6 +300,10 @@ class Supervisor:
                 log(f"queue paused until {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(until))}")
         elif verdict.status in runs.FINAL:
             self.state["limits_in_a_row"] = 0
+        elif verdict.status is Status.FATAL and child.get("token") and child["token"] != self.token():
+            # A subscription token's refresh revokes the one it replaces, in every run started before it. A fatal
+            # attempt counts toward no limit, so the run starts again with the new token.
+            log(f"{key.slug}: the token file changed since this attempt started; it runs again")
         elif verdict.status is Status.FATAL:
             self.state["halted"] = verdict.reason[:300]
             log("queue halted: the credential was refused. Fix it, then run `resume`.")

@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { type ExtensionAPI, getShellConfig } from "@earendil-works/pi-coding-agent";
+import { createBashToolDefinition, createPowerShellToolDefinition, type ExtensionAPI, getShellConfig } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { createShellmodeExtension } from "../src/index.ts";
-import { pathKey } from "../src/transport.ts";
+import { PI_CWD, pathKey } from "../src/transport.ts";
 import { openSession, probeTool, recordUI, type ShellResult, type TestSession, waitForFile } from "./session.ts";
 
 const EXTENSION = fileURLToPath(new URL("../src/index.ts", import.meta.url));
@@ -53,6 +53,17 @@ test("the default export declares bash alone, while the other tools stay active"
 	const { declared } = await testSession.bash("true");
 	assert.deepEqual([...declared.keys()], ["bash"]);
 	assert.deepEqual(testSession.session.getActiveToolNames().sort(), ["bash", "edit", "find", "grep", "ls", "probe", "read", "write"]);
+});
+
+test("Pi's shell tools still word the directory that the new shell starts in", () => {
+	assert.ok(createBashToolDefinition(process.cwd()).description.includes(PI_CWD));
+	assert.ok(createPowerShellToolDefinition(process.cwd()).description.includes(PI_CWD));
+});
+
+test("bash's description says each call starts in a new shell, where an earlier cd does not last", async () => {
+	const { declared } = await testSession.bash("mkdir -p away && cd away");
+	assert.ok(declared.get("bash")?.description.includes("in the current working directory. Each call starts there in a new shell"), declared.get("bash")?.description);
+	assert.equal((await testSession.bash("ls -d away")).output, "away\n");
 });
 
 test("shellmode output pipes into ordinary commands", async () => {
@@ -257,15 +268,18 @@ describe("images", () => {
 	});
 
 	test("the output cap leaves the images alone", async () => {
-		const result = await images.bash("shellmode tools snap; seq 1 1000");
-		assert.match(result.output, /^a picture\n\[image 1 attached: image\/png\]\n[\s\S]*lines omitted/);
+		const result = await images.bash("seq 1 3000; shellmode tools snap");
+		assert.match(result.output, /\na picture\n\[image 1 attached: image\/png\]\n\n\[Showing lines 1003-3002 of 3002\. /);
 		assert.deepEqual(parts(result), ["text", "image image/png"]);
 	});
 });
 
 describe("a JSON result", () => {
+	/** With a cap smaller than Pi's, as only that can cut a view: Pi keeps no view of output over its own limits. */
 	let records: TestSession;
 	let uncapped: TestSession;
+	/** With the default cap, Pi's limits. */
+	let piCapped: TestSession;
 	const rows = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `r${index + 1}`, note: null, status: "archived", tags: [] }));
 	/** What `records --count <count>` prints, and what the model reads in its place. */
 	const printed = (count: number) => `${JSON.stringify({ success: true, rows: rows(count) })}\n`;
@@ -302,13 +316,15 @@ describe("a JSON result", () => {
 				execute: async (_id, { text }) => ({ content: [{ type: "text", text }], details: undefined }),
 			});
 		};
-		records = await openSession({ extensionFactories: [createShellmodeExtension(), tool] });
+		records = await openSession({ extensionFactories: [createShellmodeExtension({ outputCap: { maxLines: 256, maxBytes: 10_240 } }), tool] });
+		piCapped = await openSession({ extensionFactories: [createShellmodeExtension(), tool] });
 		uncapped = await openSession({ extensionFactories: [createShellmodeExtension({ outputCap: false }), tool] });
 	});
 
 	after(async () => {
 		await records?.dispose();
 		await uncapped?.dispose();
+		await piCapped?.dispose();
 	});
 
 	test("printed straight to the output shows its view, and redirected to a file it stays as printed", async () => {
@@ -347,10 +363,15 @@ describe("a JSON result", () => {
 		const { output, isError } = await records.bash("shellmode tools records --count 1000 --bare");
 		assert.equal(isError, false, output);
 		const lines = bareView(1000).trimEnd().split("\n");
-		const marker = /^\[\.\.\. 746 lines of the view omitted\. Full output, with the JSON as printed: (.+)\]$/.exec(output.split("\n")[128] ?? "");
-		assert.ok(marker, output);
-		assert.equal(output, [...lines.slice(0, 128), marker[0], ...lines.slice(874)].join("\n"));
-		assert.equal(await readFile(marker[1]!, "utf8"), bare(1000));
+		const notice = /\n\n\[Showing the end of the output, with its JSON as a view\. Full output, with the JSON as printed: (.+)\]$/.exec(output);
+		assert.ok(notice, output);
+		assert.equal(output, `${lines.slice(746).join("\n")}${notice[0]}`);
+		assert.equal(await readFile(notice[1]!, "utf8"), bare(1000));
+	});
+
+	test("with the default cap, shows what the call printed when its view is over Pi's 2,000 lines", async () => {
+		assert.ok(bare(2100).length < 51_200 && bareView(2100).split("\n").length > 2000);
+		assert.equal((await piCapped.bash("shellmode tools records --count 2100 --bare")).output, bare(2100));
 	});
 
 	test("shows the whole view when the output cap is off", async () => {

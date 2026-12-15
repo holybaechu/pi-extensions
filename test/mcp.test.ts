@@ -19,6 +19,14 @@ function serversSection(system: string): string | undefined {
 	return /<mcp_servers>\n([^]*?)\n<\/mcp_servers>/.exec(system)?.[1];
 }
 
+const CODEMODE_INTRO =
+	"Namespaces whose tools are not declared to you. Each namespace below is a group of the `shellmode` shell command: `shellmode <group> --list` lists its tools with their flags, `shellmode <group> <tool> --key value` runs one, and `shellmode <group> <tool> --help` describes it.";
+
+/** Each `codemode` section of a request's system prompt, where Pi 1.10 lists the connected and connecting MCP servers that codemode reaches. */
+function codemodeSections(system: string): string[] {
+	return [...system.matchAll(/<codemode>\n([^]*?)\n<\/codemode>/g)].map(([, section = ""]) => section);
+}
+
 /** Watches every way Node starts a process, until `restore`. */
 function watchProcesses() {
 	const starts = (["spawn", "spawnSync", "execFile", "execFileSync", "exec", "execSync", "fork"] as const).map((method) => mock.method(childProcess, method));
@@ -110,14 +118,24 @@ for (const exposure of ["deferred", "codemode"] as const) {
 			assert.match(declared.get("bash")?.description ?? "", /\n\nIn this shell, `shellmode` runs Pi tools[^]*\nGroups:\n- demo \(2 tools\): Echoes text back$/);
 		});
 
-		test("the mcp_servers section the model receives names the server, from the first request on", async () => {
+		test(`the ${exposure === "codemode" ? "codemode" : "mcp_servers"} section the model receives names the server's group, from the first request on`, async () => {
 			const { system } = await testSession.bash("true");
-			for (const prompt of [first.system, system]) assert.equal(serversSection(prompt), `${SECTION_INTRO}\n- demo: Echoes text back`);
+			for (const prompt of [first.system, system]) {
+				if (exposure === "deferred") {
+					assert.equal(serversSection(prompt), `${SECTION_INTRO}\n- demo: Echoes text back`);
+					continue;
+				}
+				// Pi 1.10 lists a server that codemode reaches in its codemode section, while it connects too.
+				assert.equal(serversSection(prompt), undefined);
+				const sections = codemodeSections(prompt);
+				assert.ok(sections.length > 0, prompt);
+				for (const section of sections) assert.equal(section, `${CODEMODE_INTRO}\n- demo: Echoes text back`);
+			}
 		});
 
 		test("shellmode <server> --list lists the server's tools by their own names, and --help names the server", async () => {
 			const list = await testSession.bash("shellmode demo --list");
-			assert.equal(list.output, "echo [--text <str>]: Echo text back\nupper --text <str>: Upper-case text\n");
+			assert.equal(list.output, "echo [--text <str>]: Echo text back\n  --text: Text to echo\nupper --text <str>: Upper-case text\n");
 			const usage = await testSession.bash("shellmode demo --help");
 			assert.match(usage.output, /^Usage:\n {2}shellmode demo \[--json\] <tool> \[--key value \| --key=value\]\.\.\.\n/);
 			const help = await testSession.bash("shellmode demo upper --help");
@@ -154,11 +172,12 @@ describe("one codemode MCP server named zapier, with bash alone", () => {
 		await rm(logDir, { recursive: true, force: true, maxRetries: 5 });
 	});
 
-	test("the bash description, the mcp_servers section, and the calls' output stay as test/fixtures/zapier.bash.description.txt and this test pin them", async () => {
+	test("the bash description, the codemode section, and the calls' output stay as test/fixtures/zapier.bash.description.txt and this test pin them", async () => {
 		const description = await readFile(new URL("./fixtures/zapier.bash.description.txt", import.meta.url), "utf8");
-		const section = `${SECTION_INTRO}\n- zapier: Echoes text back`;
+		// Pi lists the server while it connects, and again once it connected, as the section changed.
+		const section = `${CODEMODE_INTRO}\n- zapier: Echoes text back`;
 		const calls = [
-			["shellmode zapier --list", "echo [--text <str>]: Echo text back\nupper --text <str>: Upper-case text\n"],
+			["shellmode zapier --list", "echo [--text <str>]: Echo text back\n  --text: Text to echo\nupper --text <str>: Upper-case text\n"],
 			[
 				"shellmode zapier echo --help",
 				"Echo text back\n\nUsage: shellmode zapier [--json] echo [flags]\nFlags:\n  --text <string>  Text to echo\n",
@@ -177,7 +196,8 @@ describe("one codemode MCP server named zapier, with bash alone", () => {
 			assert.deepEqual([...result.declared.keys()], ["bash"], command);
 			// The first request goes out before the server connects, so the description has no Shellmode section yet.
 			assert.equal(result.declared.get("bash")?.description, index === 0 ? description.split("\n\n", 1)[0] : description, command);
-			assert.equal(serversSection(result.system), section, command);
+			assert.equal(serversSection(result.system), undefined, command);
+			assert.deepEqual(codemodeSections(result.system), index === 0 ? [section] : [section, section], command);
 		}
 	});
 });

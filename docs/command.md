@@ -18,7 +18,15 @@ The tools of no namespace, such as your extensions' tools, are in the group `too
 shellmode tools get_issue --number 42
 ```
 
-`shellmode <group> --list` prints each tool's line, as the shell's description does, so `shellmode tools --list | grep issue` shows the issue tools and their flags. For a flag that takes JSON, `shellmode <group> <tool> --help` also shows its schema. A tool's name without its group is a usage error, as is a group that does not exist.
+`shellmode <group> --list` prints each tool's line, as the shell's description does, so `shellmode tools --list | grep issue` shows the issue tools and their flags. Under each tool's line, a line for each flag gives what its schema says of it: its choices when the tool's line shows only its type, its default, and its description, each on one line and cut at 120 characters:
+
+```
+find_records [--object <str>] [--searchResults <str>] [--object_type <str>]: Find record(s) in Salesforce by field value.
+  --object: Salesforce object type. Valid types: Contact, Account, Lead, Opportunity, Campaign, Case, Event, Task, Note,…
+  --searchResults (default "first"): "first" for first match, "all" for all matches (default: "first")
+```
+
+A flag whose schema says none of these gets no line. The shell's description shows each tool's line alone. For a flag that takes JSON, `shellmode <group> <tool> --help` also shows its schema. A tool's name without its group is a usage error, as is a group that does not exist.
 
 ## Servers
 
@@ -64,7 +72,7 @@ An array of two or more objects with the same keys in the same order is a table,
 
 Pipes, files and captures get the exact text. In the same shell call, printing a file or variable that holds a result shows it compactly too, and so does a line of other output that equals a call's whole result. When Pi cuts the shell's output to its last 2,000 lines or 50 KB, a result it cuts shows as printed.
 
-The output cap counts the view. When the view is over the cap and the shell's own text is not, the model gets the shell's text. When both are over, the model gets the start and end of the view, and a line that counts the view's lines it leaves out and names a file that holds the shell's text, the JSON as printed. When no file can be saved, the model gets the whole view.
+The output cap counts the view. When the view is over the cap and the shell's own text is not, the model gets the shell's text. When both are over, the model gets the end of the view, and a line that names a file that holds the shell's text, the JSON as printed. When no file can be saved, the model gets the whole view.
 
 `--json` prints an MCP tool's data: its own `structuredContent`, else the JSON its one text part holds, as the server wrote it. When it has neither, as when its text is not JSON or it has several parts, `--json` prints Pi's whole call result. Any other tool prints its structured output.
 
