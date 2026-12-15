@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The output cap defaults to Pi's own limits, 2,000 lines or 50 KiB, and keeps the end of longer output, as Pi does, not its start and end. It used to cut at 256 lines or 10 KiB, and the model often read the cut middle again. Its line says which lines the model sees: `[Showing lines 745-1000 of 1000. Full output: <file>]`.
 - The bash and powershell descriptions say that each call starts in a new shell in the current working directory, so a `cd` lasts only for its call.
 - On Pi 1.10, the first `shellmode <server>` call waits for an MCP server that is still connecting, as it does on earlier Pi. It failed with `unknown group`.
 - `shellmode` works in a standalone Pi, the one Bun-compiled binary. It used to start Pi's own CLI, which printed `Unknown option` or hung.
@@ -24,7 +25,7 @@
 - Pi's `mcp_servers` system prompt section lists each server by its group and says how `shellmode` runs it, instead of pointing at `tool_search` and codemode.
 - On Pi 1.9 and later, Pi's `codemode` system prompt section lists each namespace, such as an MCP server, by its group and says how `shellmode` runs it, instead of pointing at `api()`. Once every namespace has a group, the section leaves out the tool declarations Pi writes there for codemode scripts, and its line of the tools of no namespace, which the shell's description lists.
 - When a shell call times out or is aborted after Pi cut its output, the output cap's line names the file Pi saved, which holds all of it, not a file holding only what Pi kept. When Pi could not save the file, the model gets all Pi kept.
-- Each shell's description states the output cap's limits. It used to state only Pi's 2,000 lines or 50KB, even when the cap cut earlier.
+- Each shell's description states a smaller output cap's limits. It used to state only Pi's 2,000 lines or 50KB, even when the cap cut earlier.
 - When the PowerShell shim's request file cannot be read, `shellmode` prints one line and exits 3, not a stack trace and exit 1.
 - Pi's settings set Shellmode's options under `shellmode`, in `~/.pi/agent/settings.json` or a trusted project's `.pi/settings.json`. An option passed to `createShellmodeExtension` wins over the setting.
 - An SDK agent imports `createShellmodeExtension` from `pi-shellmode`. The path `pi-shellmode/src/index.ts` no longer resolves.

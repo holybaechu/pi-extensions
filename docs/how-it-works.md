@@ -44,17 +44,17 @@ A nested call's images go into the shell call's result, after its text, and `she
 
 ## Output cap
 
-When a shell call prints more than 256 lines or 10 KiB, the model gets the start and the end, with one line between them that names a file holding all of it:
+Pi's shell tools keep the last 2,000 lines or 50 KiB of longer output, save all of it to a file, and add a line after it that names the file. Shellmode caps the text the model gets at the same limits by default, so the shell's own output reaches the model as Pi kept it:
 
 ```
-[... 744 lines omitted. Full output: C:/Users/me/AppData/Local/Temp/pi-bash-3a485f16ad0f72af.log]
+[Showing lines 1001-3000 of 3000. Full output: C:/Users/me/AppData/Local/Temp/pi-bash-3a485f16ad0f72af.log]
 ```
 
-Pi's shell tools keep only the last 2,000 lines or 50 KiB of longer output, so then the start the model gets is the start of what Pi kept. The file still holds all of it. If Pi could not save the file, the model gets all Pi kept.
+A smaller cap keeps less of the end, and its line, in place of Pi's, counts the lines of the same file. When Pi kept all of the output, Shellmode saves it to a file of its own in the temp dir. If no file could be saved, the model gets all Pi kept.
 
-Each shell's description states these limits in place of Pi's own.
+Each shell's description keeps Pi's words with the default cap, and states a smaller cap's limits in their place.
 
-The cap counts the shorter view of each call's JSON ([Output](command.md#output)). When that view is over the cap and the shell's own output is not, the model gets the shell's output. When both are over, the line says it counts lines of the view: `[... 746 lines of the view omitted. Full output, with the JSON as printed: <file>]`. The file always holds the shell's output, never the view.
+The cap counts the shorter view of each call's JSON ([Output](command.md#output)). When that view is over the cap and the shell's own output is not, the model gets the shell's output. When both are over, which takes a cap smaller than Pi's, the model gets the end of the view, and the line names no lines: `[Showing the end of the output, with its JSON as a view. Full output, with the JSON as printed: <file>]`. The file always holds the shell's output, never the view.
 
 The exit code, the structured output and the images do not change. The `outputCap` option in [Configuration](configuration.md) changes the limits or turns the cap off.
 
