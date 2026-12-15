@@ -1,29 +1,32 @@
 // The output cap: a shell call's text over the line or byte limit reaches the model as its end, as much as fits, then a
-// line that says which lines it shows and names a file with the full output. Shellmode caps at Pi's own limits, 2,000
+// line that says which lines it shows and gives a command that prints the lines before them from a file with the full
+// output. The same line stands in for the note Pi's shell tool adds when Pi cut the output. Shellmode caps at Pi's own limits, 2,000
 // lines and 50 KB, unless told otherwise.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { createBashToolDefinition, createPowerShellToolDefinition, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { createShellmodeExtension, type ShellmodeOptions } from "../src/index.ts";
-import { capOutput, describeCap, PI_LIMIT, type OutputCap } from "../src/output-cap.ts";
+import { capOutput, DEFAULT_OUTPUT_CAP, describeCap, PI_LIMIT, type OutputCap } from "../src/output-cap.ts";
 import { describeNewShell } from "../src/transport.ts";
 import { openSession, type TestSession } from "./session.ts";
 
-/** The line that ends a cut output, and the file it names. */
-const NOTICE = /^\[Showing [^\n]*?(?:Full output|Full output, with the JSON as printed): (.+)\]$/;
+/** The line that ends a cut output: the file it names, and the command it gives, if any. */
+const NOTICE = /^\[Showing [^\n]*?(?:(?:is|are) in (.+?): ((?:sed|Get-Content) .+)|Full output, with the JSON as printed: (.+))\]$/;
 
-/** What a cut text shows before its notice, the notice, the file it names, and the lines after it. */
-function parseCapped(text: string): { kept: string[]; notice: string; path: string; after: string[] } {
+/** What a cut text shows before its notice, the notice, the file and the command it names, and the lines after it. */
+function parseCapped(text: string): { kept: string[]; notice: string; path: string; command: string | undefined; after: string[] } {
 	const lines = text.split("\n");
 	const notices = lines.filter((line) => NOTICE.test(line));
 	assert.equal(notices.length, 1, `one notice in:\n${text}`);
 	const at = lines.indexOf(notices[0]!);
 	assert.equal(lines[at - 1], "", `a blank line before the notice in:\n${text}`);
-	return { kept: lines.slice(0, at - 1), notice: notices[0]!, path: NOTICE.exec(notices[0]!)![1]!, after: lines.slice(at + 1) };
+	const [, path, command, viewPath] = NOTICE.exec(notices[0]!)!;
+	return { kept: lines.slice(0, at - 1), notice: notices[0]!, path: (path ?? viewPath)!, command, after: lines.slice(at + 1) };
 }
 
 /** `"<from>"` to `"<to>"`, as `seq` prints them. */
@@ -36,10 +39,14 @@ function text(result: { content: readonly ({ type: "text"; text: string } | { ty
 }
 
 /** Runs `call` with a temp dir that does not exist, so no file can be saved there. */
-async function withoutTempDir<T>(call: () => Promise<T>): Promise<T> {
+function withoutTempDir<T>(call: () => Promise<T>): Promise<T> {
+	return withTempDir(join(tmpdir(), "no-such-dir", "deeper"), call);
+}
+
+/** Runs `call` with `dir` as the temp dir. */
+async function withTempDir<T>(dir: string, call: () => Promise<T>): Promise<T> {
 	const saved = { TMPDIR: process.env.TMPDIR, TEMP: process.env.TEMP, TMP: process.env.TMP };
-	const missing = join(tmpdir(), "no-such-dir", "deeper");
-	Object.assign(process.env, { TMPDIR: missing, TEMP: missing, TMP: missing });
+	Object.assign(process.env, { TMPDIR: dir, TEMP: dir, TMP: dir });
 	try {
 		return await call();
 	} finally {
@@ -65,7 +72,7 @@ describe("capOutput", () => {
 		const output = `${numbers(1, 100).join("\n")}\n`;
 		const shown = text(await run(output));
 		const capped = parseCapped(shown);
-		assert.equal(shown, `${numbers(91, 100).join("\n")}\n\n[Showing lines 91-100 of 100. Full output: ${capped.path}]`);
+		assert.equal(shown, `${numbers(91, 100).join("\n")}\n\n[Showing lines 91-100 of 100. Lines 1-90 are in ${capped.path}: sed -n 1,90p ${capped.path}]`);
 		assert.ok(isAbsolute(capped.path) && !capped.path.includes("\\"), capped.path);
 		assert.equal(await readFile(capped.path, "utf8"), output);
 		// The notice names no word that would tell the model it is being measured.
@@ -78,7 +85,7 @@ describe("capOutput", () => {
 		const output = `${lines.join("\n")}\n`;
 		const capped = parseCapped(text(await run(output)));
 		assert.deepEqual(capped.kept, lines.slice(1));
-		assert.match(capped.notice, /^\[Showing lines 2-9 of 9\. /);
+		assert.equal(capped.notice, `[Showing lines 2-9 of 9. Line 1 is in ${capped.path}: sed -n 1,1p ${capped.path}]`);
 		assert.equal(await readFile(capped.path, "utf8"), output);
 	});
 
@@ -86,7 +93,7 @@ describe("capOutput", () => {
 		const output = `${"a".repeat(1000)}${"z".repeat(1000)}`;
 		const capped = parseCapped(text(await run(output)));
 		assert.deepEqual(capped.kept, ["z".repeat(1000)]);
-		assert.match(capped.notice, /^\[Showing the end of line 1 of 1\. /);
+		assert.equal(capped.notice, `[Showing the end of line 1 of 1. Line 1 is in ${capped.path}: sed -n 1,1p ${capped.path}]`);
 	});
 
 	test("keeps the error status after the notice, and the exit code and the structured output", async () => {
@@ -104,8 +111,37 @@ describe("capOutput", () => {
 		const piText = `${numbers(1001, 3000).join("\n")}\n\n[Showing lines 1001-3000 of 3000. Full output: C:\\Temp\\pi-bash-0123abcd.log]\n\nCommand exited with code 1`;
 		const details = { fullOutputPath: String.raw`C:\Temp\pi-bash-0123abcd.log` };
 		const result = await capOutput(async () => ({ content: [{ type: "text", text: piText }], details }), cap, "bash");
-		assert.equal(text(result), `${numbers(2991, 3000).join("\n")}\n\n[Showing lines 2991-3000 of 3000. Full output: C:/Temp/pi-bash-0123abcd.log]\n\nCommand exited with code 1`);
+		const file = "C:/Temp/pi-bash-0123abcd.log";
+		assert.equal(text(result), `${numbers(2991, 3000).join("\n")}\n\n[Showing lines 2991-3000 of 3000. Lines 1-2990 are in ${file}: sed -n 1,2990p ${file}]\n\nCommand exited with code 1`);
 		assert.deepEqual(result.details, details);
+	});
+
+	test("when Pi cut the output within the cap, its note becomes the cap's, with the cap off too", async () => {
+		const kept = numbers(1001, 1005).join("\n");
+		const file = "/tmp/pi-bash-0123abcd.log";
+		for (const cut of [false, cap] as const) {
+			const piText = (note: string) => capOutput(async () => ({ content: [{ type: "text", text: `${kept}\n\n${note}` }], details: undefined }), cut, "bash");
+			const lines = `[Showing lines 1001-1005 of 1005. Lines 1-1000 are in ${file}: sed -n 1,1000p ${file}]`;
+			assert.equal(text(await piText(`[Showing lines 1001-1005 of 1005. Full output: ${file}]`)), `${kept}\n\n${lines}`);
+			assert.equal(text(await piText(`[Showing lines 1001-1005 of 1005 (50.0KB limit). Full output: ${file}]`)), `${kept}\n\n${lines}`);
+		}
+		const partial = "z".repeat(500);
+		const result = await capOutput(async () => ({ content: [{ type: "text", text: `${partial}\n\n[Showing last 500B of line 7 (line is 58.6KB). Full output: ${file}]` }], details: undefined }), cap, "bash");
+		assert.equal(text(result), `${partial}\n\n[Showing the end of line 7 of 7. Lines 1-7 are in ${file}: sed -n 1,7p ${file}]`);
+	});
+
+	test("gives the command in the shell's own syntax, with the path quoted where it must be", async () => {
+		const output = `${numbers(1, 100).join("\n")}\n`;
+		const powershell = await capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "powershell");
+		const capped = parseCapped(text(powershell));
+		assert.equal(capped.command, `Get-Content -LiteralPath ${capped.path} | Select-Object -First 90`);
+		assert.match(capped.path, /\/pi-powershell-[0-9a-f]{16}\.log$/);
+		const odd = await mkdtemp(join(tmpdir(), "it's a dir "));
+		const quoted = parseCapped(text(await withTempDir(odd, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "bash"))));
+		assert.equal(quoted.command, `sed -n 1,90p '${quoted.path.replaceAll("'", "'\\''")}'`);
+		assert.equal(execFileSync("bash", ["-c", quoted.command!], { encoding: "utf8" }), `${numbers(1, 90).join("\n")}\n`);
+		const ps = parseCapped(text(await withTempDir(odd, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "powershell"))));
+		assert.equal(ps.command, `Get-Content -LiteralPath '${ps.path.replaceAll("'", "''")}' | Select-Object -First 90`);
 	});
 
 	test("caps a thrown error's message, and rethrows a short one as it is", async () => {
@@ -166,6 +202,11 @@ describe("capOutput with a view", () => {
 		assert.equal(parseCapped(text(await run(piText))).path, "/tmp/pi-bash-0123abcd.log");
 	});
 
+	test("names Pi's file without lines when Pi cut the output and the view of what it kept fits", async () => {
+		const shown = text(await run("a,b\n\n[Showing lines 1001-3000 of 3000. Full output: /tmp/pi-bash-0123abcd.log]"));
+		assert.equal(shown, "a\nb\n\n[Showing the end of the output, with its JSON as a view. Full output, with the JSON as printed: /tmp/pi-bash-0123abcd.log]");
+	});
+
 	test("shows the whole view when the cap is off, or when Pi cut the output and could not save it", async () => {
 		const output = `${numbers(1, 300).join(",")}\n`;
 		const off = await capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), false, "bash", view);
@@ -209,15 +250,45 @@ describe("the default cap through bash", () => {
 		const { output, isError } = await testSession.bash("seq 1 3000");
 		assert.equal(isError, false, output);
 		const capped = parseCapped(output);
-		assert.equal(output, `${numbers(1001, 3000).join("\n")}\n\n${capped.notice}`);
-		assert.match(capped.notice, /^\[Showing lines 1001-3000 of 3000\. /);
+		assert.equal(output, `${numbers(1001, 3000).join("\n")}\n\n[Showing lines 1001-3000 of 3000. Lines 1-1000 are in ${capped.path}: sed -n 1,1000p ${capped.path}]`);
 		assert.equal(await readFile(capped.path, "utf8"), `${numbers(1, 3000).join("\n")}\n`);
+		assert.equal((await testSession.bash(capped.command!)).output, `${numbers(1, 1000).join("\n")}\n`);
 	});
 
 	test("a failing command stays an error with its exit code", async () => {
 		const { output, isError } = await testSession.bash("seq 1 3000; exit 3");
 		assert.equal(isError, true, output);
 		assert.deepEqual(parseCapped(output).after, ["", "Command exited with code 3"]);
+	});
+});
+
+describe("the note Pi's bash tool adds after output it cut, which the cap's line stands in for", () => {
+	/** Pi's own bash tool, without Shellmode: its text, the file it saved, and the text the model gets through the cap. */
+	async function piBash(command: string): Promise<{ shown: string; file: string; capped: string }> {
+		const bash = createBashToolDefinition(tmpdir());
+		const run = () => bash.execute("pin", { command }, undefined, undefined, undefined as never);
+		const result = await run();
+		const file = result.details?.fullOutputPath;
+		assert.ok(file, text(result).slice(-300));
+		return { shown: text(result), file, capped: text(await capOutput(run, DEFAULT_OUTPUT_CAP, "bash")) };
+	}
+
+	test("over the line limit", async () => {
+		const { shown, file, capped } = await piBash("seq 1 3000");
+		assert.ok(shown.endsWith(`\n3000\n\n[Showing lines 1001-3000 of 3000. Full output: ${file}]`), shown.slice(-300));
+		assert.match(capped, /\n3000\n\n\[Showing lines 1001-3000 of 3000\. Lines 1-1000 are in [^\n]+: sed -n 1,1000p [^\n]+\]$/);
+	});
+
+	test("over the byte limit", async () => {
+		const { shown, file, capped } = await piBash(`for i in $(seq 1 1000); do printf '%099d\\n' "$i"; done`);
+		assert.ok(shown.endsWith(`\n\n[Showing lines 489-1000 of 1000 (50.0KB limit). Full output: ${file}]`), shown.slice(-300));
+		assert.match(capped, /\n\n\[Showing lines 489-1000 of 1000\. Lines 1-488 are in [^\n]+: sed -n 1,488p [^\n]+\]$/);
+	});
+
+	test("over the byte limit in one line", async () => {
+		const { shown, file, capped } = await piBash(`printf 'x\\n'; head -c 60000 /dev/zero | tr '\\0' a`);
+		assert.ok(shown.endsWith(`\n\n[Showing last 50.0KB of line 2 (line is 58.6KB). Full output: ${file}]`), shown.slice(-300));
+		assert.match(capped, /\n\n\[Showing the end of line 2 of 2\. Lines 1-2 are in [^\n]+: sed -n 1,2p [^\n]+\]$/);
 	});
 });
 
@@ -265,7 +336,8 @@ describe("a smaller cap through bash", () => {
 		assert.equal(isError, false, output);
 		const capped = parseCapped(output);
 		assert.deepEqual(capped.kept, numbers(2745, 3000));
-		assert.match(capped.notice, /^\[Showing lines 2745-3000 of 3000\. /);
+		assert.match(capped.notice, /^\[Showing lines 2745-3000 of 3000\. Lines 1-2744 are in /);
+		assert.equal(capped.command, `sed -n 1,2744p ${capped.path}`);
 		assert.equal(await readFile(capped.path, "utf8"), `${numbers(1, 3000).join("\n")}\n`);
 	});
 
@@ -315,8 +387,8 @@ describe("the default cap through powershell", { skip: process.platform !== "win
 		assert.equal(isError, false, output);
 		const capped = parseCapped(output);
 		assert.deepEqual(withoutCr(capped.kept), numbers(1001, 3000));
-		assert.match(capped.notice, /^\[Showing lines 1001-3000 of 3000\. /);
-		assert.deepEqual(withoutCr((await readFile(capped.path, "utf8")).trimEnd().split("\n")), numbers(1, 3000));
+		assert.equal(capped.command, `Get-Content -LiteralPath ${capped.path} | Select-Object -First 1000`);
+		assert.deepEqual(withoutCr((await powershell(capped.command!)).output.trimEnd().split("\n")), numbers(1, 1000));
 	});
 
 	test("a failing command stays an error with its exit code", async () => {

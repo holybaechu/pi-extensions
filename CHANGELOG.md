@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- The output cap defaults to Pi's own limits, 2,000 lines or 50 KiB, and keeps the end of longer output, as Pi does, not its start and end. It used to cut at 256 lines or 10 KiB, and the model often read the cut middle again. Its line says which lines the model sees: `[Showing lines 745-1000 of 1000. Full output: <file>]`.
+- When the output cap or Pi cuts a shell call's output, the line after it names the lines left out and gives a command, in the shell's syntax, that prints them from the saved file: `[Showing lines 1001-3000 of 3000. Lines 1-1000 are in <file>: sed -n 1,1000p <file>]`. It takes the place of Pi's own line. When the model sees a view of the JSON, the line names the file and says it holds the JSON as printed.
+- The output cap defaults to Pi's own limits, 2,000 lines or 50 KiB, and keeps the end of longer output, as Pi does, not its start and end. It used to cut at 256 lines or 10 KiB, and the model often read the cut middle again.
 - The bash and powershell descriptions say that each call starts in a new shell in the current working directory, so a `cd` lasts only for its call.
 - On Pi 1.10, the first `shellmode <server>` call waits for an MCP server that is still connecting, as it does on earlier Pi. It failed with `unknown group`.
 - `shellmode` works in a standalone Pi, the one Bun-compiled binary. It used to start Pi's own CLI, which printed `Unknown option` or hung.

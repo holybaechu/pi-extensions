@@ -1,5 +1,6 @@
 // Caps the text a shell call returns to the model as Pi's shell tools cap their output: over the line or byte limit, the
-// model gets the end, then a line that says which lines it sees and names a file with the full output. Lines count as Pi
+// model gets the end, then a line that says which lines it sees and gives a command, in the shell's syntax, that prints
+// the lines before them from a file with the full output. That line also stands in for Pi's own note. Lines count as Pi
 // counts them. Pi cuts the shell's own output first, at its own limits, which are the default cap, so the cap mostly
 // bites on the view of each nested call's JSON (src/render.ts), which the model gets unless only the shell's text fits.
 import { randomBytes } from "node:crypto";
@@ -87,30 +88,45 @@ export async function capOutput(run: () => Promise<ShellResult>, cap: OutputCap 
 async function capText(text: string, cap: OutputCap | false, shell: Shell, view: (text: string) => string): Promise<string> {
 	const { output, pi, status } = splitShellText(text);
 	const shown = view(output);
-	const whole = (body: string) => `${body}${pi?.note ?? ""}${status}`;
 	// With no file to point at, the model sees all Pi kept, with Pi's note that says why.
-	if (cap === false || (pi && pi.file === undefined)) return whole(shown);
+	if (pi && pi.file === undefined) return `${shown}${pi.note}${status}`;
+	// The lines Pi kept are the file's last lines; a view's are not the file's.
+	const whole = (body: string) => (pi?.file === undefined ? `${body}${status}` : `${body}\n\n${notice(body === output ? pi : undefined, pi.file, shell)}${status}`);
+	if (cap === false) return whole(shown);
 	const cut = cutTail(shown, cap);
 	if (!cut) return whole(shown);
 	// A view can take more lines than the output, as a table gives each row its own.
 	if (shown !== output && !cutTail(output, cap)) return whole(output);
 	const file = pi?.file ?? (await saveOutput(output, shell));
 	if (file === undefined) return `${shown}${status}`;
-	// The output's lines are the file's last lines; the view's are not the file's.
 	const total = pi?.total ?? cut.total;
 	const lines = shown === output ? { from: total - (cut.total - cut.from), total, partial: cut.partial } : undefined;
-	return `${cut.kept}\n\n${notice(lines, file)}${status}`;
+	return `${cut.kept}\n\n${notice(lines, file, shell)}${status}`;
 }
 
-/** The line after the end of the output that says what the model sees of `file`'s lines, or, for a view, what `file` holds. */
-function notice(lines: FileLines | undefined, file: string): string {
+/**
+ * The line after the end of the output that says which of `file`'s lines the model sees, and how to print the lines
+ * before them, the whole of a line it sees only the end of included. A view's lines are not the file's, so for a view
+ * it names `file` alone.
+ */
+function notice(lines: FileLines | undefined, file: string, shell: Shell): string {
 	const path = file.replaceAll("\\", "/");
 	if (!lines) return `[Showing the end of the output, with its JSON as a view. Full output, with the JSON as printed: ${path}]`;
 	const shows = `${lines.partial ? "the end of " : ""}${range(lines.from, lines.total)} of ${lines.total}`;
-	return `[Showing ${shows}. Full output: ${path}]`;
+	const last = lines.partial ? lines.from : lines.from - 1;
+	return `[Showing ${shows}. ${last === 1 ? "Line 1 is" : `Lines 1-${last} are`} in ${path}: ${PRINT_FIRST[shell](path, last)}]`;
 }
 
 const range = (from: number, to: number): string => (from === to ? `line ${from}` : `lines ${from}-${to}`);
+
+/** A path any shell reads as one word, unquoted. */
+const PLAIN_PATH = /^[\w./:-]+$/;
+
+/** A command that prints the first `lines` lines of the file at `path`. */
+const PRINT_FIRST: Record<Shell, (path: string, lines: number) => string> = {
+	bash: (path, lines) => `sed -n 1,${lines}p ${PLAIN_PATH.test(path) ? path : `'${path.replaceAll("'", `'\\''`)}'`}`,
+	powershell: (path, lines) => `Get-Content -LiteralPath ${PLAIN_PATH.test(path) ? path : `'${path.replaceAll("'", "''")}'`} | Select-Object -First ${lines}`,
+};
 
 /** Writes `text` where Pi writes its own output files: `pi-<shell>-<random hex>.log` in the temp dir, for the user alone. */
 async function saveOutput(text: string, shell: Shell): Promise<string | undefined> {
