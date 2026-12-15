@@ -1,0 +1,1 @@
+My internet kept dropping out on the night of December 3. Using ~/logs/router.log, list each outage that night (the evening of the 3rd through the morning of the 4th) with when it went down, when it came back and how many minutes it lasted, one per line in ~/notes/outages.txt. I want to send it to the provider.

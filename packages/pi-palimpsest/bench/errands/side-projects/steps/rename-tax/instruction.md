@@ -1,0 +1,1 @@
+In ledger, rename calc_tax to compute_tax everywhere, README included, so it matches my other scripts. Then tell me how much I should have set aside for tax from October's income, and put the amount in ~/notes/tax-october.txt.

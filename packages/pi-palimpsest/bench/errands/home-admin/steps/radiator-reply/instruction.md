@@ -1,0 +1,1 @@
+Please draft a reply to Priya about the radiator: Thursday works, any time after 2pm, and I'll be home to let the plumber in. Save it as ~/mail/drafts/radiator-reply.eml with From, To and Subject lines like my other mail. I'll send it myself.

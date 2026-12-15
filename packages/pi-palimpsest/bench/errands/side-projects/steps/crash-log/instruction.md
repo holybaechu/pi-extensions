@@ -1,0 +1,1 @@
+The API threw a 500 on a refund last night. The log is ~/code/shopfront-api/logs/crash-2026-11-28.log and it's a wall of text: two tracebacks and a dump of every variable. What actually went wrong? Write it up in ~/notes/api-crash.md: the file and line where it really failed, and why. Just the explanation for now, I'll fix it later.

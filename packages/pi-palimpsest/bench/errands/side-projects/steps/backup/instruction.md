@@ -1,0 +1,1 @@
+My nightly backup stopped working at some point. Nothing new in ~/backups since the 20th. It's ~/bin/backup.sh, run by cron, and the cron log is ~/logs/cron.log. Please fix it and run it once so I have a fresh backup today.

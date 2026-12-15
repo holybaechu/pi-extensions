@@ -1,0 +1,58 @@
+multi_step_reward_strategy = "mean"
+
+[metadata]
+purpose = "errands: fourteen unrelated requests about one developer's small repos, in one continuing session"
+
+[agent]
+timeout_sec = 600.0
+
+[verifier]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+
+[[steps]]
+name = "ledger-crash"
+
+[[steps]]
+name = "base-url"
+
+[[steps]]
+name = "crash-log"
+
+[[steps]]
+name = "dry-run"
+
+[[steps]]
+name = "partner-limits"
+
+[[steps]]
+name = "patch-review"
+
+[[steps]]
+name = "backup"
+
+[[steps]]
+name = "rename-tax"
+
+[[steps]]
+name = "worst-endpoint"
+
+[[steps]]
+name = "shop-call"
+
+[[steps]]
+name = "refund-bug"
+
+[[steps]]
+name = "several-months"
+
+[[steps]]
+name = "photo-readme"
+
+[[steps]]
+name = "missing-post"

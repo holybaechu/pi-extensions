@@ -1,0 +1,1 @@
+Can you gather what I have so far for my 2026 taxes into ~/taxes/2026? That's this year's donation receipts, the 2026 property tax bill, and the 1099-NEC that Hartwell sent early. Copy them, don't move them.

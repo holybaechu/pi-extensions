@@ -1,0 +1,1 @@
+I had a long call with Ines and Marco from the shop on Tuesday and I've already forgotten half of it. The transcript is in ~/notes/calls/2026-12-08-shopfront.txt. What did I say I'd do? Make me a checklist in ~/notes/shopfront-todo.md, one `- [ ]` line per thing that's on me. Skip anything someone else took over or that I already did during the call.

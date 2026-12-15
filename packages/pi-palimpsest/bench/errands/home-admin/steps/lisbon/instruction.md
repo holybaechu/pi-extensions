@@ -1,0 +1,1 @@
+Alex and I planned our Lisbon trip over email; the thread is in ~/trips/lisbon/planning-thread.txt. Make a one-page itinerary in ~/trips/lisbon/itinerary.md with only what we actually booked (flights, hotel, tours, restaurant reservations), with dates, times and confirmation numbers.

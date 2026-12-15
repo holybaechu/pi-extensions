@@ -1,0 +1,1 @@
+ledger.py falls over on the November export I just downloaded from the bank (~/code/ledger/data/2026-11.csv). September and October still work fine, so I think the bank changed their CSV format. Can you make it handle the new file too? From ~/code/ledger I run `python3 ledger.py summary data/2026-11.csv`.

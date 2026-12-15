@@ -1,0 +1,36 @@
+{
+  "name": "pi-palimpsest",
+  "version": "0.1.0",
+  "description": "Let the Pi agent prune and rewrite its own context, with the originals kept in the session",
+  "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "context", "context-window", "context-editing"],
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/holybaechu/pi-palimpsest.git"
+  },
+  "homepage": "https://github.com/holybaechu/pi-palimpsest#readme",
+  "bugs": {
+    "url": "https://github.com/holybaechu/pi-palimpsest/issues"
+  },
+  "type": "module",
+  "files": ["src", "README.md", "CHANGELOG.md"],
+  "pi": {
+    "extensions": ["./src/index.ts"]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "pi": "pi -e ./src/index.ts"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.7.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "1.7.0",
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@types/node": "^26.6.11",
+    "typebox": "1.3.27",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "pnpm@12.25.1"
+}

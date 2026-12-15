@@ -1,0 +1,1 @@
+What subscriptions am I paying for on my credit card? Look at September to November in ~/finance and list each one with its monthly price in ~/notes/subscriptions.csv, with the columns `name,monthly`. If a price changed, use the newest one.

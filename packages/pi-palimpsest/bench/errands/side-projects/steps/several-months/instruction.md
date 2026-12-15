@@ -1,0 +1,1 @@
+I'd like `ledger.py summary` to take several exports at once and add them up, so `python3 ledger.py summary data/2026-09.csv data/2026-10.csv` gives one summary over both months, tax reserve included. One file should still work like before.

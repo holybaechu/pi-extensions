@@ -1,0 +1,1 @@
+Support says refunds come out too low when someone ordered more than one of something. A customer sent back three mugs and only got money back for one. Can you fix it? It's refund_amount in ~/code/shopfront-api/api/handlers/orders.py.

@@ -1,0 +1,1 @@
+Which endpoint threw the most 5xx errors on November 27 (UTC)? It's in ~/code/shopfront-api/logs/access.log. Count ids as the same endpoint, so /v1/orders/ord_123 and /v1/orders/ord_456 go together. Write the method and path on the first line of ~/notes/worst-endpoint.txt, like `PATCH /v1/customers/{id}`.

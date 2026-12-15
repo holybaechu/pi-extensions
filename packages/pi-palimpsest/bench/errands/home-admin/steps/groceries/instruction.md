@@ -1,0 +1,1 @@
+How much did I spend on groceries in November? Count both the credit card and the checking account (the exports are in ~/finance), and take refunds off. Gas doesn't count. Put the total in ~/notes/groceries-nov.txt.

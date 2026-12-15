@@ -1,0 +1,1 @@
+Will my phone plan charge me for using my phone in Portugal on the Lisbon trip, and how much? My carrier's terms are in ~/docs/phone/kestrel-terms.txt. Put the answer in ~/notes/roaming.md: the daily price, and the most it could come to for the whole trip if I use it every day.
