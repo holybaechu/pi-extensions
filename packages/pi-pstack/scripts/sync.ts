@@ -72,9 +72,10 @@ export function build(root: string, upstream: Pick<Upstream, "plugin" | "skills"
 	}
 	cpSync(join(overlay, "skills"), join(out, "skills"), { recursive: true });
 	// Each patch fixes an upstream file that cannot work on Pi. One that no longer applies fails the sync, so it gets a look.
-	// The ceiling keeps git from finding a repository above `out`, which would make it apply relative to that repository.
+	// The ceiling keeps git from finding a repository above `out`, which would make it apply relative to that repository, and
+	// autocrlf off keeps the patched file in LF where git would write CRLF on Windows.
 	for (const patch of readdirSync(join(overlay, "patches")).filter((n) => n.endsWith(".patch")).sort()) {
-		execFileSync("git", ["apply", join(overlay, "patches", patch)], { cwd: out, stdio: "inherit", env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(out) } });
+		execFileSync("git", ["-c", "core.autocrlf=false", "apply", join(overlay, "patches", patch)], { cwd: out, stdio: "inherit", env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(out) } });
 	}
 	cpSync(join(plugin, "docs"), join(out, "docs"), { recursive: true });
 	mkdirSync(join(out, "agents"));
