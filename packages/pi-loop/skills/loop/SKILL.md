@@ -28,7 +28,7 @@ Find three things in the request: the interval, the prompt, and any stop conditi
 
 Write the interval in short units. `sec`, `second` and `seconds` become `s`; `min`, `minute` and `minutes` become `m`; `hr`, `hour` and `hours` become `h`; `day` and `days` become `d`. So `every 10 minutes` is `10m` and `every hour` is `1h`.
 
-The prompt can be a slash command or a skill, such as `/foo` or `/skill:review src/`. Keep it exactly as typed.
+The prompt can be a slash command or a skill, such as `/foo` or `/skill:review src/`. Keep it exactly as typed. To run one yourself, read the file of a skill (`/skill:name`) or prompt template and follow it. You cannot run an extension command yourself, and it is not a shell command, so never pass it to a shell. If the user typed it, it already ran or will run as their message; otherwise say that this session cannot run it now, and let a wake that delivers it as typed input run it.
 
 ### Instructions from a prompt or skill
 
@@ -97,14 +97,14 @@ With a one-shot wakeup, arm the next wake on every wake, as section 4 says.
 
 Arm each wake so that it explains itself. A conversation can be compacted between wakes, so the wake must not depend on your memory of setting it up. Pick a short label for the purpose, like `deploy-check`. Use it to find duplicates and to name the job, such as `Loop every 10m: run tests`.
 
-- **For a scheduler or a one-shot wakeup**, the prompt you hand it is the user's prompt first, word for word, so a host that runs slash commands in wake prompts still treats it as one. After a blank line, add a note in brackets with the label, the cadence, the stop condition if there is one, and how to re-arm: `[loop deploy-check, every 5m, until the deploy is live. After running, arm the next wake (one-shot only). Stops when the user says stop.]`.
+- **For a scheduler or a one-shot wakeup**, the prompt you hand it is the user's prompt first, word for word, so a host that runs slash commands in wake prompts still treats it as one. When the prompt is a slash command, store the command alone and put the label and cadence in the job's name or description, because text after a command becomes its arguments. Otherwise, after a blank line, add a note in brackets with the label, the cadence, the stop condition if there is one, and how to re-arm: `[loop deploy-check, every 5m, until the deploy is live. After running, arm the next wake (one-shot only). Stops when the user says stop.]`.
 - **For a background job**, the wake shows you the job's output, not a prompt. Make the job print a marker line that starts with a unique tag, like `PI_LOOP_deploy-check`, followed by the prompt as JSON: `PI_LOOP_deploy-check {"prompt":"check deploy status"}`. Have the job print nothing else, and wake only on lines that start with that tag. Write the job in the user's shell, for example `while true; do sleep 300; echo ...; done` in bash, or a loop around `Start-Sleep` in PowerShell.
 
 On each wake:
 
 A recurring job keeps firing by itself. On its wakes, arm nothing new; a second job would run the prompt twice per interval.
 
-1. Read the prompt from the wake. For a background job, read the newest marker line. The prompt may differ from one wake to the next.
+1. Read the prompt from the wake. For a background job, read the newest marker line. The prompt may differ from one wake to the next. If the wake shows a slash command as text rather than its result, the mechanism did not run it. Follow a skill or prompt template from its file. For an extension command, tell the user that this mechanism cannot run it, and offer to stop the loop.
 2. For a one-shot wakeup on a fixed interval, arm the next wake first, so that a slow or failing run does not end the loop.
 3. Run the prompt.
 4. If the stop condition holds, stop the loop (section 5) and arm nothing. Otherwise, when self-paced, arm the next time-based wake, check that it took (section 3), and start a new watcher only when the old one has exited.
