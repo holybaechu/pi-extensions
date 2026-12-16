@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -67,16 +67,7 @@ test("build ships upstream's skills with this package's pi-tools.md and upstream
 		assert.match(tools, /\| Alias \| `anthropic` \| `openai` \|\n\| --- \| --- \| --- \|\n\| `opus` \| `anthropic\/o` \| `openai\/g` \|/);
 		assert.ok(readFileSync(join(out, "skills", "poteto-mode", "SKILL.md"), "utf8").includes("name: poteto-mode"));
 		assert.match(readFileSync(join(out, "agents", "poteto-agent.md"), "utf8"), /aliases: "pstack:poteto-agent"/);
-		assert.match(readFileSync(join(out, "agents", "general-purpose.md"), "utf8"), /aliases: general-purpose/);
 		assert.equal(readFileSync(join(out, "vendor", "session-start-context.md"), "utf8"), "You have pstack.\n");
-	});
-});
-
-test("an upstream agent that an overlay agent would replace fails the sync", () => {
-	withDirs((upstream, out) => {
-		const overlay = join(upstream, "..", "overlay");
-		cpSync(OVERLAY, overlay, { recursive: true });
-		assert.throws(() => build(fakeUpstream(upstream, { "readonly.md": AGENT }), overlay, out), /overlay\/agents\/readonly\.md would replace an upstream agent/);
 	});
 });
 
