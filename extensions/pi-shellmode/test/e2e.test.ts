@@ -91,7 +91,9 @@ test("shellmode still runs after a command removed the shell's directory", { ski
 });
 
 test("arguments reach the tool exactly as typed", async () => {
-	const { output, isError } = await testSession.bash('shellmode tools probe --n 1 --s "// header" && shellmode tools probe --n 2 --s /usr/bin && shellmode tools probe --n 3 --s -');
+	const { output, isError } = await testSession.bash(
+		'shellmode tools probe --n 1 --s "// header" && shellmode tools probe --n 2 --s /usr/bin && shellmode tools probe --n 3 --s -',
+	);
 	assert.equal(isError, false, output);
 	assert.equal(output, 'n: 1\ns: // header\nn: 2\ns: /usr/bin\nn: 3\ns: "-"\n');
 });
@@ -144,9 +146,7 @@ test("usage errors and excluded tools exit 2", async () => {
 });
 
 test("a background job that outlives its bash call gets exit 3", async () => {
-	const { isError, output } = await testSession.bash(
-		'(sleep 1; shellmode tools probe --n 1; echo "late=$?" > late.log) >/dev/null 2>&1 &',
-	);
+	const { isError, output } = await testSession.bash('(sleep 1; shellmode tools probe --n 1; echo "late=$?" > late.log) >/dev/null 2>&1 &');
 	assert.equal(isError, false, output);
 	assert.equal((await waitForFile(join(cwd, "late.log"), 10_000)).trim(), "late=3");
 });
@@ -227,7 +227,13 @@ describe("images", () => {
 			label: "snap",
 			description: "Take a picture.",
 			parameters: Type.Object({}),
-			execute: async () => ({ content: [{ type: "text", text: "a picture" }, { type: "image", data: PNG, mimeType: "image/png" }], details: undefined }),
+			execute: async () => ({
+				content: [
+					{ type: "text", text: "a picture" },
+					{ type: "image", data: PNG, mimeType: "image/png" },
+				],
+				details: undefined,
+			}),
 		});
 	}
 
@@ -253,7 +259,8 @@ describe("images", () => {
 		const result = await images.bash("for i in 1 2 3 4 5; do shellmode tools snap | tail -1; done");
 		assert.equal(
 			result.output,
-			[1, 2, 3, 4].map((n) => `[image ${n} attached: image/png]\n`).join("") + "[image omitted: image/png; a shell call attaches at most 4 images and 20 MiB]\n",
+			[1, 2, 3, 4].map((n) => `[image ${n} attached: image/png]\n`).join("") +
+				"[image omitted: image/png; a shell call attaches at most 4 images and 20 MiB]\n",
 		);
 		assert.deepEqual(parts(result), ["text", ...Array(4).fill("image image/png")]);
 	});
@@ -288,11 +295,17 @@ describe("a JSON result", () => {
 	const rows = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `r${index + 1}`, note: null, status: "archived", tags: [] }));
 	/** What `records --count <count>` prints, and what the model reads in its place. */
 	const printed = (count: number) => `${JSON.stringify({ success: true, rows: rows(count) })}\n`;
-	const table = (count: number) => `rows[${count}]{id} (every row also has note=null, status=archived, tags=[]):\n${rows(count).map(({ id }) => `  ${id}\n`).join("")}`;
+	const table = (count: number) =>
+		`rows[${count}]{id} (every row also has note=null, status=archived, tags=[]):\n${rows(count)
+			.map(({ id }) => `  ${id}\n`)
+			.join("")}`;
 	const view = (count: number) => `success: true\n${table(count)}`;
 	/** The same with `--bare`, whose rows hold an id and an index alone: one short line printed, and a view of one line per row. */
 	const bare = (count: number) => `${JSON.stringify({ success: true, rows: rows(count).map(({ id }, n) => ({ id, n })) })}\n`;
-	const bareView = (count: number) => `success: true\nrows[${count}]{id,n}:\n${rows(count).map(({ id }, n) => `  ${id},${n}\n`).join("")}`;
+	const bareView = (count: number) =>
+		`success: true\nrows[${count}]{id,n}:\n${rows(count)
+			.map(({ id }, n) => `  ${id},${n}\n`)
+			.join("")}`;
 
 	before(async () => {
 		const tool = (pi: ExtensionAPI) => {
@@ -311,7 +324,10 @@ describe("a JSON result", () => {
 				label: "ticket",
 				description: "Create a ticket.",
 				parameters: Type.Object({ subject: Type.String(), description: Type.String() }),
-				execute: async (_id, params) => ({ content: [{ type: "text", text: JSON.stringify({ id: 5949442017, ...params, status: 2 }, null, 2) }], details: undefined }),
+				execute: async (_id, params) => ({
+					content: [{ type: "text", text: JSON.stringify({ id: 5949442017, ...params, status: 2 }, null, 2) }],
+					details: undefined,
+				}),
 			});
 			pi.registerTool({
 				name: "echo",
@@ -341,7 +357,9 @@ describe("a JSON result", () => {
 	});
 
 	test("shows the view of each call in one command, and of a failing call's error", async () => {
-		const { output, isError } = await records.bash('shellmode tools records --count 2; shellmode tools records --count 3 --fail; echo "exit=$?"; shellmode tools records --count 2 --fail 2> err.json');
+		const { output, isError } = await records.bash(
+			'shellmode tools records --count 2; shellmode tools records --count 3 --fail; echo "exit=$?"; shellmode tools records --count 2 --fail 2> err.json',
+		);
 		assert.equal(isError, true, output);
 		assert.equal(output, `${view(2)}success: false\nerror: rate limited\n${table(3)}exit=1\n\n\nCommand exited with code 1`);
 		assert.equal(await readFile(join(records.cwd, "err.json"), "utf8"), `${JSON.stringify({ success: false, error: "rate limited", rows: rows(2) })}\n`);
@@ -384,7 +402,9 @@ describe("a JSON result", () => {
 	});
 
 	test("leaves a call's view as it is where another call printed the text of one of its rows", async () => {
-		const { output, isError } = await records.bash(`shellmode tools echo --text '{"rows": [{"x": {"a":1,"b":2}}, {"x": {"c":3}}]}'; shellmode tools echo --text '  {"a":1,"b":2}'`);
+		const { output, isError } = await records.bash(
+			`shellmode tools echo --text '{"rows": [{"x": {"a":1,"b":2}}, {"x": {"c":3}}]}'; shellmode tools echo --text '  {"a":1,"b":2}'`,
+		);
 		assert.equal(isError, false, output);
 		assert.equal(output, 'rows[2]{x}:\n  {"a":1,"b":2}\n  {"c":3}\na: 1\nb: 2\n');
 	});
@@ -419,7 +439,7 @@ describe("a command named myagent", () => {
 	});
 
 	test("puts no shellmode on PATH", async () => {
-		const { output } = await myagent.bash('case $(command -v shellmode) in *shellmode-bin-*) echo shadowed ;; esac; echo done');
+		const { output } = await myagent.bash("case $(command -v shellmode) in *shellmode-bin-*) echo shadowed ;; esac; echo done");
 		assert.equal(output, "done\n");
 	});
 
@@ -433,7 +453,8 @@ describe("a command named myagent", () => {
 
 describe("a program named like the command on PATH", () => {
 	const POWERSHELL = ["+powershell", "-bash"];
-	const warning = (program: string) => `warning: Shellmode: in Pi's shells, shellmode runs Pi tools and hides ${program}. To reach it there, set Shellmode's command option to another name.`;
+	const warning = (program: string) =>
+		`warning: Shellmode: in Pi's shells, shellmode runs Pi tools and hides ${program}. To reach it there, set Shellmode's command option to another name.`;
 
 	/**
 	 * What a new session with Pi's `tools` notifies, with a new dir first on PATH, as `entry` writes it, that holds the

@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from pi_bench import extension
+
 REPO = extension.REPO
 EXTENSIONS = extension.EXTENSIONS
 LEGACY_EXTENSIONS = "packages"  # where the extensions lived before extensions/
@@ -49,7 +50,9 @@ def _git_quiet(*args: str) -> str | None:
 
 def resolve(ref: str) -> str:
     """The commit a ref names; for the worktree, HEAD's. Refuses a ref that names none."""
-    if (commit := _git_quiet("rev-parse", "--verify", "--quiet", f"{'HEAD' if ref == WORKTREE else ref}^{{commit}}")) is None:
+    if (
+        commit := _git_quiet("rev-parse", "--verify", "--quiet", f"{'HEAD' if ref == WORKTREE else ref}^{{commit}}")
+    ) is None:
         raise ValueError(f"{ref}: not a commit")
     return commit
 
@@ -95,7 +98,9 @@ def _worktree_tree(name: str) -> str:
         if index.is_file():
             shutil.copy2(index, env["GIT_INDEX_FILE"])
         # `git add` fails on an ignored path such as dist/, so name only tracked files and untracked ones git does not ignore.
-        present = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *files, env=env).split(b"\0")
+        present = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *files, env=env).split(
+            b"\0"
+        )
         git("add", "-A", "--", *(path.decode() for path in present if path), env=env)
         root = git("write-tree", env=env).decode().strip()
     return git("rev-parse", f"{root}:{base}").decode().strip()

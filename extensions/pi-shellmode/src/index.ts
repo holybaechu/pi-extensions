@@ -78,7 +78,9 @@ const REPLACED = new Set(["tool_search", "codemode"]);
  */
 export function createShellmodeExtension(options: ShellmodeOptions = {}): ExtensionFactory {
 	if (options.command !== undefined && !isCommandName(options.command)) {
-		throw new Error(`Shellmode: command must be one word of letters, digits, _ and - that starts with a letter, and no Windows device name, got ${JSON.stringify(options.command)}`);
+		throw new Error(
+			`Shellmode: command must be one word of letters, digits, _ and - that starts with a letter, and no Windows device name, got ${JSON.stringify(options.command)}`,
+		);
 	}
 	return (pi: ExtensionAPI) => {
 		/**
@@ -106,7 +108,9 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 		 */
 		const nameGroups = (tools: readonly { readonly namespace?: ToolNamespace }[], servers: readonly NamespaceName[] = []) => {
 			const pending = pi.getPendingNamespaces?.() ?? [];
-			const fresh = [...[...tools, ...pending].flatMap(({ namespace }) => (namespace ? [namespaceName(namespace)] : [])), ...servers].filter(({ namespace }) => !groups.has(namespace));
+			const fresh = [...[...tools, ...pending].flatMap(({ namespace }) => (namespace ? [namespaceName(namespace)] : [])), ...servers].filter(
+				({ namespace }) => !groups.has(namespace),
+			);
 			const named = groupNames(fresh, new Set([...groups.values()].filter((name) => name !== undefined)));
 			for (const { namespace } of fresh) groups.set(namespace, named.get(namespace));
 			return new Map([...groups].filter((entry): entry is [string, string] => entry[1] !== undefined));
@@ -123,7 +127,9 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 		pi.on("context_with_system", (event) => {
 			if (activeShells().length === 0) return undefined;
 			const { command } = resolve().config;
-			const sections = event.messages.flatMap((message) => (message.role === "system" && typeof message.sections?.mcp_servers === "string" ? [message.sections.mcp_servers] : []));
+			const sections = event.messages.flatMap((message) =>
+				message.role === "system" && typeof message.sections?.mcp_servers === "string" ? [message.sections.mcp_servers] : [],
+			);
 			const named = nameGroups(pi.getAllTools(), sections.flatMap(sectionServers));
 			const nameOf = (namespace: string) => named.get(namespace);
 			return {
@@ -146,11 +152,18 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 		});
 
 		pi.on("session_start", (_event, ctx) => {
-			const { config: { command }, problems } = resolve();
+			const {
+				config: { command },
+				problems,
+			} = resolve();
 			for (const problem of problems) ctx.ui.notify(problem, "warning");
 			const active = activeShells();
 			const program = active.length > 0 ? findProgram(command, active) : undefined;
-			if (program) ctx.ui.notify(`Shellmode: in Pi's shells, ${command} runs Pi tools and hides ${program}. To reach it there, set Shellmode's command option to another name.`, "warning");
+			if (program)
+				ctx.ui.notify(
+					`Shellmode: in Pi's shells, ${command} runs Pi tools and hides ${program}. To reach it there, set Shellmode's command option to another name.`,
+					"warning",
+				);
 		});
 
 		pi.on("session_shutdown", async () => {
@@ -168,7 +181,10 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 				...base,
 				// The description says the same, but in a prompt that names its path, as a task in a container's /app does,
 				// models still began commands with a `cd` to it until a rule said so too.
-				promptGuidelines: [...(base.promptGuidelines ?? []), `Never begin a ${shell} command with a \`cd\` to the current working directory: every call already starts there.`],
+				promptGuidelines: [
+					...(base.promptGuidelines ?? []),
+					`Never begin a ${shell} command with a \`cd\` to the current working directory: every call already starts there.`,
+				],
 				exposure: "model-only",
 				// Registering a tool activates it unless it says otherwise. Like Pi's own shells, these become active
 				// only when the selection (`--tools`, `defaultTools`, `setActiveTools()`) names them.
@@ -178,7 +194,13 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 					const names = loadout.declared.map((tool) => tool.name);
 					const callable = shellmodeTools(loadout.callable);
 					const registered = loadout.registered.map(({ name }) => ({ namespace: loadout.getNamespace(name) }));
-					const scope = splitTools(command, loadout.callable, (name) => loadout.getNamespace(name)?.name, nameGroups(registered), (name) => loadout.getPromptGuidelines(name));
+					const scope = splitTools(
+						command,
+						loadout.callable,
+						(name) => loadout.getNamespace(name)?.name,
+						nameGroups(registered),
+						(name) => loadout.getPromptGuidelines(name),
+					);
 					// `tools` lists its tools, and a namespace's tools get one line together, so a large MCP server stays short.
 					const own = scope.groups.find(({ namespace }) => namespace === undefined)?.tools ?? [];
 					const namespaced = scope.groups.filter(({ namespace }) => namespace !== undefined);
@@ -189,7 +211,9 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 					const reached = new Set(callable.map(({ name }) => name));
 					const replaced = callable.every(({ name }) => assigned.has(name) || loadout.getExposure(name) === "direct");
 					const hidden = names.filter(
-						(name) => !declare.includes(name) && (assigned.has(name) || (replaced && REPLACED.has(name)) || (loadout.getExposure(name) === "direct" && !reached.has(name))),
+						(name) =>
+							!declare.includes(name) &&
+							(assigned.has(name) || (replaced && REPLACED.has(name)) || (loadout.getExposure(name) === "direct" && !reached.has(name))),
 					);
 					const declared = names.filter((name) => !hidden.includes(name));
 					const groups = namespaced.flatMap(({ name, tools }): ToolGroup[] =>
@@ -224,7 +248,13 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 						const nestedSignal = signal ? AbortSignal.any([signal, bridgeSignal]) : bridgeSignal;
 						const infos = new Map(pi.getAllTools().map((info) => [info.name, info]));
 						// The model sees no hidden tool declared, so its guidelines show in `shellmode <group> --list` and `shellmode <group> <tool> --help`.
-						const scope = splitTools(command, ctx.tools, (name) => infos.get(name)?.namespace?.name, nameGroups([...infos.values()]), (name) => infos.get(name)?.promptGuidelines ?? []);
+						const scope = splitTools(
+							command,
+							ctx.tools,
+							(name) => infos.get(name)?.namespace?.name,
+							nameGroups([...infos.values()]),
+							(name) => infos.get(name)?.promptGuidelines ?? [],
+						);
 						const call = (name: string, args: Record<string, unknown>) => ctx.executeTool(name, args, { signal: nestedSignal });
 						return runCommand(parseCommand(argv, scope), call, images.attach, (text) => {
 							// A text Pi's shell would cut never shows whole, so a loop over large results keeps none of them.

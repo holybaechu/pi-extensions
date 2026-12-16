@@ -38,8 +38,12 @@ def test_every_ratio_one_gives_p_one():
 
 
 def test_swapping_arms_inverts_r_and_keeps_p():
-    costs = {"a": ArmCosts([1.0], [2.0]), "b": ArmCosts([3.0], [2.5]), "c": ArmCosts([0.7], [1.4]),
-             "d": ArmCosts([2.0], [2.2])}
+    costs = {
+        "a": ArmCosts([1.0], [2.0]),
+        "b": ArmCosts([3.0], [2.5]),
+        "c": ArmCosts([0.7], [1.4]),
+        "d": ArmCosts([2.0], [2.2]),
+    }
     swapped = {task: ArmCosts(candidate=arms.baseline, baseline=arms.candidate) for task, arms in costs.items()}
     forward, backward = primary(costs), primary(swapped)
     assert backward.r == pytest.approx(1 / forward.r)

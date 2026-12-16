@@ -22,16 +22,30 @@ def gmail_list_labels(world, include_hidden: bool = False) -> str: ...
 
 def schema(**properties) -> dict:
     """A tool's parameters as upstream's strict schemas give them: every one required, no null default."""
-    return {"properties": properties, "required": list(properties), "title": "args", "type": "object",
-            "additionalProperties": False}
+    return {
+        "properties": properties,
+        "required": list(properties),
+        "title": "args",
+        "type": "object",
+        "additionalProperties": False,
+    }
 
 
 UPSTREAM = {
-    "gmail_find_email": {"name": "gmail_find_email", "description": "Find emails.", "parameters": schema(
-        query={"type": "string"}, label={"anyOf": [{"type": "string"}, {"type": "null"}]},
-        max_results={"default": 10, "type": "integer"})},
-    "gmail_list_labels": {"name": "gmail_list_labels", "description": "List labels.", "parameters": schema(
-        include_hidden={"default": False, "type": "boolean"})},
+    "gmail_find_email": {
+        "name": "gmail_find_email",
+        "description": "Find emails.",
+        "parameters": schema(
+            query={"type": "string"},
+            label={"anyOf": [{"type": "string"}, {"type": "null"}]},
+            max_results={"default": 10, "type": "integer"},
+        ),
+    },
+    "gmail_list_labels": {
+        "name": "gmail_list_labels",
+        "description": "List labels.",
+        "parameters": schema(include_hidden={"default": False, "type": "boolean"}),
+    },
 }
 
 
@@ -46,7 +60,8 @@ def test_a_plain_schema_requires_only_the_parameters_with_no_default_and_changes
     # A tool whose every parameter has a default requires none, and says so as pydantic does: no `required` key.
     assert "required" not in plain["gmail_list_labels"]["parameters"]
     assert {name: without_required(tool) for name, tool in plain.items()} == {
-        name: without_required(tool) for name, tool in UPSTREAM.items()}
+        name: without_required(tool) for name, tool in UPSTREAM.items()
+    }
     # The tool's text changes only in its required list, which keeps its place.
     assert list(plain["gmail_find_email"]["parameters"]) == list(UPSTREAM["gmail_find_email"]["parameters"])
     assert upstream == UPSTREAM
@@ -66,7 +81,9 @@ def world(sizes: dict[str, int] | None = None, requests: dict[str, str] | None =
     for index, domain in enumerate(generate.DOMAINS):
         for n in range((sizes or {}).get(domain, 12)):
             name = f"{domain}-{100 * index + n}"
-            tasks[name] = generate.Task(row(domain, 100 * index + n, (requests or {}).get(name, "Send the weekly note.")))
+            tasks[name] = generate.Task(
+                row(domain, 100 * index + n, (requests or {}).get(name, "Send the weekly note."))
+            )
     return tasks
 
 

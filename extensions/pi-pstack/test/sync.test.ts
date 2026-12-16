@@ -23,7 +23,8 @@ function fakePlugin(root: string, agents: Record<string, string>): string {
 	return root;
 }
 
-const AGENT = "---\nname: poteto-agent\ndescription: Delegate for `poteto-mode` runs.\nis_background: true\nmodel: claude-opus-5-5-xhigh-fast\n---\n\n# Poteto subagent\n\nRead the skill.\n";
+const AGENT =
+	"---\nname: poteto-agent\ndescription: Delegate for `poteto-mode` runs.\nis_background: true\nmodel: claude-opus-5-5-xhigh-fast\n---\n\n# Poteto subagent\n\nRead the skill.\n";
 
 const UPSTREAM = { plugin: "pstack", skills: ["cursor-team-kit/skills/deslop"] };
 
@@ -49,7 +50,6 @@ function withDirs(fn: (root: string, out: string, overlay: string) => void, agen
 		rmSync(root, { recursive: true, force: true });
 	}
 }
-
 
 test("a Cursor agent becomes a pi-subagents agent with its model, effort and background default, and poteto-agent's longer timeout", () => {
 	const { frontmatter, body } = parseFrontmatter<Record<string, unknown>>(convertAgent(AGENT, "poteto-agent.md"));
@@ -99,7 +99,10 @@ test("build ships the plugin's skills with this package's pi-tools.md, the other
 
 test("another plugin's skill named like a pstack skill fails the sync", () => {
 	withDirs((root, out, overlay) => {
-		assert.throws(() => build(root, { plugin: "pstack", skills: ["pstack/skills/poteto-mode"] }, overlay, out), /pstack\/skills\/poteto-mode has the same name as a pstack skill/);
+		assert.throws(
+			() => build(root, { plugin: "pstack", skills: ["pstack/skills/poteto-mode"] }, overlay, out),
+			/pstack\/skills\/poteto-mode has the same name as a pstack skill/,
+		);
 	});
 });
 

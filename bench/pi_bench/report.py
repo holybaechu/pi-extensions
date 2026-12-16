@@ -33,32 +33,45 @@ def scrub(text: str) -> str:
         roots.insert(1, (Path(tempfile.gettempdir()), "<tmp>"))
     for path, short in roots:
         pattern = r"[\\/]+".join(map(re.escape, path.as_posix().split("/")))
-        text = re.sub(r"(?<![\w.-])" + pattern + r"(?![\w-]|\.[\w.-])", short, text,
-                      flags=re.IGNORECASE if os.name == "nt" else 0)
+        text = re.sub(
+            r"(?<![\w.-])" + pattern + r"(?![\w-]|\.[\w.-])", short, text, flags=re.IGNORECASE if os.name == "nt" else 0
+        )
     return text
 
 
 def record(run: dict, attempt: runs.Attempt | None, n_attempts: int, bench: Path) -> dict:
     """One run's record; its trial_dir is relative to the bench dir that holds the experiment's runs/."""
     key = RunKey(**run["key"])
-    rec = {"task": run["name"], "source": run["source"], "split": run.get("split"), "arm": key.arm,
-           "rep": key.rep, "model": key.model, "attempts": n_attempts,
-           "status": (attempt.status if attempt else Status.INCOMPLETE).value,
-           "error": None if attempt and attempt.status in runs.FINAL
-                    else (scrub(attempt.reason) if attempt else "never ran")}
+    rec = {
+        "task": run["name"],
+        "source": run["source"],
+        "split": run.get("split"),
+        "arm": key.arm,
+        "rep": key.rep,
+        "model": key.model,
+        "attempts": n_attempts,
+        "status": (attempt.status if attempt else Status.INCOMPLETE).value,
+        "error": None
+        if attempt and attempt.status in runs.FINAL
+        else (scrub(attempt.reason) if attempt else "never ran"),
+    }
     trial = Path(attempt.trial_dir) if attempt and attempt.trial_dir else None
     result = harbor_io.read_json(trial / "result.json") if trial else None
     if not result:
         return rec
     judge = harbor_io.read_json(trial / "verifier" / "judge" / "judge-usage.json") or {}
-    return rec | measured(trial, result) | {
-        "solved": attempt.status is Status.SOLVED,
-        "reward": ((result.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
-        "judge_cost_usd": judge.get("cost_usd"),
-        "judge_input_tokens": judge.get("input_tokens"),
-        "judge_output_tokens": judge.get("output_tokens"),
-        "trial_dir": trial.resolve().relative_to(bench.resolve()).as_posix(),
-    }
+    return (
+        rec
+        | measured(trial, result)
+        | {
+            "solved": attempt.status is Status.SOLVED,
+            "reward": ((result.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
+            "judge_cost_usd": judge.get("cost_usd"),
+            "judge_input_tokens": judge.get("input_tokens"),
+            "judge_output_tokens": judge.get("output_tokens"),
+            "trial_dir": trial.resolve().relative_to(bench.resolve()).as_posix(),
+        }
+    )
 
 
 def total(values) -> float | None:
@@ -116,6 +129,7 @@ def money(value: float | None) -> str:
 @dataclass(frozen=True)
 class Comparison:
     """The candidate against one baseline over some tasks: the rule's Primary and Gate, then secondary numbers."""
+
     tasks: list[str]
     primary: stats.Primary | None
     gate: stats.Gate
@@ -153,14 +167,22 @@ def compare(graded: list[dict], baseline: str) -> Comparison:
             (arms.candidate if r["arm"] == CANDIDATE else arms.baseline).append(r["cost_usd"])
     paired = {task: arms for task, arms in costs.items() if arms.candidate and arms.baseline}
     solved_by = {(r["task"], r["rep"], r["arm"]): r["status"] == "solved" for r in graded}
-    gate = stats.gate(stats.ArmSolved(solved, solved_by[(task, rep, baseline)])
-                      for (task, rep, arm), solved in solved_by.items()
-                      if arm == CANDIDATE and (task, rep, baseline) in solved_by)
+    gate = stats.gate(
+        stats.ArmSolved(solved, solved_by[(task, rep, baseline)])
+        for (task, rep, arm), solved in solved_by.items()
+        if arm == CANDIDATE and (task, rep, baseline) in solved_by
+    )
     candidate = [r for r in graded if r["arm"] == CANDIDATE]
     base = [r for r in graded if r["arm"] == baseline]
-    return Comparison(sorted({r["task"] for r in graded}), stats.primary(paired) if paired else None, gate,
-                      task_ratio(candidate, base, "agent_sec"), task_ratio(candidate, base, "turns"),
-                      cost_per_solved(candidate), cost_per_solved(base))
+    return Comparison(
+        sorted({r["task"] for r in graded}),
+        stats.primary(paired) if paired else None,
+        gate,
+        task_ratio(candidate, base, "agent_sec"),
+        task_ratio(candidate, base, "turns"),
+        cost_per_solved(candidate),
+        cost_per_solved(base),
+    )
 
 
 def ratio(value: float | None) -> str:
@@ -177,16 +199,20 @@ HANDOFFS = ("ok", "missing", "malformed")
 def arm_lines(arms: list[str], recs: list[dict]) -> list[str]:
     """Per arm, over every run that left a session: the median peak prompt, and the context edits, undos and failed
     requests its sessions hold. The handoff column counts each handoff note's grade."""
-    lines = ["| arm | runs | median peak prompt | edits | undos | request errors | handoff "
-             + " / ".join(HANDOFFS) + " |", "|---|---|---|---|---|---|---|"]
+    lines = [
+        "| arm | runs | median peak prompt | edits | undos | request errors | handoff " + " / ".join(HANDOFFS) + " |",
+        "|---|---|---|---|---|---|---|",
+    ]
     for arm in arms:
         ran = [r for r in recs if r["arm"] == arm and r.get("peak_prompt_tokens") is not None]
         peak = statistics.median(r["peak_prompt_tokens"] for r in ran) if ran else None
         handoffs = Counter(r.get("handoff") for r in ran)
-        lines.append(f"| {arm} | {len(ran)} | {tokens(peak)} | {sum(r['edits'] for r in ran)} | "
-                     f"{sum(r['undos'] for r in ran)} | {sum(len(r['request_errors']) for r in ran)} | "
-                     + (" / ".join(str(handoffs[grade]) for grade in HANDOFFS) if any(map(handoffs.get, HANDOFFS))
-                        else "-") + " |")
+        lines.append(
+            f"| {arm} | {len(ran)} | {tokens(peak)} | {sum(r['edits'] for r in ran)} | "
+            f"{sum(r['undos'] for r in ran)} | {sum(len(r['request_errors']) for r in ran)} | "
+            + (" / ".join(str(handoffs[grade]) for grade in HANDOFFS) if any(map(handoffs.get, HANDOFFS)) else "-")
+            + " |"
+        )
     return lines
 
 
@@ -197,16 +223,22 @@ def versus(graded: list[dict], baseline: str) -> list[str]:
     result, gate = overall.primary, overall.gate
     lines = []
     if result:
-        lines += [f"**Primary.** R = {result.r:.3f} over {len(result.ratios)} tasks "
-                  f"(geomean of median candidate / median {baseline} cost), two-sided sign-flip p = {result.p:.4f}"
-                  f"{' (exact)' if result.exact else ''}.", ""]
+        lines += [
+            f"**Primary.** R = {result.r:.3f} over {len(result.ratios)} tasks "
+            f"(geomean of median candidate / median {baseline} cost), two-sided sign-flip p = {result.p:.4f}"
+            f"{' (exact)' if result.exact else ''}.",
+            "",
+        ]
         lines += ["| task | ratio |", "|---|---|"] + [f"| {t} | {v:.3f} |" for t, v in sorted(result.ratios.items())]
     else:
         lines.append("**Primary.** No task has graded runs in both arms.")
-    lines += ["", f"**Gate.** Candidate solved {gate.candidate_solved}, {baseline} {gate.baseline_solved} "
-                  f"over {gate.pairs} (task, rep) pairs graded in both arms; "
-                  f"one-sided exact sign test p = {gate.p:.4f} that the candidate solves fewer: "
-                  f"{'PASS' if gate.passed else 'FAIL'}."]
+    lines += [
+        "",
+        f"**Gate.** Candidate solved {gate.candidate_solved}, {baseline} {gate.baseline_solved} "
+        f"over {gate.pairs} (task, rep) pairs graded in both arms; "
+        f"one-sided exact sign test p = {gate.p:.4f} that the candidate solves fewer: "
+        f"{'PASS' if gate.passed else 'FAIL'}.",
+    ]
     if unpaired := sorted(set(overall.tasks) - set(result.ratios if result else ())):
         lines += ["", "Tasks left out of R for lack of a graded run with a cost in both arms: " + ", ".join(unpaired)]
 
@@ -215,32 +247,49 @@ def versus(graded: list[dict], baseline: str) -> list[str]:
     sources = sorted({source_of(r) for r in in_arms})
     by_source = [(source, compare([r for r in in_arms if source_of(r) == source], baseline)) for source in sources]
     if len(sources) > 1:
-        lines += ["", "**By source.** The same rule over each source's tasks alone.", "",
-                  f"| source | tasks | R | p | candidate solved | {baseline} solved | gate p | gate |",
-                  "|---|---|---|---|---|---|---|---|"]
+        lines += [
+            "",
+            "**By source.** The same rule over each source's tasks alone.",
+            "",
+            f"| source | tasks | R | p | candidate solved | {baseline} solved | gate p | gate |",
+            "|---|---|---|---|---|---|---|---|",
+        ]
         for source, c in by_source:
-            lines.append(f"| {source} | {len(c.primary.ratios) if c.primary else 0} | "
-                         f"{ratio(c.primary.r if c.primary else None)} | {f'{c.primary.p:.4f}' if c.primary else '-'} | "
-                         f"{c.gate.candidate_solved} | {c.gate.baseline_solved} | {c.gate.p:.4f} | "
-                         f"{'PASS' if c.gate.passed else 'FAIL'} |")
-    lines += ["", f"**Secondary, not part of the rule.** Agent time and turns are the geomean over tasks of median "
-                  f"candidate / median {baseline}, as R is for cost. Cost per solved run is an arm's agent cost "
-                  f"over its solved runs.", "",
-              f"| source | agent time ratio | turns ratio | candidate cost per solved | {baseline} cost per solved |",
-              "|---|---|---|---|---|"]
+            lines.append(
+                f"| {source} | {len(c.primary.ratios) if c.primary else 0} | "
+                f"{ratio(c.primary.r if c.primary else None)} | {f'{c.primary.p:.4f}' if c.primary else '-'} | "
+                f"{c.gate.candidate_solved} | {c.gate.baseline_solved} | {c.gate.p:.4f} | "
+                f"{'PASS' if c.gate.passed else 'FAIL'} |"
+            )
+    lines += [
+        "",
+        f"**Secondary, not part of the rule.** Agent time and turns are the geomean over tasks of median "
+        f"candidate / median {baseline}, as R is for cost. Cost per solved run is an arm's agent cost "
+        f"over its solved runs.",
+        "",
+        f"| source | agent time ratio | turns ratio | candidate cost per solved | {baseline} cost per solved |",
+        "|---|---|---|---|---|",
+    ]
     for label, c in [("all", overall), *(by_source if len(sources) > 1 else [])]:
-        lines.append(f"| {label} | {ratio(c.agent_sec_ratio)} | {ratio(c.turns_ratio)} | "
-                     f"{money(c.candidate_cost_per_solved)} | {money(c.baseline_cost_per_solved)} |")
+        lines.append(
+            f"| {label} | {ratio(c.agent_sec_ratio)} | {ratio(c.turns_ratio)} | "
+            f"{money(c.candidate_cost_per_solved)} | {money(c.baseline_cost_per_solved)} |"
+        )
     return lines
 
 
 def report_md(plan: dict, recs: list[dict]) -> str:
     graded = [r for r in recs if r["status"] in GRADED]
     excluded = [r for r in recs if r["status"] not in GRADED]
-    lines = [f"# {plan['name']}", "",
-             f"{plan['kind']} on {plan['model']}; judge {plan.get('judge_model')}; "
-             + (f"AutomationBench tool schemas {plan['tool_schemas']}; " if "tool_schemas" in plan else "")
-             + "arms: " + ", ".join(f"{arm} = {describe(info)}" for arm, info in plan["arms"].items()), ""]
+    lines = [
+        f"# {plan['name']}",
+        "",
+        f"{plan['kind']} on {plan['model']}; judge {plan.get('judge_model')}; "
+        + (f"AutomationBench tool schemas {plan['tool_schemas']}; " if "tool_schemas" in plan else "")
+        + "arms: "
+        + ", ".join(f"{arm} = {describe(info)}" for arm, info in plan["arms"].items()),
+        "",
+    ]
     # Records from before the session was read have no peak prompt, and their reports show none of its columns.
     peaks = any(r.get("peak_prompt_tokens") is not None for r in recs)
     if peaks:
@@ -252,16 +301,23 @@ def report_md(plan: dict, recs: list[dict]) -> str:
                 lines += ([""] if index else []) + [f"## Candidate against {baseline}", ""]
             lines += versus(graded, baseline)
     else:
-        lines += ["| task | source | solved | agent min | " + ("peak prompt | " if peaks else "")
-                  + "agent cost | judge cost |", "|---|---|---|---|---|---|" + ("---|" if peaks else "")]
+        lines += [
+            "| task | source | solved | agent min | "
+            + ("peak prompt | " if peaks else "")
+            + "agent cost | judge cost |",
+            "|---|---|---|---|---|---|" + ("---|" if peaks else ""),
+        ]
         for r in recs:
             agent_min = f"{r['agent_sec'] / 60:.1f}" if r.get("agent_sec") else "-"
-            lines.append(f"| {r['task']} | {r['source']} | {r.get('solved', '-')} | {agent_min} | "
-                         + (f"{tokens(r.get('peak_prompt_tokens'))} | " if peaks else "")
-                         + f"{money(r.get('cost_usd'))} | {money(r.get('judge_cost_usd'))} |")
+            lines.append(
+                f"| {r['task']} | {r['source']} | {r.get('solved', '-')} | {agent_min} | "
+                + (f"{tokens(r.get('peak_prompt_tokens'))} | " if peaks else "")
+                + f"{money(r.get('cost_usd'))} | {money(r.get('judge_cost_usd'))} |"
+            )
     if excluded:
         lines += ["", "**Excluded** (no final outcome):"] + [
-            f"- {r['task']} {r['arm']} rep {r['rep']}: {r['status']}, {r['error']}" for r in excluded]
+            f"- {r['task']} {r['arm']} rep {r['rep']}: {r['status']}, {r['error']}" for r in excluded
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -270,8 +326,10 @@ def judge_lines(recs: list[dict]) -> list[str]:
     for r in recs:
         if r.get("judge_cost_usd") is not None:
             flag = "  JUDGE COSTS MORE" if r["judge_cost_usd"] > (r.get("cost_usd") or 0) else ""
-            out.append(f"  {r['task']:45} {r['arm']:9} agent {money(r.get('cost_usd'))}  "
-                       f"judge {money(r['judge_cost_usd'])}{flag}")
+            out.append(
+                f"  {r['task']:45} {r['arm']:9} agent {money(r.get('cost_usd'))}  "
+                f"judge {money(r['judge_cost_usd'])}{flag}"
+            )
     return out
 
 
@@ -285,8 +343,12 @@ class Tally:
         return self.solved / self.graded
 
 
-def freeze(recs: list[dict], published_pass_rates: dict[str, float | None], selections: dict[str, Selection],
-           seed: int = FREEZE_SEED) -> tuple[list[dict], list[str]]:
+def freeze(
+    recs: list[dict],
+    published_pass_rates: dict[str, float | None],
+    selections: dict[str, Selection],
+    seed: int = FREEZE_SEED,
+) -> tuple[list[dict], list[str]]:
     tally: dict[tuple[str, str], Tally] = defaultdict(Tally)
     peaks: dict[tuple[str, str], list[int]] = defaultdict(list)
     eligible: dict[str, set[str]] = defaultdict(set)
@@ -300,8 +362,11 @@ def freeze(recs: list[dict], published_pass_rates: dict[str, float | None], sele
             peaks[(r["source"], r["task"])].append(r["peak_prompt_tokens"])
         if selections[r["source"]].qualifies(r):
             eligible[r["source"]].add(r["task"])
-    problems = [f"{source}: {len(eligible[source])} eligible, need {selection.least}"
-                for source, selection in sorted(selections.items()) if len(eligible[source]) < selection.least]
+    problems = [
+        f"{source}: {len(eligible[source])} eligible, need {selection.least}"
+        for source, selection in sorted(selections.items())
+        if len(eligible[source]) < selection.least
+    ]
     if problems:
         return [], problems
     chosen = []
@@ -324,10 +389,17 @@ def freeze(recs: list[dict], published_pass_rates: dict[str, float | None], sele
         shuffled = rng.sample(sorted(picked), len(picked))
         for split in sorted(sizes):
             count = sizes[split]
-            chosen += [{"task": name, "source": source, "prior": published_pass_rates.get(name), "split": split,
-                        "solve_rate": tally[(source, name)].solve_rate}
-                       | ({"median_peak_prompt_tokens": median_peak(name)} if selection.by_peak else {})
-                       for name in shuffled[:count]]
+            chosen += [
+                {
+                    "task": name,
+                    "source": source,
+                    "prior": published_pass_rates.get(name),
+                    "split": split,
+                    "solve_rate": tally[(source, name)].solve_rate,
+                }
+                | ({"median_peak_prompt_tokens": median_peak(name)} if selection.by_peak else {})
+                for name in shuffled[:count]
+            ]
             shuffled = shuffled[count:]
     return chosen, []
 
@@ -339,17 +411,26 @@ def freeze_rule(source: str, selection: Selection) -> str:
     if selection.max_cost_usd is not None:
         caps.append(f"cost <= ${selection.max_cost_usd:g}")
     splits = ", ".join(f"{count} {split}" for split, count in sorted(selection.splits.items()))
-    quota = f"{source}: {splits}" + (f" ({', '.join(caps)})" if caps else "") + "".join(
-        f"; {split} down to {floor} if too few qualify" for split, floor in sorted(selection.floors.items())) + "".join(
-        f"; below that, {split} alone takes every eligible task, at least {least}"
-        for split, least in selection.fallback.items())
+    quota = (
+        f"{source}: {splits}"
+        + (f" ({', '.join(caps)})" if caps else "")
+        + "".join(f"; {split} down to {floor} if too few qualify" for split, floor in sorted(selection.floors.items()))
+        + "".join(
+            f"; below that, {split} alone takes every eligible task, at least {least}"
+            for split, least in selection.fallback.items()
+        )
+    )
     if selection.by_peak:
-        return (f"eligible: a graded calibration run within the caps whose peak prompt reached "
-                f"{selection.min_peak_prompt_tokens:,} tokens; ranked by median peak prompt, highest first, then a "
-                f"draw seeded per source; the quota taken from the top and split by a seeded sample. {quota}")
-    return ("eligible: a solved calibration run within the caps; ranked by calibration solve rate, then prior pass "
-            "rate (unknown last), then a draw seeded per source; the quota taken from the top and split by a seeded "
-            f"sample. {quota}")
+        return (
+            f"eligible: a graded calibration run within the caps whose peak prompt reached "
+            f"{selection.min_peak_prompt_tokens:,} tokens; ranked by median peak prompt, highest first, then a "
+            f"draw seeded per source; the quota taken from the top and split by a seeded sample. {quota}"
+        )
+    return (
+        "eligible: a solved calibration run within the caps; ranked by calibration solve rate, then prior pass "
+        "rate (unknown last), then a draw seeded per source; the quota taken from the top and split by a seeded "
+        f"sample. {quota}"
+    )
 
 
 def merge_frozen(frozen: dict | None, freezes: dict[str, dict], tasks: list[dict]) -> dict:
@@ -360,5 +441,7 @@ def merge_frozen(frozen: dict | None, freezes: dict[str, dict], tasks: list[dict
     if "sources" not in frozen:
         record = {key: value for key, value in frozen.items() if key != "tasks"}
         frozen = {"sources": {task["source"]: record for task in frozen["tasks"]}, "tasks": frozen["tasks"]}
-    return {"sources": dict(sorted((frozen["sources"] | freezes).items())),
-            "tasks": [task for task in frozen["tasks"] if task["source"] not in freezes] + tasks}
+    return {
+        "sources": dict(sorted((frozen["sources"] | freezes).items())),
+        "tasks": [task for task in frozen["tasks"] if task["source"] not in freezes] + tasks,
+    }

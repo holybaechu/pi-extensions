@@ -66,9 +66,18 @@ function anthropicStream(message: AssistantMessage, model: string): Response {
 			case "text":
 				return [start({ type: "text", text: "" }), delta({ type: "text_delta", text: block.text }), stop];
 			case "thinking":
-				return [start({ type: "thinking", thinking: "", signature: "" }), delta({ type: "thinking_delta", thinking: block.thinking }), delta({ type: "signature_delta", signature: "signature" }), stop];
+				return [
+					start({ type: "thinking", thinking: "", signature: "" }),
+					delta({ type: "thinking_delta", thinking: block.thinking }),
+					delta({ type: "signature_delta", signature: "signature" }),
+					stop,
+				];
 			case "toolCall":
-				return [start({ type: "tool_use", id: block.id, name: block.name, input: {} }), delta({ type: "input_json_delta", partial_json: JSON.stringify(block.arguments) }), stop];
+				return [
+					start({ type: "tool_use", id: block.id, name: block.name, input: {} }),
+					delta({ type: "input_json_delta", partial_json: JSON.stringify(block.arguments) }),
+					stop,
+				];
 			default:
 				return [];
 		}
@@ -78,7 +87,11 @@ function anthropicStream(message: AssistantMessage, model: string): Response {
 	const events = [
 		{ type: "message_start", message: { type: "message", role: "assistant", model, content: [], stop_reason: null, usage } },
 		...blocks,
-		{ type: "message_delta", delta: { stop_reason: message.stopReason === "toolUse" ? "tool_use" : "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } },
+		{
+			type: "message_delta",
+			delta: { stop_reason: message.stopReason === "toolUse" ? "tool_use" : "end_turn", stop_sequence: null },
+			usage: { output_tokens: 1 },
+		},
 		{ type: "message_stop" },
 	];
 	const body = events.map((event) => `event: ${(event as { type: string }).type}\ndata: ${JSON.stringify(event)}\n\n`).join("");
@@ -115,7 +128,8 @@ export async function openSession(options: SessionOptions = {}): Promise<TestSes
 		};
 	}
 
-	const statusMessages = () => session.sessionManager.getBranch().filter((entry): entry is CustomMessageEntry => entry.type === "custom_message" && entry.customType === "palimpsest");
+	const statusMessages = () =>
+		session.sessionManager.getBranch().filter((entry): entry is CustomMessageEntry => entry.type === "custom_message" && entry.customType === "palimpsest");
 	const file = () => {
 		const named = statusMessages().map((entry) => (typeof entry.content === "string" ? / \| file (.+)$/m.exec(entry.content)?.[1] : undefined));
 		const path = named.findLast((candidate) => candidate !== undefined);
@@ -153,7 +167,12 @@ export async function openSession(options: SessionOptions = {}): Promise<TestSes
 		file,
 		readLines,
 		async editLines(edit) {
-			await writeFile(file(), edit(await readLines()).map((line) => `${typeof line === "string" ? line : JSON.stringify(line)}\n`).join(""));
+			await writeFile(
+				file(),
+				edit(await readLines())
+					.map((line) => `${typeof line === "string" ? line : JSON.stringify(line)}\n`)
+					.join(""),
+			);
 		},
 		entries: () => session.sessionManager.getBranch(),
 		statusMessages,

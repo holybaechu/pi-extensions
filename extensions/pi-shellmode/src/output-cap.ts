@@ -52,7 +52,8 @@ interface PiCut extends FileLines {
 const PI_STATUS = /(?:^|\n\n)Command (?:exited with code -?\d+|aborted|timed out after [^\n]*|terminated without an exit code)$/;
 
 /** The note Pi's shell tool puts after the output it cut: the lines it kept, and the file it saved the output to or why it could not. */
-const PI_NOTE = /\n\n\[Showing (?:lines (\d+)-\d+ of (\d+)(?: \([^\n)]* limit\))?|last [^\n]* of line (\d+) \(line is [^\n)]*\))\. (?:Full output: ([^\n]*)|Could not save the full output: [^\n]*)\]$/;
+const PI_NOTE =
+	/\n\n\[Showing (?:lines (\d+)-\d+ of (\d+)(?: \([^\n)]* limit\))?|last [^\n]* of line (\d+) \(line is [^\n)]*\))\. (?:Full output: ([^\n]*)|Could not save the full output: [^\n]*)\]$/;
 
 /** A shell tool's text as Pi writes it: the output, Pi's note if Pi cut it, and Pi's status line or "". */
 function splitShellText(text: string): { output: string; pi: PiCut | undefined; status: string } {
@@ -72,7 +73,12 @@ function splitShellText(text: string): { output: string; pi: PiCut | undefined; 
  * could not save one, the view stays whole. With the cap `false`, the model gets the view. Everything else in the result
  * stays as it was.
  */
-export async function capOutput(run: () => Promise<ShellResult>, cap: OutputCap | false, shell: Shell, view: (text: string) => string = (text) => text): Promise<ShellResult> {
+export async function capOutput(
+	run: () => Promise<ShellResult>,
+	cap: OutputCap | false,
+	shell: Shell,
+	view: (text: string) => string = (text) => text,
+): Promise<ShellResult> {
 	let result: ShellResult;
 	try {
 		result = await run();
@@ -81,7 +87,9 @@ export async function capOutput(run: () => Promise<ShellResult>, cap: OutputCap 
 		const message = await capText(error.message, cap, shell, view);
 		throw message === error.message ? error : new Error(message, { cause: error });
 	}
-	const content = await Promise.all(result.content.map(async (part) => (part.type === "text" ? { ...part, text: await capText(part.text, cap, shell, view) } : part)));
+	const content = await Promise.all(
+		result.content.map(async (part) => (part.type === "text" ? { ...part, text: await capText(part.text, cap, shell, view) } : part)),
+	);
 	return { ...result, content };
 }
 
@@ -91,7 +99,8 @@ async function capText(text: string, cap: OutputCap | false, shell: Shell, view:
 	// With no file to point at, the model sees all Pi kept, with Pi's note that says why.
 	if (pi && pi.file === undefined) return `${shown}${pi.note}${status}`;
 	// The lines Pi kept are the file's last lines; a view's are not the file's.
-	const whole = (body: string) => (pi?.file === undefined ? `${body}${status}` : `${body}\n\n${notice(body === output ? pi : undefined, pi.file, shell)}${status}`);
+	const whole = (body: string) =>
+		pi?.file === undefined ? `${body}${status}` : `${body}\n\n${notice(body === output ? pi : undefined, pi.file, shell)}${status}`;
 	if (cap === false) return whole(shown);
 	const cut = cutTail(shown, cap);
 	if (!cut) return whole(shown);

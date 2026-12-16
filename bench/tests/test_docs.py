@@ -39,7 +39,10 @@ def test_every_readme_documents_commands():
     assert {readme for readme, _, _ in documented()} == set(READMES)
 
 
-@pytest.mark.parametrize("readme, package, argv", documented(),
-                         ids=lambda value: value.parent.parent.name if isinstance(value, Path) else None)
+@pytest.mark.parametrize(
+    "readme, package, argv",
+    documented(),
+    ids=lambda value: value.parent.parent.name if isinstance(value, Path) else None,
+)
 def test_a_documented_command_parses(readme, package, argv):
     cli.parser(extension.load(package)).parse_args(argv)

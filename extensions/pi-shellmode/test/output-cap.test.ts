@@ -60,7 +60,11 @@ async function withTempDir<T>(dir: string, call: () => Promise<T>): Promise<T> {
 describe("capOutput", () => {
 	const cap: OutputCap = { maxLines: 10, maxBytes: 1000 };
 	const run = (output: string, rest: { isError?: boolean } = {}) =>
-		capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined, structuredContent: { output }, isError: rest.isError }), cap, "bash");
+		capOutput(
+			async () => ({ content: [{ type: "text", text: output }], details: undefined, structuredContent: { output }, isError: rest.isError }),
+			cap,
+			"bash",
+		);
 
 	test("leaves text within both limits untouched", async () => {
 		// Ten lines and 1,000 bytes, a newline after each line, as a shell prints them.
@@ -112,7 +116,10 @@ describe("capOutput", () => {
 		const details = { fullOutputPath: String.raw`C:\Temp\pi-bash-0123abcd.log` };
 		const result = await capOutput(async () => ({ content: [{ type: "text", text: piText }], details }), cap, "bash");
 		const file = "C:/Temp/pi-bash-0123abcd.log";
-		assert.equal(text(result), `${numbers(2991, 3000).join("\n")}\n\n[Showing lines 2991-3000 of 3000. Lines 1-2990 are in ${file}: sed -n 1,2990p ${file}]\n\nCommand exited with code 1`);
+		assert.equal(
+			text(result),
+			`${numbers(2991, 3000).join("\n")}\n\n[Showing lines 2991-3000 of 3000. Lines 1-2990 are in ${file}: sed -n 1,2990p ${file}]\n\nCommand exited with code 1`,
+		);
 		assert.deepEqual(result.details, details);
 	});
 
@@ -126,7 +133,14 @@ describe("capOutput", () => {
 			assert.equal(text(await piText(`[Showing lines 1001-1005 of 1005 (50.0KB limit). Full output: ${file}]`)), `${kept}\n\n${lines}`);
 		}
 		const partial = "z".repeat(500);
-		const result = await capOutput(async () => ({ content: [{ type: "text", text: `${partial}\n\n[Showing last 500B of line 7 (line is 58.6KB). Full output: ${file}]` }], details: undefined }), cap, "bash");
+		const result = await capOutput(
+			async () => ({
+				content: [{ type: "text", text: `${partial}\n\n[Showing last 500B of line 7 (line is 58.6KB). Full output: ${file}]` }],
+				details: undefined,
+			}),
+			cap,
+			"bash",
+		);
 		assert.equal(text(result), `${partial}\n\n[Showing the end of line 7 of 7. Lines 1-7 are in ${file}: sed -n 1,7p ${file}]`);
 	});
 
@@ -137,13 +151,19 @@ describe("capOutput", () => {
 		assert.equal(capped.command, `Get-Content -LiteralPath ${capped.path} | Select-Object -First 90`);
 		assert.match(capped.path, /\/pi-powershell-[0-9a-f]{16}\.log$/);
 		const odd = await mkdtemp(join(tmpdir(), "it's a dir "));
-		const quoted = parseCapped(text(await withTempDir(odd, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "bash"))));
+		const quoted = parseCapped(
+			text(await withTempDir(odd, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "bash"))),
+		);
 		assert.equal(quoted.command, `sed -n 1,90p '${quoted.path.replaceAll("'", "'\\''")}'`);
 		assert.equal(execFileSync("bash", ["-c", quoted.command!], { encoding: "utf8" }), `${numbers(1, 90).join("\n")}\n`);
-		const ps = parseCapped(text(await withTempDir(odd, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "powershell"))));
+		const ps = parseCapped(
+			text(await withTempDir(odd, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "powershell"))),
+		);
 		assert.equal(ps.command, `Get-Content -LiteralPath '${ps.path.replaceAll("'", "''")}' | Select-Object -First 90`);
 		const short = await mkdtemp(join(tmpdir(), "RUNNER~1-"));
-		const plain = parseCapped(text(await withTempDir(short, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "bash"))));
+		const plain = parseCapped(
+			text(await withTempDir(short, () => capOutput(async () => ({ content: [{ type: "text", text: output }], details: undefined }), cap, "bash"))),
+		);
 		assert.equal(plain.command, `sed -n 1,90p ${plain.path}`);
 		assert.equal(execFileSync("bash", ["-c", plain.command!], { encoding: "utf8" }), `${numbers(1, 90).join("\n")}\n`);
 	});
@@ -155,14 +175,20 @@ describe("capOutput", () => {
 			(error: Error) => parseCapped(error.message).after.at(-1) === "Command timed out after 1 seconds" && error !== long,
 		);
 		const short = new Error("Command aborted");
-		await assert.rejects(capOutput(async () => Promise.reject(short), cap, "bash"), (error) => error === short);
+		await assert.rejects(
+			capOutput(async () => Promise.reject(short), cap, "bash"),
+			(error) => error === short,
+		);
 	});
 
 	test("rethrows an error Pi cut as it is when Pi could not save the full output", async () => {
 		const piTruncated = new Error(
 			`${numbers(1001, 3000).join("\n")}\n\n[Showing lines 1001-3000 of 3000. Could not save the full output: ENOSPC: no space left on device]\n\nCommand aborted`,
 		);
-		await assert.rejects(capOutput(async () => Promise.reject(piTruncated), cap, "bash"), (error) => error === piTruncated);
+		await assert.rejects(
+			capOutput(async () => Promise.reject(piTruncated), cap, "bash"),
+			(error) => error === piTruncated,
+		);
 	});
 
 	test("leaves a result Pi cut whole when Pi could not save the full output", async () => {
@@ -254,7 +280,10 @@ describe("the default cap through bash", () => {
 		const { output, isError } = await testSession.bash("seq 1 3000");
 		assert.equal(isError, false, output);
 		const capped = parseCapped(output);
-		assert.equal(output, `${numbers(1001, 3000).join("\n")}\n\n[Showing lines 1001-3000 of 3000. Lines 1-1000 are in ${capped.path}: sed -n 1,1000p ${capped.path}]`);
+		assert.equal(
+			output,
+			`${numbers(1001, 3000).join("\n")}\n\n[Showing lines 1001-3000 of 3000. Lines 1-1000 are in ${capped.path}: sed -n 1,1000p ${capped.path}]`,
+		);
 		assert.equal(await readFile(capped.path, "utf8"), `${numbers(1, 3000).join("\n")}\n`);
 		assert.equal((await testSession.bash(capped.command!)).output, `${numbers(1, 1000).join("\n")}\n`);
 	});
@@ -300,7 +329,10 @@ describe("a smaller cap through bash", () => {
 	let testSession: TestSession;
 
 	before(async () => {
-		testSession = await openSession({ extensionFactories: [createShellmodeExtension({ outputCap: { maxLines: 256, maxBytes: 10_240 } })], tools: ["bash", "edit", "write"] });
+		testSession = await openSession({
+			extensionFactories: [createShellmodeExtension({ outputCap: { maxLines: 256, maxBytes: 10_240 } })],
+			tools: ["bash", "edit", "write"],
+		});
 	});
 
 	after(async () => {

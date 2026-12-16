@@ -44,7 +44,11 @@ export function diffEdit(snapshot: Snapshot, text: string, entries: readonly Pro
 		else slot.after = restored.content;
 	}
 
-	const calls = new Set(slots.flatMap(({ source, after }) => (source.line.role === "assistant" && after !== null ? blocksOf(after).flatMap((block) => (block.type === "toolCall" ? [block.id] : [])) : [])));
+	const calls = new Set(
+		slots.flatMap(({ source, after }) =>
+			source.line.role === "assistant" && after !== null ? blocksOf(after).flatMap((block) => (block.type === "toolCall" ? [block.id] : [])) : [],
+		),
+	);
 	let orphaned = 0;
 	let emptied = 0;
 	for (const slot of slots) {
@@ -66,19 +70,31 @@ export function diffEdit(snapshot: Snapshot, text: string, entries: readonly Pro
 	if (guarded) first.after = "[removed]";
 
 	const changed = slots.filter((slot) => slot.after === null || canonical(blocksOf(slot.after)) !== canonical(blocksOf(slot.before)));
-	const changes = changed.map(({ source, after }): ContextEditEntryDraft => ({ type: "context_edit", targetId: source.line.id, replacement: after === null ? null : { content: after } }));
-	const inverse = changed.map(({ source, before }): ContextEditEntryDraft => ({ type: "context_edit", targetId: source.line.id, replacement: { content: before } }));
+	const changes = changed.map(
+		({ source, after }): ContextEditEntryDraft => ({ type: "context_edit", targetId: source.line.id, replacement: after === null ? null : { content: after } }),
+	);
+	const inverse = changed.map(
+		({ source, before }): ContextEditEntryDraft => ({ type: "context_edit", targetId: source.line.id, replacement: { content: before } }),
+	);
 	const removed = changes.filter((change) => change.replacement === null).length;
-	const saved = Math.round(changed.reduce((sum, { source, before, after }) => sum + shownSize(before, source) - (after === null ? 0 : shownSize(after, source)), 0) / 4);
+	const saved = Math.round(
+		changed.reduce((sum, { source, before, after }) => sum + shownSize(before, source) - (after === null ? 0 : shownSize(after, source)), 0) / 4,
+	);
 
 	return {
 		changes,
 		inverse,
 		report: [
-			changes.length === 0 ? "Applied nothing: no message changed." : `Applied your edit: ${summary(removed, changes.length - removed)}, about ${count(Math.abs(saved))} ${plural(Math.abs(saved), "token", "tokens")} ${saved >= 0 ? "fewer" : "more"}.`,
-			...(orphaned > 0 ? [`Removed ${count(orphaned)} ${plural(orphaned, "tool result", "tool results")} with ${plural(orphaned, "its call", "their calls")}.`] : []),
+			changes.length === 0
+				? "Applied nothing: no message changed."
+				: `Applied your edit: ${summary(removed, changes.length - removed)}, about ${count(Math.abs(saved))} ${plural(Math.abs(saved), "token", "tokens")} ${saved >= 0 ? "fewer" : "more"}.`,
+			...(orphaned > 0
+				? [`Removed ${count(orphaned)} ${plural(orphaned, "tool result", "tool results")} with ${plural(orphaned, "its call", "their calls")}.`]
+				: []),
 			...(emptied > 0
-				? [`Kept ${count(emptied)} ${plural(emptied, "tool call whose result", "tool calls whose results")} you removed. ${plural(emptied, "Its result is", "Their results are")} now "[result removed]".`]
+				? [
+						`Kept ${count(emptied)} ${plural(emptied, "tool call whose result", "tool calls whose results")} you removed. ${plural(emptied, "Its result is", "Their results are")} now "[result removed]".`,
+					]
 				: []),
 			...(guarded ? [`Kept the first message as "[removed]", because some providers reject a context that starts with an assistant message.`] : []),
 			...(unknown > 0 ? [`Ignored ${count(unknown)} ${plural(unknown, "line", "lines")} with no known id.`] : []),
@@ -90,7 +106,10 @@ export function diffEdit(snapshot: Snapshot, text: string, entries: readonly Pro
 function parseLines(text: string): JsonObject[] | { error: string } {
 	const lines: JsonObject[] = [];
 	const seen = new Map<string, number>();
-	for (const [index, raw] of text.replace(/^\uFEFF/, "").split(/\r?\n/).entries()) {
+	for (const [index, raw] of text
+		.replace(/^\uFEFF/, "")
+		.split(/\r?\n/)
+		.entries()) {
 		if (raw.trim() === "") continue;
 		let line: unknown;
 		try {

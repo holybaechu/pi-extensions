@@ -129,7 +129,10 @@ describe("a session with the shellmode setting", () => {
 	let testSession: TestSession;
 
 	before(async () => {
-		testSession = await openSession({ extensionFactories: [createShellmodeExtension(), probeTool], shellmode: { command: "myagent", declare: ["edit"], outputCap: false } });
+		testSession = await openSession({
+			extensionFactories: [createShellmodeExtension(), probeTool],
+			shellmode: { command: "myagent", declare: ["edit"], outputCap: false },
+		});
 	});
 
 	after(async () => {
@@ -155,7 +158,10 @@ describe("a session with the shellmode setting and a factory option", () => {
 	let testSession: TestSession;
 
 	before(async () => {
-		testSession = await openSession({ extensionFactories: [createShellmodeExtension({ command: "myagent" }), probeTool], shellmode: { command: "fromsettings", outputCap: false } });
+		testSession = await openSession({
+			extensionFactories: [createShellmodeExtension({ command: "myagent" }), probeTool],
+			shellmode: { command: "fromsettings", outputCap: false },
+		});
 	});
 
 	after(async () => {

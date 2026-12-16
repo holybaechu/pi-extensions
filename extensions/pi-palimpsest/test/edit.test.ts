@@ -42,7 +42,11 @@ function pythonDumps(value: unknown): string {
 	return ascii(JSON.stringify(value));
 }
 
-const greeting = () => [user("first"), fauxAssistantMessage([fauxText("café ☕"), fauxToolCall("echo", { text: "naïve" }, { id: "call-1" })], { stopReason: "toolUse" }), result("call-1", [fauxText("done")])];
+const greeting = () => [
+	user("first"),
+	fauxAssistantMessage([fauxText("café ☕"), fauxToolCall("echo", { text: "naïve" }, { id: "call-1" })], { stopReason: "toolUse" }),
+	result("call-1", [fauxText("done")]),
+];
 
 test("lines that Python's json.dumps rewrote, with other spacing, escapes and key order, change nothing", () => {
 	const signed = fauxAssistantMessage(
@@ -59,7 +63,9 @@ test("lines that Python's json.dumps rewrote, with other spacing, escapes and ke
 });
 
 test(`removing the first message, a user message, empties it to "[removed]"`, () => {
-	const { ids, result: edit } = diff([user("first"), fauxAssistantMessage("ok"), user("second")], (lines) => jsonl(lines.filter((line) => line.role !== "user")));
+	const { ids, result: edit } = diff([user("first"), fauxAssistantMessage("ok"), user("second")], (lines) =>
+		jsonl(lines.filter((line) => line.role !== "user")),
+	);
 	assert.deepEqual(edit.changes, [
 		{ type: "context_edit", targetId: ids[0], replacement: { content: "[removed]" } },
 		{ type: "context_edit", targetId: ids[2], replacement: null },
@@ -74,17 +80,23 @@ test("an id on two lines applies nothing", () => {
 
 test("a kept image keeps its data when the text beside it changes", () => {
 	const image: ImageContent = { type: "image", mimeType: "image/png", data: Buffer.alloc(2048, 7).toString("base64") };
-	const { ids, result: edit } = diff([user("look"), fauxAssistantMessage(fauxToolCall("echo", { text: "shot" }, { id: "call-1" }), { stopReason: "toolUse" }), result("call-1", [fauxText("shot"), image])], (lines) =>
-		jsonl(
-			lines.map((line) => {
-				if (line.role !== "toolResult") return line;
-				assert.deepEqual(line.content, [
-					{ type: "text", text: "shot" },
-					{ type: "image", mimeType: "image/png", data: "[image 1, 2 KB]" },
-				]);
-				return { ...line, content: [{ type: "text", text: "screenshot" }, (line.content as unknown[])[1]] };
-			}),
-		),
+	const { ids, result: edit } = diff(
+		[
+			user("look"),
+			fauxAssistantMessage(fauxToolCall("echo", { text: "shot" }, { id: "call-1" }), { stopReason: "toolUse" }),
+			result("call-1", [fauxText("shot"), image]),
+		],
+		(lines) =>
+			jsonl(
+				lines.map((line) => {
+					if (line.role !== "toolResult") return line;
+					assert.deepEqual(line.content, [
+						{ type: "text", text: "shot" },
+						{ type: "image", mimeType: "image/png", data: "[image 1, 2 KB]" },
+					]);
+					return { ...line, content: [{ type: "text", text: "screenshot" }, (line.content as unknown[])[1]] };
+				}),
+			),
 	);
 	assert.deepEqual(edit.changes, [{ type: "context_edit", targetId: ids[2], replacement: { content: [{ type: "text", text: "screenshot" }, image] } }]);
 });
@@ -103,7 +115,8 @@ test("a renamed tool call refuses its message, and the rest of the edit applies"
 	const { ids, result: edit } = diff([...greeting(), fauxAssistantMessage("ok")], (lines) =>
 		jsonl(
 			lines.flatMap((line) => {
-				if (line.role === "assistant" && Array.isArray(line.content)) return [{ ...line, content: line.content.map((block: { type: string }) => (block.type === "toolCall" ? { ...block, name: "other" } : block)) }];
+				if (line.role === "assistant" && Array.isArray(line.content))
+					return [{ ...line, content: line.content.map((block: { type: string }) => (block.type === "toolCall" ? { ...block, name: "other" } : block)) }];
 				return line.content === "ok" ? [] : [line];
 			}),
 		),
@@ -113,7 +126,9 @@ test("a renamed tool call refuses its message, and the rest of the edit applies"
 });
 
 test("a block the role cannot hold refuses the message", () => {
-	const { ids, result: edit } = diff(greeting(), (lines) => jsonl(lines.map((line) => (line.role === "user" ? { ...line, content: [{ type: "thinking", thinking: "hm" }] } : line))));
+	const { ids, result: edit } = diff(greeting(), (lines) =>
+		jsonl(lines.map((line) => (line.role === "user" ? { ...line, content: [{ type: "thinking", thinking: "hm" }] } : line))),
+	);
 	assert.deepEqual(edit.changes, []);
 	assert.ok(edit.report.includes(`Kept ${ids[0]} unchanged: a user message cannot hold a "thinking" block.`));
 });
@@ -124,12 +139,16 @@ test("a string for an assistant message becomes one text block, and drops the to
 		{ type: "context_edit", targetId: ids[1], replacement: { content: [{ type: "text", text: "summary" }] } },
 		{ type: "context_edit", targetId: ids[2], replacement: null },
 	]);
-	const before = JSON.stringify([
-		{ text: "café ☕", type: "text" },
-		{ arguments: { text: "naïve" }, id: "call-1", name: "echo", type: "toolCall" },
-	]).length + JSON.stringify("done").length;
+	const before =
+		JSON.stringify([
+			{ text: "café ☕", type: "text" },
+			{ arguments: { text: "naïve" }, id: "call-1", name: "echo", type: "toolCall" },
+		]).length + JSON.stringify("done").length;
 	const saved = Math.round((before - JSON.stringify("summary").length) / 4);
-	assert.deepEqual(edit.report.slice(0, 2), [`Applied your edit: removed 1 message and rewrote 1, about ${saved} tokens fewer.`, "Removed 1 tool result with its call."]);
+	assert.deepEqual(edit.report.slice(0, 2), [
+		`Applied your edit: removed 1 message and rewrote 1, about ${saved} tokens fewer.`,
+		"Removed 1 tool result with its call.",
+	]);
 });
 
 test("messages after the snapshot stay, and their results stay paired", () => {

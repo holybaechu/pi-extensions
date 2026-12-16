@@ -5,7 +5,12 @@
   "scripts": {
     "typecheck": "pnpm -r run typecheck",
     "build": "pnpm -r run build",
-    "test": "pnpm -r --workspace-concurrency=1 run test"
+    "test": "pnpm -r --workspace-concurrency=1 run test",
+    "format": "biome format --write .",
+    "format:check": "biome format ."
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.25.1",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11"
+  }
 }

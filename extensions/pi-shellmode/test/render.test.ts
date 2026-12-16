@@ -51,7 +51,15 @@ describe("renderView", () => {
 	});
 
 	test("lists items of an array whose objects have the same keys in another order, and names no column once for them", () => {
-		assert.equal(view({ rows: [{ a: 1, b: 2 }, { b: 3, a: 4 }] }), "rows[2]:\n  - a: 1\n    b: 2\n  - b: 3\n    a: 4\n");
+		assert.equal(
+			view({
+				rows: [
+					{ a: 1, b: 2 },
+					{ b: 3, a: 4 },
+				],
+			}),
+			"rows[2]:\n  - a: 1\n    b: 2\n  - b: 3\n    a: 4\n",
+		);
 		const rows = [
 			{ id: 1, cell: { x: "a", y: "b" } },
 			{ id: 2, cell: { y: "b", x: "a" } },
@@ -78,7 +86,10 @@ describe("renderView", () => {
 			{ note: "line\nbreak", code: "007", flag: "null", text: " padded" },
 		];
 		assert.equal(view({ rows }), 'rows[2]{note,code,flag,text}:\n  "a, b","3","true","say \\"hi\\""\n  "line\\nbreak","007","null"," padded"\n');
-		assert.equal(view({ note: "a, b", quote: 'say "hi"', list: "- item", tag: "<b>", empty: "" }), 'note: a, b\nquote: say "hi"\nlist: "- item"\ntag: <b>\nempty: ""\n');
+		assert.equal(
+			view({ note: "a, b", quote: 'say "hi"', list: "- item", tag: "<b>", empty: "" }),
+			'note: a, b\nquote: say "hi"\nlist: "- item"\ntag: <b>\nempty: ""\n',
+		);
 		assert.equal(view({ cut: "a \ud83d", whole: "a \u{1F600}" }), 'cut: "a \\ud83d"\nwhole: a \u{1F600}\n');
 		assert.equal(renderView('{"k": "1e5", "n": 1e5, "sep": "a\u2028b"}\n'), 'k: "1e5"\nn: 1e5\nsep: "a\u2028b"\n');
 		assert.equal(view({ tags: ["a,b", "c"] }), 'tags[2]: "a,b",c\n');
@@ -93,7 +104,8 @@ describe("renderView", () => {
 	});
 
 	test("gives no view of text that is no JSON object or array", () => {
-		for (const text of ["wrote a\n", '"just a string"\n', "42\n", "{not json}\n", '{"a": 1}\n[image 1 attached: image/png]\n']) assert.equal(renderView(text), undefined, text);
+		for (const text of ["wrote a\n", '"just a string"\n', "42\n", "{not json}\n", '{"a": 1}\n[image 1 attached: image/png]\n'])
+			assert.equal(renderView(text), undefined, text);
 	});
 
 	test("gives no view that is not shorter than what the call printed", () => {
@@ -141,7 +153,12 @@ describe("renderView", () => {
 		const deep = `${"[".repeat(2000)}{"a":1},1${"]".repeat(2000)}\n`;
 		/** Calls `call` with `frames` more frames on the stack, so that some calls run out of stack while rendering. */
 		const deeper = (frames: number, call: () => unknown): unknown => (frames === 0 ? call() : deeper(frames - 1, call));
-		for (let frames = 0; frames < 12_000; frames += 50) assert.equal(deeper(frames, () => renderView(deep)), undefined, `${frames} frames`);
+		for (let frames = 0; frames < 12_000; frames += 50)
+			assert.equal(
+				deeper(frames, () => renderView(deep)),
+				undefined,
+				`${frames} frames`,
+			);
 	});
 });
 

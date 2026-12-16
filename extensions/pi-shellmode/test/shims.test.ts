@@ -14,7 +14,9 @@ import { writeShims } from "../src/shims.ts";
 
 const DISPATCHER = fileURLToPath(new URL("../src/dispatcher.mjs", import.meta.url));
 
-test("the sh shim runs the dispatcher when Pi is a Bun-compiled binary", { skip: process.platform === "win32" && "the sh shim runs in Git Bash, which this test does not start" }, async () => {
+test("the sh shim runs the dispatcher when Pi is a Bun-compiled binary", {
+	skip: process.platform === "win32" && "the sh shim runs in Git Bash, which this test does not start",
+}, async () => {
 	const bin = writeShims("shellmode");
 	const fake = mkdtempSync(join(tmpdir(), "fake-pi-"));
 	const pi = join(fake, "pi");

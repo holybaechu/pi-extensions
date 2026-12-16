@@ -14,15 +14,22 @@ def files(path) -> dict[str, tuple[int, bytes]]:
         return {m.name: (m.mode, archive.extractfile(m).read()) for m in archive.getmembers() if m.isfile()}
 
 
-SHIPPED = {"src/index.ts": b"export {};\n", "bin/tool": b"#!/bin/sh\n", "bin/tool.ps1": b"node tool\n",
-           "test/index.test.ts": b"test\n", "docs/how-it-works.md": b"# how\n"}
+SHIPPED = {
+    "src/index.ts": b"export {};\n",
+    "bin/tool": b"#!/bin/sh\n",
+    "bin/tool.ps1": b"node tool\n",
+    "test/index.test.ts": b"test\n",
+    "docs/how-it-works.md": b"# how\n",
+}
 
 
 @pytest.mark.parametrize("ref", ["HEAD", WORKTREE])
 def test_pack_keeps_the_npm_files_and_their_committed_modes(ref, monorepo, tmp_path):
     base = f"extensions/{NAME}"
     monorepo.package(NAME, ["bin", "src"], SHIPPED)
-    (monorepo.root / base / "bin" / "tool").chmod(0o755)  # Linux: core.filemode is true and a commit takes the bit from disk
+    (monorepo.root / base / "bin" / "tool").chmod(
+        0o755
+    )  # Linux: core.filemode is true and a commit takes the bit from disk
     monorepo.git("add", "-A")
     monorepo.git("update-index", "--chmod=+x", f"{base}/bin/tool")  # Windows: the index alone holds the bit
     commit = monorepo.commit()
@@ -81,9 +88,15 @@ def test_the_worktree_packs_as_a_commit_of_it_would_hold_it(monorepo, tmp_path):
     monorepo.git("config", "core.autocrlf", "true")  # files on disk get CRLF; git stores LF
     monorepo.git("config", "core.filemode", "false")  # as on Windows: modes come from the index alone
     base = f"extensions/{NAME}"
-    monorepo.package(NAME, ["bin", "src"], {"bin/tool": b"#!/bin/sh\nexec node \"$0.js\"\n",
-                                            "src/index.ts": b"export const a = 1;\nexport const b = 2;\n",
-                                            "src/edited.ts": b"// before\n"})
+    monorepo.package(
+        NAME,
+        ["bin", "src"],
+        {
+            "bin/tool": b'#!/bin/sh\nexec node "$0.js"\n',
+            "src/index.ts": b"export const a = 1;\nexport const b = 2;\n",
+            "src/edited.ts": b"// before\n",
+        },
+    )
     monorepo.git("add", "-A")
     monorepo.git("update-index", "--chmod=+x", f"{base}/bin/tool")
     monorepo.commit()
@@ -117,7 +130,10 @@ def test_the_worktree_packs_a_same_size_edit_whose_mtime_matches_the_index(monor
     os.utime(edited, (stamp, stamp))
     os.utime(monorepo.root / ".git" / "index", (stamp, stamp))
 
-    assert files(pack.pack(WORKTREE, tmp_path / "out", NAME).path)["pi-shellmode/src/edited.ts"] == (0o644, b"// after!\n")
+    assert files(pack.pack(WORKTREE, tmp_path / "out", NAME).path)["pi-shellmode/src/edited.ts"] == (
+        0o644,
+        b"// after!\n",
+    )
 
 
 def test_the_worktree_packs_without_ignored_build_output(monorepo, tmp_path):
@@ -126,5 +142,7 @@ def test_the_worktree_packs_without_ignored_build_output(monorepo, tmp_path):
     monorepo.commit()
     monorepo.write({f"extensions/{NAME}/dist/index.d.ts": b"export {};\n"})
 
-    assert set(files(pack.pack(WORKTREE, tmp_path / "out", NAME).path)) == {"pi-shellmode/package.json",
-                                                                             "pi-shellmode/src/index.ts"}
+    assert set(files(pack.pack(WORKTREE, tmp_path / "out", NAME).path)) == {
+        "pi-shellmode/package.json",
+        "pi-shellmode/src/index.ts",
+    }

@@ -137,11 +137,19 @@ export function splitTools(
 		if (namespace !== undefined) namespaced.get(namespace)?.tools.push(tool);
 		else own.push({ ...tool, guidelines: guidelinesOf(tool.name) });
 	}
-	const groups = [...namespaced].map(([namespace, { name, tools }]): Group => ({
-		name,
-		namespace,
-		tools: leaves(tools, namespace).map(({ leaf, tool }) => ({ ...tool, name: leaf, piName: tool.name, guidelines: guidelinesOf(tool.name), mcp: namespace.startsWith("mcp__") })),
-	}));
+	const groups = [...namespaced].map(
+		([namespace, { name, tools }]): Group => ({
+			name,
+			namespace,
+			tools: leaves(tools, namespace).map(({ leaf, tool }) => ({
+				...tool,
+				name: leaf,
+				piName: tool.name,
+				guidelines: guidelinesOf(tool.name),
+				mcp: namespace.startsWith("mcp__"),
+			})),
+		}),
+	);
 	return { command, groups: [{ name: TOOLS_GROUP, tools: own }, ...groups] };
 }
 
@@ -236,7 +244,12 @@ export function describeShell(
 ): string {
 	if (tools.length === 0 && groups.length === 0) return base;
 	const call = `${command} <group> <tool>`;
-	const flags = tools.length === 0 ? `\`${command} <group> --list\` lists` : groups.length === 0 ? "each tool lists below" : `each tool lists, below or in \`${command} <group> --list\``;
+	const flags =
+		tools.length === 0
+			? `\`${command} <group> --list\` lists`
+			: groups.length === 0
+				? "each tool lists below"
+				: `each tool lists, below or in \`${command} <group> --list\``;
 	const lines = [
 		`In this shell, \`${command}\` runs Pi tools, so tool calls mix with ${syntax.mixes}.`,
 		`- \`${call} --key value\`, with the flags ${flags}. \`<json>\` flags take JSON.`,
@@ -246,10 +259,7 @@ export function describeShell(
 		`- Run independent calls in parallel with ${syntax.parallel}.`,
 		"Groups:",
 		...(tools.length === 0 ? [] : [`- ${TOOLS_GROUP} (${count(tools.length)}):`]),
-		...tools.flatMap((tool) => [
-			`  - ${toolLine(tool)}`,
-			...(declared.includes(tool.name) ? [] : items(tool.guidelines ?? [], "    ")),
-		]),
+		...tools.flatMap((tool) => [`  - ${toolLine(tool)}`, ...(declared.includes(tool.name) ? [] : items(tool.guidelines ?? [], "    "))]),
 		...groups.map(({ name, description, count: tools }) => `- ${name} (${count(tools)})${description ? `: ${firstLine(description)}` : ""}`),
 	];
 	return `${base}\n\n${lines.join("\n")}`;
@@ -436,7 +446,8 @@ function parseGroupCommand(argv: readonly string[], scope: GroupScope): ParsedCo
 	if (!Array.isArray(words)) return words;
 	const [json, name, rest] = words;
 	const tool = tools.find((candidate) => candidate.name === name);
-	if (!tool) return usage([`unknown tool "${name}" of ${command}`, ...(tools.length > 0 ? [`Tools: ${tools.map(({ name }) => name).join(", ")}`] : [])].join("\n"));
+	if (!tool)
+		return usage([`unknown tool "${name}" of ${command}`, ...(tools.length > 0 ? [`Tools: ${tools.map(({ name }) => name).join(", ")}`] : [])].join("\n"));
 	if (rest.length === 1 && rest[0] === "--help") return { kind: "help", scope, tool };
 
 	const schema = tool.parameters as ObjectSchema;
@@ -484,7 +495,9 @@ export async function runCommand(command: ParsedCommand, callTool: CallTool, att
 			const outcome = await callTool(command.tool.piName ?? command.tool.name, command.args);
 			const { content, structuredContent } = outcome.result;
 			const printed = withNewline(
-				command.json && structuredContent !== undefined ? jsonOf(structuredContent, command.tool.mcp === true) : content.map((part) => partText(part, attach)).join("\n"),
+				command.json && structuredContent !== undefined
+					? jsonOf(structuredContent, command.tool.mcp === true)
+					: content.map((part) => partText(part, attach)).join("\n"),
 			);
 			report(printed);
 			return outcome.isError ? { exitCode: EXIT.toolError, stdout: "", stderr: printed } : { exitCode: EXIT.ok, stdout: printed, stderr: "" };
@@ -585,7 +598,10 @@ function resolveRef(ref: string, root: object): unknown {
 		.slice(2)
 		.split("/")
 		.map((part) => part.replaceAll("~1", "/").replaceAll("~0", "~"))
-		.reduce<unknown>((node, key) => (typeof node === "object" && node !== null && Object.hasOwn(node, key) ? (node as Record<string, unknown>)[key] : undefined), root);
+		.reduce<unknown>(
+			(node, key) => (typeof node === "object" && node !== null && Object.hasOwn(node, key) ? (node as Record<string, unknown>)[key] : undefined),
+			root,
+		);
 }
 
 type FlagKind = "string" | "integer" | "number" | "boolean" | "json";
@@ -625,8 +641,11 @@ function kindOf(schema: PropertySchema, root: object): Pick<Flag, "kind" | "choi
 	const alternatives = nonNull(schema, root, new Set());
 	const [kind, ...others] = new Set(alternatives.map(({ type }) => type));
 	if (others.length > 0 || !SIMPLE_KINDS.includes(kind)) return { kind: "json", choices: [] };
-	const pinned = alternatives.map((alternative) => (Array.isArray(alternative.enum) ? alternative.enum : Object.hasOwn(alternative, "const") ? [alternative.const] : undefined));
-	const fits = (choice: unknown) => (kind === "string" ? typeof choice === "string" : kind === "integer" ? Number.isSafeInteger(choice) : Number.isFinite(choice));
+	const pinned = alternatives.map((alternative) =>
+		Array.isArray(alternative.enum) ? alternative.enum : Object.hasOwn(alternative, "const") ? [alternative.const] : undefined,
+	);
+	const fits = (choice: unknown) =>
+		kind === "string" ? typeof choice === "string" : kind === "integer" ? Number.isSafeInteger(choice) : Number.isFinite(choice);
 	const choices = kind !== "boolean" && pinned.every(Array.isArray) ? [...new Set(pinned.flat())].filter(fits) : [];
 	return { kind: kind as FlagKind, choices };
 }
@@ -700,10 +719,14 @@ function parseValue(kind: FlagKind, raw: string): { value: unknown } | { error: 
 function formatList(scope: CommandScope | GroupScope): string {
 	const lines =
 		"groups" in scope
-			? scope.groups.flatMap(({ name, tools: { length } }) => (length === 0 ? [] : [`${name}: ${count(length)}. ${scope.command} ${name} --list lists ${length === 1 ? "it" : "them"}`]))
+			? scope.groups.flatMap(({ name, tools: { length } }) =>
+					length === 0 ? [] : [`${name}: ${count(length)}. ${scope.command} ${name} --list lists ${length === 1 ? "it" : "them"}`],
+				)
 			: scope.tools.flatMap((tool) => [
 					toolLine(tool),
-					...flagsOf(tool.parameters as ObjectSchema).flatMap((flag) => hintLine(flagHint(flag)) ?? []).map((line) => `  ${line}`),
+					...flagsOf(tool.parameters as ObjectSchema)
+						.flatMap((flag) => hintLine(flagHint(flag)) ?? [])
+						.map((line) => `  ${line}`),
 					...items(tool.guidelines ?? [], "  "),
 				]);
 	return lines.join("\n");
@@ -712,11 +735,16 @@ function formatList(scope: CommandScope | GroupScope): string {
 function formatHelp(tool: CommandTool, command: string): string {
 	const flags = flagsOf(tool.parameters as ObjectSchema).flatMap(({ key, schema: property, kind, choices, required }) => {
 		const type =
-			kind === "json" ? `${typeof property.type === "string" ? property.type : "value"} as JSON` : choices.length === 0 ? kind : (choiceList(choices) ?? `${kind}, one of ${JSON.stringify(choices)}`);
+			kind === "json"
+				? `${typeof property.type === "string" ? property.type : "value"} as JSON`
+				: choices.length === 0
+					? kind
+					: (choiceList(choices) ?? `${kind}, one of ${JSON.stringify(choices)}`);
 		const note = required ? " (required)" : Object.hasOwn(property, "default") ? ` (default ${JSON.stringify(property.default)})` : "";
 		// A JSON flag's own schema is the only place a hidden tool's nested arguments show. Its label names a string `type`.
 		const { description, default: _default, ...shown } = property as Record<string, unknown>;
-		const nested = kind === "json" && Object.keys(shown).some((key) => key !== "type" || typeof shown.type !== "string") ? [`      ${JSON.stringify(shown)}`] : [];
+		const nested =
+			kind === "json" && Object.keys(shown).some((key) => key !== "type" || typeof shown.type !== "string") ? [`      ${JSON.stringify(shown)}`] : [];
 		return [`  --${key} <${type}>${note}${description ? `  ${description}` : ""}`, ...nested];
 	});
 	return [

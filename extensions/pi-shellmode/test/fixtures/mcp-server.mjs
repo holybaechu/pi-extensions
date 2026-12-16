@@ -17,7 +17,10 @@ createInterface({ input: process.stdin }).on("line", (line) => {
 	if (id === undefined) return;
 	switch (method) {
 		case "initialize":
-			return setTimeout(() => send({ id, result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "demo", version: "1.0.0" } } }), delayMs);
+			return setTimeout(
+				() => send({ id, result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "demo", version: "1.0.0" } } }),
+				delayMs,
+			);
 		case "tools/list":
 			return send({ id, result: { tools: TOOLS } });
 		case "tools/call": {

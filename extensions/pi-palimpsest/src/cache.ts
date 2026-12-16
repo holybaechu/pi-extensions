@@ -60,7 +60,11 @@ export function markBeforeEdit(previous: AnthropicPayload, payload: AnthropicPay
 }
 
 function isMessage(value: unknown): value is Message {
-	return isJsonObject(value) && typeof value.role === "string" && (typeof value.content === "string" || (Array.isArray(value.content) && value.content.every(isJsonObject)));
+	return (
+		isJsonObject(value) &&
+		typeof value.role === "string" &&
+		(typeof value.content === "string" || (Array.isArray(value.content) && value.content.every(isJsonObject)))
+	);
 }
 
 /** The index of the first message that differs to the cache, or the shorter list's length if none does. */
@@ -71,7 +75,9 @@ function firstChange(before: readonly Message[], after: readonly Message[]): num
 
 /** A message as the cache reads it: markers aside, and string content as the one text block it stands for. */
 function cached(message: Message | undefined): string {
-	return JSON.stringify(message, (key, value: unknown) => (key === "cache_control" ? undefined : key === "content" && typeof value === "string" ? [{ type: "text", text: value }] : value));
+	return JSON.stringify(message, (key, value: unknown) =>
+		key === "cache_control" ? undefined : key === "content" && typeof value === "string" ? [{ type: "text", text: value }] : value,
+	);
 }
 
 /**

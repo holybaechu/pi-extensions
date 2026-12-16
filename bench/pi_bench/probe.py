@@ -19,9 +19,11 @@ from pi_bench.report import GRADED, money
 LABEL = "EXPLORATORY probe: not a pre-registered result. Use it to choose what to pre-register, not to claim a win."
 # What the model sees when a tool cuts its output: Shellmode's cap, Pi's bash and read tools ("[Showing lines ...]",
 # "[Showing last ... of line ...]"), Pi's grep, find and ls ("... limit reached"), and Pi's byte cut.
-TRUNCATION = re.compile(r"\[\.\.\. \d+ (?:lines?|bytes) (?:of the view )?omitted"
-                        r"|\[Showing (?:lines \d+-\d+ of \d+|last \S+ of line \d+)"
-                        r"|\b(?:results|matches|entries|\d+(?:\.\d+)?[KM]?B) limit reached")
+TRUNCATION = re.compile(
+    r"\[\.\.\. \d+ (?:lines?|bytes) (?:of the view )?omitted"
+    r"|\[Showing (?:lines \d+-\d+ of \d+|last \S+ of line \d+)"
+    r"|\b(?:results|matches|entries|\d+(?:\.\d+)?[KM]?B) limit reached"
+)
 
 
 def truncation_notices(trial: Path) -> int | None:
@@ -34,8 +36,11 @@ def truncation_notices(trial: Path) -> int | None:
         for line in session.read_text(encoding="utf-8", errors="replace").splitlines():
             message = json.loads(line).get("message") if line.strip() else None
             if isinstance(message, dict) and message.get("role") == "toolResult":
-                count += sum(len(TRUNCATION.findall(part.get("text", ""))) for part in message.get("content") or []
-                             if isinstance(part, dict))
+                count += sum(
+                    len(TRUNCATION.findall(part.get("text", "")))
+                    for part in message.get("content") or []
+                    if isinstance(part, dict)
+                )
     return count
 
 
@@ -83,11 +88,21 @@ def rows(recs: list[dict], bench: Path, tasks: list[str], arm_prefix: str = "") 
         for arm in dict.fromkeys(r["arm"] for r in recs if r["task"] == task):
             mine = [r for r in recs if r["task"] == task and r["arm"] == arm]
             graded = [r for r in mine if r["status"] in GRADED]
-            out.append(Row(task, arm_prefix + arm, len(graded), sum(bool(r.get("solved")) for r in graded),
-                           len(mine) - len(graded), median([r.get("cost_usd") for r in graded]),
-                           median([r.get("turns") for r in graded]), median([r.get("output_tokens") for r in graded]),
-                           median([truncation_notices(bench / r["trial_dir"]) if r.get("trial_dir") else None
-                                   for r in graded])))
+            out.append(
+                Row(
+                    task,
+                    arm_prefix + arm,
+                    len(graded),
+                    sum(bool(r.get("solved")) for r in graded),
+                    len(mine) - len(graded),
+                    median([r.get("cost_usd") for r in graded]),
+                    median([r.get("turns") for r in graded]),
+                    median([r.get("output_tokens") for r in graded]),
+                    median(
+                        [truncation_notices(bench / r["trial_dir"]) if r.get("trial_dir") else None for r in graded]
+                    ),
+                )
+            )
     return out
 
 
@@ -99,18 +114,28 @@ def table(plan: dict, recs: list[dict], bench: Path, reference: tuple[str, list[
     """The probe's table; its records' trial_dir paths are relative to bench."""
     tasks = list(dict.fromkeys(run["name"] for run in plan["runs"]))
     found = rows(recs, bench, tasks)
-    lines = [LABEL, "", f"{plan['name']} on {plan['model']}, {plan['reps']} reps; arms: "
-             + ", ".join(f"{arm} = {describe(info)}" for arm, info in plan["arms"].items())]
+    lines = [
+        LABEL,
+        "",
+        f"{plan['name']} on {plan['model']}, {plan['reps']} reps; arms: "
+        + ", ".join(f"{arm} = {describe(info)}" for arm, info in plan["arms"].items()),
+    ]
     if reference:
         name, ref_recs, bench = reference
         ref_models = sorted({r["model"] for r in ref_recs if r["task"] in tasks})
-        lines.append(f"reference: {name}" + (f" on {', '.join(ref_models)}" if ref_models else "")
-                     + "; its rows are marked ref:")
+        lines.append(
+            f"reference: {name}" + (f" on {', '.join(ref_models)}" if ref_models else "") + "; its rows are marked ref:"
+        )
         found += rows(ref_recs, bench, tasks, "ref:")
-    lines += ["", "| task | arm | solved | median cost | median turns | median output tokens | median truncation notices |",
-              "|---|---|---|---|---|---|---|"]
+    lines += [
+        "",
+        "| task | arm | solved | median cost | median turns | median output tokens | median truncation notices |",
+        "|---|---|---|---|---|---|---|",
+    ]
     for row in sorted(found, key=lambda row: tasks.index(row.task)):
         pending = f" ({row.pending} not graded)" if row.pending else ""
-        lines.append(f"| {row.task} | {row.arm} | {row.solved}/{row.runs}{pending} | {money(row.cost)} | "
-                     f"{number(row.turns)} | {number(row.output_tokens)} | {number(row.truncations)} |")
+        lines.append(
+            f"| {row.task} | {row.arm} | {row.solved}/{row.runs}{pending} | {money(row.cost)} | "
+            f"{number(row.turns)} | {number(row.output_tokens)} | {number(row.truncations)} |"
+        )
     return "\n".join(lines) + "\n"

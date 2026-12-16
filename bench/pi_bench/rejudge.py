@@ -70,9 +70,13 @@ def item_passes(card: dict) -> dict[str, int]:
 
 def compare(first: dict, again: dict) -> dict:
     a, b = item_passes(first), item_passes(again)
-    return {"first": first.get("status"), "again": again.get("status"),
-            "flipped": first.get("status") != again.get("status"),
-            "items": len(a), "item_flips": sorted(item for item in a if a[item] != b.get(item))}
+    return {
+        "first": first.get("status"),
+        "again": again.get("status"),
+        "flipped": first.get("status") != again.get("status"),
+        "items": len(a),
+        "item_flips": sorted(item for item in a if a[item] != b.get(item)),
+    }
 
 
 def summarize(rows: list[dict]) -> str:
@@ -81,35 +85,71 @@ def summarize(rows: list[dict]) -> str:
     items = sum(row["items"] for row in done)
     item_flips = sum(len(row["item_flips"]) for row in done)
     cost = lambda key: sum(row.get(key) or 0 for row in done)
-    return (f"re-judged {len(done)} runs: {flips} verdict flips ({flips / len(done):.0%}), "
-            f"{item_flips} of {items} rubric items flipped; judge cost ${cost('first_cost_usd'):.2f} first, "
-            f"${cost('again_cost_usd'):.2f} again" if done else "nothing re-judged")
+    return (
+        f"re-judged {len(done)} runs: {flips} verdict flips ({flips / len(done):.0%}), "
+        f"{item_flips} of {items} rubric items flipped; judge cost ${cost('first_cost_usd'):.2f} first, "
+        f"${cost('again_cost_usd'):.2f} again"
+        if done
+        else "nothing re-judged"
+    )
 
 
 def rejudge_one(r: dict, model: str, token: str, out: Path, bench: Path, config: dict) -> dict:
     trial = bench / r["trial_dir"]
     verifier = trial / "verifier"
-    row = {"task": r["task"], "arm": r["arm"], "rep": r["rep"], "trial_dir": r["trial_dir"],
-           "first_cost_usd": (harbor_io.read_json(verifier / "judge" / "judge-usage.json") or {}).get("cost_usd")}
+    row = {
+        "task": r["task"],
+        "arm": r["arm"],
+        "rep": r["rep"],
+        "trial_dir": r["trial_dir"],
+        "first_cost_usd": (harbor_io.read_json(verifier / "judge" / "judge-usage.json") or {}).get("cost_usd"),
+    }
     if not (out / "scorecard.json").is_file():
         out.mkdir(parents=True, exist_ok=True)
         task = Task("shellbench", r["task"])
         kept = kept_input(verifier)
         (out / "replay.py").write_text(REPLAY, encoding="utf-8", newline="\n")
         name = f"rejudge-{uuid.uuid4().hex[:12]}"
-        command = ["docker", "run", "--rm", "--name", name, "-u", "0", "--entrypoint", "python3",
-                   # Values come from this process's env, so the token never appears in argv.
-                   "-e", "AGENT_JUDGE_API_URL", "-e", "AGENT_JUDGE_MODEL", "-e", "AGENT_JUDGE_API_KEY",
-                   "-e", "VERIFIER_LOG_DIR=/rejudge/out",
-                   "-v", f"{task.local_dir / 'tests'}:/tests:ro",
-                   "-v", f"{kept}:/rejudge/{'input.tar' if kept.is_file() else 'input'}:ro",
-                   "-v", f"{verifier / 'capture.json'}:/rejudge/capture.json:ro",
-                   "-v", f"{out}:/rejudge/out", harbor_io.task_image(task, config), "/rejudge/out/replay.py"]
-        env = {**os.environ, "AGENT_JUDGE_API_URL": ANTHROPIC_URL, "AGENT_JUDGE_MODEL": model,
-               "AGENT_JUDGE_API_KEY": token}
+        command = [
+            "docker",
+            "run",
+            "--rm",
+            "--name",
+            name,
+            "-u",
+            "0",
+            "--entrypoint",
+            "python3",
+            # Values come from this process's env, so the token never appears in argv.
+            "-e",
+            "AGENT_JUDGE_API_URL",
+            "-e",
+            "AGENT_JUDGE_MODEL",
+            "-e",
+            "AGENT_JUDGE_API_KEY",
+            "-e",
+            "VERIFIER_LOG_DIR=/rejudge/out",
+            "-v",
+            f"{task.local_dir / 'tests'}:/tests:ro",
+            "-v",
+            f"{kept}:/rejudge/{'input.tar' if kept.is_file() else 'input'}:ro",
+            "-v",
+            f"{verifier / 'capture.json'}:/rejudge/capture.json:ro",
+            "-v",
+            f"{out}:/rejudge/out",
+            harbor_io.task_image(task, config),
+            "/rejudge/out/replay.py",
+        ]
+        env = {
+            **os.environ,
+            "AGENT_JUDGE_API_URL": ANTHROPIC_URL,
+            "AGENT_JUDGE_MODEL": model,
+            "AGENT_JUDGE_API_KEY": token,
+        }
         try:
-            result = subprocess.run(command, env=env, capture_output=True, text=True, errors="replace",
-                                    timeout=TIMEOUT_SEC)
+            result = subprocess.run(
+                command, env=env, capture_output=True, text=True, errors="replace", timeout=TIMEOUT_SEC
+            )
         except BaseException as error:
             subprocess.run(["docker", "rm", "-f", name], capture_output=True)
             if isinstance(error, subprocess.TimeoutExpired):
@@ -120,8 +160,11 @@ def rejudge_one(r: dict, model: str, token: str, out: Path, bench: Path, config:
             return row | {"error": f"exit {result.returncode}; see {out / 'replay.log'}"}
     first = harbor_io.read_json(verifier / "scorecard.json") or {}
     again = harbor_io.read_json(out / "scorecard.json") or {}
-    return row | compare(first, again) | {
-        "again_cost_usd": (harbor_io.read_json(out / "judge" / "judge-usage.json") or {}).get("cost_usd")}
+    return (
+        row
+        | compare(first, again)
+        | {"again_cost_usd": (harbor_io.read_json(out / "judge" / "judge-usage.json") or {}).get("cost_usd")}
+    )
 
 
 def rejudge(exp: Path, n: int, model: str | None = None) -> list[dict]:
@@ -133,9 +176,14 @@ def rejudge(exp: Path, n: int, model: str | None = None) -> list[dict]:
     bench, config = exp.parent.parent, extension.load(plan["package"]).suite
     for r in judged_runs(report.records(exp), bench)[:n]:
         out = exp / "rejudge" / model / Path(r["trial_dir"]).name
-        row = rejudge_one(r, model, token, out, bench, config) | {"first_model": plan["judge_model"], "again_model": model}
+        row = rejudge_one(r, model, token, out, bench, config) | {
+            "first_model": plan["judge_model"],
+            "again_model": model,
+        }
         rows.append(row)
-        print(f"  {r['task']:45} {str(row.get('first')):10} -> {str(row.get('again')):10}"
-              f"{'  FLIP' if row.get('flipped') else ''}{'  ' + row['error'] if row.get('error') else ''}")
+        print(
+            f"  {r['task']:45} {str(row.get('first')):10} -> {str(row.get('again')):10}"
+            f"{'  FLIP' if row.get('flipped') else ''}{'  ' + row['error'] if row.get('error') else ''}"
+        )
     (exp / f"rejudge-{model}.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
     return rows

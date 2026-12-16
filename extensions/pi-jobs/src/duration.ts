@@ -19,7 +19,12 @@ export function formatDuration(ms: number): string {
 	if (ms < 1_000) return `${Math.max(0, Math.round(ms))}ms`;
 	let rest = Math.round(ms / 1_000);
 	const parts: string[] = [];
-	for (const [unit, size] of [["d", 86_400], ["h", 3_600], ["m", 60], ["s", 1]] as const) {
+	for (const [unit, size] of [
+		["d", 86_400],
+		["h", 3_600],
+		["m", 60],
+		["s", 1],
+	] as const) {
 		if (rest >= size) parts.push(`${Math.floor(rest / size)}${unit}`);
 		rest %= size;
 	}

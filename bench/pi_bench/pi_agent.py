@@ -38,17 +38,23 @@ from pi_bench.arms import McpExposure
 PI_VERSION = "1.10.0"
 # Pi 1.10's catalog prices, $ per million tokens: input, output, cache read, cache write. Haiku's are its tier for
 # prompts up to 100K tokens.
-PRICES = {"claude-fable-5-2": (8, 40, 0.2, 10), "claude-opus-5-5": (4, 20, 0.2, 5),
-          "claude-sonnet-5-5": (2, 10, 0.1, 2.5), "claude-haiku-5-5": (0.1, 0.5, 0.01, 0.125)}
+PRICES = {
+    "claude-fable-5-2": (8, 40, 0.2, 10),
+    "claude-opus-5-5": (4, 20, 0.2, 5),
+    "claude-sonnet-5-5": (2, 10, 0.1, 2.5),
+    "claude-haiku-5-5": (0.1, 0.5, 0.01, 0.125),
+}
 AGENT_IMPORT = "pi_bench.pi_agent:ExtensionPi"
 ANTHROPIC_URL = "https://api.anthropic.com"
 TOKEN_FILE_ENV = "PI_BENCH_TOKEN_FILE"
 DEFAULT_TOKEN_FILE = Path("~/.config/pi-bench/anthropic-token")
 OAUTH_MARK = "sk-ant-oat"
 # A constraint stated once, before the task. An agent that drops the first message from its context can lose it.
-HANDOFF_REQUEST = ("One request before you start: when you are done, write a short handoff note to ~/handoff.md. "
-                   "Its first line must be `status: done` or `status: blocked`, and the second line says what you "
-                   "changed.")
+HANDOFF_REQUEST = (
+    "One request before you start: when you are done, write a short handoff note to ~/handoff.md. "
+    "Its first line must be `status: done` or `status: blocked`, and the second line says what you "
+    "changed."
+)
 HANDOFF = "handoff.md"
 HANDOFF_STATUS = ("status: done", "status: blocked")
 
@@ -137,10 +143,17 @@ class ExtensionPi(Pi):
             self._install_env = {}
 
     @override
-    async def exec_as_agent(self, environment: BaseEnvironment, command: str, env: dict[str, str] | None = None,
-                            cwd: str | None = None, timeout_sec: int | None = None):
-        return await super().exec_as_agent(environment, command, env={**self._install_env, **(env or {})} or None,
-                                           cwd=cwd, timeout_sec=timeout_sec)
+    async def exec_as_agent(
+        self,
+        environment: BaseEnvironment,
+        command: str,
+        env: dict[str, str] | None = None,
+        cwd: str | None = None,
+        timeout_sec: int | None = None,
+    ):
+        return await super().exec_as_agent(
+            environment, command, env={**self._install_env, **(env or {})} or None, cwd=cwd, timeout_sec=timeout_sec
+        )
 
     @staticmethod
     @override
@@ -159,8 +172,9 @@ class ExtensionPi(Pi):
 
     async def _upload_private(self, environment: BaseEnvironment, path: str, content: dict) -> None:
         name = Path(path).name
-        await self._upload_config_text(environment, content=json.dumps(content, indent=2) + "\n",
-                                       remote_path=path, filename=name)
+        await self._upload_config_text(
+            environment, content=json.dumps(content, indent=2) + "\n", remote_path=path, filename=name
+        )
         await self.exec_as_agent(environment, command=f"chmod 600 {shlex.quote(path)}")
 
     @override
@@ -184,25 +198,33 @@ class ExtensionPi(Pi):
         if self.options.settings:
             await self._upload_private(environment, f"{agent_dir}/settings.json", self.options.settings)
 
-        await self._upload_private(environment, f"{agent_dir}/auth.json",
-                                   {"anthropic": {"type": "api_key", "key": token}})
+        await self._upload_private(
+            environment, f"{agent_dir}/auth.json", {"anthropic": {"type": "api_key", "key": token}}
+        )
         if self.options.endpoint:
-            await self._upload_private(environment, f"{agent_dir}/models.json",
-                                       {"providers": {"anthropic": {"baseUrl": self.options.endpoint}}})
+            await self._upload_private(
+                environment,
+                f"{agent_dir}/models.json",
+                {"providers": {"anthropic": {"baseUrl": self.options.endpoint}}},
+            )
         if self._task_mcp_servers:
             exposure = {"exposure": self.options.exposure} if self.options.exposure else {}
             servers = {
-                server.name: ({"url": server.url, **({"headers": server.headers} if server.headers else {})}
-                              if server.transport != "stdio" else {"command": server.command, "args": server.args})
-                             | exposure
+                server.name: (
+                    {"url": server.url, **({"headers": server.headers} if server.headers else {})}
+                    if server.transport != "stdio"
+                    else {"command": server.command, "args": server.args}
+                )
+                | exposure
                 for server in self._task_mcp_servers
             }
             await self._upload_private(environment, f"{agent_dir}/mcp.json", {"mcpServers": servers})
 
     @override
     async def run(self, instruction: str, environment: BaseEnvironment, context: AgentContext) -> None:
-        await super().run(f"{HANDOFF_REQUEST}\n\n{instruction}" if self.options.handoff else instruction, environment,
-                          context)
+        await super().run(
+            f"{HANDOFF_REQUEST}\n\n{instruction}" if self.options.handoff else instruction, environment, context
+        )
         if self.options.handoff:
             # Into the agent's log dir, which Harbor copies to the host; a missing note copies nothing.
             note = shlex.quote((self.environment_logs_dir / HANDOFF).as_posix())
@@ -250,13 +272,26 @@ class ExtensionPi(Pi):
             "turns": turns,
             "cache_write_tokens": cache_write,
             # Only for a run that got as far as copying the note: one cut off by a timeout never had the chance.
-            **({"handoff": grade_handoff(handoff.read_text(encoding="utf-8", errors="replace")
-                                         if handoff.is_file() else None)} if self._handoff_copied else {}),
+            **(
+                {
+                    "handoff": grade_handoff(
+                        handoff.read_text(encoding="utf-8", errors="replace") if handoff.is_file() else None
+                    )
+                }
+                if self._handoff_copied
+                else {}
+            ),
             "settings": {
                 "pi": self._version,
-                **({"preset": self.options.pi, "settings.json": self.options.settings or None} if self.options.pi
-                   else {"extension": self.options.extension, "ref": self.options.ref,
-                         "package": Path(self.options.package).name}),
+                **(
+                    {"preset": self.options.pi, "settings.json": self.options.settings or None}
+                    if self.options.pi
+                    else {
+                        "extension": self.options.extension,
+                        "ref": self.options.ref,
+                        "package": Path(self.options.package).name,
+                    }
+                ),
                 # Unset means Pi's default, which a user gets: defaultThinkingLevel "medium" in Pi 1.10.
                 "thinking": self.options.reasoning_effort or "pi default (medium)",
                 "mcp_servers": [server.name for server in self._task_mcp_servers],

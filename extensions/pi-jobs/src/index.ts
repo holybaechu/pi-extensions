@@ -69,7 +69,10 @@ export default function jobs(pi: ExtensionAPI): void {
 		if (name !== undefined && pi.getCommands().some((command) => command.name === name)) {
 			// Pi runs a command only for a user message that starts with it, so the prompt goes unchanged in a message of its
 			// own, and the marker goes in the message before it.
-			pi.sendMessage({ customType: MESSAGE_TYPE, content: `${wakeHeader(fire)} It runs ${prompt} as if the user typed it.`, display: true }, { triggerTurn: false });
+			pi.sendMessage(
+				{ customType: MESSAGE_TYPE, content: `${wakeHeader(fire)} It runs ${prompt} as if the user typed it.`, display: true },
+				{ triggerTurn: false },
+			);
 			pi.sendUserMessage(prompt, { expandPromptTemplates: true, deliverAs: "followUp" });
 		} else {
 			const content = `${wakeHeader(fire)} You scheduled this prompt earlier. It is not a new message from the user.\n\n${prompt}`;
@@ -147,7 +150,12 @@ export default function jobs(pi: ExtensionAPI): void {
 			every: Type.Optional(Type.String({ description: "Fire repeatedly at this interval, such as 5m or 1h." })),
 			max_fires: Type.Optional(Type.Integer({ minimum: 1, description: "With every: stop after this many fires." })),
 			fire_now: Type.Optional(Type.Boolean({ description: "With every: also fire once as soon as this turn ends." })),
-			label: Type.Optional(Type.String({ description: "A name for the wake, such as the loop it belongs to and its cadence. Shown in listings and in the wake marker, never added to the prompt." })),
+			label: Type.Optional(
+				Type.String({
+					description:
+						"A name for the wake, such as the loop it belongs to and its cadence. Shown in listings and in the wake marker, never added to the prompt.",
+				}),
+			),
 		}),
 		async execute(_toolCallId, params, _signal, _onUpdate, context) {
 			const refused = refusal(context, "schedule a wake");
@@ -186,7 +194,10 @@ export default function jobs(pi: ExtensionAPI): void {
 				label: params.label?.trim() || undefined,
 				pattern,
 			});
-			return { content: [{ type: "text", text: `Started job ${named(job)}, pid ${job.pid}: ${job.command}\nLog: ${job.log}` }], details: { id: job.id, pid: job.pid, log: job.log } };
+			return {
+				content: [{ type: "text", text: `Started job ${named(job)}, pid ${job.pid}: ${job.command}\nLog: ${job.log}` }],
+				details: { id: job.id, pid: job.pid, log: job.log },
+			};
 		},
 	});
 
@@ -249,9 +260,18 @@ export default function jobs(pi: ExtensionAPI): void {
 	});
 
 	pi.on("session_shutdown", async (event, context) => {
-		const live = [...wakes.list().map(wakeLine), ...background.list().filter((job) => job.state.kind === "running").map(jobLine)];
+		const live = [
+			...wakes.list().map(wakeLine),
+			...background
+				.list()
+				.filter((job) => job.state.kind === "running")
+				.map(jobLine),
+		];
 		if (event.reason === "reload" && live.length > 0) {
-			reloadHandoff().set(context.sessionManager.getSessionId(), `/reload ended these wakes and jobs. Schedule or start again what is still needed.\n${live.map((line) => `  ${line}`).join("\n")}`);
+			reloadHandoff().set(
+				context.sessionManager.getSessionId(),
+				`/reload ended these wakes and jobs. Schedule or start again what is still needed.\n${live.map((line) => `  ${line}`).join("\n")}`,
+			);
 		}
 		ctx = undefined;
 		clearTimeout(retry);
@@ -326,7 +346,9 @@ function exitStatus(job: Job): string {
 
 function jobLine(job: Job): string {
 	const state =
-		job.state.kind === "running" ? `running for ${formatDuration(Date.now() - job.startedAt)}` : `${job.killed ? "killed, exited" : "exited"} ${exitStatus(job)}`;
+		job.state.kind === "running"
+			? `running for ${formatDuration(Date.now() - job.startedAt)}`
+			: `${job.killed ? "killed, exited" : "exited"} ${exitStatus(job)}`;
 	const command = job.command.length > 80 ? `${job.command.slice(0, 79)}…` : job.command;
 	return `job ${named(job)}, pid ${job.pid}, ${state}: ${command}`;
 }

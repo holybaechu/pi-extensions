@@ -5,8 +5,12 @@ from pi_bench.suite import Task
 
 TASK = Task("swe-rebench", "mozilla-ai__any-llm-1121")
 # Where a package's suite.toml says each registry source's tasks come from.
-CONFIG = {"sources": {"swe-rebench": {"dataset": "ibragim-badertdinov/swe-rebench-07-2026", "ref": "sha256:1"},
-                      "terminal-bench": {"dataset": "terminal-bench/terminal-bench-cpu-only", "ref": "sha256:2"}}}
+CONFIG = {
+    "sources": {
+        "swe-rebench": {"dataset": "ibragim-badertdinov/swe-rebench-07-2026", "ref": "sha256:1"},
+        "terminal-bench": {"dataset": "terminal-bench/terminal-bench-cpu-only", "ref": "sha256:2"},
+    }
+}
 
 
 @pytest.fixture
@@ -23,7 +27,9 @@ def versions(tmp_path, monkeypatch):
 def test_a_registry_task_resolves_to_the_version_with_its_digest(versions, tmp_path):
     versions("a" * 64)
     versions("f" * 64)
-    assert harbor_io.task_dir(TASK, CONFIG, "sha256:" + "a" * 64) == tmp_path / "ibragim-badertdinov" / TASK.name / ("a" * 64)
+    assert harbor_io.task_dir(TASK, CONFIG, "sha256:" + "a" * 64) == tmp_path / "ibragim-badertdinov" / TASK.name / (
+        "a" * 64
+    )
     assert harbor_io.task_dir(TASK, CONFIG, "sha256:" + "b" * 64) is None
 
 
@@ -43,20 +49,29 @@ def test_each_registry_task_is_cached_under_its_dataset_org(versions, tmp_path):
     assert harbor_io.task_dir(TASK, CONFIG) is None
 
 
-@pytest.mark.parametrize(("dockerfile", "image"), [
-    ("FROM python:3.12-slim\n", "python:3.12-slim"),
-    ("# syntax=docker/dockerfile:1\nARG V=1\nFROM --platform=linux/amd64 ubuntu:24.04 AS base\nFROM base\n", "ubuntu:24.04"),
-    ("from\tregistry.local:5000/app\n", "registry.local:5000/app"),
-])
+@pytest.mark.parametrize(
+    ("dockerfile", "image"),
+    [
+        ("FROM python:3.12-slim\n", "python:3.12-slim"),
+        (
+            "# syntax=docker/dockerfile:1\nARG V=1\nFROM --platform=linux/amd64 ubuntu:24.04 AS base\nFROM base\n",
+            "ubuntu:24.04",
+        ),
+        ("from\tregistry.local:5000/app\n", "registry.local:5000/app"),
+    ],
+)
 def test_the_image_is_the_first_from(dockerfile, image):
     assert harbor_io.dockerfile_image(dockerfile) == image
 
 
-@pytest.mark.parametrize(("image", "name"), [
-    ("python:3.12", "python"),
-    ("registry.local:5000/app", "registry.local:5000/app"),
-    ("registry.local:5000/team/app:1.2", "registry.local:5000/team/app"),
-    ("ghcr.io/org/app@sha256:" + "0" * 64, "ghcr.io/org/app"),
-])
+@pytest.mark.parametrize(
+    ("image", "name"),
+    [
+        ("python:3.12", "python"),
+        ("registry.local:5000/app", "registry.local:5000/app"),
+        ("registry.local:5000/team/app:1.2", "registry.local:5000/team/app"),
+        ("ghcr.io/org/app@sha256:" + "0" * 64, "ghcr.io/org/app"),
+    ],
+)
 def test_the_repository_drops_only_the_tag_and_digest(image, name):
     assert harbor_io.repository(image) == name

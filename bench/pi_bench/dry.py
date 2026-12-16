@@ -30,6 +30,7 @@ DRY_TIMEOUT_SEC = 900
 def host_url(port: int) -> str:
     """The stub's URL from inside a task container. Docker Engine on Linux has no host.docker.internal, as Docker
     Desktop has; its default bridge's gateway is the host on every network the containers join."""
+
     def docker(*args: str) -> str:
         return subprocess.run(["docker", *args], check=True, capture_output=True, text=True).stdout.strip()
 
@@ -76,8 +77,9 @@ def tool_results(body: dict) -> str:
         for part in message.get("content") if isinstance(message.get("content"), list) else []:
             if part.get("type") == "tool_result":
                 content = part.get("content")
-                out.append(content if isinstance(content, str) else
-                           "\n".join(piece.get("text", "") for piece in content or []))
+                out.append(
+                    content if isinstance(content, str) else "\n".join(piece.get("text", "") for piece in content or [])
+                )
     return "\n".join(out)
 
 
@@ -127,8 +129,16 @@ def missing_tools(probe: str) -> list[str]:
     return [tool for tool, version in TOOL_VERSIONS if not re.search(version, probe, re.MULTILINE)]
 
 
-def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str], arm: dict, extension: Extension,
-                steps: int = 1, handoff_asked: bool = False) -> None:
+def check_agent(
+    outcome: Outcome,
+    token: str,
+    model: str,
+    mcp_servers: list[str],
+    arm: dict,
+    extension: Extension,
+    steps: int = 1,
+    handoff_asked: bool = False,
+) -> None:
     """One arm's dry run of a task of this many steps, each a request the stub answers with a tool call then text.
     The extension's own checks run once the trial is read."""
     failures, records = outcome.failures, requests(outcome.capture)
@@ -143,10 +153,14 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
         names = [tool.get("name") for tool in body.get("tools") or []]
         mcp = [name for name in names if name.startswith("mcp__")]
         if [name.lower() for name in names if name not in (PI_PLACEHOLDER, *mcp)] != (
-                expected := declared_tools(arm, mcp_servers, extension)):
+            expected := declared_tools(arm, mcp_servers, extension)
+        ):
             failures.append(f"declares tools {names}, expected {expected}")
-        unexpected = [name for name in mcp if reach != "direct"
-                      or not any(name.startswith(f"mcp__{server}__") for server in mcp_servers)]
+        unexpected = [
+            name
+            for name in mcp
+            if reach != "direct" or not any(name.startswith(f"mcp__{server}__") for server in mcp_servers)
+        ]
         if unexpected:
             failures.append(f"declares MCP tools {unexpected}, expected none of them")
         for server in mcp_servers if reach == "direct" else []:
@@ -191,13 +205,18 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
     if error := harbor_io.exception_info(result):
         failures.append(f"trial error {error.get('exception_type')}: {str(error.get('exception_message'))[:300]}")
     # Each step writes its own pi.txt; the supervisor reads the last one with the session every step continued.
-    if unlogged := [directory.relative_to(trials[0]).as_posix() for directory in harbor_io.agent_dirs(trials[0], result)
-                    if not (directory / "pi.txt").is_file()]:
+    if unlogged := [
+        directory.relative_to(trials[0]).as_posix()
+        for directory in harbor_io.agent_dirs(trials[0], result)
+        if not (directory / "pi.txt").is_file()
+    ]:
         failures.append(f"no pi.txt in {unlogged}")
     seen = runs.evidence(trials[0])
     if not seen.agent_started or seen.agent_errors or seen.stderr:
-        failures.append(f"the supervisor reads the run as started={seen.agent_started}, Pi errors "
-                        f"{list(seen.agent_errors)}, other output {list(seen.stderr)[:3]}")
+        failures.append(
+            f"the supervisor reads the run as started={seen.agent_started}, Pi errors "
+            f"{list(seen.agent_errors)}, other output {list(seen.stderr)[:3]}"
+        )
     # What the report reads from the trial against what the stub answered, so each request counts once.
     got = report.measured(trials[0], result)
     used = [Usage(**record["usage"]) for record in records]
@@ -219,16 +238,24 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
         if got[key] != value:
             failures.append(f"report {key}={got[key]!r}, expected {value!r}")
     failures += extension.dry_failures(DryRun(arm, records, probe, steps, mcp_servers, got))
-    cost = sum(u.input * prices[0] + u.output * prices[1] + u.cache_read * prices[2] + u.cache_write * prices[3]
-               for u in used) / 1e6
+    cost = (
+        sum(
+            u.input * prices[0] + u.output * prices[1] + u.cache_read * prices[2] + u.cache_write * prices[3]
+            for u in used
+        )
+        / 1e6
+    )
     if abs((got["cost_usd"] or 0) - cost) > 1e-9:
         failures.append(f"report cost_usd={got['cost_usd']}, expected {cost}")
-    outcome.notes.append(f"report: ${got['cost_usd']}, {got['turns']} turns, peak prompt {got['peak_prompt_tokens']}, "
-                         f"{got['edits']} edits, settings {got['settings']}")
+    outcome.notes.append(
+        f"report: ${got['cost_usd']}, {got['turns']} turns, peak prompt {got['peak_prompt_tokens']}, "
+        f"{got['edits']} edits, settings {got['settings']}"
+    )
 
 
-def run_agent(task: Task, name: str, arm: dict, pkg: Package, model: str, root: Path, token_file: Path,
-              token: str) -> Outcome:
+def run_agent(
+    task: Task, name: str, arm: dict, pkg: Package, model: str, root: Path, token_file: Path, token: str
+) -> Outcome:
     spec = arm.get("ref") or f"pi-{arm['pi']}"
     label = re.sub(r"[^A-Za-z0-9_.-]+", "-", f"{spec}-{task.source}-{task.name}")
     capture = root / "capture" / label
@@ -240,15 +267,20 @@ def run_agent(task: Task, name: str, arm: dict, pkg: Package, model: str, root: 
             "job_name": job,
             "jobs_dir": root.as_posix(),
             "n_concurrent_trials": 1,
-            "agents": [{
-                "import_path": AGENT_IMPORT,
-                "model_name": f"anthropic/{model}",
-                "kwargs": {**agent_kwargs(arm), "endpoint": host_url(stub.server_address[1]),
-                           **({"handoff": True} if suite.handoffs(task.source, pkg.suite) else {})},
-                "override_timeout_sec": DRY_TIMEOUT_SEC,
-                "max_timeout_sec": DRY_TIMEOUT_SEC,
-                **({"resume_trajectory": True} if suite.resumes(task.source, pkg.suite) else {}),
-            }],
+            "agents": [
+                {
+                    "import_path": AGENT_IMPORT,
+                    "model_name": f"anthropic/{model}",
+                    "kwargs": {
+                        **agent_kwargs(arm),
+                        "endpoint": host_url(stub.server_address[1]),
+                        **({"handoff": True} if suite.handoffs(task.source, pkg.suite) else {}),
+                    },
+                    "override_timeout_sec": DRY_TIMEOUT_SEC,
+                    "max_timeout_sec": DRY_TIMEOUT_SEC,
+                    **({"resume_trajectory": True} if suite.resumes(task.source, pkg.suite) else {}),
+                }
+            ],
             "verifier": {"disable": True},
             **suite.harbor_target(task, pkg.suite),
         }
@@ -278,11 +310,15 @@ def run_judge(task: Task, config: dict, model: str, root: Path, token: str) -> O
             "agents": [{"name": "oracle"}],
             **suite.harbor_target(task, config),
         }
-        harbor_io.run_job(job, root / f"{name}.json", env={
-            "AGENT_JUDGE_API_URL": host_url(stub.server_address[1]),
-            "AGENT_JUDGE_MODEL": model,
-            "AGENT_JUDGE_API_KEY": token,
-        })
+        harbor_io.run_job(
+            job,
+            root / f"{name}.json",
+            env={
+                "AGENT_JUDGE_API_URL": host_url(stub.server_address[1]),
+                "AGENT_JUDGE_MODEL": model,
+                "AGENT_JUDGE_API_KEY": token,
+            },
+        )
     finally:
         stub.shutdown()
         stub.server_close()
@@ -303,8 +339,10 @@ def run_judge(task: Task, config: dict, model: str, root: Path, token: str) -> O
         outcome.notes.append(f"judge usage {usage}")
     settings = harbor_io.read_json(trials[0] / "verifier" / "judge-settings.json") if trials else None
     if settings:
-        outcome.notes.append(f"judge settings: pi {settings.get('pi_version')}, api {settings.get('api')}, "
-                             f"model {settings.get('model')}, thinking {settings.get('thinking')}")
+        outcome.notes.append(
+            f"judge settings: pi {settings.get('pi_version')}, api {settings.get('api')}, "
+            f"model {settings.get('model')}, thinking {settings.get('thinking')}"
+        )
     for path in outcome.job_dir.rglob("*"):
         if path.is_file() and token.encode() in path.read_bytes():
             outcome.failures.append(f"token found in {path}")
@@ -312,15 +350,24 @@ def run_judge(task: Task, config: dict, model: str, root: Path, token: str) -> O
     return outcome
 
 
-def run(tasks: list[Task], arms: dict[str, dict], pkg: Package, model: str, root: Path,
-        judge_task: Task | None, judge_model: str, concurrent: int = MAX_CONCURRENT) -> list[Outcome]:
+def run(
+    tasks: list[Task],
+    arms: dict[str, dict],
+    pkg: Package,
+    model: str,
+    root: Path,
+    judge_task: Task | None,
+    judge_model: str,
+    concurrent: int = MAX_CONCURRENT,
+) -> list[Outcome]:
     """Each arm, a plan["arms"] entry by name, on each task."""
     token = fake_token()
     token_file = write_token(root / "token", token)
     jobs = [(task, name, arm) for task in tasks for name, arm in arms.items()]
     with ThreadPoolExecutor(max_workers=concurrent) as pool:
-        futures = [pool.submit(run_agent, task, name, arm, pkg, model, root, token_file, token)
-                   for task, name, arm in jobs]
+        futures = [
+            pool.submit(run_agent, task, name, arm, pkg, model, root, token_file, token) for task, name, arm in jobs
+        ]
         outcomes = [future.result() for future in futures]
     if judge_task is not None:
         outcomes.append(run_judge(judge_task, pkg.suite, judge_model, root, token))

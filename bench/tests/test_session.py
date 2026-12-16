@@ -5,8 +5,10 @@ import pytest
 from pi_bench import session
 from pi_bench.session import RequestError, Session
 
-THINKING_400 = ('400 {"type":"error","error":{"type":"invalid_request_error",'
-                '"message":"thinking blocks in the latest assistant message cannot be modified"}}')
+THINKING_400 = (
+    '400 {"type":"error","error":{"type":"invalid_request_error",'
+    '"message":"thinking blocks in the latest assistant message cannot be modified"}}'
+)
 OVERLOADED = '529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}'
 
 
@@ -22,8 +24,12 @@ def message(entry_id, role, stop=None, usage=None, error=None):
 
 
 def edit(entry_id, target, content=None):
-    return {"type": "context_edit", "id": entry_id, "targetId": target,
-            "replacement": None if content is None else {"content": content}}
+    return {
+        "type": "context_edit",
+        "id": entry_id,
+        "targetId": target,
+        "replacement": None if content is None else {"content": content},
+    }
 
 
 def status(entry_id):
@@ -61,27 +67,53 @@ def write(path, entries, junk=""):
 def test_the_session_gives_the_peak_prompt_palimpsest_s_edits_and_undos_and_each_failed_request(tmp_path):
     read = session.read([write(tmp_path / "s.jsonl", SESSION, junk="{not json\n")])
     assert read == Session(
-        peak_prompt_tokens=31_110, edits=1, undos=1,
-        request_errors=(RequestError(400, THINKING_400, 1), RequestError(529, OVERLOADED, 1)))
+        peak_prompt_tokens=31_110,
+        edits=1,
+        undos=1,
+        request_errors=(RequestError(400, THINKING_400, 1), RequestError(529, OVERLOADED, 1)),
+    )
 
 
 def test_pi_s_own_omission_of_a_failed_attempt_counts_as_no_edit(tmp_path):
-    retried = [message("a1", "assistant", "toolUse", (1, 1, 0, 10)), message("r1", "toolResult"),
-               message("a2", "assistant", "error", error=OVERLOADED), edit("e1", "a2"),
-               message("a3", "assistant", "stop", (1, 1, 10, 5))]
-    assert session.read([write(tmp_path / "s.jsonl", retried)]) == Session(16, 0, 0, (RequestError(529, OVERLOADED, 0),))
+    retried = [
+        message("a1", "assistant", "toolUse", (1, 1, 0, 10)),
+        message("r1", "toolResult"),
+        message("a2", "assistant", "error", error=OVERLOADED),
+        edit("e1", "a2"),
+        message("a3", "assistant", "stop", (1, 1, 10, 5)),
+    ]
+    assert session.read([write(tmp_path / "s.jsonl", retried)]) == Session(
+        16, 0, 0, (RequestError(529, OVERLOADED, 0),)
+    )
 
 
 def test_edits_at_the_end_of_two_turns_count_as_two(tmp_path):
-    entries = [message("a1", "assistant", "toolUse"), message("r1", "toolResult"),
-               message("a2", "assistant", "toolUse"), message("r2", "toolResult"), edit("e1", "r1"), status("c1"),
-               message("a3", "assistant", "toolUse"), message("r3", "toolResult"), edit("e2", "r2"), edit("e3", "a2")]
+    entries = [
+        message("a1", "assistant", "toolUse"),
+        message("r1", "toolResult"),
+        message("a2", "assistant", "toolUse"),
+        message("r2", "toolResult"),
+        edit("e1", "r1"),
+        status("c1"),
+        message("a3", "assistant", "toolUse"),
+        message("r3", "toolResult"),
+        edit("e2", "r2"),
+        edit("e3", "a2"),
+    ]
     assert session.read([write(tmp_path / "s.jsonl", entries)]).edits == 2
 
 
-@pytest.mark.parametrize("text, status", [
-    (THINKING_400, 400), ("429 rate limited", 429), ("500", 500), ("Connection error.", None),
-    ("1234 tokens over the limit", None), ("", None)])
+@pytest.mark.parametrize(
+    "text, status",
+    [
+        (THINKING_400, 400),
+        ("429 rate limited", 429),
+        ("500", 500),
+        ("Connection error.", None),
+        ("1234 tokens over the limit", None),
+        ("", None),
+    ],
+)
 def test_a_failed_request_s_status_is_the_three_digits_it_opens_with(tmp_path, text, status):
     entries = [message("a1", "assistant", "error", error=text)]
     [error] = session.read([write(tmp_path / "s.jsonl", entries)]).request_errors
@@ -90,4 +122,3 @@ def test_a_failed_request_s_status_is_the_three_digits_it_opens_with(tmp_path, t
 
 def test_a_run_with_no_session_has_no_peak_and_nothing_counted():
     assert session.read([]) == Session(None, 0, 0, ())
-

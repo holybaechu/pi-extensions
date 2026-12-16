@@ -27,8 +27,9 @@ def test_only_an_automationbench_task_has_a_plain_build():
     assert Task("swe-rebench", "t2", tool_schemas=PLAIN).local_dir is None
 
 
-TOOLS = {"tools": [{"name": "find", "parameters": {"properties": {"q": {}, "n": {"default": 5}},
-                                                   "required": ["q", "n"]}}]}
+TOOLS = {
+    "tools": [{"name": "find", "parameters": {"properties": {"q": {}, "n": {"default": 5}}, "required": ["q", "n"]}}]
+}
 
 
 def test_plain_requires_the_parameters_upstream_gives_no_default_and_no_null_type():
@@ -70,19 +71,28 @@ def test_a_plain_tool_whose_parameters_all_have_defaults_lists_none_required(bui
 WRONG_REQUIRED = f"t: {TOOLS_FILE} does not require exactly the parameters upstream gives no default"
 
 
-@pytest.mark.parametrize("edit, problem", [
-    (lambda build: rewrite_tools(build, lambda p: p.update(required=["q", "n", "x"])), WRONG_REQUIRED),
-    # As upstream's, which is no plain build, and with a parameter that has no default left out.
-    (lambda build: rewrite_tools(build, lambda p: p.update(required=["q", "n"])), WRONG_REQUIRED),
-    (lambda build: rewrite_tools(build, lambda p: p.pop("required")), WRONG_REQUIRED),
-    (lambda build: rewrite_tools(build, lambda p: p["properties"].pop("n")),
-     f"t: {TOOLS_FILE} differs beyond the required parameters"),
-    (lambda build: rewrite_tools(build, lambda p: p.update(properties=dict(reversed(p["properties"].items())))),
-     f"t: {TOOLS_FILE} differs beyond the required parameters"),
-    (lambda build: (build / "task.toml").write_text("[agent]", encoding="utf-8"),
-     "t: task.toml differs beyond the required parameters"),
-    (lambda build: (build / "extra.py").write_text("", encoding="utf-8"), "t: extra.py is in one build only"),
-])
+@pytest.mark.parametrize(
+    "edit, problem",
+    [
+        (lambda build: rewrite_tools(build, lambda p: p.update(required=["q", "n", "x"])), WRONG_REQUIRED),
+        # As upstream's, which is no plain build, and with a parameter that has no default left out.
+        (lambda build: rewrite_tools(build, lambda p: p.update(required=["q", "n"])), WRONG_REQUIRED),
+        (lambda build: rewrite_tools(build, lambda p: p.pop("required")), WRONG_REQUIRED),
+        (
+            lambda build: rewrite_tools(build, lambda p: p["properties"].pop("n")),
+            f"t: {TOOLS_FILE} differs beyond the required parameters",
+        ),
+        (
+            lambda build: rewrite_tools(build, lambda p: p.update(properties=dict(reversed(p["properties"].items())))),
+            f"t: {TOOLS_FILE} differs beyond the required parameters",
+        ),
+        (
+            lambda build: (build / "task.toml").write_text("[agent]", encoding="utf-8"),
+            "t: task.toml differs beyond the required parameters",
+        ),
+        (lambda build: (build / "extra.py").write_text("", encoding="utf-8"), "t: extra.py is in one build only"),
+    ],
+)
 def test_a_plain_build_that_differs_in_anything_else_has_drifted(builds, edit, problem):
     edit(builds)
     assert plain_drift(Task("automationbench", "t")) == [problem]

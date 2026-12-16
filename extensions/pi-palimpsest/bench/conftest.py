@@ -15,6 +15,7 @@ def palimpsest(tmp_path, monkeypatch):
     """pi-palimpsest's package as the CLI loads it by name: its own suite.toml, and its runs, jobs, results and
     frozen.json under tmp_path/bench."""
     from pi_bench import extension
+
     load = extension.load
     package = dataclasses.replace(load("pi-palimpsest"), bench=tmp_path / "bench")
     monkeypatch.setattr(extension, "load", lambda name: package if name == package.name else load(name))

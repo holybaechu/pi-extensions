@@ -8,7 +8,9 @@ CONFIG = SHELLMODE.suite
 
 
 def test_shellbench_confirms_on_every_candidate_and_terminal_bench_on_none():
-    assert [task.name for task in confirm("shellbench", CONFIG)] == [task.name for task in candidates("shellbench", CONFIG)]
+    assert [task.name for task in confirm("shellbench", CONFIG)] == [
+        task.name for task in candidates("shellbench", CONFIG)
+    ]
     assert confirm("terminal-bench", CONFIG) == []
 
 
@@ -30,7 +32,8 @@ def test_drawn_confirm_tasks_are_no_candidate_and_no_frozen_task():
 def test_the_pinned_confirm_file_holds_every_confirm_task_and_no_other():
     pinned = json.loads((SHELLMODE.bench / "confirm.json").read_text(encoding="utf-8"))
     assert [(entry["source"], entry["task"]) for entry in pinned["tasks"]] == [
-        (task.source, task.name) for source in sources(CONFIG) for task in confirm(source, CONFIG)]
+        (task.source, task.name) for source in sources(CONFIG) for task in confirm(source, CONFIG)
+    ]
     assert {entry["split"] for entry in pinned["tasks"]} == {"confirm"}
 
 
@@ -43,8 +46,12 @@ def test_swe_rebench_candidates_follow_the_seeded_rule():
 
 def test_each_source_lists_its_candidates_with_no_excluded_task():
     config = CONFIG
-    expected = {"swe-rebench": 24, "shellbench": 20 - len(config["sources"]["shellbench"]["exclude"]),
-                "automationbench": 24, "terminal-bench": 16}
+    expected = {
+        "swe-rebench": 24,
+        "shellbench": 20 - len(config["sources"]["shellbench"]["exclude"]),
+        "automationbench": 24,
+        "terminal-bench": 16,
+    }
     for source, count in expected.items():
         names = [task.name for task in candidates(source, config)]
         assert len(names) == len(set(names)) == count

@@ -26,8 +26,10 @@ CLEARED_LOG = "cleared-reports.txt"
 def clear_command(root: str, log: str) -> str:
     """Delete every report dir on root's filesystem, listing each one, and any error, in log."""
     match = " -o ".join(f"-path {shlex.quote(pattern)}" for pattern in REPORT_DIRS)
-    return (f"find {shlex.quote(root)} -xdev -type d \\( {match} \\) -prune -print -exec rm -rf -- {{}} +"
-            f" > {shlex.quote(log)} 2>&1")
+    return (
+        f"find {shlex.quote(root)} -xdev -type d \\( {match} \\) -prune -print -exec rm -rf -- {{}} +"
+        f" > {shlex.quote(log)} 2>&1"
+    )
 
 
 class FreshReports(Verifier):

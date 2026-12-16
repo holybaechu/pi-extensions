@@ -4,7 +4,8 @@ import { join } from "node:path";
 import type { Readable } from "node:stream";
 import { SHELL_COMMAND_ENV_VAR, type ShellConfig } from "@earendil-works/pi-coding-agent";
 
-export type JobState = { readonly kind: "running" } | { readonly kind: "exited"; readonly code: number | null; readonly signal: string | null; readonly endedAt: number };
+export type JobState =
+	{ readonly kind: "running" } | { readonly kind: "exited"; readonly code: number | null; readonly signal: string | null; readonly endedAt: number };
 
 /**
  * A shell command running in the background. Its output goes to `log`, and the last lines stay in `recent`. Its exit wakes
@@ -56,7 +57,14 @@ export class Jobs {
 		this.#events = events;
 	}
 
-	async start(options: { command: string; cwd: string; dir: string; shell: ShellConfig; label: string | undefined; pattern: RegExp | undefined }): Promise<Job> {
+	async start(options: {
+		command: string;
+		cwd: string;
+		dir: string;
+		shell: ShellConfig;
+		label: string | undefined;
+		pattern: RegExp | undefined;
+	}): Promise<Job> {
 		const { command, cwd, dir, shell, label, pattern } = options;
 		const id = `j${++this.#count}`;
 		const log = join(dir, `${id}.log`);
@@ -75,7 +83,18 @@ export class Jobs {
 		});
 		child.on("error", () => {});
 		if (transport === "stdin") child.stdin?.on("error", () => {}).end(command);
-		const job: Job = { id, label, command, log, pid: child.pid as number, startedAt: Date.now(), pattern, recent: [], state: { kind: "running" }, killed: false };
+		const job: Job = {
+			id,
+			label,
+			command,
+			log,
+			pid: child.pid as number,
+			startedAt: Date.now(),
+			pattern,
+			recent: [],
+			state: { kind: "running" },
+			killed: false,
+		};
 		const out = createWriteStream(log);
 		out.on("error", () => {});
 		let resolveExited!: () => void;
@@ -138,7 +157,11 @@ export class Jobs {
 			clearTimeout(running.matchTimer);
 		}
 		if (process.platform === "win32") {
-			if (open.length > 0) taskkill(open.map((running) => running.job.pid), true);
+			if (open.length > 0)
+				taskkill(
+					open.map((running) => running.job.pid),
+					true,
+				);
 		} else for (const running of open) signalGroup(running.job.pid, "SIGKILL");
 		await Promise.all(
 			all.map(({ out }) => {
