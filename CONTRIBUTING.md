@@ -34,11 +34,19 @@ fix(bench): stop the watchdog after the last run
 
 Name branches `type/short-description` with the same types, such as `feat/tool-timeout` or `fix/watchdog-exit`.
 
-Types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Dependabot's commits use the scope `deps`.
+
+The Pull request workflow checks the title and every commit with `scripts/check-commits.ts`. Run `node scripts/check-commits.ts origin/main HEAD` to check yours before you push. Pull requests merge with a merge commit, so each commit lands on main as written.
+
+Main takes changes only through pull requests. Its ruleset requires the `ci` and `pr` checks, and a merged branch is deleted.
 
 ## Releases
 
-To release a package, bump `version` in its `package.json` and add a `## [<version>]` section to its `CHANGELOG.md` in the same pull request. Each push to main runs the Release workflow, which runs CI on that commit and then `scripts/release.ts`, which publishes each package whose version is not on npm yet and creates a GitHub release tagged `<package>@<version>` with the changelog section. It fails when the section is missing.
+To release a package, run `node scripts/bump.ts <package> patch|minor|major` in the pull request that changes it. `<package>` is the scope, such as `shellmode`. The script bumps `version` in its `package.json` and starts a `## [<version>]` section in its `CHANGELOG.md` with the `feat`, `fix` and `perf` commits since the package's last release. Rewrite those lines for users, as the earlier sections read.
+
+The Pull request workflow runs `scripts/check-versions.ts`, which fails when a package's shipped files changed but its version did not, or when the new section is missing or still says TODO. Tests, the bench, unshipped docs and dev-only `package.json` fields do not count. To merge a change now and release it with a later one, label the pull request `skip-release`. The workflow also runs `node scripts/release.ts --dry-run`, which packs each package a merge would publish.
+
+Each push to main runs the Release workflow, which runs CI on that commit and then `scripts/release.ts`, which publishes each package whose version is not on npm yet and creates a GitHub release tagged `<package>@<version>` with the changelog section.
 
 npm trusts the workflow through [trusted publishing](https://docs.npmjs.com/trusted-publishers), so the repository holds no npm token. A new package must be published once by hand before npm can trust the workflow for it:
 
