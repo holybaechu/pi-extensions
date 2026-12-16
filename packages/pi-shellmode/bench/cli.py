@@ -25,6 +25,7 @@ JOBS = BENCH / "jobs"
 RUNS = BENCH / "runs"
 RESULTS = BENCH / "results"
 FROZEN = BENCH / "frozen.json"
+PACKAGE = "pi-shellmode"
 MODELS = ("claude-sonnet-5-5", "claude-opus-5-5")
 JUDGE_MODELS = ("claude-opus-5-5", "claude-sonnet-5-5")
 DRY_TASKS = ["swe-rebench:teng-lin__notebooklm-py-826", "shellbench:79115d-make-text-note",
@@ -204,6 +205,14 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def diff_stat(package: pack.Package) -> str:
+    """What the worktree's pack changes from HEAD's, over the files npm ships."""
+    files = json.loads(pack.git("show", f"{package.tree}:package.json"))["files"]
+    diff = pack.git("diff", "--stat", pack.package_tree(package.commit, PACKAGE), package.tree, "--",
+                    "package.json", *files).decode().strip()
+    return diff or "(no uncommitted changes to the package)"
+
+
 def plan_arms(exp: Path, specs: dict[str, str]) -> dict[str, dict]:
     """plan["arms"]: a stock arm's preset, settings and exposure, or the package a Shellmode arm's ref packs to."""
     out = {}
@@ -211,14 +220,11 @@ def plan_arms(exp: Path, specs: dict[str, str]) -> dict[str, dict]:
         if (name := preset(spec)) is not None:
             out[arm] = {"pi": name, **asdict(PRESETS[name])}
             continue
-        package = pack.pack(spec, exp / "packages")
+        package = pack.pack(spec, exp / "packages", PACKAGE)
         out[arm] = {"shellmode": spec, "commit": package.commit, "package": package.path.as_posix(),
                     "sha256": package.sha256}
         if spec == pack.WORKTREE:
-            files = ["package.json", *json.loads((pack.REPO / "package.json").read_text(encoding="utf-8"))["files"]]
-            diff = subprocess.run(["git", "diff", "--stat", package.commit, package.tree, "--", *files],
-                                  cwd=pack.REPO, capture_output=True, text=True).stdout.strip()
-            out[arm]["diff_stat"] = diff or "(no uncommitted changes to the package)"
+            out[arm]["diff_stat"] = diff_stat(package)
     return out
 
 

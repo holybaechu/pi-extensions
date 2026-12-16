@@ -2,7 +2,6 @@ import hashlib
 import json
 import os
 import shutil
-import subprocess
 
 import pytest
 
@@ -157,28 +156,14 @@ def test_the_default_experiment_is_the_newest_launched_not_the_last_touched(tmp_
     assert capsys.readouterr().out.startswith("c2: asked the supervisor to stop")
 
 
-def test_the_worktree_diff_stat_covers_every_shipped_file_untracked_ones_too(tmp_path, monkeypatch):
-    repo = tmp_path / "repo"
-    (repo / "src").mkdir(parents=True)
-    (repo / "docs").mkdir()
-    (tmp_path / "gitconfig").write_text("")
-    isolated = {**os.environ, "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig"), "GIT_CONFIG_NOSYSTEM": "1"}
+def test_the_worktree_diff_stat_covers_every_shipped_file_untracked_ones_too(monorepo, tmp_path):
+    base = "packages/pi-shellmode"
+    monorepo.package("pi-shellmode", ["src", "README.md"], {"src/index.ts": b"export {};\n", "README.md": b"# a\n",
+                                                           "docs/notes.md": b"a\n"})
+    monorepo.commit()
+    monorepo.write({f"{base}/README.md": b"# readme changed\n", f"{base}/docs/notes.md": b"notes changed\n",
+                    f"{base}/src/new.ts": b"export {};\n"})
 
-    def git(*args):
-        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=isolated)
-
-    git("init", "-q")
-    files = {"package.json": json.dumps({"name": "pi-shellmode", "files": ["src", "README.md"]}) + "\n",
-             "src/index.ts": "export {};\n", "README.md": "# a\n", "docs/notes.md": "a\n"}
-    for path, text in files.items():
-        (repo / path).write_bytes(text.encode())
-    git("add", "-A")
-    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
-    (repo / "README.md").write_bytes(b"# readme changed\n")
-    (repo / "docs" / "notes.md").write_bytes(b"notes changed\n")
-    (repo / "src" / "new.ts").write_bytes(b"export {};\n")
-
-    monkeypatch.setattr(pack, "REPO", repo)
     stat = cli.plan_arms(tmp_path / "exp", {"candidate": pack.WORKTREE})["candidate"]["diff_stat"]
     assert "README.md" in stat and "src/new.ts" in stat and "docs" not in stat
 

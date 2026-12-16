@@ -1,6 +1,4 @@
-import json
 import os
-import subprocess
 import tarfile
 
 import pytest
@@ -8,10 +6,17 @@ import pytest
 import pack
 from pack import WORKTREE
 
+NAME = "pi-shellmode"
+
+
+def files(path) -> dict[str, tuple[int, bytes]]:
+    with tarfile.open(path) as archive:
+        return {m.name: (m.mode, archive.extractfile(m).read()) for m in archive.getmembers() if m.isfile()}
+
 
 @pytest.mark.parametrize("ref", ["2a18d4d", WORKTREE])
 def test_pack_keeps_the_npm_files(ref, tmp_path):
-    package = pack.pack(ref, tmp_path)
+    package = pack.pack(ref, tmp_path, NAME)
     with tarfile.open(package.path) as archive:
         members = {member.name: member for member in archive.getmembers()}
     assert "pi-shellmode/package.json" in members
@@ -21,106 +26,97 @@ def test_pack_keeps_the_npm_files(ref, tmp_path):
 
 
 def test_pack_keeps_a_committed_shim_exec_bit(tmp_path):
-    with tarfile.open(pack.pack("2a18d4d", tmp_path).path) as archive:
+    with tarfile.open(pack.pack("2a18d4d", tmp_path, NAME).path) as archive:
         members = {member.name: member for member in archive.getmembers()}
     assert members["pi-shellmode/bin/tool"].mode == 0o755
     assert members["pi-shellmode/bin/tool.ps1"].mode == 0o644
 
 
 def test_pack_is_deterministic(tmp_path):
-    assert pack.pack("2a18d4d", tmp_path / "a").sha256 == pack.pack("2a18d4d", tmp_path / "b").sha256
+    assert pack.pack("2a18d4d", tmp_path / "a", NAME).sha256 == pack.pack("2a18d4d", tmp_path / "b", NAME).sha256
 
 
-def files(path) -> dict[str, tuple[int, bytes]]:
-    with tarfile.open(path) as archive:
-        return {m.name: (m.mode, archive.extractfile(m).read()) for m in archive.getmembers() if m.isfile()}
+def test_a_package_packs_the_same_before_and_after_its_move_into_packages(monorepo, tmp_path):
+    shipped = {"src/index.ts": b"export {};\n", "test/index.test.ts": b"test\n"}
+    monorepo.package(NAME, ["src"], shipped, at="")
+    before = monorepo.commit("its own repo")
+    monorepo.git("rm", "-rq", ".")
+    monorepo.package(NAME, ["src"], shipped)
+    monorepo.package("pi-other", ["src"], {"src/other.ts": b"export {};\n"})
+    after = monorepo.commit("the move")
+
+    packed = [pack.pack(ref, tmp_path / ref, NAME) for ref in (before, after, WORKTREE)]
+    assert len({package.sha256 for package in packed}) == 1
+    assert len({package.tree for package in packed}) == 1
+    assert sorted(files(packed[0].path)) == ["pi-shellmode/package.json", "pi-shellmode/src/index.ts"]
 
 
-def test_the_worktree_packs_as_a_commit_of_it_would_hold_it(tmp_path, monkeypatch):
-    repo = tmp_path / "repo"
-    (repo / "src").mkdir(parents=True)
-    (repo / "bin").mkdir()
+def test_a_ref_that_holds_no_such_package_is_refused(monorepo, tmp_path):
+    monorepo.package("pi-other", ["src"], {"src/index.ts": b"export {};\n"}, at="")
+    root = monorepo.commit()
+    with pytest.raises(ValueError, match="neither at packages/pi-shellmode nor at the root"):
+        pack.pack(root, tmp_path, NAME)
+    with pytest.raises(ValueError, match="not a commit"):
+        pack.pack("no-such-ref", tmp_path, NAME)
 
-    (tmp_path / "gitconfig").write_text("")
-    isolated = {**os.environ, "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig"), "GIT_CONFIG_NOSYSTEM": "1"}
 
-    def git(*args):  # the fixture repo ignores the machine's git config: no signing, hooks or eol defaults
-        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=isolated)
+def test_a_pack_that_would_hold_no_package_json_is_refused(monorepo, tmp_path, monkeypatch):
+    """Git run from inside the package resolves ls-tree's pathspecs against the subdir and lists nothing."""
+    monorepo.package(NAME, ["src"], {"src/index.ts": b"export {};\n"})
+    commit = monorepo.commit()
+    monkeypatch.setattr(pack, "REPO", monorepo.root / "packages" / NAME)
+    with pytest.raises(ValueError, match="no package.json"):
+        pack.pack(commit, tmp_path, NAME)
 
-    git("init", "-q")
-    git("config", "core.autocrlf", "true")  # files on disk get CRLF; git stores LF
-    git("config", "core.filemode", "false")  # as on Windows: modes come from the index alone
-    (repo / "package.json").write_bytes(json.dumps({"name": "pi-shellmode", "files": ["bin", "src"]}).encode() + b"\n")
-    (repo / "bin" / "tool").write_bytes(b"#!/bin/sh\nexec node \"$0.js\"\n")
-    (repo / "src" / "index.ts").write_bytes(b"export const a = 1;\nexport const b = 2;\n")
-    (repo / "src" / "edited.ts").write_bytes(b"// before\n")
-    git("add", "-A")
-    git("update-index", "--chmod=+x", "bin/tool")
-    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
+
+def test_the_worktree_packs_as_a_commit_of_it_would_hold_it(monorepo, tmp_path):
+    monorepo.git("config", "core.autocrlf", "true")  # files on disk get CRLF; git stores LF
+    monorepo.git("config", "core.filemode", "false")  # as on Windows: modes come from the index alone
+    base = f"packages/{NAME}"
+    monorepo.package(NAME, ["bin", "src"], {"bin/tool": b"#!/bin/sh\nexec node \"$0.js\"\n",
+                                            "src/index.ts": b"export const a = 1;\nexport const b = 2;\n",
+                                            "src/edited.ts": b"// before\n"})
+    monorepo.git("add", "-A")
+    monorepo.git("update-index", "--chmod=+x", f"{base}/bin/tool")
+    monorepo.commit()
     for path in ("package.json", "bin/tool", "src/index.ts", "src/edited.ts"):
-        (repo / path).unlink()
-    git("checkout", "--", ".")
-    assert b"\r\n" in (repo / "src" / "index.ts").read_bytes()
-    (repo / "src" / "edited.ts").write_bytes(b"// after\r\n")
-    (repo / "src" / "new.ts").write_bytes(b"export {};\r\n")
-    index = (repo / ".git" / "index").read_bytes()
+        (monorepo.root / base / path).unlink()
+    monorepo.git("checkout", "--", ".")
+    assert b"\r\n" in (monorepo.root / base / "src" / "index.ts").read_bytes()
+    monorepo.write({f"{base}/src/edited.ts": b"// after\r\n", f"{base}/src/new.ts": b"export {};\r\n"})
+    index = (monorepo.root / ".git" / "index").read_bytes()
 
-    monkeypatch.setattr(pack, "REPO", repo)
-    head = files(pack.pack("HEAD", tmp_path / "out").path)
-    worktree = files(pack.pack(WORKTREE, tmp_path / "out").path)
+    head = files(pack.pack("HEAD", tmp_path / "out", NAME).path)
+    worktree = files(pack.pack(WORKTREE, tmp_path / "out", NAME).path)
 
     for name in ("pi-shellmode/package.json", "pi-shellmode/bin/tool", "pi-shellmode/src/index.ts"):
         assert worktree[name] == head[name]
     assert worktree["pi-shellmode/bin/tool"][0] == 0o755
     assert worktree["pi-shellmode/src/edited.ts"] == (0o644, b"// after\n")
     assert worktree["pi-shellmode/src/new.ts"] == (0o644, b"export {};\n")
-    assert (repo / ".git" / "index").read_bytes() == index
+    assert (monorepo.root / ".git" / "index").read_bytes() == index
 
 
-def test_the_worktree_packs_a_same_size_edit_whose_mtime_matches_the_index(tmp_path, monkeypatch):
-    repo = tmp_path / "repo"
-    (repo / "src").mkdir(parents=True)
-    (tmp_path / "gitconfig").write_text("")
-    isolated = {**os.environ, "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig"), "GIT_CONFIG_NOSYSTEM": "1"}
-
-    def git(*args):
-        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=isolated)
-
-    git("init", "-q")
-    (repo / "package.json").write_bytes(json.dumps({"name": "pi-shellmode", "files": ["src"]}).encode() + b"\n")
-    edited = repo / "src" / "edited.ts"
-    edited.write_bytes(b"// before\n")
-    git("add", "-A")
-    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
+def test_the_worktree_packs_a_same_size_edit_whose_mtime_matches_the_index(monorepo, tmp_path):
+    monorepo.package(NAME, ["src"], {"src/edited.ts": b"// before\n"})
+    monorepo.commit()
+    edited = monorepo.root / "packages" / NAME / "src" / "edited.ts"
     # An edit made in the second git wrote the index: same size, same mtime as the index records for the file.
     stamp = 1_000_000_000
     os.utime(edited, (stamp, stamp))
-    git("update-index", "--refresh")
+    monorepo.git("update-index", "--refresh")
     edited.write_bytes(b"// after!\n")
     os.utime(edited, (stamp, stamp))
-    os.utime(repo / ".git" / "index", (stamp, stamp))
+    os.utime(monorepo.root / ".git" / "index", (stamp, stamp))
 
-    monkeypatch.setattr(pack, "REPO", repo)
-    assert files(pack.pack(WORKTREE, tmp_path / "out").path)["pi-shellmode/src/edited.ts"] == (0o644, b"// after!\n")
+    assert files(pack.pack(WORKTREE, tmp_path / "out", NAME).path)["pi-shellmode/src/edited.ts"] == (0o644, b"// after!\n")
 
 
-def test_the_worktree_packs_without_ignored_build_output(tmp_path, monkeypatch):
-    repo = tmp_path / "repo"
-    (repo / "src").mkdir(parents=True)
-    (tmp_path / "gitconfig").write_text("")
-    isolated = {**os.environ, "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig"), "GIT_CONFIG_NOSYSTEM": "1"}
+def test_the_worktree_packs_without_ignored_build_output(monorepo, tmp_path):
+    monorepo.write({".gitignore": b"dist/\n"})
+    monorepo.package(NAME, ["src", "dist"], {"src/index.ts": b"export {};\n"})
+    monorepo.commit()
+    monorepo.write({f"packages/{NAME}/dist/index.d.ts": b"export {};\n"})
 
-    def git(*args):
-        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=isolated)
-
-    git("init", "-q")
-    (repo / ".gitignore").write_bytes(b"dist/\n")
-    (repo / "package.json").write_bytes(json.dumps({"name": "pi-shellmode", "files": ["src", "dist"]}).encode() + b"\n")
-    (repo / "src" / "index.ts").write_bytes(b"export {};\n")
-    git("add", "-A")
-    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
-    (repo / "dist").mkdir()
-    (repo / "dist" / "index.d.ts").write_bytes(b"export {};\n")
-
-    monkeypatch.setattr(pack, "REPO", repo)
-    assert set(files(pack.pack(WORKTREE, tmp_path / "out").path)) == {"pi-shellmode/package.json", "pi-shellmode/src/index.ts"}
+    assert set(files(pack.pack(WORKTREE, tmp_path / "out", NAME).path)) == {"pi-shellmode/package.json",
+                                                                             "pi-shellmode/src/index.ts"}

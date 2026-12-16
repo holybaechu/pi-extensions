@@ -1,9 +1,12 @@
-"""Pack Shellmode as npm would publish it, from a git ref or the working tree.
+"""Pack an extension as npm would publish it, from a git ref or the working tree.
 
-The tar holds package.json plus the package's npm `files`, under `pi-shellmode/`, with the modes git
-records. Windows drops exec bits on disk and `npm pack` there drops them too, so modes come from git.
-The working tree is packed as a commit of it would hold it, so its bytes match a ref's: with
-core.autocrlf the files on disk have CRLF line endings that git stores as LF.
+The tar holds package.json plus the package's npm `files`, under `<name>/`, with the modes git records.
+Windows drops exec bits on disk and `npm pack` there drops them too, so modes come from git. The working
+tree is packed as a commit of it would hold it, so its bytes match a ref's: with core.autocrlf the files on
+disk have CRLF line endings that git stores as LF.
+
+Git runs at the monorepo root. A package lives at packages/<name>/ from the monorepo's start on, and at
+the root of its own repo's commits before that, so a ref of either history packs.
 """
 
 from __future__ import annotations
@@ -19,8 +22,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-PREFIX = "pi-shellmode"
+REPO = Path(__file__).resolve().parents[3]
 WORKTREE = "worktree"
 
 
@@ -28,13 +30,34 @@ WORKTREE = "worktree"
 class Package:
     ref: str
     commit: str
-    tree: str  # what the package holds: the commit's tree, or the worktree's as a commit would hold it
+    tree: str  # the package's own tree: packages/<name>/ at the commit, or in the worktree as a commit would hold it
     path: Path
     sha256: str
 
 
 def git(*args: str, env: dict[str, str] | None = None) -> bytes:
     return subprocess.run(["git", "-C", str(REPO), *args], check=True, capture_output=True, env=env).stdout
+
+
+def _git_quiet(*args: str) -> str | None:
+    found = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True)
+    return found.stdout.decode().strip() if found.returncode == 0 else None
+
+
+def resolve(ref: str) -> str:
+    """The commit a ref names; for the worktree, HEAD's. Refuses a ref that names none."""
+    if (commit := _git_quiet("rev-parse", "--verify", "--quiet", f"{'HEAD' if ref == WORKTREE else ref}^{{commit}}")) is None:
+        raise ValueError(f"{ref}: not a commit")
+    return commit
+
+
+def package_tree(commit: str, name: str) -> str:
+    """The tree holding the package: packages/<name>/ from the move on, the repo root before it."""
+    if (nested := _git_quiet("rev-parse", "--verify", "--quiet", f"{commit}:packages/{name}")) is not None:
+        return nested
+    if json.loads(_git_quiet("show", f"{commit}:package.json") or "{}").get("name") == name:
+        return git("rev-parse", f"{commit}^{{tree}}").decode().strip()
+    raise ValueError(f"{commit}: holds {name} neither at packages/{name} nor at the root")
 
 
 def _entries_at(tree: str) -> list[tuple[str, int, bytes]]:
@@ -46,17 +69,21 @@ def _entries_at(tree: str) -> list[tuple[str, int, bytes]]:
         mode, kind, _ = meta.split()
         if kind == "blob":
             entries.append((path, int(mode, 8) & 0o777, git("show", f"{tree}:{path}")))
+    if not any(path == "package.json" for path, _, _ in entries):
+        raise ValueError(f"tree {tree}: the pack would hold no package.json")
     return entries
 
 
-def _worktree_tree() -> str:
-    """The tree a commit of the package's files would hold now, untracked files included.
+def _worktree_tree(name: str) -> str:
+    """The package's tree a commit of its files would hold now, untracked files included.
 
     `git add -A` into a copy of the index applies clean filters and line endings as a commit does, and
     keeps the modes the index records. The real index is never touched. The copy keeps its mtime, so git still
     rehashes a file edited in the second the index was written, rather than trust its unchanged size.
     """
-    files = ["package.json", *json.loads((REPO / "package.json").read_text(encoding="utf-8"))["files"]]
+    base = f"packages/{name}"
+    shipped = json.loads((REPO / base / "package.json").read_text(encoding="utf-8"))["files"]
+    files = [f"{base}/{path}" for path in ["package.json", *shipped]]
     index = Path(git("rev-parse", "--path-format=absolute", "--git-path", "index").decode().strip())
     with tempfile.TemporaryDirectory() as scratch:
         env = {**os.environ, "GIT_INDEX_FILE": str(Path(scratch) / "index")}
@@ -65,35 +92,32 @@ def _worktree_tree() -> str:
         # `git add` fails on an ignored path such as dist/, so name only tracked files and untracked ones git does not ignore.
         present = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *files, env=env).split(b"\0")
         git("add", "-A", "--", *(path.decode() for path in present if path), env=env)
-        return git("write-tree", env=env).decode().strip()
+        root = git("write-tree", env=env).decode().strip()
+    return git("rev-parse", f"{root}:{base}").decode().strip()
 
 
-def _tar(entries: list[tuple[str, int, bytes]]) -> bytes:
+def _tar(name: str, entries: list[tuple[str, int, bytes]]) -> bytes:
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w", format=tarfile.PAX_FORMAT) as archive:
         directories = sorted({Path(path).parent.as_posix() for path, _, _ in entries} - {"."})
         for directory in [""] + directories:
-            info = tarfile.TarInfo(f"{PREFIX}/{directory}".rstrip("/"))
+            info = tarfile.TarInfo(f"{name}/{directory}".rstrip("/"))
             info.type, info.mode = tarfile.DIRTYPE, 0o755
             archive.addfile(info)
         for path, mode, data in sorted(entries):
-            info = tarfile.TarInfo(f"{PREFIX}/{path}")
+            info = tarfile.TarInfo(f"{name}/{path}")
             info.size, info.mode = len(data), mode
             archive.addfile(info, io.BytesIO(data))
     return buffer.getvalue()
 
 
-def pack(ref: str, out_dir: Path) -> Package:
-    if ref == WORKTREE:
-        commit = git("rev-parse", "HEAD").decode().strip()
-        tree = _worktree_tree()
-    else:
-        commit = git("rev-parse", "--verify", f"{ref}^{{commit}}").decode().strip()
-        tree = git("rev-parse", f"{commit}^{{tree}}").decode().strip()
-    data = _tar(_entries_at(tree))
+def pack(ref: str, out_dir: Path, name: str) -> Package:
+    commit = resolve(ref)
+    tree = _worktree_tree(name) if ref == WORKTREE else package_tree(commit, name)
+    data = _tar(name, _entries_at(tree))
     digest = hashlib.sha256(data).hexdigest()
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"pi-shellmode-{digest[:16]}.tar"
+    path = out_dir / f"{name}-{digest[:16]}.tar"
     if not path.exists():
         path.write_bytes(data)
     return Package(ref=ref, commit=commit, tree=tree, path=path, sha256=digest)
