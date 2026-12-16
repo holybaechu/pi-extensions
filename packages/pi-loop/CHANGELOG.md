@@ -9,7 +9,7 @@ First release.
 - The agent loads the skill when a message or another skill mentions `/loop` or the loop skill, including `/loop until <condition>` in the middle of a prompt.
 - An empty `/loop` shows the usage line without a model call.
 - The agent reads each mechanism's limits from its tool description: a shortest or longest delay, an expiry, a cap on wakes per job, an extra wake for a quiet job, refused commands, woken turns that may only read, and jobs that outlive the session. It works within them and says when one would end the loop early.
-- A self-paced `/loop <prompt>` runs the prompt and arms its next run in the same turn.
+- A self-paced `/loop <prompt>` runs the prompt and arms its next run in the same turn. `/loop` keeps the word `/loop` in front of the arguments it passes to the skill, so the agent reads them as a loop request and not as a task to do once.
 - The agent checks each arming, on every wake too, and arms nothing new on a recurring job's wakes.
 - A loop started from a mid-prompt `/loop` instruction stores the work without the `/loop` words, so a wake does not ask for another loop.
 - The behaviour matches Grok Build's `/loop`. The README lists the differences.

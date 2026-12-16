@@ -122,4 +122,4 @@ When the user asks you to stop, or the loop's stop condition holds:
 
 ## The request
 
-When this skill came from `/loop` or `/skill:loop`, the arguments follow this line. Start a loop with them: run the prompt now and arm the next run in this same turn. With no interval, the loop is self-paced, not a single run.
+Text after this skill in the same message is a loop request, not a task to do once. It holds the arguments, `[interval] <prompt>`, with `/loop` in front when the `/loop` command sent it. Start that loop now. Run the prompt, and arm the next run before this turn ends. With no interval, the loop is self-paced, and it still needs a wake.
