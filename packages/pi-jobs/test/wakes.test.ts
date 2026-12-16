@@ -99,18 +99,18 @@ test("a plain prompt arrives as a message marked as the wake, not as the user", 
 	assert.deepEqual(s.messages(), [textOf(delivered)]);
 });
 
-test("a stored extension command runs as a command on every fire, with the lines after it as a note", async () => {
+test("a stored extension command reaches Pi byte for byte as typed input on every fire", async () => {
 	const calls: string[] = [];
 	const ping = (pi: ExtensionAPI) => pi.registerCommand("ping", { description: "Record a ping", handler: async (args) => void calls.push(args) });
 	const s = await open({ before: [ping] });
 	const before = s.requests.length;
-	await s.call("schedule_wake", { prompt: "/ping hello there\n[loop pinger: re-arm after running]", every: "400ms", max_fires: 2 });
+	await s.call("schedule_wake", { prompt: "/ping hello  there ", every: "400ms", max_fires: 2, label: "loop pinger, every 400ms" });
 	await s.until(() => calls.length === 2, "two pings");
-	assert.deepEqual(calls, ["hello there", "hello there"]);
+	assert.deepEqual(calls, ["hello  there ", "hello  there "]);
 	assert.equal(s.requests.length, before + 2, "the command reached the model as text");
 	const [first, second, ...rest] = s.messages();
-	assert.equal(first, "[Wake w1: every 400ms, at most 2 fires, fire 1.] It runs /ping hello there as if the user typed it.\n\n[loop pinger: re-arm after running]");
-	assert.match(second ?? "", /^\[Wake w1: every 400ms, at most 2 fires, fire 2, (.+, )?its last\.\] It runs \/ping hello there as if the user typed it\.\n\n\[loop pinger: re-arm after running\]$/);
+	assert.equal(first, '[Wake w1 "loop pinger, every 400ms": every 400ms, at most 2 fires, fire 1.] It runs /ping hello  there  as if the user typed it.');
+	assert.match(second ?? "", /^\[Wake w1 "loop pinger, every 400ms": every 400ms, at most 2 fires, fire 2, (.+, )?its last\.\] It runs \/ping hello {2}there {2}as if the user typed it\.$/);
 	assert.deepEqual(rest, []);
 });
 
