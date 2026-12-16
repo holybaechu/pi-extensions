@@ -1,0 +1,43 @@
+{
+  "name": "@holybaechu/pi-pstack",
+  "version": "0.1.0",
+  "description": "pstack's skills and agents for Pi, with pi-subagents running the subagents and pi-loop running /loop",
+  "keywords": ["pi-package", "pi", "pi-extension", "pi-skill", "coding-agent", "pstack", "poteto-mode", "subagents"],
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/holybaechu/pi-extensions.git",
+    "directory": "packages/pi-pstack"
+  },
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-pstack#readme",
+  "bugs": {
+    "url": "https://github.com/holybaechu/pi-extensions/issues"
+  },
+  "type": "module",
+  "files": ["src", "skills", "agents", "vendor", "upstream.json", "README.md", "CHANGELOG.md"],
+  "pi": {
+    "extensions": ["./src/index.ts"],
+    "skills": ["./skills"],
+    "subagents": {
+      "agents": ["./agents"]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "sync": "node scripts/sync.ts",
+    "pi": "pi -e ."
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.10.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "catalog:",
+    "@earendil-works/pi-coding-agent": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}
