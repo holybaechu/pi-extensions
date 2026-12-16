@@ -31,7 +31,4 @@ jobs:
       - run: pnpm run build
       - run: pnpm --filter @holybaechu/pi-shellmode exec tsc -p test/consumer
       - run: pnpm test
-      - name: pi-pstack's generated files match its overlay and pinned upstream
-        if: runner.os == 'Linux'
-        run: node packages/pi-pstack/scripts/sync.ts && git diff --exit-code -- packages/pi-pstack && test -z "$(git status --porcelain -- packages/pi-pstack)"
       - run: uv run --project bench pytest -q

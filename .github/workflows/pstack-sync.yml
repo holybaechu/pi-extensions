@@ -8,8 +8,8 @@ on:
     - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
-      tag:
-        description: Upstream tag to sync, such as v0.9.188. Empty means the latest release.
+      commit:
+        description: Full upstream commit SHA to sync. Empty means the newest commit that touches pstack/.
         required: false
 
 permissions:
@@ -30,11 +30,13 @@ jobs:
       - id: sync
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          COMMIT: ${{ inputs.commit }}
         run: |
-          if [ -n "$TAG" ]; then target=(--tag "$TAG"); else target=(--latest); fi
+          echo "old=$(jq -r .commit packages/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
+          if [ -n "$COMMIT" ]; then target=(--commit "$COMMIT"); else target=(--latest); fi
           node packages/pi-pstack/scripts/sync.ts "${target[@]}"
-          echo "tag=$(jq -r .tag packages/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
+          echo "new=$(jq -r .commit packages/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
+          echo "short=$(jq -r '.commit[:7]' packages/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
           echo "version=$(jq -r .version packages/pi-pstack/package.json)" >> "$GITHUB_OUTPUT"
       - id: pr
         uses: peter-evans/create-pull-request@v8
@@ -42,12 +44,14 @@ jobs:
           branch: chore/pstack-sync
           delete-branch: true
           add-paths: packages/pi-pstack
-          commit-message: "chore(pstack): sync with upstream pstack ${{ steps.sync.outputs.tag }}"
-          title: "chore(pstack): sync with upstream pstack ${{ steps.sync.outputs.tag }}"
+          commit-message: "chore(pstack): sync with upstream pstack at cursor/plugins@${{ steps.sync.outputs.short }}"
+          title: "chore(pstack): sync with upstream pstack at cursor/plugins@${{ steps.sync.outputs.short }}"
           body: |
-            Syncs `@holybaechu/pi-pstack` with upstream pstack [${{ steps.sync.outputs.tag }}](https://github.com/michael-denyer/pstack-claude/releases/tag/${{ steps.sync.outputs.tag }}) and bumps it to ${{ steps.sync.outputs.version }}.
+            Moves `@holybaechu/pi-pstack`'s upstream pin to cursor/plugins@${{ steps.sync.outputs.new }} and bumps it to ${{ steps.sync.outputs.version }}. The package builds its skills from the pin when it is packed, so this diff holds only the pin, the version and the changelog.
 
-            `scripts/sync.ts` wrote every change, and the next upstream release rebuilds this branch from main. Review upstream's release notes for anything that changes how the skills use subagents, loops or the model sheet. When one does, fix `overlay/` in a separate pull request to main, not on this branch.
+            Upstream changes: https://github.com/cursor/plugins/compare/${{ steps.sync.outputs.old }}...${{ steps.sync.outputs.new }} (only `pstack/` matters).
+
+            `scripts/sync.ts` wrote every change, and the next upstream change rebuilds this branch from main. Review the upstream changes for anything that changes how the skills use subagents, loops or the model sheet. When one does, fix `overlay/` in a separate pull request to main, not on this branch.
       - if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
         env:
           GH_TOKEN: ${{ github.token }}
