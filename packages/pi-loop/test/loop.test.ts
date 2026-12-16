@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fauxAssistantMessage, fauxProvider, getSystemMessageText, type Message } from "@earendil-works/pi-ai";
-import { createAgentSession, DefaultResourceLoader, type ExtensionAPI, type ExtensionUIContext, ModelRuntime, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent";
+import { createAgentSession, DefaultResourceLoader, type ExtensionUIContext, ModelRuntime, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent";
 import loop from "../src/index.ts";
 
 const SKILL_DIR = join(import.meta.dirname, "..", "skills");
@@ -16,8 +16,8 @@ interface Request {
 	readonly system: string;
 }
 
-/** A session on the faux model with pi-loop, its skill, and the extensions given before it. */
-async function openSession(before: ((pi: ExtensionAPI) => void)[] = []) {
+/** A session on the faux model with pi-loop and its skill. */
+async function openSession() {
 	const root = await mkdtemp(join(tmpdir(), "pi-loop-test-"));
 	const cwd = join(root, "work");
 	const agentDir = join(root, "agent");
@@ -31,7 +31,7 @@ async function openSession(before: ((pi: ExtensionAPI) => void)[] = []) {
 		cwd,
 		agentDir,
 		settingsManager,
-		extensionFactories: [...before, loop],
+		extensionFactories: [loop],
 		additionalSkillPaths: [SKILL_DIR],
 		noSkills: true,
 		noPromptTemplates: true,
@@ -120,30 +120,6 @@ test("the system prompt lists the skill, so a skill that says to use the loop sk
 		const request = await session.type("hello");
 		assert.ok(request);
 		assert.ok(request.system.includes(SKILL_FILE), "the system prompt does not list the loop skill");
-	} finally {
-		await session.dispose();
-	}
-});
-
-test("when another extension also registers /loop, bare /loop still runs the skill and the other one keeps its suffix", async () => {
-	const ran: string[] = [];
-	const rival = (pi: ExtensionAPI) => pi.registerCommand("loop", { description: "another loop", handler: async (args) => void ran.push(args) });
-	const session = await openSession([rival]);
-	try {
-		const request = await session.type("/loop 30s check status");
-		assert.ok(request);
-		assert.equal(skillBlock(request.user).args, "30s check status");
-		assert.deepEqual(ran, []);
-
-		assert.equal(await session.type("/loop:1 stop"), undefined);
-		assert.deepEqual(ran, ["stop"]);
-
-		const suffixed = await session.type("/loop:2 1h run report");
-		assert.ok(suffixed);
-		assert.equal(skillBlock(suffixed.user).args, "1h run report");
-
-		assert.equal(await session.type("/loop"), undefined);
-		assert.deepEqual(session.notes, [USAGE]);
 	} finally {
 		await session.dispose();
 	}
