@@ -179,10 +179,12 @@ def pi_run(paths: Iterable[Path]) -> tuple[tuple[str, ...], tuple[str, ...]]:
 
 def evidence(trial_dir: Path, killed: str | None = None) -> Evidence:
     result = harbor_io.read_json(trial_dir / "result.json") or {}
-    exception = result.get("exception_info") or {}
+    exception = harbor_io.exception_info(result)
     rewards = (result.get("verifier_result") or {}).get("rewards") or {}
-    agent = trial_dir / "agent"
-    agent_errors, agent_plain = pi_run([*sorted((agent / "pi" / "sessions").glob("*.jsonl")), agent / "pi.txt"])
+    # Each step of a multi-step trial writes its own pi.txt. A failed step ends the trial, so only the last can hold
+    # the run's ending; the session, which every step continues, holds them all.
+    log = harbor_io.agent_dirs(trial_dir, result)[-1] / "pi.txt"
+    agent_errors, agent_plain = pi_run([*harbor_io.sessions(trial_dir, result), log])
     judge_errors, judge_plain = [], []
     for turn in sorted((trial_dir / "verifier" / "judge").glob("turn-*.jsonl")):
         errors, plain = pi_run([turn, turn.with_suffix(".stderr")])

@@ -15,7 +15,7 @@ import suite
 from arms import agent_kwargs
 from runs import MAX_CONCURRENT
 from shellmode_agent import AGENT_IMPORT, TOKEN_FILE_ENV
-from stub import CODEMODE_NAMESPACE, USAGE, Stub, codemode_section, fingerprint, system_text
+from stub import CODEMODE_NAMESPACE, Stub, Usage, codemode_section, fingerprint, system_text
 from suite import Task
 from telltale import hits
 
@@ -122,10 +122,11 @@ def missing_tools(probe: str) -> list[str]:
     return [tool for tool, version in TOOL_VERSIONS if not re.search(version, probe, re.MULTILINE)]
 
 
-def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str], arm: dict) -> None:
+def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str], arm: dict, steps: int = 1) -> None:
+    """One arm's dry run of a task of this many steps, each a request the stub answers with a tool call then text."""
     failures, records = outcome.failures, requests(outcome.capture)
-    if [record["reply"] for record in records] != ["tool_use", "text"]:
-        failures.append(f"expected a tool call then an answer, got {[r['reply'] for r in records]}")
+    if [record["reply"] for record in records] != ["tool_use", "text"] * steps:
+        failures.append(f"expected a tool call then an answer, {steps} times, got {[r['reply'] for r in records]}")
     check_auth(records, token, failures)
     reach = mcp_reach(arm)
     for record in records:
@@ -180,30 +181,37 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
     if not result:
         failures.append("no trial result.json")
         return
-    if error := result.get("exception_info"):
+    if error := harbor_io.exception_info(result):
         failures.append(f"trial error {error.get('exception_type')}: {str(error.get('exception_message'))[:300]}")
-    got = result.get("agent_result") or {}
-    used = USAGE[: len(records)]
+    # Each step writes its own pi.txt; the supervisor reads the last one with the session every step continued.
+    if unlogged := [directory.relative_to(trials[0]).as_posix() for directory in harbor_io.agent_dirs(trials[0], result)
+                    if not (directory / "pi.txt").is_file()]:
+        failures.append(f"no pi.txt in {unlogged}")
+    # Every step's own AgentContext against what the stub answered, so each request counts once.
+    contexts = harbor_io.agent_contexts(result)
+    metadata = [context.get("metadata") or {} for context in contexts]
+    got = {key: sum(context.get(key) or 0 for context in contexts)
+           for key in ("n_input_tokens", "n_cache_tokens", "n_output_tokens", "cost_usd")}
+    got |= {key: sum(meta.get(key) or 0 for meta in metadata) for key in ("turns", "cache_write_tokens")}
+    used = [Usage(**record["usage"]) for record in records]
     prices = PRICES[model]
     want = {
         "n_input_tokens": sum(u.input + u.cache_read + u.cache_write for u in used),
         "n_cache_tokens": sum(u.cache_read for u in used),
         "n_output_tokens": sum(u.output for u in used),
+        "turns": len(records),
+        "cache_write_tokens": sum(u.cache_write for u in used),
     }
     for key, value in want.items():
-        if got.get(key) != value:
-            failures.append(f"result {key}={got.get(key)}, stub reported {value}")
+        if got[key] != value:
+            failures.append(f"result {key}={got[key]}, stub reported {value}")
     cost = sum(u.input * prices[0] + u.output * prices[1] + u.cache_read * prices[2] + u.cache_write * prices[3]
                for u in used) / 1e6
-    if abs((got.get("cost_usd") or 0) - cost) > 1e-9:
-        failures.append(f"result cost_usd={got.get('cost_usd')}, expected {cost}")
-    metadata = got.get("metadata") or {}
-    if metadata.get("turns") != len(records):
-        failures.append(f"turns={metadata.get('turns')}, expected {len(records)}")
-    if metadata.get("cache_write_tokens") != sum(u.cache_write for u in used):
-        failures.append(f"cache_write_tokens={metadata.get('cache_write_tokens')}")
-    outcome.notes.append(f"cost ${got.get('cost_usd')} for {got.get('n_input_tokens')} in / "
-                         f"{got.get('n_output_tokens')} out, settings {metadata.get('settings')}")
+    if abs(got["cost_usd"] - cost) > 1e-9:
+        failures.append(f"result cost_usd={got['cost_usd']}, expected {cost}")
+    settings = next((meta["settings"] for meta in reversed(metadata) if "settings" in meta), None)
+    outcome.notes.append(f"cost ${got['cost_usd']} for {got['n_input_tokens']} in / {got['n_output_tokens']} out, "
+                         f"settings {settings}")
 
 
 def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_file: Path, token: str) -> Outcome:
@@ -224,6 +232,7 @@ def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_fi
                 "kwargs": {**agent_kwargs(arm), "endpoint": host_url(stub.server_address[1])},
                 "override_timeout_sec": DRY_TIMEOUT_SEC,
                 "max_timeout_sec": DRY_TIMEOUT_SEC,
+                **({"resume_trajectory": True} if suite.resumes(task.source) else {}),
             }],
             "verifier": {"disable": True},
             **suite.harbor_target(task),
@@ -237,7 +246,7 @@ def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_fi
     directory = harbor_io.task_dir(task, harbor_io.trial_task_digest(trials[0]) if trials else None)
     task_toml = tomllib.loads((directory / "task.toml").read_text(encoding="utf-8")) if directory else {}
     servers = [server["name"] for server in task_toml.get("environment", {}).get("mcp_servers", [])]
-    check_agent(outcome, token, model, servers, arm)
+    check_agent(outcome, token, model, servers, arm, task.steps)
     return outcome
 
 

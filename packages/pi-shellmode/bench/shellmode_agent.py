@@ -201,10 +201,13 @@ class ShellmodePi(Pi):
     @override
     def populate_context_post_run(self, context: AgentContext) -> None:
         super().populate_context_post_run(context)
+        # A resumed run, a later step of a multi-step task, counts only the lines it added, as Harbor's cost does.
         turns, cache_write = 0, 0
         sessions = sorted((self.logs_dir / self._SESSIONS_DIRECTORY).glob("*.jsonl"))
         for session in sessions:
-            for _, event in self._read_events(session):
+            for position, event in self._read_events(session):
+                if position <= self._session_usage_start.get(session.name, 0):
+                    continue
                 message = event.get("message") if event.get("type") == "message" else None
                 if isinstance(message, dict) and message.get("role") == "assistant":
                     turns += 1

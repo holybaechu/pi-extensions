@@ -61,6 +61,11 @@ def source_cap(source: str) -> float:
     return suite.agent_timeout_sec(source) or 3600
 
 
+def wall_cap(task: Task) -> float:
+    """How long a run may take before the supervisor kills it: its agent time cap for each step, plus slack."""
+    return source_cap(task.source) * task.steps + SLACK_SEC
+
+
 def agent_timeouts(task: Task) -> dict[str, float]:
     """Harbor's agent timeout fields: the task's own timeout capped by its source's, the cap when it has none.
 
@@ -105,6 +110,8 @@ def job_config(plan: dict, run: dict, jobs_dir: Path) -> tuple[dict, dict[str, s
     env = {TOKEN_FILE_ENV: plan["token_file"]}
     if endpoint := plan.get("endpoint"):
         config["agents"][0]["kwargs"]["endpoint"] = endpoint
+    if suite.resumes(task.source):
+        config["agents"][0]["resume_trajectory"] = True
     if task.judged:
         # The judge's credential reaches only the verifier, through the variables its task.toml reads.
         env |= {"AGENT_JUDGE_API_URL": plan.get("endpoint") or ANTHROPIC_URL, "AGENT_JUDGE_MODEL": plan["judge_model"],
@@ -271,7 +278,7 @@ class Supervisor:
                                 stdout=output, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                 creationflags=flags, start_new_session=os.name != "nt")
         self.children[key] = {"proc": proc, "n": attempt, "job_dir": jobs_dir, "output": output,
-                              "started": now(), "cap": source_cap(self.runs[key]["source"]) + SLACK_SEC,
+                              "started": now(), "cap": wall_cap(Task(self.runs[key]["source"], self.runs[key]["name"])),
                               "token": self.token()}
         self.save()
         log(f"start {key.slug} attempt {attempt}")

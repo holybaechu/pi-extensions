@@ -363,3 +363,16 @@ def test_an_automationbench_run_uses_the_build_of_its_plans_tool_schemas(tmp_pat
            "source": "automationbench", "name": "sales-503"}
     config = supervisor.job_config(plan, run, tmp_path)[0]
     assert config["tasks"] == [{"path": (tmp_path / built / "sales-503").as_posix()}]
+
+
+def test_a_resuming_source_continues_the_session_of_the_step_before_and_gets_its_cap_once_per_step(
+        tmp_path, local_tasks, monkeypatch):
+    stepped, single = local_tasks("stepped", None), local_tasks("single", None)
+    (tmp_path / "tasks" / stepped / "task.toml").write_text('[[steps]]\nname = "one"\n\n[[steps]]\nname = "two"\n')
+    assert not JobConfig.model_validate(config_for("shellbench", stepped, tmp_path)).agents[0].resume_trajectory
+    config = suite.load()
+    config["sources"]["shellbench"]["resume"] = True
+    monkeypatch.setattr(suite, "load", lambda: config)
+    assert JobConfig.model_validate(config_for("shellbench", stepped, tmp_path)).agents[0].resume_trajectory
+    assert supervisor.wall_cap(suite.Task("shellbench", stepped)) == 1800 * 2 + supervisor.SLACK_SEC
+    assert supervisor.wall_cap(suite.Task("shellbench", single)) == 1800 + supervisor.SLACK_SEC

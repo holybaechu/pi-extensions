@@ -137,12 +137,15 @@ def print_oracle(job_dir: Path, tasks: list[Task], *, verified: bool) -> int:
         if result is None:
             outcome, wall = "MISSING", None
         else:
-            error = (result.get("exception_info") or {}).get("exception_type")
+            error = harbor_io.exception_info(result).get("exception_type")
             reward = ((result.get("verifier_result") or {}).get("rewards") or {}).get("reward")
+            failed_steps = [step["step_name"] for step in harbor_io.steps(result)
+                            if ((step.get("verifier_result") or {}).get("rewards") or {}).get("reward") != 1]
             if error:
                 outcome = f"FAIL {error}"
             elif verified:
-                outcome = "PASS" if reward == 1 else f"FAIL reward={reward}"
+                outcome = "PASS" if reward == 1 else f"FAIL reward={reward}" + (
+                    f" ({', '.join(failed_steps)})" if failed_steps else "")
             else:
                 outcome = "RAN (verification off)"
             wall = harbor_io.seconds(result.get("started_at"), result.get("finished_at"))

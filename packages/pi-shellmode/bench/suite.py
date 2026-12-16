@@ -43,6 +43,14 @@ class Task:
         directory = self.local_dir
         return directory is not None and (directory / "tests" / "pi_scorer").is_dir()
 
+    @property
+    def steps(self) -> int:
+        """The requests a run makes one after another: a fetched local task's [[steps]], else one."""
+        config = self.local_dir / "task.toml" if self.local_dir else None
+        if config is None or not config.is_file():
+            return 1
+        return len(tomllib.loads(config.read_text(encoding="utf-8")).get("steps") or []) or 1
+
 
 def plain_required(parameters: dict) -> list[str]:
     """The parameters a plain schema requires, read off upstream's schema: those it gives no default and no null type."""
@@ -102,6 +110,12 @@ def selections(config: dict | None = None) -> dict[str, Selection]:
     sections = (config or load())["sources"]
     return {source: Selection(dict(sections[source]["splits"]), sections[source].get("max_agent_sec"),
                               sections[source].get("max_cost_usd")) for source in SOURCES}
+
+
+def resumes(source: str, config: dict | None = None) -> bool:
+    """Whether each step of the source's tasks continues the Pi session of the step before (Harbor's
+    agent.resume_trajectory), as one user's requests do."""
+    return (config or load())["sources"][source].get("resume", False)
 
 
 def swe_rebench_order(config: dict | None = None) -> list[str]:

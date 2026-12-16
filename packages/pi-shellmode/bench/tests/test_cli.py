@@ -135,6 +135,17 @@ def test_oracle_prints_a_dash_for_a_missing_result_and_an_unknown_image(tmp_path
     assert capsys.readouterr().out == f"  {'no-such-task':45} {'MISSING':24} wall -  image - MB compressed  -\n"
 
 
+def test_oracle_names_the_steps_a_multi_step_task_failed(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli.harbor_io, "task_image", lambda task: None)
+    (tmp_path / "side-projects__abc").mkdir()
+    steps = [{"step_name": name, "verifier_result": {"rewards": {"reward": reward}}}
+             for name, reward in (("ledger-crash", 1.0), ("base-url", 0.0), ("crash-log", 1.0), ("dry-run", 0.0))]
+    (tmp_path / "side-projects__abc" / "result.json").write_text(json.dumps(
+        {"task_name": "side-projects", "verifier_result": {"rewards": {"reward": 0.5}}, "step_results": steps}))
+    assert cli.print_oracle(tmp_path, [Task("shellbench", "side-projects")], verified=True) == 1
+    assert "FAIL reward=0.5 (base-url, dry-run)" in capsys.readouterr().out
+
+
 def test_a_named_experiment_that_does_not_exist_exits_with_a_message(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "RUNS", tmp_path)
     (tmp_path / "night").mkdir()

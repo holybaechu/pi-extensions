@@ -95,6 +95,38 @@ class Shell:
         return type("Result", (), {"return_code": 0, "stdout": "/root", "stderr": ""})()
 
 
+def test_a_resumed_step_counts_only_its_own_turns_and_cache_writes_as_harbor_counts_its_cost(tmp_path, monkeypatch):
+    container = Container(tmp_path / "container")
+    session = tmp_path / "host" / "pi" / "sessions" / "s.jsonl"
+
+    def reply(cache_write: int) -> str:
+        message = {"role": "assistant", "stopReason": "stop", "usage": {
+            "input": 10, "output": 5, "cacheRead": 0, "cacheWrite": cache_write, "cost": {"total": 0.01}}}
+        return json.dumps({"type": "message", "message": message}) + "\n"
+
+    async def pi_appends_to_the_session(self, instruction, environment, context):
+        # Harbor's Pi notes how far each session file reached before a resumed run, then Pi appends to it.
+        lines = session.read_text().count("\n") if session.is_file() else 0
+        self._session_usage_start = {session.name: lines} if self._resume else {}
+        session.parent.mkdir(parents=True, exist_ok=True)
+        with session.open("a") as log:
+            log.write(reply(100) + reply(200) if not self._resume else reply(1_000))
+        out = container.path((self.environment_logs_dir / self._OUTPUT_FILENAME).as_posix())
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"type": "message_end", "message": {"role": "assistant", "stopReason": "stop"}}))
+
+    monkeypatch.setattr(Pi, "run", pi_appends_to_the_session)
+    agent = ShellmodePi(logs_dir=tmp_path / "host", model_name="anthropic/claude-sonnet-5-5", shellmode="main",
+                        package="x.tar")
+    steps = []
+    for start in (agent.run, agent.resume):
+        context = AgentContext()
+        asyncio.run(start("do it", container, context))
+        agent.populate_context_post_run(context)
+        steps.append((context.metadata["turns"], context.metadata["cache_write_tokens"], round(context.cost_usd, 2)))
+    assert steps == [(2, 300, 0.02), (1, 1_000, 0.01)]
+
+
 def test_nvm_installs_under_home_even_when_the_image_sets_xdg_config_home(tmp_path):
     # nvm's installer uses $XDG_CONFIG_HOME/nvm when that is non-empty; Harbor's Pi loads ~/.nvm/nvm.sh.
     shell = Shell()

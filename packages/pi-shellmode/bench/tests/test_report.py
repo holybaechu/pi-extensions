@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+import report
 from report import freeze, record, records, report_md
 from runs import Attempt, RunKey, Status
 from suite import BENCH, Selection
@@ -364,3 +365,23 @@ def test_a_record_names_the_plans_tool_schemas_only_for_a_source_built_both_ways
         (tmp_path / name / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
     assert [rec.get("tool_schemas") for rec in records(tmp_path / "plain")] == ["plain", None]
     assert all("tool_schemas" not in rec for rec in records(tmp_path / "old"))
+
+
+def test_a_record_counts_each_step_s_requests_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "BENCH", tmp_path)
+    directory = tmp_path / "jobs" / "job" / "t1__abc"
+    minute = {"started_at": "2026-12-09T10:00:00Z", "finished_at": "2026-12-09T10:01:00Z"}
+    directory.mkdir(parents=True)
+    (directory / "result.json").write_text(json.dumps({"step_results": [
+        {"step_name": name, "agent_execution": minute, "agent_result": {
+            "n_input_tokens": fresh + read + write, "n_cache_tokens": read, "n_output_tokens": 40, "cost_usd": cost,
+            "metadata": {"turns": 2, "cache_write_tokens": write, "settings": {"pi": "1.10.0"}}}}
+        for name, fresh, read, write, cost in (("one", 10, 900, 1_000, 0.25), ("two", 10, 1_700, 70, 0.5))]}),
+        encoding="utf-8")
+    key = RunKey("errands:t1", "candidate", 1, "m")
+    out = record({"key": asdict(key), "name": "t1", "source": "errands", "split": "errands"},
+                 Attempt(key, 1, Status.SOLVED, "reward 1.0", str(directory)), 1)
+    assert {field: out[field] for field in ("cost_usd", "cache_read_tokens", "cache_write_tokens", "input_tokens",
+                                            "output_tokens", "turns", "agent_sec", "settings")} == {
+        "cost_usd": 0.75, "cache_read_tokens": 2_600, "cache_write_tokens": 1_070, "input_tokens": 20,
+        "output_tokens": 80, "turns": 4, "agent_sec": 120.0, "settings": {"pi": "1.10.0"}}

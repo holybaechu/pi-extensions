@@ -1,10 +1,12 @@
 """A host HTTP server that speaks enough of Anthropic's streaming Messages API for Pi.
 
-Dry runs point Pi here instead of Anthropic. As the agent's endpoint it plays two turns: a bash call
-that probes the container, or a codemode script that runs the probe through bash and lists ALL_TOOLS when Pi
-declares codemode, then a final answer. As the judge's endpoint it answers in text at once. In "limit" mode it answers
-every request with a 429, to test the runner's pause.
-Every request is saved, with the Authorization header reduced to its scheme and a hash.
+Dry runs point Pi here instead of Anthropic. As the agent's endpoint it plays two turns for each request from the
+user: a bash call that probes the container, or a codemode script that runs the probe through bash and lists ALL_TOOLS
+when Pi declares codemode, then a final answer. A task of several steps makes a request per step, in one session. As
+the judge's endpoint it answers in text at once. In "limit" mode it answers every request with a 429, to test the
+runner's pause.
+Every request is saved, with the Authorization header reduced to its scheme and a hash, and the usage it was answered
+with.
 """
 
 from __future__ import annotations
@@ -61,6 +63,7 @@ class Usage(NamedTuple):
 
 
 USAGE = [Usage(1000, 2000, 3000, 100), Usage(1100, 2200, 3300, 50)]
+FIRST_CALL = "toolu_stub0"
 
 
 def fingerprint(secret: str) -> str:
@@ -71,12 +74,16 @@ def sse(event: dict) -> bytes:
     return f"event: {event['type']}\ndata: {json.dumps(event)}\n\n".encode()
 
 
+def usage(turn: int) -> Usage:
+    return USAGE[min(turn, len(USAGE) - 1)]
+
+
 def reply_events(model: str, turn: int, block: dict, delta: dict, stop: str) -> list[dict]:
-    fresh, read, write, output = USAGE[min(turn, len(USAGE) - 1)]
-    usage = {"input_tokens": fresh, "output_tokens": 1, "cache_read_input_tokens": read,
-             "cache_creation_input_tokens": write}
+    fresh, read, write, output = usage(turn)
+    started = {"input_tokens": fresh, "output_tokens": 1, "cache_read_input_tokens": read,
+               "cache_creation_input_tokens": write}
     message = {"id": f"msg_stub{turn}", "type": "message", "role": "assistant", "model": model, "content": [],
-               "stop_reason": None, "stop_sequence": None, "usage": usage}
+               "stop_reason": None, "stop_sequence": None, "usage": started}
     return [
         {"type": "message_start", "message": message},
         {"type": "content_block_start", "index": 0, "content_block": block},
@@ -91,6 +98,19 @@ def reply_events(model: str, turn: int, block: dict, delta: dict, stop: str) -> 
 def turns_so_far(body: dict) -> int:
     """Assistant replies already in the conversation. Pi 1.10 also sends empty system-role messages."""
     return sum(message.get("role") == "assistant" for message in body.get("messages") or [])
+
+
+def is_request(message: dict) -> bool:
+    """A user message that is a request, not tool results."""
+    content = message.get("content")
+    return message.get("role") == "user" and not (
+        isinstance(content, list) and any(part.get("type") == "tool_result" for part in content))
+
+
+def asked(body: dict) -> bool:
+    """Whether the conversation ends with a request from the user."""
+    messages = [message for message in body.get("messages") or [] if message.get("role") in ("user", "assistant")]
+    return bool(messages) and is_request(messages[-1])
 
 
 LIMITED = {"type": "error", "error": {"type": "rate_limit_error", "message":
@@ -134,7 +154,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return b"".join(chunks)
         return self.rfile.read(int(self.headers.get("Content-Length") or 0))
 
-    def record(self, body: object, reply: str) -> None:
+    def record(self, body: object, reply: str, used: Usage | None = None) -> None:
         headers = {key.lower(): value for key, value in self.headers.items()}
         auth = {}
         if "authorization" in headers:
@@ -143,7 +163,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if "x-api-key" in headers:
             headers["x-api-key"] = f"<redacted sha256={fingerprint(headers['x-api-key'])}>"
         self.server.save({"method": self.command, "path": self.path, "headers": headers, "auth": auth,
-                          "body": body, "reply": reply})
+                          "body": body, "reply": reply, "usage": used._asdict() if used else None})
 
     def do_GET(self) -> None:
         self.record(None, "404")
@@ -172,20 +192,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
         model = body.get("model", "")
         tools = {tool.get("name", "").lower(): tool["name"] for tool in body.get("tools") or []}
         turn = turns_so_far(body)
-        if self.server.mode == "agent" and turn == 0 and ("bash" in tools or "codemode" in tools):
+        if self.server.mode == "agent" and asked(body) and ("bash" in tools or "codemode" in tools):
             reply = "tool_use"
             # Codemode first, so an arm that has it shows that its scripts reach the task's MCP servers.
             if "codemode" in tools:
                 name, probe = tools["codemode"], {"code": codemode_probe(system_text(body))}
             else:
                 name, probe = tools["bash"], {"command": PROBE}
-            events = reply_events(model, 0, {"type": "tool_use", "id": "toolu_stub0", "name": name, "input": {}},
+            events = reply_events(model, turn, {"type": "tool_use", "id": f"toolu_stub{turn}", "name": name,
+                                                "input": {}},
                                   {"type": "input_json_delta", "partial_json": json.dumps(probe)}, "tool_use")
         else:
             reply = "text"
             events = reply_events(model, turn, {"type": "text", "text": ""},
                                   {"type": "text_delta", "text": "Done."}, "end_turn")
-        self.record(body, reply)
+        self.record(body, reply, usage(turn))
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-cache")

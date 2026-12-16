@@ -64,9 +64,41 @@ def seconds(start: str | None, end: str | None) -> float | None:
     return (parse(end) - parse(start)).total_seconds()
 
 
+def steps(result: dict) -> list[dict]:
+    """A multi-step trial's step results in step order; none for a trial of one step."""
+    return result.get("step_results") or []
+
+
 def agent_seconds(result: dict) -> float | None:
-    execution = result.get("agent_execution") or {}
-    return seconds(execution.get("started_at"), execution.get("finished_at"))
+    """The agent's time, over every step of a multi-step trial."""
+    spans = [step.get("agent_execution") or {} for step in steps(result)] or [result.get("agent_execution") or {}]
+    times = [time for span in spans if (time := seconds(span.get("started_at"), span.get("finished_at"))) is not None]
+    return sum(times) if times else None
+
+
+def agent_contexts(result: dict) -> list[dict]:
+    """The AgentContext of each agent run: a multi-step trial records one per step and none on the trial."""
+    return [context for context in [result.get("agent_result"), *(step.get("agent_result") for step in steps(result))]
+            if context]
+
+
+def exception_info(result: dict) -> dict:
+    """The trial's exception, else its last step's: a multi-step trial records a step's failure on the step."""
+    return result.get("exception_info") or next(
+        (step["exception_info"] for step in reversed(steps(result)) if step.get("exception_info")), None) or {}
+
+
+def agent_dirs(trial: Path, result: dict) -> list[Path]:
+    """The agent's log dirs in the order its runs wrote them. A multi-step trial moves each step's under steps/."""
+    return [trial / "steps" / step["step_name"] / "agent" for step in steps(result)] or [trial / "agent"]
+
+
+def sessions(trial: Path, result: dict) -> list[Path]:
+    """Pi's session files, each once. A step that continues the session keeps a copy of the whole file so far, so the
+    last step's copy is the whole session."""
+    latest = {path.name: path for directory in agent_dirs(trial, result)
+              for path in (directory / "pi" / "sessions").glob("*.jsonl")}
+    return [latest[name] for name in sorted(latest)]
 
 
 def trial_task_digest(trial: Path) -> str | None:

@@ -47,30 +47,40 @@ def record(run: dict, attempt: runs.Attempt | None, n_attempts: int) -> dict:
     result = harbor_io.read_json(trial / "result.json") if trial else None
     if not result:
         return rec
-    agent = result.get("agent_result") or {}
-    metadata = agent.get("metadata") or {}
-    total_in, cache_read = agent.get("n_input_tokens") or 0, agent.get("n_cache_tokens") or 0
-    cache_write = metadata.get("cache_write_tokens") or 0
-    reward = ((result.get("verifier_result") or {}).get("rewards") or {}).get("reward")
     judge = harbor_io.read_json(trial / "verifier" / "judge" / "judge-usage.json") or {}
-    rec |= {
-        "input_tokens": total_in - cache_read - cache_write,
-        "cache_read_tokens": cache_read,
-        "cache_write_tokens": cache_write,
-        "output_tokens": agent.get("n_output_tokens"),
-        "cost_usd": agent.get("cost_usd"),
-        "wall_sec": harbor_io.seconds(result.get("started_at"), result.get("finished_at")),
-        "agent_sec": harbor_io.agent_seconds(result),
-        "turns": metadata.get("turns"),
+    return rec | measured(trial, result) | {
         "solved": attempt.status is Status.SOLVED,
-        "reward": reward,
+        "reward": ((result.get("verifier_result") or {}).get("rewards") or {}).get("reward"),
         "judge_cost_usd": judge.get("cost_usd"),
         "judge_input_tokens": judge.get("input_tokens"),
         "judge_output_tokens": judge.get("output_tokens"),
-        "settings": metadata.get("settings"),
         "trial_dir": trial.resolve().relative_to(BENCH).as_posix(),
     }
-    return rec
+
+
+def total(values) -> float | None:
+    present = [value for value in values if value is not None]
+    return sum(present) if present else None
+
+
+def measured(trial: Path, result: dict) -> dict:
+    """A trial's tokens, cost and time. A multi-step trial counts each step's own requests once."""
+    contexts = harbor_io.agent_contexts(result)
+    metadata = [context.get("metadata") or {} for context in contexts]
+    total_in = total(context.get("n_input_tokens") for context in contexts) or 0
+    cache_read = total(context.get("n_cache_tokens") for context in contexts) or 0
+    cache_write = total(meta.get("cache_write_tokens") for meta in metadata) or 0
+    return {
+        "input_tokens": total_in - cache_read - cache_write,
+        "cache_read_tokens": cache_read,
+        "cache_write_tokens": cache_write,
+        "output_tokens": total(context.get("n_output_tokens") for context in contexts),
+        "cost_usd": total(context.get("cost_usd") for context in contexts),
+        "wall_sec": harbor_io.seconds(result.get("started_at"), result.get("finished_at")),
+        "agent_sec": harbor_io.agent_seconds(result),
+        "turns": total(meta.get("turns") for meta in metadata),
+        "settings": next((meta["settings"] for meta in reversed(metadata) if "settings" in meta), None),
+    }
 
 
 def records(exp: Path) -> list[dict]:

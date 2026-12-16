@@ -198,6 +198,50 @@ def test_watchdog_kill_is_errored(tmp_path):
     assert classify(evidence(trial(tmp_path, reward=1.0), killed="past the 90 min wall cap")).status is Status.ERRORED
 
 
+def stepped(tmp_path: Path, steps: dict[str, dict], reward: float | None) -> Verdict:
+    """The verdict on a multi-step trial as Harbor leaves it. Each step's agent dir holds its own pi.txt and a copy of
+    the session so far; a step's failure is on the step, and the trial's reward is the mean over the graded steps."""
+    root, session, results = tmp_path / "trial", [], []
+    for name, step in steps.items():
+        session += step.get("session", [])
+        agent = root / "steps" / name / "agent"
+        (agent / "pi" / "sessions").mkdir(parents=True)
+        (agent / "pi" / "sessions" / "s.jsonl").write_text(lines(session))
+        (agent / "pi.txt").write_text(lines(step.get("pi_txt", [])))
+        error = step.get("exception")
+        results.append({"step_name": name,
+                        "exception_info": {"exception_type": error, "exception_message": "..."} if error else None})
+    (root / "result.json").write_text(json.dumps({
+        "verifier_result": {"rewards": {"reward": reward}} if reward is not None else None,
+        "exception_info": None, "step_results": results}))
+    return classify(evidence(root), now=NOW)
+
+
+FINISHED = {"session": [assistant()], "pi_txt": [{"type": "message_end", "message": assistant()["message"]}]}
+
+
+@pytest.mark.parametrize("reward, status", [(1.0, Status.SOLVED), (0.5, Status.UNSOLVED)])
+def test_a_run_of_several_steps_is_solved_only_when_every_step_passed(tmp_path, reward, status):
+    assert stepped(tmp_path, {"one": FINISHED, "two": FINISHED}, reward).status is status
+
+
+def test_a_step_that_timed_out_leaves_the_run_unsolved_however_the_steps_before_it_went(tmp_path):
+    late = {"session": [assistant("", "toolUse")], "exception": "AgentTimeoutError"}
+    assert stepped(tmp_path, {"one": FINISHED, "two": late}, reward=1.0) == Verdict(Status.UNSOLVED, "agent timeout")
+
+
+def test_a_step_that_ended_in_an_api_error_is_found_after_a_step_that_finished(tmp_path):
+    late = {"session": [assistant("", "error", RATE_LIMITED)], "exception": "PiRunError",
+            "pi_txt": [{"type": "message_end", "message": assistant("", "error", RATE_LIMITED)["message"]}]}
+    assert stepped(tmp_path, {"one": FINISHED, "two": late}, reward=1.0).status is Status.LIMITED
+
+
+def test_a_limit_pi_printed_as_it_died_in_a_later_step_is_limited(tmp_path):
+    late = {"session": [assistant("", "toolUse")], "exception": "NonZeroAgentExitCodeError",
+            "pi_txt": [f"Error: {RATE_LIMITED}"]}
+    assert stepped(tmp_path, {"one": FINISHED, "two": late}, reward=1.0).status is Status.LIMITED
+
+
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
