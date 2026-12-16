@@ -277,6 +277,7 @@ class Tally:
 def freeze(recs: list[dict], published_pass_rates: dict[str, float | None], selections: dict[str, Selection],
            seed: int = FREEZE_SEED) -> tuple[list[dict], list[str]]:
     tally: dict[tuple[str, str], Tally] = defaultdict(Tally)
+    peaks: dict[tuple[str, str], list[int]] = defaultdict(list)
     eligible: dict[str, set[str]] = defaultdict(set)
     for r in recs:
         if r["status"] not in GRADED or r["source"] not in selections:
@@ -284,10 +285,12 @@ def freeze(recs: list[dict], published_pass_rates: dict[str, float | None], sele
         counts = tally[(r["source"], r["task"])]
         counts.solved += r["status"] == "solved"
         counts.graded += 1
-        if r["status"] == "solved" and selections[r["source"]].within_caps(r):
+        if r.get("peak_prompt_tokens") is not None:
+            peaks[(r["source"], r["task"])].append(r["peak_prompt_tokens"])
+        if selections[r["source"]].qualifies(r):
             eligible[r["source"]].add(r["task"])
-    problems = [f"{source}: {len(eligible[source])} eligible, need {selection.total}"
-                for source, selection in sorted(selections.items()) if len(eligible[source]) < selection.total]
+    problems = [f"{source}: {len(eligible[source])} eligible, need {selection.least}"
+                for source, selection in sorted(selections.items()) if len(eligible[source]) < selection.least]
     if problems:
         return [], problems
     chosen = []
@@ -296,31 +299,55 @@ def freeze(recs: list[dict], published_pass_rates: dict[str, float | None], sele
         names = sorted(eligible[source])
         draw = {name: rng.random() for name in names}
 
+        def median_peak(name: str) -> float:
+            return statistics.median(peaks[(source, name)])
+
         def rank(name: str) -> tuple:
+            if selection.by_peak:
+                return -median_peak(name), draw[name]
             pass_rate = published_pass_rates.get(name)
             return -tally[(source, name)].solve_rate, pass_rate is None, -(pass_rate or 0.0), draw[name]
 
-        picked = sorted(names, key=rank)[: selection.total]
+        sizes = selection.sizes(len(names))
+        picked = sorted(names, key=rank)[: sum(sizes.values())]
         shuffled = rng.sample(sorted(picked), len(picked))
-        for split in sorted(selection.splits):
-            count = selection.splits[split]
+        for split in sorted(sizes):
+            count = sizes[split]
             chosen += [{"task": name, "source": source, "prior": published_pass_rates.get(name), "split": split,
                         "solve_rate": tally[(source, name)].solve_rate}
+                       | ({"median_peak_prompt_tokens": median_peak(name)} if selection.by_peak else {})
                        for name in shuffled[:count]]
             shuffled = shuffled[count:]
     return chosen, []
 
 
-def freeze_rule(selections: dict[str, Selection]) -> str:
-    per_source = []
-    for source, selection in sorted(selections.items()):
-        caps = []
-        if selection.max_agent_sec is not None:
-            caps.append(f"agent time <= {selection.max_agent_sec:g} s")
-        if selection.max_cost_usd is not None:
-            caps.append(f"cost <= ${selection.max_cost_usd:g}")
-        splits = ", ".join(f"{count} {split}" for split, count in sorted(selection.splits.items()))
-        per_source.append(f"{source}: {splits}" + (f" ({', '.join(caps)})" if caps else ""))
-    return ("eligible: a solved calibration run within the source's caps; ranked by calibration solve rate, "
-            "then prior pass rate (unknown last), then a draw seeded per source; each source's quota taken from "
-            "the top and split by a seeded sample. " + "; ".join(per_source))
+def freeze_rule(source: str, selection: Selection) -> str:
+    caps = []
+    if selection.max_agent_sec is not None:
+        caps.append(f"agent time <= {selection.max_agent_sec:g} s")
+    if selection.max_cost_usd is not None:
+        caps.append(f"cost <= ${selection.max_cost_usd:g}")
+    splits = ", ".join(f"{count} {split}" for split, count in sorted(selection.splits.items()))
+    quota = f"{source}: {splits}" + (f" ({', '.join(caps)})" if caps else "") + "".join(
+        f"; {split} down to {floor} if too few qualify" for split, floor in sorted(selection.floors.items())) + "".join(
+        f"; below that, {split} alone takes every eligible task, at least {least}"
+        for split, least in selection.fallback.items())
+    if selection.by_peak:
+        return (f"eligible: a graded calibration run within the caps whose peak prompt reached "
+                f"{selection.min_peak_prompt_tokens:,} tokens; ranked by median peak prompt, highest first, then a "
+                f"draw seeded per source; the quota taken from the top and split by a seeded sample. {quota}")
+    return ("eligible: a solved calibration run within the caps; ranked by calibration solve rate, then prior pass "
+            "rate (unknown last), then a draw seeded per source; the quota taken from the top and split by a seeded "
+            f"sample. {quota}")
+
+
+def merge_frozen(frozen: dict | None, freezes: dict[str, dict], tasks: list[dict]) -> dict:
+    """frozen.json with these sources' freeze records and tasks replaced, every other source's left as it was. A
+    frozen.json from before per-source records holds one record for all its tasks, and it stands for each of their
+    sources."""
+    frozen = frozen or {"sources": {}, "tasks": []}
+    if "sources" not in frozen:
+        record = {key: value for key, value in frozen.items() if key != "tasks"}
+        frozen = {"sources": {task["source"]: record for task in frozen["tasks"]}, "tasks": frozen["tasks"]}
+    return {"sources": dict(sorted((frozen["sources"] | freezes).items())),
+            "tasks": [task for task in frozen["tasks"] if task["source"] not in freezes] + tasks}

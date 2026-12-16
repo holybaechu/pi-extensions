@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import report
-from report import freeze, record, records, report_md
+from report import freeze, freeze_rule, merge_frozen, record, records, report_md
 from runs import Attempt, RunKey, Status
 from suite import BENCH, Selection
 
@@ -102,6 +102,113 @@ def test_freeze_counts_a_task_solved_in_several_reps_once():
     chosen, _ = freeze(calibration(5) + [rec("a", "a-0")], {}, SELECTIONS)
     names = [t["task"] for t in chosen]
     assert len(names) == len(set(names)) == 7
+
+
+def peak_rec(task, peak, status="unsolved", cost_usd=1.0, source="b"):
+    return rec(source, task, status=status, cost_usd=cost_usd) | {"peak_prompt_tokens": peak}
+
+
+BY_PEAK = {"b": Selection({"long": 2, "long-dev": 1}, max_cost_usd=8.0, min_peak_prompt_tokens=100_000)}
+
+
+def test_a_peak_freeze_takes_the_largest_median_peak_prompts_solved_or_not():
+    recs = [peak_rec("b-huge", 300_000), peak_rec("b-huge", 100_000), peak_rec("b-huge", 400_000),
+            peak_rec("b-big", 180_000, status="solved"), peak_rec("b-mid", 150_000),
+            peak_rec("b-small", 120_000), peak_rec("b-tiny", 99_999), peak_rec("b-dear", 900_000, cost_usd=8.5)]
+    chosen, problems = freeze(recs, {}, BY_PEAK)
+    assert problems == []
+    assert {t["task"]: t["median_peak_prompt_tokens"] for t in chosen} == {
+        "b-huge": 300_000, "b-big": 180_000, "b-mid": 150_000}
+    assert sorted(t["split"] for t in chosen) == ["long", "long", "long-dev"]
+
+
+def test_a_task_with_one_large_run_is_eligible_and_ranked_by_the_median_of_all_its_runs():
+    recs = [peak_rec("b-once", 500_000), peak_rec("b-once", 10_000), peak_rec("b-once", 20_000),
+            peak_rec("b-steady", 110_000), peak_rec("b-third", 105_000), peak_rec("b-fourth", 101_000)]
+    chosen, _ = freeze(recs, {}, BY_PEAK)
+    assert {t["task"] for t in chosen} == {"b-steady", "b-third", "b-fourth"}
+    chosen, _ = freeze(recs[:4], {}, {"b": Selection({"long": 2}, max_cost_usd=8.0, min_peak_prompt_tokens=100_000)})
+    assert {t["task"]: t["median_peak_prompt_tokens"] for t in chosen} == {"b-steady": 110_000, "b-once": 20_000}
+
+
+def test_a_peak_freeze_names_a_source_short_of_eligible_tasks():
+    assert freeze([peak_rec("b-1", 200_000), peak_rec("b-2", 50_000)], {}, BY_PEAK) == (
+        [], ["b: 1 eligible, need 3"])
+
+
+SHRINKS = {"b": Selection({"long": 4, "long-dev": 1}, max_cost_usd=8.0, min_peak_prompt_tokens=100_000,
+                          floors={"long": 2})}
+
+
+@pytest.mark.parametrize("eligible, splits", [(6, {"long": 4, "long-dev": 1}), (4, {"long": 3, "long-dev": 1}),
+                                              (3, {"long": 2, "long-dev": 1})])
+def test_a_short_freeze_shrinks_only_a_split_with_a_floor(eligible, splits):
+    recs = [peak_rec(f"b-{i}", 200_000 + i) for i in range(eligible)]
+    chosen, problems = freeze(recs, {}, SHRINKS)
+    assert problems == []
+    assert {split: sum(t["split"] == split for t in chosen) for split in splits} == splits
+    assert len(chosen) == sum(splits.values())
+
+
+def test_a_freeze_below_the_floors_names_what_it_needs():
+    recs = [peak_rec(f"b-{i}", 200_000) for i in range(2)]
+    assert freeze(recs, {}, SHRINKS) == ([], ["b: 2 eligible, need 3"])
+
+
+FALLS_BACK = {"b": Selection({"long": 4, "long-dev": 2}, max_cost_usd=8.0, min_peak_prompt_tokens=100_000,
+                             floors={"long": 3}, fallback={"long": 2})}
+
+
+@pytest.mark.parametrize("eligible, splits", [(5, {"long": 3, "long-dev": 2}), (4, {"long": 4}), (2, {"long": 2})])
+def test_below_the_floors_every_eligible_task_goes_to_the_fallback_split(eligible, splits):
+    chosen, problems = freeze([peak_rec(f"b-{i}", 200_000 + i) for i in range(eligible)], {}, FALLS_BACK)
+    assert problems == []
+    assert {split: sum(t["split"] == split for t in chosen) for split in ("long", "long-dev")} == {
+        "long": 0, "long-dev": 0} | splits
+
+
+def test_a_freeze_below_the_fallback_names_what_it_needs():
+    assert freeze([peak_rec("b-0", 200_000)], {}, FALLS_BACK) == ([], ["b: 1 eligible, need 2"])
+
+
+def test_a_freeze_rule_states_its_fallback():
+    assert freeze_rule("b", FALLS_BACK["b"]).endswith(
+        "; long down to 3 if too few qualify; below that, long alone takes every eligible task, at least 2")
+
+
+def test_a_freeze_rule_states_how_far_a_split_may_shrink():
+    assert freeze_rule("b", SHRINKS["b"]).endswith("b: 4 long, 1 long-dev (cost <= $8); long down to 2 if too few "
+                                                   "qualify")
+
+
+def test_each_source_states_its_own_freeze_rule():
+    assert freeze_rule("b", BY_PEAK["b"]) == (
+        "eligible: a graded calibration run within the caps whose peak prompt reached 100,000 tokens; ranked by "
+        "median peak prompt, highest first, then a draw seeded per source; the quota taken from the top and split by "
+        "a seeded sample. b: 2 long, 1 long-dev (cost <= $8)")
+    assert freeze_rule("a", SELECTIONS["a"]).endswith("a: 2 dev, 3 heldout (agent time <= 600 s)")
+    assert freeze_rule("a", SELECTIONS["a"]).startswith("eligible: a solved calibration run within the caps;")
+
+
+def test_a_freeze_replaces_its_own_sources_and_keeps_every_other_one():
+    frozen = {"sources": {"swe-rebench": {"rule": "old swe"}, "b": {"rule": "old b"}},
+              "tasks": [{"source": "swe-rebench", "task": "s1"}, {"source": "b", "task": "old"},
+                        {"source": "shellbench", "task": "h1"}]}
+    merged = merge_frozen(frozen, {"b": {"rule": "new b"}, "a": {"rule": "new a"}},
+                          [{"source": "b", "task": "new"}, {"source": "a", "task": "a1"}])
+    assert merged == {
+        "sources": {"a": {"rule": "new a"}, "b": {"rule": "new b"}, "swe-rebench": {"rule": "old swe"}},
+        "tasks": [{"source": "swe-rebench", "task": "s1"}, {"source": "shellbench", "task": "h1"},
+                  {"source": "b", "task": "new"}, {"source": "a", "task": "a1"}]}
+    assert merge_frozen(None, {"b": {"rule": "b"}}, []) == {"sources": {"b": {"rule": "b"}}, "tasks": []}
+
+
+def test_a_frozen_json_from_before_per_source_records_keeps_its_record_for_each_source_a_freeze_leaves():
+    flat = {"created": "c", "rule": "old", "seed": 1, "tasks": [{"source": "swe-rebench", "task": "s1"},
+                                                                {"source": "b", "task": "old"}]}
+    assert merge_frozen(flat, {"b": {"rule": "new b"}}, [{"source": "b", "task": "new"}]) == {
+        "sources": {"b": {"rule": "new b"}, "swe-rebench": {"created": "c", "rule": "old", "seed": 1}},
+        "tasks": [{"source": "swe-rebench", "task": "s1"}, {"source": "b", "task": "new"}]}
 
 
 PLAN = {"name": "x", "kind": "ab", "model": "m", "judge_model": "j",

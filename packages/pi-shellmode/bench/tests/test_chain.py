@@ -10,7 +10,7 @@ import supervisor
 from runs import RunKey, Status, Verdict
 
 MODEL = ["--model", "claude-sonnet-5-5"]
-CALIBRATE = {"argv": ["calibrate", *MODEL, "--name", "cal", "--yes"], "exp": "cal"}
+CALIBRATE = {"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "cal", "--yes"], "exp": "cal"}
 FREEZE = {"argv": ["freeze", "cal"], "exp": None}
 AA = {"argv": ["ab", "--baseline", "main", "--candidate", "main", "--split", "heldout", "--prereg", "p.md",
                *MODEL, "--name", "aa", "--yes"], "exp": "aa"}
@@ -245,13 +245,13 @@ def test_create_refuses_other_steps_under_an_existing_name(world):
 
 
 @pytest.mark.parametrize(("steps", "problem"), [
-    ([{"argv": ["calibrate", *MODEL, "--name", "cal"], "exp": "cal"}], "with --yes and --name cal"),
-    ([{"argv": ["calibrate", *MODEL, "--name", "other", "--yes"], "exp": "cal"}], "with --yes and --name cal"),
+    ([{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "cal"], "exp": "cal"}], "with --yes and --name cal"),
+    ([{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "other", "--yes"], "exp": "cal"}], "with --yes and --name cal"),
     ([{"argv": ["freeze", "cal"], "exp": "cal"}], "with --yes and --name cal"),
-    ([{"argv": ["calibrate", *MODEL, "--name", "cal", "--yes"], "exp": None}], "set exp to its --name"),
+    ([{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "cal", "--yes"], "exp": None}], "set exp to its --name"),
     ([{"argv": ["ab", "--split", "nightly"], "exp": None}], "does not accept"),
     ([CALIBRATE, CALIBRATE], "must differ"),
-    ([{"argv": ["calibrate", *MODEL, "--name", "night", "--yes"], "exp": "night"}], "must differ"),
+    ([{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "night", "--yes"], "exp": "night"}], "must differ"),
     ([], "non-empty"),
 ])
 def test_problems_name_each_bad_step(steps, problem):

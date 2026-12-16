@@ -100,9 +100,9 @@ def test_ab_refuses_frozen_tasks_that_are_not_fetched(tmp_path, monkeypatch, cap
 
 def test_calibrate_plans_a_task_or_source_named_twice_once(capsys):
     swe = suite.candidates("swe-rebench")
-    assert cli.main(["calibrate", *MODEL, "--tasks", swe[0].key, swe[0].key]) == 0
+    assert cli.main(["calibrate", "--baseline", "pi:default", *MODEL, "--tasks", swe[0].key, swe[0].key]) == 0
     assert capsys.readouterr().out.startswith("1 runs: 1 swe-rebench\n")
-    assert cli.main(["calibrate", *MODEL, "--sources", "swe-rebench", "swe-rebench"]) == 0
+    assert cli.main(["calibrate", "--baseline", "pi:default", *MODEL, "--sources", "swe-rebench", "swe-rebench"]) == 0
     assert capsys.readouterr().out.startswith(f"swe-rebench: {len(swe)} candidates\n{len(swe)} runs: ")
 
 
@@ -110,7 +110,7 @@ def test_a_missing_token_file_ends_the_launch_with_a_message(tmp_path, monkeypat
     monkeypatch.setattr(cli, "RUNS", tmp_path / "runs")
     key = suite.candidates("swe-rebench")[0].key
     with pytest.raises(SystemExit, match="cannot read the token file"):
-        cli.main(["calibrate", *MODEL, "--tasks", key, "--yes", "--token-file", str(tmp_path / "missing")])
+        cli.main(["calibrate", "--baseline", "pi:default", *MODEL, "--tasks", key, "--yes", "--token-file", str(tmp_path / "missing")])
     assert not (tmp_path / "runs").exists()
 
 
@@ -336,3 +336,75 @@ def test_ab_refuses_a_pinned_file_whose_task_changed_since(two_confirm_tasks, mo
     assert cli.main(ab_on_pinned(two_confirm_tasks)) == 1
     assert capsys.readouterr().out == (f"refusing: tasks changed since {two_confirm_tasks} pinned them\n"
                                        f"  a-1: task sha256:new != frozen {LOCAL_DIGEST}\n")
+
+
+@pytest.fixture
+def pinned_terminal_bench(tmp_path, monkeypatch):
+    """terminal-bench as a source that takes no calibration, and swe-rebench frozen by peak prompt; the registry and
+    Docker answer."""
+    config = suite.load()
+    terminal = config["sources"]["terminal-bench"]
+    del terminal["splits"]
+    terminal["split"] = "long"
+    config["sources"]["swe-rebench"]["min_peak_prompt_tokens"] = 100_000
+    monkeypatch.setattr(suite, "load", lambda: config)
+    monkeypatch.setattr(cli, "FROZEN", tmp_path / "frozen.json")
+    monkeypatch.setattr(harbor_io, "registry_task_digest", lambda task: REGISTRY_DIGEST)
+    monkeypatch.setattr(harbor_io, "task_image", lambda task, digest=None: IMAGE)
+    monkeypatch.setattr(harbor_io, "image_digest", lambda image: image.split("@")[1])
+    return config
+
+
+def test_pin_writes_every_candidate_of_a_pinned_source_and_keeps_every_other_source(pinned_terminal_bench, tmp_path):
+    kept = {"task": "t1", "source": "shellbench", "split": "heldout"}
+    (tmp_path / "frozen.json").write_text(json.dumps({"sources": {"shellbench": {"rule": "r"}}, "tasks": [kept]}))
+    assert cli.main(["pin", "terminal-bench"]) == 0
+    assert cli.main(["pin", "terminal-bench"]) == 0
+    frozen = json.loads((tmp_path / "frozen.json").read_text(encoding="utf-8"))
+    assert frozen["sources"]["shellbench"] == {"rule": "r"}
+    assert frozen["sources"]["terminal-bench"]["rule"] == "every candidate in suite.toml, in the long split; no calibration"
+    assert frozen["tasks"] == [kept] + [
+        {"task": task.name, "source": "terminal-bench", "split": "long", "task_digest": REGISTRY_DIGEST,
+         "image": IMAGE, "image_digest": IMAGE_DIGEST} for task in suite.candidates("terminal-bench")]
+
+
+def test_calibrate_by_default_plans_every_source_but_a_pinned_one(pinned_terminal_bench, capsys):
+    cli.main(["calibrate", "--baseline", "pi:default", *MODEL])
+    planned = [line.partition(":")[0] for line in capsys.readouterr().out.splitlines() if " candidates" in line]
+    assert planned == [source for source in suite.SOURCES if source != "terminal-bench"]
+
+
+@pytest.mark.parametrize("argv", [["pin", "shellbench"], ["freeze", "--sources", "terminal-bench"]])
+def test_freeze_takes_only_calibrated_sources_and_pin_only_a_pinned_one(pinned_terminal_bench, argv, capsys):
+    with pytest.raises(SystemExit) as exit:
+        cli.main(argv)
+    assert exit.value.code == 2
+    assert "invalid choice" in capsys.readouterr().err
+
+
+def calibration(runs_dir, name, baseline, source):
+    (runs_dir / name).mkdir(parents=True)
+    plan = {"name": name, "kind": "calibrate", "model": "claude-sonnet-5-5", "arms": {"baseline": baseline},
+            "runs": [{"key": {"task": f"{source}:t", "arm": "baseline", "rep": 1, "model": "m"}, "source": source,
+                      "name": "t", "split": None}]}
+    (runs_dir / name / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+
+
+def test_a_freeze_by_peak_prompt_takes_only_stock_pi_calibrations(pinned_terminal_bench, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "RUNS", tmp_path)
+    calibration(tmp_path, "c-stock", {"pi": "default", "settings": {}, "exposure": None}, "swe-rebench")
+    calibration(tmp_path, "c-ref", {"shellmode": "main", "commit": "0" * 40}, "swe-rebench")
+    assert cli.main(["freeze", "c-stock", "c-ref"]) == 1
+    assert capsys.readouterr().out == ("refusing: swe-rebench freeze from pi:default calibrations only, "
+                                       "and these ran another baseline: c-ref\n")
+
+
+@pytest.mark.parametrize("argv", [["dry", "--baseline", "no-such-ref"],
+                                  ["calibrate", "--baseline", "no-such-ref", "--sources", "swe-rebench", *MODEL]])
+def test_a_ref_that_names_no_commit_is_refused_before_anything_is_made(argv, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "JOBS", tmp_path / "jobs")
+    monkeypatch.setattr(cli, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(cli, "unfetched", lambda tasks: False)
+    assert cli.main(argv) == 1
+    assert capsys.readouterr().out.endswith("refusing: no-such-ref: not a commit\n")
+    assert not (tmp_path / "jobs").exists() and not (tmp_path / "runs").exists()

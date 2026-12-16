@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import random
 import tomllib
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import NamedTuple
 
@@ -92,14 +92,48 @@ class Selection:
     splits: dict[str, int]
     max_agent_sec: float | None = None
     max_cost_usd: float | None = None
+    min_peak_prompt_tokens: int | None = None
+    # The fewest tasks a split may keep when too few qualify. A split without one keeps its full count.
+    floors: dict[str, int] = field(default_factory=dict)
+    # One split and its fewest tasks: when even the floors don't fit, every eligible task goes to it alone.
+    fallback: dict[str, int] = field(default_factory=dict)
 
     @property
     def total(self) -> int:
         return sum(self.splits.values())
 
-    def within_caps(self, rec: dict) -> bool:
-        return all(cap is None or (rec.get(field) is not None and rec[field] <= cap)
-                   for field, cap in (("agent_sec", self.max_agent_sec), ("cost_usd", self.max_cost_usd)))
+    @property
+    def floored(self) -> int:
+        return sum(self.floors.get(split, count) for split, count in self.splits.items())
+
+    @property
+    def least(self) -> int:
+        return min([self.floored, *self.fallback.values()])
+
+    def sizes(self, eligible: int) -> dict[str, int]:
+        """Each split's count from this many eligible tasks: the splits with a floor give up any shortfall, and below
+        the floors the fallback split takes them all."""
+        if eligible < self.floored and self.fallback:
+            return {split: eligible for split in self.fallback}
+        sizes, short = dict(self.splits), max(self.total - eligible, 0)
+        for split in sorted(self.floors):
+            cut = min(short, sizes[split] - self.floors[split])
+            sizes[split] -= cut
+            short -= cut
+        return sizes
+
+    @property
+    def by_peak(self) -> bool:
+        return self.min_peak_prompt_tokens is not None
+
+    def qualifies(self, rec: dict) -> bool:
+        """A graded run that makes its task eligible: within the caps, and solved or, by peak, that large a prompt."""
+        caps = (("agent_sec", self.max_agent_sec), ("cost_usd", self.max_cost_usd))
+        if not all(cap is None or (rec.get(field) is not None and rec[field] <= cap) for field, cap in caps):
+            return False
+        if self.by_peak:
+            return (rec.get("peak_prompt_tokens") or 0) >= self.min_peak_prompt_tokens
+        return rec["status"] == "solved"
 
 
 def load() -> dict:
@@ -107,9 +141,17 @@ def load() -> dict:
 
 
 def selections(config: dict | None = None) -> dict[str, Selection]:
+    """How `freeze` picks each calibrated source's tasks. A pinned source has none."""
     sections = (config or load())["sources"]
     return {source: Selection(dict(sections[source]["splits"]), sections[source].get("max_agent_sec"),
-                              sections[source].get("max_cost_usd")) for source in SOURCES}
+                              sections[source].get("max_cost_usd"), sections[source].get("min_peak_prompt_tokens"),
+                              dict(sections[source].get("floors", {})), dict(sections[source].get("fallback", {})))
+            for source in SOURCES if "splits" in sections[source]}
+
+
+def pinned_split(source: str, config: dict | None = None) -> str | None:
+    """The split `pin` puts every candidate of a source in, with no calibration; None for a source `freeze` picks."""
+    return (config or load())["sources"][source].get("split")
 
 
 def resumes(source: str, config: dict | None = None) -> bool:

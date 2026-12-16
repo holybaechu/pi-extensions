@@ -160,7 +160,7 @@ def dry_cmd(args: argparse.Namespace) -> int:
     import dry
 
     try:
-        specs = named(pack.WORKTREE, args.baseline)
+        specs = checked(named(pack.WORKTREE, args.baseline))
     except ValueError as error:
         print(f"refusing: {error}")
         return 1
@@ -206,6 +206,14 @@ def arm_line(arm: str, info: dict) -> str:
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def checked(specs: dict[str, str]) -> dict[str, str]:
+    """The specs, once each git ref is known to name a commit, so nothing is created for a typo."""
+    for spec in specs.values():
+        if preset(spec) is None:
+            pack.resolve(spec)
+    return specs
 
 
 def diff_stat(package: pack.Package) -> str:
@@ -285,11 +293,17 @@ def calibrate(args: argparse.Namespace) -> int:
         tasks = [find_task(key) for key in dict.fromkeys(args.tasks)]
     else:
         tasks = []
-        for source in dict.fromkeys(args.sources or suite.SOURCES):
+        defaults = [source for source in suite.SOURCES if suite.pinned_split(source) is None]
+        for source in dict.fromkeys(args.sources or defaults):
             found = suite.candidates(source)
             print(f"{source}: {len(found)} candidates" + ("" if found else " (none yet; skipped)"))
             tasks += found
     if unfetched(tasks):
+        return 1
+    try:
+        checked({"baseline": args.baseline})
+    except ValueError as error:
+        print(f"refusing: {error}")
         return 1
     runs = [{"key": {"task": t.key, "arm": "baseline", "rep": rep, "model": args.model},
              "source": t.source, "name": t.name, "split": None}
@@ -319,7 +333,7 @@ def pick(tasks: list[dict], split: str, sources: list[str] | None) -> list[dict]
 
 def ab(args: argparse.Namespace) -> int:
     try:
-        specs = named(args.candidate, args.baseline)
+        specs = checked(named(args.candidate, args.baseline))
     except ValueError as error:
         print(f"refusing: {error}")
         return 1
@@ -538,14 +552,16 @@ def pinned_digest(task: Task, trial_of: dict[str, str]) -> str | None:
 
 
 def pinned(entries: list[dict], trial_of: dict[str, str]) -> tuple[list[dict], list[str]]:
-    """Each entry with its task's digest, image and image digest; and a line for each that could not be pinned."""
+    """Each entry with its task's digest, image and image digest; and a line for each that could not be pinned. A task
+    whose files name no image has none to pin; one whose files are not here has an image no one can read."""
     out, unpinned = [], []
     for entry in entries:
         task = Task(entry["source"], entry["task"])
         digest = pinned_digest(task, trial_of)
         image = harbor_io.task_image(task, digest)
         image_digest = harbor_io.image_digest(image) if image else None
-        if digest is None or image_digest is None:
+        unknown = image is None and harbor_io.task_dir(task, digest) is None
+        if digest is None or unknown or (image and image_digest is None):
             unpinned.append(f"{entry['task']}: task digest {digest}, image {image} digest {image_digest}")
         out.append({**entry, "task_digest": digest, "image": image, "image_digest": image_digest})
     return out, unpinned
@@ -560,8 +576,16 @@ def freeze_cmd(args: argparse.Namespace) -> int:
         print(f"not calibrations: {', '.join(not_calibrations)}")
         return 1
     config = suite.load()
-    selections = {source: selection for source, selection in suite.selections(config).items()
-                  if not args.sources or source in args.sources}
+    calibrated = {run["source"] for plan in plans for run in plan["runs"]}
+    picked = suite.selections(config)
+    sources = [source for source in suite.SOURCES if source in (args.sources or calibrated) and source in picked]
+    selections = {source: selection for source, selection in picked.items() if source in sources}
+    by_peak = {source for source in sources if selections[source].by_peak}
+    if others := [plan["name"] for plan in plans if plan["arms"]["baseline"].get("pi") != "default"
+                  and any(run["source"] in by_peak for run in plan["runs"])]:
+        print(f"refusing: {', '.join(sorted(by_peak))} freeze from pi:default calibrations only, "
+              f"and these ran another baseline: {', '.join(others)}")
+        return 1
     published_pass_rates = {task.name: task.published_pass_rate
                             for source in suite.SOURCES for task in suite.candidates(source, config)}
     recs = [r for exp in exps for r in report.records(exp) if r["task"] in published_pass_rates]
@@ -569,8 +593,7 @@ def freeze_cmd(args: argparse.Namespace) -> int:
     if lines := report.judge_lines(recs):
         print("judge cost next to agent cost, per ShellBench run:\n" + "\n".join(lines))
     if problems:
-        print("cannot freeze; too few tasks with a solved run within their source's caps:\n  "
-              + "\n  ".join(problems))
+        print("cannot freeze; too few eligible tasks:\n  " + "\n  ".join(problems))
         return 1
     trial_of = {r["task"]: r.get("trial_dir") for r in recs if r.get("trial_dir")}
     tasks, unpinned = pinned(chosen, trial_of)
@@ -578,16 +601,51 @@ def freeze_cmd(args: argparse.Namespace) -> int:
         print("cannot freeze; could not pin these tasks (is Docker running and the registry reachable?):\n  "
               + "\n  ".join(unpinned))
         return 1
-    frozen = {"created": stamp(), "calibrations": [plan["name"] for plan in plans], "model": plans[0]["model"],
-              "rule": report.freeze_rule(selections), "seed": report.FREEZE_SEED, "tasks": tasks}
+    created = stamp()
+    freezes = {source: {"created": created, "calibrations": [plan["name"] for plan in plans],
+                        "model": plans[0]["model"], "rule": report.freeze_rule(source, selection),
+                        "seed": report.FREEZE_SEED}
+               for source, selection in selections.items()}
+    frozen = report.merge_frozen(harbor_io.read_json(FROZEN), freezes, tasks)
     FROZEN.write_text(json.dumps(frozen, indent=2) + "\n", encoding="utf-8")
     for entry in tasks:
-        print(f"  {entry['split']:8} {entry['source']:16} {entry['task']}  solve rate {entry['solve_rate']:.2f}")
-    print(f"wrote {FROZEN.relative_to(BENCH)}: {len(tasks)} tasks")
+        measure = (f"median peak prompt {entry['median_peak_prompt_tokens']:,.0f}"
+                   if "median_peak_prompt_tokens" in entry else f"solve rate {entry['solve_rate']:.2f}")
+        print(f"  {entry['split']:8} {entry['source']:22} {entry['task']}  {measure}")
+    kept = len(frozen["tasks"]) - len(tasks)
+    print(f"wrote {FROZEN.relative_to(BENCH)}: {len(tasks)} tasks from {', '.join(sources)}; "
+          f"{kept} of other sources kept as they were")
     return 0
 
 
 def pin_cmd(args: argparse.Namespace) -> int:
+    return pin_source(args.source, args.out or FROZEN) if args.source else pin_confirm(args.out or BENCH / "confirm.json")
+
+
+def pin_source(source: str, out: Path) -> int:
+    """Every candidate of a source that takes no calibration, in its split, into frozen.json with its digests."""
+    import report
+
+    config = suite.load()
+    split = suite.pinned_split(source, config)
+    candidates = suite.candidates(source, config)
+    if unfetched(candidates):
+        return 1
+    tasks, unpinned = pinned([{"task": task.name, "source": task.source, "split": split} for task in candidates], {})
+    if unpinned:
+        print("cannot pin:\n  " + "\n  ".join(unpinned))
+        return 1
+    record = {"created": stamp(), "rule": f"every candidate in suite.toml, in the {split} split; no calibration"}
+    frozen = report.merge_frozen(harbor_io.read_json(out), {source: record}, tasks)
+    out.write_text(json.dumps(frozen, indent=2) + "\n", encoding="utf-8")
+    for entry in tasks:
+        print(f"  {entry['split']:8} {entry['source']:22} {entry['task']}  {entry['task_digest']}")
+    print(f"wrote {out.name}: {len(tasks)} {source} tasks; other sources kept as they were")
+    return 0
+
+
+def pin_confirm(out: Path) -> int:
+    """Every source's confirm tasks, pinned as frozen.json pins its tasks."""
     config = suite.load()
     chosen = {source: suite.confirm(source, config) for source in suite.SOURCES}
     if unfetched([task for tasks in chosen.values() for task in tasks]):
@@ -601,11 +659,11 @@ def pin_cmd(args: argparse.Namespace) -> int:
         return 1
     rule = "; ".join(f"{source}: {config['sources'][source]['confirm_rule']}" for source, found in chosen.items()
                      if found)
-    out = {"created": stamp(), "rule": rule, "seed": config["sources"]["swe-rebench"]["seed"], "tasks": tasks}
-    args.out.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    pinned_file = {"created": stamp(), "rule": rule, "seed": config["sources"]["swe-rebench"]["seed"], "tasks": tasks}
+    out.write_text(json.dumps(pinned_file, indent=2) + "\n", encoding="utf-8")
     for entry in tasks:
         print(f"  {entry['source']:16} {entry['task']}")
-    print(f"wrote {args.out}: {len(tasks)} tasks")
+    print(f"wrote {out}: {len(tasks)} tasks")
     return 0
 
 
@@ -681,7 +739,7 @@ def parser() -> argparse.ArgumentParser:
     command.set_defaults(run=oracle)
 
     command = commands.add_parser("dry", help="every arm against a local stub with a fake token; no model calls")
-    command.add_argument("--baseline", nargs="+", default=["main"],
+    command.add_argument("--baseline", required=True, nargs="+",
                          help="git ref or pi:<preset>; name each of several as name=spec")
     command.add_argument("--model", default="claude-sonnet-5-5", choices=MODELS)
     command.add_argument("--judge-model", default="claude-sonnet-5-5", choices=JUDGE_MODELS)
@@ -703,21 +761,25 @@ def parser() -> argparse.ArgumentParser:
         command.add_argument("--yes", action="store_true", help="launch; without it, only print the plan")
 
     command = commands.add_parser("calibrate", help="baseline arm once per candidate, in the background")
-    command.add_argument("--baseline", default="main", help="git ref of the released extension")
+    command.add_argument("--baseline", required=True, help="git ref or pi:<preset>; a freeze by peak prompt takes "
+                                                           "pi:default only")
     command.add_argument("--sources", nargs="*", choices=suite.SOURCES)
     command.add_argument("--tasks", nargs="*", help="source:name keys instead of every candidate")
     command.add_argument("--reps", type=int, default=1)
     experiment_args(command)
     command.set_defaults(run=calibrate)
 
+    calibrated = [source for source in suite.SOURCES if suite.pinned_split(source) is None]
     command = commands.add_parser("freeze", help="pick each source's quota from calibrations into bench/frozen.json")
     command.add_argument("exp", nargs="*", help="calibration names; default the newest")
-    command.add_argument("--sources", nargs="*", choices=suite.SOURCES,
-                         help="freeze only these sources; frozen.json then lists only their tasks")
+    command.add_argument("--sources", nargs="*", choices=calibrated,
+                         help="default: the sources the calibrations ran; frozen.json keeps every other source's tasks")
     command.set_defaults(run=freeze_cmd)
 
-    command = commands.add_parser("pin", help="every source's confirm tasks, pinned as frozen.json pins its tasks")
-    command.add_argument("--out", type=Path, default=BENCH / "confirm.json")
+    command = commands.add_parser("pin", help="every source's confirm tasks into bench/confirm.json; or, given a "
+                                              "source that takes no calibration, its candidates into bench/frozen.json")
+    command.add_argument("source", nargs="?", choices=[source for source in suite.SOURCES if source not in calibrated])
+    command.add_argument("--out", type=Path, help="default: bench/confirm.json, or bench/frozen.json for a source")
     command.set_defaults(run=pin_cmd)
 
     command = commands.add_parser("ab", help="baseline arms against a candidate arm, in the background")
