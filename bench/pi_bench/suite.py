@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import NamedTuple
 
-from extension import HARNESS
+from pi_bench.extension import HARNESS
 
 CACHE = HARNESS / "cache"
 SHELLBENCH_TASKS = CACHE / "shellbench" / "tasks"

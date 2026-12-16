@@ -2,11 +2,11 @@ import json
 
 import pytest
 
-import dry
-from dry import Outcome, check_agent, missing_tools
-from extension import Extension
-from pi_agent import HANDOFF_REQUEST, PRICES
-from stub import USAGE, fingerprint
+from pi_bench import dry
+from pi_bench.dry import Outcome, check_agent, missing_tools
+from pi_bench.extension import Extension
+from pi_bench.pi_agent import HANDOFF_REQUEST, PRICES
+from pi_bench.stub import USAGE, fingerprint
 
 PI_TOOLS = Extension()  # an extension that keeps Pi's own tools
 

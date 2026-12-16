@@ -6,9 +6,8 @@ from collections.abc import Callable
 from pathlib import Path
 from time import sleep
 
-import runs
-import supervisor
-
+from pi_bench import runs
+from pi_bench import supervisor
 POLL_SEC = 60
 # Until a new supervisor writes its first heartbeat, is_running reads it as dead and a poll would start another.
 FIRST_HEARTBEAT_SEC = 60
@@ -34,7 +33,7 @@ def problems(name: str, steps: object, parse: Parse) -> list[str]:
         try:
             args = parse(argv)
         except SystemExit:
-            out.append(f"{where}: cli.py does not accept {argv}")
+            out.append(f"{where}: bench does not accept {argv}")
             continue
         launches = getattr(args, "command", None) in EXPERIMENT_COMMANDS and getattr(args, "yes", False)
         if exp is None:
@@ -108,7 +107,7 @@ def run_step(run: Run, argv: list[str]) -> int:
 
 def experiment_step(run: Run, argv: list[str], exp: Path) -> None:
     if not (exp / "plan.json").is_file():
-        supervisor.log(f"start {exp.name}: cli.py {' '.join(argv)}")
+        supervisor.log(f"start {exp.name}: bench {' '.join(argv)}")
         code = run_step(run, argv)
         if not (exp / "plan.json").is_file():
             raise Stopped(f"{exp.name}: `{argv[0]}` exited {code} without starting the experiment")
@@ -151,7 +150,7 @@ def drive(directory: Path, run: Run) -> int:
             if step["exp"]:
                 experiment_step(run, step["argv"], directory.parent / step["exp"])
             else:
-                supervisor.log(f"step {index}: cli.py {' '.join(step['argv'])}")
+                supervisor.log(f"step {index}: bench {' '.join(step['argv'])}")
                 if code := run_step(run, step["argv"]):
                     raise Stopped(f"step {index} `{step['argv'][0]}` exited {code}")
             record(directory, {"step": index, **step, "at": time.time()})
@@ -186,7 +185,7 @@ def status(directory: Path) -> str:
              + ("running" if driver_running(directory) else f"not running; `chain {name}` starts it")]
     for index, step in enumerate(steps):
         state = "done" if index in finished else "current" if index == current else "waiting"
-        lines.append(f"  {index} {state:7} cli.py {' '.join(step['argv'])}")
+        lines.append(f"  {index} {state:7} bench {' '.join(step['argv'])}")
         exp = directory.parent / step["exp"] if step["exp"] else None
         if exp and (exp / "plan.json").is_file():
             lines += ["      " + line for line in supervisor.status(exp).splitlines()]

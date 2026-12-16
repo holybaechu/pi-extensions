@@ -9,11 +9,11 @@ from harbor.agents.installed.pi import Pi
 from harbor.models.agent.context import AgentContext
 from harbor.models.task.config import MCPServerConfig
 
-import cli
-from arms import agent_kwargs
-from pi_agent import (HANDOFF, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV, PiRunError, ExtensionPi,
+from pi_bench import cli
+from pi_bench.arms import agent_kwargs
+from pi_bench.pi_agent import (HANDOFF, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV, PiRunError, ExtensionPi,
                              grade_handoff)
-from telltale import hits
+from pi_bench.telltale import hits
 
 ARM = {"extension": "pi-shellmode", "ref": "main", "package": "x.tar"}
 RATE_LIMITED = '429 {"type":"error","error":{"type":"rate_limit_error","message":"rate limited"}}'

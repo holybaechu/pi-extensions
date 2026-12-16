@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-import extension
-import suite
-from extension import HARNESS
-from suite import PLAIN, SOURCES, TOOLS_FILE, Task, plain_drift, plain_required, sources
+from pi_bench import extension
+from pi_bench import suite
+from pi_bench.extension import HARNESS
+from pi_bench.suite import PLAIN, SOURCES, TOOLS_FILE, Task, plain_drift, plain_required, sources
 
 
 def test_the_swe_rebench_pool_is_the_july_snapshot():

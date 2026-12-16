@@ -1,6 +1,6 @@
 import pytest
 
-from arms import agent_kwargs, describe, named, preset
+from pi_bench.arms import agent_kwargs, describe, named, preset
 
 
 def test_one_unnamed_baseline_is_named_baseline():

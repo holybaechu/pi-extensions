@@ -10,17 +10,17 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import harbor_io
-import report
-import runs
-import suite
-from arms import agent_kwargs
-from extension import DryRun, Extension, Package
-from runs import MAX_CONCURRENT
-from pi_agent import AGENT_IMPORT, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV
-from stub import CODEMODE_NAMESPACE, Stub, Usage, codemode_section, fingerprint, system_text
-from suite import Task
-from telltale import hits
+from pi_bench import harbor_io
+from pi_bench import report
+from pi_bench import runs
+from pi_bench import suite
+from pi_bench.arms import agent_kwargs
+from pi_bench.extension import DryRun, Extension, Package
+from pi_bench.runs import MAX_CONCURRENT
+from pi_bench.pi_agent import AGENT_IMPORT, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV
+from pi_bench.stub import CODEMODE_NAMESPACE, Stub, Usage, codemode_section, fingerprint, system_text
+from pi_bench.suite import Task
+from pi_bench.telltale import hits
 
 # Pi 1.10 declares this with every tool set ("Reserved placeholder. Never available. Never call this.").
 PI_PLACEHOLDER = "__pi_deferred_placeholder__"

@@ -1,4 +1,4 @@
-"""An extension's cost A/B on Harbor. Run `uv run --project bench python bench/cli.py <package> -h`."""
+"""An extension's cost A/B on Harbor. Run `uv run --project bench bench <package> -h`."""
 
 from __future__ import annotations
 
@@ -15,17 +15,17 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, replace
 from pathlib import Path
 
-import extension
-import harbor_io
-import pack
-import session
-import suite
-from arms import CANDIDATE, NAME, PRESETS, agent_kwargs, describe, named, preset, probe_named
-from extension import HARNESS, REPO, Package
-from pi_agent import (AGENT_IMPORT, DEFAULT_TOKEN_FILE, PI_VERSION, PRICES, TOKEN_FILE_ENV, TokenError, read_token,
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import pack
+from pi_bench import session
+from pi_bench import suite
+from pi_bench.arms import CANDIDATE, NAME, PRESETS, agent_kwargs, describe, named, preset, probe_named
+from pi_bench.extension import HARNESS, REPO, Package
+from pi_bench.pi_agent import (AGENT_IMPORT, DEFAULT_TOKEN_FILE, PI_VERSION, PRICES, TOKEN_FILE_ENV, TokenError, read_token,
                       token_path)
-from runs import MAX_CONCURRENT
-from suite import PLAIN, UPSTREAM, Task
+from pi_bench.runs import MAX_CONCURRENT
+from pi_bench.suite import PLAIN, UPSTREAM, Task
 
 MODELS = ("claude-sonnet-5-5", "claude-opus-5-5")
 JUDGE_MODELS = ("claude-opus-5-5", "claude-sonnet-5-5")
@@ -79,8 +79,7 @@ def unfetched(tasks: list[Task]) -> bool:
 
 
 def fetch(args: argparse.Namespace) -> int:
-    import shellbench
-
+    from pi_bench import shellbench
     config = args.pkg.suite
     if "shellbench" in config["sources"]:
         for path in shellbench.fetch(config):
@@ -175,8 +174,7 @@ def print_oracle(job_dir: Path, tasks: list[Task], config: dict, *, verified: bo
 
 
 def dry_cmd(args: argparse.Namespace) -> int:
-    import dry
-
+    from pi_bench import dry
     try:
         specs = checked(named(pack.WORKTREE, args.baseline))
     except ValueError as error:
@@ -274,7 +272,7 @@ def smoke_run(pkg: Package, model: str, arm: dict, root: Path, token: Path) -> P
 
 def smoke_row(model: str, job_dir: Path, pkg: Package) -> dict:
     """One model's smoke run: the extension's edits and undos, each failed request's first line, and its verdict."""
-    from report import scrub
+    from pi_bench.report import scrub
 
     trials = harbor_io.trial_dirs(job_dir)
     result = (harbor_io.read_json(trials[0] / "result.json") if trials else None) or {}
@@ -291,7 +289,7 @@ def smoke_row(model: str, job_dir: Path, pkg: Package) -> dict:
 
 
 def smoke_md(data: dict) -> str:
-    from report import money
+    from pi_bench.report import money
 
     lines = [f"# {data['name']}", "", f"bench/smoke on Pi {data['pi']}, candidate {describe(data['candidate'])}.", "",
              "| model | verdict | edits | undos | request errors | turns | cost |", "|---|---|---|---|---|---|---|"]
@@ -369,8 +367,7 @@ def estimate(runs_by_source: dict[str, int], concurrent: int) -> str:
 
 
 def start(exp: Path, plan: dict) -> int:
-    import supervisor
-
+    from pi_bench import supervisor
     (exp / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
     pid = supervisor.launch_detached(exp)
     if pid is None:
@@ -378,7 +375,7 @@ def start(exp: Path, plan: dict) -> int:
         return 1
     print(f"started the supervisor (pid {pid}); log {(exp / 'supervisor.log').relative_to(exp.parent.parent)}")
     for command in ("status", "resume", "stop"):
-        print(f"  {command + ':':7} uv run --project bench python bench/cli.py {plan['package']} {command} {exp.name}")
+        print(f"  {command + ':':7} uv run --project bench bench {plan['package']} {command} {exp.name}")
     return 0
 
 
@@ -528,9 +525,8 @@ def probe_cmd(args: argparse.Namespace) -> int:
 
 
 def probe_table(pkg: Package, exp: Path, reference: str | None) -> int:
-    import probe
-    import report
-
+    from pi_bench import probe
+    from pi_bench import report
     plan = json.loads((exp / "plan.json").read_text(encoding="utf-8"))
     name = reference or plan["reference"]
     beside = (name, *probe.experiment_records(probe.find_reference(name, pkg.runs, pkg.results))) if name else None
@@ -539,8 +535,7 @@ def probe_table(pkg: Package, exp: Path, reference: str | None) -> int:
 
 
 def probe_launch(exp: Path, args: argparse.Namespace) -> int:
-    import probe
-
+    from pi_bench import probe
     pkg = args.pkg
     if not (args.arms and args.tasks and args.model):
         print(f"{exp.name}: not launched yet; give --arms, --tasks and --model")
@@ -577,7 +572,7 @@ def probe_launch(exp: Path, args: argparse.Namespace) -> int:
     for arm, info in plan["arms"].items():
         print(arm_line(arm, info))
     status = start(exp, plan)
-    print(f"  table:  uv run --project bench python bench/cli.py {pkg.name} probe {args.name}")
+    print(f"  table:  uv run --project bench bench {pkg.name} probe {args.name}")
     return status
 
 
@@ -597,23 +592,20 @@ def experiment(runs_dir: Path, name: str | None) -> Path:
 
 
 def supervise(args: argparse.Namespace) -> int:
-    import supervisor
-
+    from pi_bench import supervisor
     log = open(args.log, "a", encoding="utf-8", buffering=1)
     sys.stdout = sys.stderr = log
     return supervisor.Supervisor(experiment(args.pkg.runs, args.exp)).run()
 
 
 def status_cmd(args: argparse.Namespace) -> int:
-    import supervisor
-
+    from pi_bench import supervisor
     print(supervisor.status(experiment(args.pkg.runs, args.exp)))
     return 0
 
 
 def resume(args: argparse.Namespace) -> int:
-    import supervisor
-
+    from pi_bench import supervisor
     exp = experiment(args.pkg.runs, args.exp)
     if supervisor.is_running(exp):
         print(f"{exp.name}: the supervisor is already running")
@@ -637,8 +629,7 @@ def stop(args: argparse.Namespace) -> int:
 
 
 def report_cmd(args: argparse.Namespace) -> int:
-    import report
-
+    from pi_bench import report
     exp = experiment(args.pkg.runs, args.exp)
     plan = json.loads((exp / "plan.json").read_text(encoding="utf-8"))
     recs = report.records(exp)
@@ -684,8 +675,7 @@ def pinned(entries: list[dict], trial_of: dict[str, Path], config: dict) -> tupl
 
 
 def freeze_cmd(args: argparse.Namespace) -> int:
-    import report
-
+    from pi_bench import report
     pkg = args.pkg
     exps = [experiment(pkg.runs, name) for name in args.exp] if args.exp else [experiment(pkg.runs, None)]
     plans = [json.loads((exp / "plan.json").read_text(encoding="utf-8")) for exp in exps]
@@ -745,8 +735,7 @@ def pin_cmd(args: argparse.Namespace) -> int:
 
 def pin_source(source: str, out: Path, config: dict) -> int:
     """Every candidate of a source that takes no calibration, in its split, into frozen.json with its digests."""
-    import report
-
+    from pi_bench import report
     split = suite.pinned_split(source, config)
     candidates = suite.candidates(source, config)
     if unfetched(candidates):
@@ -788,16 +777,14 @@ def pin_confirm(out: Path, config: dict) -> int:
 
 
 def rejudge_cmd(args: argparse.Namespace) -> int:
-    import rejudge
-
+    from pi_bench import rejudge
     rows = rejudge.rejudge(experiment(args.pkg.runs, args.exp), args.n, args.judge_model)
     print(rejudge.summarize(rows))
     return 1 if any(row.get("error") for row in rows) else 0
 
 
 def chain_cmd(args: argparse.Namespace) -> int:
-    import chain
-
+    from pi_bench import chain
     pkg = args.pkg
     directory = pkg.runs / args.name
     if args.status:
@@ -827,13 +814,12 @@ def chain_cmd(args: argparse.Namespace) -> int:
         print("could not start the driver in the background")
         return 1
     print(f"started the driver (pid {pid}); log {(directory / 'chain.log').relative_to(pkg.bench).as_posix()}")
-    print(f"  status: uv run --project bench python bench/cli.py {pkg.name} chain {args.name} --status")
+    print(f"  status: uv run --project bench bench {pkg.name} chain {args.name} --status")
     return 0
 
 
 def drive(args: argparse.Namespace) -> int:
-    import chain
-
+    from pi_bench import chain
     log = open(args.log, "a", encoding="utf-8", buffering=1)
     sys.stdout = sys.stderr = log
     return chain.drive(Path(args.dir), lambda argv: main([args.pkg.name, *argv]))
@@ -850,7 +836,7 @@ def parser(pkg: Package) -> argparse.ArgumentParser:
     sources = suite.sources(pkg.suite)
     calibrated = [source for source in sources if suite.pinned_split(source, pkg.suite) is None]
     at = shown(pkg.bench)
-    parser = argparse.ArgumentParser(prog=f"cli.py {pkg.name}", description=__doc__)
+    parser = argparse.ArgumentParser(prog=f"bench {pkg.name}", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
 
     command = commands.add_parser("fetch", help="build the ShellBench and AutomationBench task dirs")
@@ -948,7 +934,7 @@ def parser(pkg: Package) -> argparse.ArgumentParser:
             command.add_argument("--now", action="store_true", help="drop a limit pause instead of waiting it out")
         command.set_defaults(run=run)
 
-    command = commands.add_parser("chain", help="cli.py steps run one after another in the background, "
+    command = commands.add_parser("chain", help="bench steps run one after another in the background, "
                                                 "through limit pauses; safe to start again")
     command.add_argument("name", help=f"the chain's dir name under {at}/runs")
     command.add_argument("--steps", help='JSON file: [{"argv": [cli args], "exp": experiment name or null}]')
@@ -982,9 +968,9 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     names = extension.names()
     if not argv or argv[0] not in names:
-        top = argparse.ArgumentParser(prog="cli.py", description=__doc__)
+        top = argparse.ArgumentParser(prog="bench", description=__doc__)
         top.add_argument("package", choices=names, help="the package whose bench runs")
-        top.add_argument("command", nargs=argparse.REMAINDER, help="run `cli.py <package> -h` for its commands")
+        top.add_argument("command", nargs=argparse.REMAINDER, help="run `bench <package> -h` for its commands")
         top.parse_args(argv)  # exits, with help or an unknown package's error
     pkg = extension.load(argv[0])
     args = parser(pkg).parse_args(argv[1:])

@@ -12,12 +12,12 @@ from harbor.models.job.config import JobConfig
 from harbor.models.trial.error_policy import policy_for
 from harbor.trial.trial import Trial
 
-import extension
-import harbor_io
-import runs
-import suite
-import supervisor
-from runs import RunKey, Status, Verdict
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import runs
+from pi_bench import suite
+from pi_bench import supervisor
+from pi_bench.runs import RunKey, Status, Verdict
 
 KEY = RunKey("shellbench:t1", "baseline", 1, "claude-sonnet-5-5")
 CONFIG = extension.load("pi-shellmode").suite

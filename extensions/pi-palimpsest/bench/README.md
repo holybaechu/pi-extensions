@@ -19,7 +19,7 @@ This dir holds Palimpsest's part:
 
 ## Commands
 
-Run every command from the repo root as `uv run --project bench python bench/cli.py pi-palimpsest <command>`. Each line below is the part after `bench/cli.py`:
+Run every command from the repo root as `uv run --project bench bench pi-palimpsest <command>`. Each line below is the part after `bench`:
 
 ```sh
 pi-palimpsest fetch                     # ShellBench and AutomationBench task dirs

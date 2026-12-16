@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from stats import ArmCosts, ArmSolved, gate, primary, sign_flip_p, task_ratios
+from pi_bench.stats import ArmCosts, ArmSolved, gate, primary, sign_flip_p, task_ratios
 
 
 def test_three_task_example():

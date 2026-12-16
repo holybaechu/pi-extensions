@@ -1108,9 +1108,9 @@ wheels = [
 ]
 
 [[package]]
-name = "pi-extensions-bench"
+name = "pi-bench"
 version = "0.0.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "harbor" },
 ]

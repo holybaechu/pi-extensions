@@ -13,15 +13,15 @@ from pathlib import Path
 
 from harbor.agents.installed.base import NonZeroAgentExitCodeError
 
-import extension
-import harbor_io
-import runs
-import suite
-from arms import agent_kwargs
-from extension import HARNESS
-from pi_agent import AGENT_IMPORT, ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
-from runs import RunKey, Status, Verdict
-from suite import Task
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import runs
+from pi_bench import suite
+from pi_bench.arms import agent_kwargs
+from pi_bench.extension import HARNESS
+from pi_bench.pi_agent import AGENT_IMPORT, ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
+from pi_bench.runs import RunKey, Status, Verdict
+from pi_bench.suite import Task
 
 POLL_SEC = 5
 SLACK_SEC = 60 * 60
@@ -385,8 +385,8 @@ def launch_detached(exp: Path) -> int | None:
 
 
 def detach(package: str, cli_args: list[str]) -> int | None:
-    """Start `cli.py <package> <cli_args>` in the background, outliving this process."""
-    command = [sys.executable, str(HARNESS / "cli.py"), package, *cli_args]
+    """Start `bench <package> <cli_args>` in the background, outliving this process."""
+    command = [sys.executable, "-m", "pi_bench.cli", package, *cli_args]
     if os.name == "nt":
         # Win32_Process.Create starts the process from the WMI service, outside the caller's job
         # object, so closing the terminal or the agent session does not take it down.

@@ -16,8 +16,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import suite
-
+from pi_bench import suite
 REPO_DIR = suite.CACHE / "shellbench" / "repo"
 
 

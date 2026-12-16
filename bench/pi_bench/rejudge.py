@@ -6,11 +6,11 @@ import subprocess
 import uuid
 from pathlib import Path
 
-import extension
-import harbor_io
-import report
-from pi_agent import ANTHROPIC_URL, read_token
-from suite import Task
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import report
+from pi_bench.pi_agent import ANTHROPIC_URL, read_token
+from pi_bench.suite import Task
 
 # The ShellBench scorer's own limits, in tests/pi_scorer/run.py.
 JUDGE_DEADLINE_SEC = 1400  # TIMEOUT_SECONDS: every rubric item's judging

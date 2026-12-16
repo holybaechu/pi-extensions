@@ -3,8 +3,8 @@ import tarfile
 
 import pytest
 
-import pack
-from pack import WORKTREE
+from pi_bench import pack
+from pi_bench.pack import WORKTREE
 
 NAME = "pi-shellmode"
 

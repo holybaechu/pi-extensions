@@ -5,10 +5,10 @@ from types import SimpleNamespace
 from harbor.models.job.config import JobConfig
 from harbor.trial.trial import Trial
 
-import extension
-import harbor_io
-import supervisor
-from suite import SPLITS, Task, candidates, handoffs, pinned_split, resumes, selections, sources, swe_rebench_order
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import supervisor
+from pi_bench.suite import SPLITS, Task, candidates, handoffs, pinned_split, resumes, selections, sources, swe_rebench_order
 
 PALIMPSEST = extension.load("pi-palimpsest")
 CONFIG = PALIMPSEST.suite

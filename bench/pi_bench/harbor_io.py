@@ -10,9 +10,9 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 
-import suite
-from extension import HARNESS
-from suite import Task
+from pi_bench import suite
+from pi_bench.extension import HARNESS
+from pi_bench.suite import Task
 
 HARBOR_TASK_PACKAGES = Path("~/.cache/harbor/tasks/packages").expanduser()
 # Host env names that must never reach Harbor: its Pi agent forwards provider keys into the container.

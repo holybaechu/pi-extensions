@@ -1,6 +1,6 @@
 """Harbor's Pi agent, set up the way a user sets it up: with an extension installed, or stock with a settings preset.
 
-Harbor imports this as `pi_agent:ExtensionPi`. Kwargs, an extension arm's or a stock arm's:
+Harbor imports this as `pi_bench.pi_agent:ExtensionPi`. Kwargs, an extension arm's or a stock arm's:
 - extension: the extension's package name
 - ref: the git ref the arm was packed from, or "worktree"
 - package: host path of the tar `pack.py` built for that arm
@@ -32,15 +32,15 @@ from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 from harbor.models.trajectories import Metrics
 
-import runs
-from arms import McpExposure
+from pi_bench import runs
+from pi_bench.arms import McpExposure
 
 PI_VERSION = "1.10.0"
 # Pi 1.10's catalog prices, $ per million tokens: input, output, cache read, cache write. Haiku's are its tier for
 # prompts up to 100K tokens.
 PRICES = {"claude-fable-5-2": (8, 40, 0.2, 10), "claude-opus-5-5": (4, 20, 0.2, 5),
           "claude-sonnet-5-5": (2, 10, 0.1, 2.5), "claude-haiku-5-5": (0.1, 0.5, 0.01, 0.125)}
-AGENT_IMPORT = "pi_agent:ExtensionPi"
+AGENT_IMPORT = "pi_bench.pi_agent:ExtensionPi"
 ANTHROPIC_URL = "https://api.anthropic.com"
 TOKEN_FILE_ENV = "PI_BENCH_TOKEN_FILE"
 DEFAULT_TOKEN_FILE = Path("~/.config/pi-bench/anthropic-token")

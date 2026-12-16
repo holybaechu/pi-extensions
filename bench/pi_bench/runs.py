@@ -8,8 +8,7 @@ from datetime import datetime, timezone
 from enum import StrEnum
 from pathlib import Path
 
-import harbor_io
-
+from pi_bench import harbor_io
 MAX_ERRORS = 3
 MAX_CONCURRENT = 3
 

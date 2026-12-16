@@ -6,13 +6,13 @@ import shutil
 
 import pytest
 
-import cli
-import extension
-import harbor_io
-import pack
-import suite
-from cli import pick, prompt_size_line
-from suite import Task
+from pi_bench import cli
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import pack
+from pi_bench import suite
+from pi_bench.cli import pick, prompt_size_line
+from pi_bench.suite import Task
 
 SHELLMODE = extension.load("pi-shellmode")
 CONFIG = SHELLMODE.suite
@@ -253,8 +253,7 @@ def test_ab_refuses_plain_tool_schemas_when_no_picked_task_has_a_plain_build(tmp
 
 
 def test_dry_runs_the_build_that_tool_schemas_names(tmp_path, monkeypatch):
-    import dry
-
+    from pi_bench import dry
     monkeypatch.setitem(suite.LOCAL_TASKS, "automationbench", tmp_path / "tasks")
     monkeypatch.setitem(suite.PLAIN_TASKS, "automationbench", tmp_path / "tasks-plain")
     for root in ("tasks", "tasks-plain"):

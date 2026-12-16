@@ -1,6 +1,6 @@
 """Shellmode's part of the bench: its arm declares bash alone, and reaches every other tool through `shellmode`."""
 
-from extension import DryRun, Extension
+from pi_bench.extension import DryRun, Extension
 
 # Shellmode runs tools through `shellmode`, and before that through `tool`.
 LIST_COMMANDS = "if command -v shellmode >/dev/null; then shellmode --list; else tool --list; fi"

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from runs import (
+from pi_bench.runs import (
     RunKey,
     Status,
     Verdict,

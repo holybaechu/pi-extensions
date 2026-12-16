@@ -11,10 +11,10 @@ import json
 import re
 import shlex
 
-from dry import tool_results
-from extension import DryRun, Extension
-from session import Session
-from stub import FIRST_CALL, is_request
+from pi_bench.dry import tool_results
+from pi_bench.extension import DryRun, Extension
+from pi_bench.session import Session
+from pi_bench.stub import FIRST_CALL, is_request
 
 # The start of Palimpsest's status line, as src/index.ts writes it.
 STATUS_MARK = "[palimpsest] context"

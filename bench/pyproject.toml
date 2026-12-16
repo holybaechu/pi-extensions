@@ -1,5 +1,5 @@
 [project]
-name = "pi-extensions-bench"
+name = "pi-bench"
 version = "0.0.0"
 description = "Paired cost A/B of a Pi extension on Harbor"
 requires-python = "==3.12.*"
@@ -8,5 +8,12 @@ dependencies = ["harbor==0.28.0"]
 [dependency-groups]
 dev = ["pytest>=8"]
 
-[tool.uv]
-package = false
+[project.scripts]
+bench = "pi_bench.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""

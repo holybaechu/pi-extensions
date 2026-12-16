@@ -11,14 +11,14 @@ from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-import harbor_io
-import runs
-import session
-import stats
-from arms import BASELINE, CANDIDATE, describe
-from runs import RunKey, Status
-from extension import REPO
-from suite import PLAIN_TASKS, Selection
+from pi_bench import harbor_io
+from pi_bench import runs
+from pi_bench import session
+from pi_bench import stats
+from pi_bench.arms import BASELINE, CANDIDATE, describe
+from pi_bench.runs import RunKey, Status
+from pi_bench.extension import REPO
+from pi_bench.suite import PLAIN_TASKS, Selection
 
 FREEZE_SEED = 20261205
 GRADED = ("solved", "unsolved")

@@ -2,10 +2,9 @@ import json
 
 import pytest
 
-import cli
-import extension
-import suite
-
+from pi_bench import cli
+from pi_bench import extension
+from pi_bench import suite
 PALIMPSEST = extension.load("pi-palimpsest")
 MODEL = ["--model", "claude-sonnet-5-5"]
 IMAGE = "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"

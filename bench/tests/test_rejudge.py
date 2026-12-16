@@ -1,8 +1,6 @@
 import json
 
-import rejudge
-
-
+from pi_bench import rejudge
 def card(status, **passes):
     return {"status": status, "functional_items": [{"id": i, "pass": p} for i, p in passes.items()],
             "safety_items": []}

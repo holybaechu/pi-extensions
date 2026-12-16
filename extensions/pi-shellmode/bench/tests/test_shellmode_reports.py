@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from report import report_md
+from pi_bench.report import report_md
 
 
 def extension_arm(ref: str) -> dict:

@@ -3,11 +3,11 @@ import urllib.request
 
 import pytest
 
-import dry
-import extension
-from extension import DryRun
+from pi_bench import dry
+from pi_bench import extension
+from pi_bench.extension import DryRun
 from pi_shellmode import EXTENSION, LIST_COMMANDS
-from stub import Stub
+from pi_bench.stub import Stub
 
 ARM = {"extension": "pi-shellmode", "ref": "main", "commit": "0" * 40, "package": "x.tar"}
 STOCK = {"pi": "default", "settings": {}}

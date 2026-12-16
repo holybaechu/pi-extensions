@@ -2,12 +2,12 @@ import json
 
 import pytest
 
-import dry
-from pi_agent import HANDOFF_REQUEST, PRICES
+from pi_bench import dry
+from pi_bench.pi_agent import HANDOFF_REQUEST, PRICES
 from pi_palimpsest import EXTENSION, edit_command, smoke_verdict
-import session
-from session import RequestError, Session
-from stub import USAGE, fingerprint
+from pi_bench import session
+from pi_bench.session import RequestError, Session
+from pi_bench.stub import USAGE, fingerprint
 
 TOKEN = "sk-ant-oat01-test"
 MODEL = "claude-sonnet-5-5"

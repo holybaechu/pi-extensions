@@ -12,7 +12,7 @@ This dir holds Shellmode's part:
 
 ## Commands
 
-Run every command from the repo root as `uv run --project bench python bench/cli.py pi-shellmode <command>`. Each line below is the part after `bench/cli.py`:
+Run every command from the repo root as `uv run --project bench bench pi-shellmode <command>`. Each line below is the part after `bench`:
 
 ```sh
 pi-shellmode fetch                      # ShellBench and AutomationBench task dirs
@@ -49,4 +49,4 @@ On top of the harness's rules:
 
 Shellmode commits no results on main. The four Pi 1.10.0 confirm experiments stay in history, in the parent of 89b2286. `tests/fixtures/reports/` keeps three earlier reports with their `runs.jsonl`, and the tests check that the harness still renders each one as committed, besides its per-source tables.
 
-Before the grading fix in `bench/grading.py`, a stale test report could be graded with the verifier's. Opus Shellmode runs 1 and 2 of `apache__hugegraph-3037` in `confirm-opus-5-5-stock-pi-1-10` graded no test for that reason and count as unsolved.
+Before the grading fix in `bench/pi_bench/grading.py`, a stale test report could be graded with the verifier's. Opus Shellmode runs 1 and 2 of `apache__hugegraph-3037` in `confirm-opus-5-5-stock-pi-1-10` graded no test for that reason and count as unsolved.

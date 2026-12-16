@@ -6,8 +6,8 @@ from collections import Counter
 
 import pytest
 
-import extension
-from extension import HARNESS
+from pi_bench import extension
+from pi_bench.extension import HARNESS
 
 spec = importlib.util.spec_from_file_location("generate", HARNESS / "automationbench" / "generate.py")
 generate = importlib.util.module_from_spec(spec)

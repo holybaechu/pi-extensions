@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-import session
-from session import RequestError, Session
+from pi_bench import session
+from pi_bench.session import RequestError, Session
 
 THINKING_400 = ('400 {"type":"error","error":{"type":"invalid_request_error",'
                 '"message":"thinking blocks in the latest assistant message cannot be modified"}}')

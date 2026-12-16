@@ -1,4 +1,4 @@
-"""Every bench command a README documents parses as `bench/cli.py` takes it."""
+"""Every bench command a README documents parses as the `bench` command takes it."""
 
 import re
 import shlex
@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-import cli
-import extension
-from extension import REPO
+from pi_bench import cli
+from pi_bench import extension
+from pi_bench.extension import REPO
 
 READMES = [REPO / "bench" / "README.md", *sorted(REPO.glob("extensions/*/bench/README.md"))]
 FENCE = re.compile(r"```sh\n(.*?)```", re.S)

@@ -1,7 +1,7 @@
 import json
 
-import extension
-from suite import SPLITS, candidates, confirm, selections, sources, swe_rebench_order
+from pi_bench import extension
+from pi_bench.suite import SPLITS, candidates, confirm, selections, sources, swe_rebench_order
 
 SHELLMODE = extension.load("pi-shellmode")
 CONFIG = SHELLMODE.suite

@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from report import freeze, freeze_rule, merge_frozen, record, records, report_md
-from runs import Attempt, RunKey, Status
-from extension import REPO
-from suite import Selection
+from pi_bench.report import freeze, freeze_rule, merge_frozen, record, records, report_md
+from pi_bench.runs import Attempt, RunKey, Status
+from pi_bench.extension import REPO
+from pi_bench.suite import Selection
 
 SELECTIONS = {"a": Selection({"heldout": 3, "dev": 2}, max_agent_sec=600),
               "b": Selection({"long": 2}, max_cost_usd=3.0)}

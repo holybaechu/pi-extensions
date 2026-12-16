@@ -2,12 +2,10 @@ import dataclasses
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent))
 
 collect_ignore_glob = ["cache/*", "jobs/*", "runs/*", "automationbench/*", "errands/*"]
 
@@ -46,8 +44,7 @@ class GitRepo:
 @pytest.fixture
 def monorepo(tmp_path, monkeypatch) -> GitRepo:
     """An empty repo that pack runs git in, as it runs git in the monorepo root."""
-    import pack
-
+    from pi_bench import pack
     repo = GitRepo(tmp_path / "repo", tmp_path / "gitconfig")
     monkeypatch.setattr(pack, "REPO", repo.root)
     return repo
@@ -57,8 +54,7 @@ def monorepo(tmp_path, monkeypatch) -> GitRepo:
 def shellmode(tmp_path, monkeypatch):
     """pi-shellmode's package as the CLI and supervisor load it by name: its own suite.toml, and its runs, jobs,
     results and frozen.json under tmp_path/bench. A test may change its suite dict in place."""
-    import extension
-
+    from pi_bench import extension
     load = extension.load
     package = dataclasses.replace(load("pi-shellmode"), bench=tmp_path / "bench")
     monkeypatch.setattr(extension, "load", lambda name: package if name == package.name else load(name))

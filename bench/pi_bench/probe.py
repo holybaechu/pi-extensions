@@ -11,10 +11,10 @@ import statistics
 from dataclasses import dataclass
 from pathlib import Path
 
-import harbor_io
-import report
-from arms import describe
-from report import GRADED, money
+from pi_bench import harbor_io
+from pi_bench import report
+from pi_bench.arms import describe
+from pi_bench.report import GRADED, money
 
 LABEL = "EXPLORATORY probe: not a pre-registered result. Use it to choose what to pre-register, not to claim a win."
 # What the model sees when a tool cuts its output: Shellmode's cap, Pi's bash and read tools ("[Showing lines ...]",

@@ -6,7 +6,7 @@ The agent's own test runs write to the same dirs, so their stale reports get gra
 `cp` grade nothing. This verifier deletes those dirs, which only test runs write, before test.sh runs. The
 agent's sources stay as they are.
 
-Harbor imports this as `grading:FreshReports` (suite.toml's `verifier` for a source).
+Harbor imports this as `pi_bench.grading:FreshReports` (suite.toml's `verifier` for a source).
 """
 
 from __future__ import annotations

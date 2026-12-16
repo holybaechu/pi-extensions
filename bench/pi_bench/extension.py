@@ -12,9 +12,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import session
-
-HARNESS = Path(__file__).resolve().parent
+from pi_bench import session
+HARNESS = Path(__file__).resolve().parents[1]
 REPO = HARNESS.parent
 EXTENSIONS = "extensions"  # the dir under REPO holding one dir per extension
 

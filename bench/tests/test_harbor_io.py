@@ -1,7 +1,7 @@
 import pytest
 
-import harbor_io
-from suite import Task
+from pi_bench import harbor_io
+from pi_bench.suite import Task
 
 TASK = Task("swe-rebench", "mozilla-ai__any-llm-1121")
 # Where a package's suite.toml says each registry source's tasks come from.

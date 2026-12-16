@@ -3,12 +3,12 @@ from dataclasses import asdict
 
 import pytest
 
-import chain
-import cli
-import extension
-import runs
-import supervisor
-from runs import RunKey, Status, Verdict
+from pi_bench import chain
+from pi_bench import cli
+from pi_bench import extension
+from pi_bench import runs
+from pi_bench import supervisor
+from pi_bench.runs import RunKey, Status, Verdict
 
 SHELLMODE = extension.load("pi-shellmode")
 MODEL = ["--model", "claude-sonnet-5-5"]
@@ -264,6 +264,6 @@ def test_status_shows_each_step_and_the_running_experiment(world):
     world.run(CALIBRATE["argv"])
     text = chain.status(world.root / "night")
     assert "night: 0 of 3 steps done; driver not running" in text
-    assert "0 current cli.py calibrate" in text
-    assert "1 waiting cli.py freeze cal" in text
+    assert "0 current bench calibrate" in text
+    assert "1 waiting bench freeze cal" in text
     assert "remaining 2" in text

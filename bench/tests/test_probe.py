@@ -1,10 +1,10 @@
 import json
 from pathlib import Path
 
-import cli
-import probe
-import runs
-from runs import RunKey, Status, Verdict
+from pi_bench import cli
+from pi_bench import probe
+from pi_bench import runs
+from pi_bench.runs import RunKey, Status, Verdict
 
 MODEL = ["--model", "claude-opus-5-5"]
 SWE = "apache__hugegraph-3037"

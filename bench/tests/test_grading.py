@@ -5,11 +5,9 @@ from harbor.models.job.config import JobConfig
 from harbor.utils.import_path import import_class
 from harbor.verifier.base import BaseVerifier
 
-import extension
-import grading
-import supervisor
-
-
+from pi_bench import extension
+from pi_bench import grading
+from pi_bench import supervisor
 def tree(root: Path, files: list[str]) -> None:
     for name in files:
         (root / name).parent.mkdir(parents=True, exist_ok=True)

@@ -22,8 +22,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-import extension
-
+from pi_bench import extension
 REPO = extension.REPO
 EXTENSIONS = extension.EXTENSIONS
 LEGACY_EXTENSIONS = "packages"  # where the extensions lived before extensions/

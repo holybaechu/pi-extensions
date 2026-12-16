@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-import telltale
-from suite import ERRANDS_TASKS
+from pi_bench import telltale
+from pi_bench.suite import ERRANDS_TASKS
 
 TASKS = sorted(path.parent for path in ERRANDS_TASKS.glob("*/task.toml"))
 

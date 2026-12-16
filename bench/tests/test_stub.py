@@ -3,7 +3,7 @@ import urllib.request
 
 import pytest
 
-from stub import USAGE, Stub
+from pi_bench.stub import USAGE, Stub
 
 
 def post(stub: Stub, body: dict) -> list[dict]:
