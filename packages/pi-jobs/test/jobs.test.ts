@@ -20,7 +20,7 @@ const NODE = `"${process.execPath.replaceAll("\\", "/")}"`;
 const SCRIPTS = {
 	// Prints a line the pattern matches, then exits with code 3.
 	"report.js": `console.log("starting"); setTimeout(() => console.log("READY on port 4000"), 200); setTimeout(() => process.exit(3), 500);`,
-	// Starts a child that outlives nothing on its own, prints both pids, and waits.
+	// Starts a child process, prints both pids, and runs until killed.
 	"tree.js": `const { spawn } = require("node:child_process");
 const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "inherit" });
 console.log("PIDS " + process.pid + " " + child.pid);
@@ -30,7 +30,7 @@ setInterval(() => {}, 1000);`,
 
 async function open(): Promise<TestSession> {
 	t = await openSession();
-	for (const [name, source] of Object.entries(SCRIPTS)) await writeFile(join(t.cwd, name), source.replace(/^/, '"use strict";\n'));
+	for (const [name, source] of Object.entries(SCRIPTS)) await writeFile(join(t.cwd, name), source);
 	return t;
 }
 
