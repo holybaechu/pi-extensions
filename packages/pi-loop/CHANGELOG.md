@@ -5,7 +5,11 @@
 First release.
 
 - `/loop [interval] <prompt>` runs a prompt now and then every interval. With no interval, the agent paces itself, and it can wait on an event such as a CI run finishing.
-- The `loop` skill finds the session's wake mechanism at run time: a recurring scheduler, a one-shot wakeup such as pstack's `schedule_wakeup`, or a background job that wakes the agent. When the session has none, the agent says so and does not fake a loop with a blocking sleep.
+- The `loop` skill finds the session's wake mechanism at run time: a recurring scheduler, a one-shot wakeup, or a background job that wakes the agent. When the session has none, the agent says so and does not fake a loop with a blocking sleep.
 - The agent loads the skill when a message or another skill mentions `/loop` or the loop skill, including `/loop until <condition>` in the middle of a prompt.
 - An empty `/loop` shows the usage line without a model call.
+- The agent reads each mechanism's limits from its tool description: a shortest or longest delay, an expiry, a cap on wakes per job, an extra wake for a quiet job, refused commands, woken turns that may only read, and jobs that outlive the session. It works within them and says when one would end the loop early.
+- A self-paced `/loop <prompt>` runs the prompt and arms its next run in the same turn.
+- The agent checks each arming, on every wake too, and arms nothing new on a recurring job's wakes.
+- A loop started from a mid-prompt `/loop` instruction stores the work without the `/loop` words, so a wake does not ask for another loop.
 - The behaviour matches Grok Build's `/loop`. The README lists the differences.
