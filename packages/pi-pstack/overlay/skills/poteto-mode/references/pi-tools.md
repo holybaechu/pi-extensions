@@ -1,6 +1,6 @@
 # Pi tool mapping for pstack
 
-pstack's skills are written for Cursor. On Pi, pi-subagents runs subagents, pi-loop runs `/loop`, and a wake extension such as pi-jobs wakes the session. This file lists the Pi equivalent of each Cursor tool, model slug, path, and product feature that pstack names. Anything it does not list works as written.
+pstack's skills are written for Cursor. On Pi, pi-subagents runs subagents, pi-loop runs `/loop`, and a wake extension such as pi-jobs wakes the session. This file lists the Pi equivalent of each Cursor tool, path, and product feature that pstack names. Anything it does not list works as written.
 
 Every skill is also a `/<skill>` command, as in Cursor. Skills point at each other by path, `../<name>/SKILL.md` from any skill's folder.
 
@@ -11,8 +11,8 @@ Use pi-subagents' `subagent` tool. If the session has only `subagents_enable`, c
 | `Task` | `subagent` |
 |---|---|
 | `prompt`, `description` | `task`, `label` |
-| `subagent_type: "poteto-agent"` or `"comment-sicko"` | the same `agent` name |
-| `subagent_type: generalPurpose` | `agent: "delegate"`. It has no skills catalog by default, so name any skill it needs by absolute path in the task. |
+| `subagent_type` | `agent`, with the same name. pi-pstack runs `generalPurpose` as pi-subagents' `delegate`, which has no skills catalog by default, so name any skill it needs by absolute path in the task. |
+| `model` | `model`, with the same Cursor slug. pi-pstack turns `claude-opus-5-5-xhigh-fast` into `claude-opus-5-5:xhigh`. When pi-subagents says an id is ambiguous, add its provider, as in `anthropic/claude-opus-5-5-xhigh-fast`. |
 | `run_in_background: true` | `async: true` |
 | `run_in_background: false`, or none | `async: false`. pi-subagents defaults to background, so always pass `async`. |
 | `readonly: true` | Say in the task that the child must not change any file. |
@@ -26,13 +26,9 @@ Use pi-subagents' `subagent` tool. If the session has only `subagents_enable`, c
 - A foreground child (`async: false`) loads no extensions, so it has no MCP tools, no wake tools, and no pointer to this file.
 - A child cannot wait on CI or loop. It opens its PR and reports. The parent's `/loop` runs the babysit playbook for each PR and starts a fresh child for each fix round.
 
-## Model slugs
-
-A Cursor slug such as `claude-opus-5-5-xhigh-fast` is a model id, an effort, and an optional `-fast` tier, which Pi does not have. Pass `model: "<id>:<effort>"`, as in `claude-opus-5-5:xhigh`. A bare id resolves only when one provider has it; otherwise pass `provider/id:effort`. `subagent({ action: "models" })` lists the ids this machine can use.
-
 ## Model sheet
 
-`~/.cursor/rules/pstack-models.mdc` is `pstack-models.md` in the Pi agent directory (`~/.pi/agent`, or `$PI_CODING_AGENT_DIR`), without the Cursor rule frontmatter. pi-pstack adds it to the system prompt before every turn. Another pstack port may have written lines such as `opus @high` there: `<alias> @<level>` means `<model>:<level>`, `opus` is `claude-opus-5-5`, and `fable` is `claude-fable-5-2`. When `setup-pstack` rewrites the file, keep lines it does not own or ask the user.
+`~/.cursor/rules/pstack-models.mdc` is `pstack-models.md` in the Pi agent directory (`~/.pi/agent`, or `$PI_CODING_AGENT_DIR`), without the Cursor rule frontmatter. pi-pstack adds it to the system prompt before every turn. Another pstack port may have written lines such as `opus @high` there: `<alias> @<level>` means `<model>:<level>`, `opus` is `claude-opus-5-5`, and `fable` is `claude-fable-5-2`. When `setup-pstack` rewrites the file, keep lines it does not own or ask the user. To list the models this machine can use, call `subagent({ action: "models" })`; Cursor slugs for them work in the file.
 
 ## Cursor features
 
@@ -41,8 +37,6 @@ A Cursor slug such as `claude-opus-5-5-xhigh-fast` is a model id, an effort, and
 | `AskQuestion` | An `ask_user_question` tool if the session has one, otherwise a plain-text question that ends the turn |
 | Cursor's `/loop` | pi-loop's `/loop` and its `loop` skill |
 | The todo list | A `todo.md` checklist in the work directory |
-| `/deslop` (cursor-team-kit) | Remove from the diff the comments, defensive checks, casts, and off-style code a human would not write. |
-| `control-cli`, `control-ui` (cursor-team-kit) | Run the CLI with `bash` and read its output. Drive a UI with whatever automation you have, or hand the user a concrete manual check. |
 | Cursor's `create-skill` | Pi's `docs/skills.md`. Write the skill to `.pi/skills/<name>/` or to `skills/<name>/` in the Pi agent directory. |
 | The run's PR tool | `gh pr create`, not as a draft |
 | Custom Modes, Plan Mode, `/add-plugin` | None on Pi. Start each task with `/poteto-mode`. Install with `pi install npm:@holybaechu/pi-pstack`, plus `npm:pi-subagents` and `npm:@holybaechu/pi-loop`. |

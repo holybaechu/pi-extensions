@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       commit:
-        description: Full upstream commit SHA to sync. Empty means the newest commit that touches pstack/.
+        description: Full upstream commit SHA to sync. Empty means the newest commit that touches the directories upstream.json names.
         required: false
 
 permissions:
@@ -49,7 +49,7 @@ jobs:
           body: |
             Moves `@holybaechu/pi-pstack`'s upstream pin to cursor/plugins@${{ steps.sync.outputs.new }} and bumps it to ${{ steps.sync.outputs.version }}. The package builds its skills from the pin when it is packed, so this diff holds only the pin, the version and the changelog.
 
-            Upstream changes: https://github.com/cursor/plugins/compare/${{ steps.sync.outputs.old }}...${{ steps.sync.outputs.new }} (only `pstack/` matters).
+            Upstream changes: https://github.com/cursor/plugins/compare/${{ steps.sync.outputs.old }}...${{ steps.sync.outputs.new }} (only the directories `packages/pi-pstack/upstream.json` names matter).
 
             `scripts/sync.ts` wrote every change, and the next upstream change rebuilds this branch from main. Review the upstream changes for anything that changes how the skills use subagents, loops or the model sheet. When one does, fix `overlay/` in a separate pull request to main, not on this branch.
       - if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'

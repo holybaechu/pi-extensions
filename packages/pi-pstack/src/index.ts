@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join, matchesGlob, relative, resolve } from "node:path";
 import { type ExtensionAPI, getAgentDir, parseFrontmatter } from "@earendil-works/pi-coding-agent";
+import { piModel } from "./cursor.ts";
 
 const SKILLS = join(import.meta.dirname, "..", "skills");
 const PI_TOOLS = join(SKILLS, "poteto-mode", "references", "pi-tools.md");
@@ -58,6 +59,17 @@ export default function pstack(pi: ExtensionAPI): void {
 		noted.add(skill.name);
 		const note = `pstack: ${path} matches the ${skill.name} skill's paths. Load that skill now (read ${skill.file}) and follow it while you work on this file.`;
 		return { content: [...event.content, { type: "text", text: note }], structuredContent: event.structuredContent };
+	});
+
+	// pstack's skills name Cursor's subagent type and model slugs. pi-subagents takes Pi's names, so translate them on the way in.
+	pi.on("tool_call", (event, ctx) => {
+		if (event.toolName !== "subagent") return;
+		const input = event.input;
+		if (input.agent === "generalPurpose") input.agent = "delegate";
+		if (typeof input.model === "string") {
+			const models = ctx.modelRegistry.getAll();
+			input.model = piModel(input.model, (provider, id) => models.some((m) => m.id === id && (provider === undefined || m.provider === provider)));
+		}
 	});
 
 	pi.on("session_start", (_event, ctx) => {

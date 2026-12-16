@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, test } from "node:test";
 import { type Context, fauxAssistantMessage, fauxProvider, fauxToolCall, getSystemMessageText } from "@earendil-works/pi-ai";
-import { createAgentSession, DefaultResourceLoader, type ExtensionUIContext, ModelRuntime, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent";
+import { createAgentSession, DefaultResourceLoader, type ExtensionAPI, type ExtensionUIContext, ModelRuntime, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent";
+import { Type } from "typebox";
 import pstack from "../src/index.ts";
 
 const ENV = ["PI_CODING_AGENT_DIR", "PI_SUBAGENT_CHILD"] as const;
@@ -16,7 +17,19 @@ afterEach(() => {
 	}
 });
 
-async function openSession({ sheet }: { sheet?: string } = {}) {
+/** Records each `subagent` call's arguments, where pi-subagents would run them. */
+function fakeSubagents(calls: Record<string, unknown>[]) {
+	return (pi: ExtensionAPI) =>
+		pi.registerTool({
+			name: "subagent",
+			label: "subagent",
+			description: "Run a subagent.",
+			parameters: Type.Object({ agent: Type.String(), task: Type.String(), model: Type.Optional(Type.String()) }),
+			execute: async (_id, params) => (calls.push({ ...params }), { content: [{ type: "text", text: "done" }], details: undefined }),
+		});
+}
+
+async function openSession({ sheet, subagentCalls }: { sheet?: string; subagentCalls?: Record<string, unknown>[] } = {}) {
 	const root = await mkdtemp(join(tmpdir(), "pi-pstack-test-"));
 	const cwd = join(root, "work");
 	const agentDir = join(root, "agent");
@@ -26,13 +39,13 @@ async function openSession({ sheet }: { sheet?: string } = {}) {
 	process.env.PI_CODING_AGENT_DIR = agentDir;
 	delete process.env.PI_SUBAGENT_CHILD;
 
-	const faux = fauxProvider();
+	const faux = fauxProvider({ models: [{ id: "faux-1" }, { id: "claude-opus-5-5" }] });
 	const modelRuntime = await ModelRuntime.create({ authPath: join(agentDir, "auth.json"), modelsPath: null, allowModelNetwork: false, refreshOnCreate: false });
 	modelRuntime.registerNativeProvider(faux.provider);
 	const settingsManager = SettingsManager.inMemory();
-	const resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager, extensionFactories: [pstack], additionalSkillPaths: [join(import.meta.dirname, "..", "skills")], noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true });
+	const resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager, extensionFactories: [pstack, ...(subagentCalls ? [fakeSubagents(subagentCalls)] : [])], additionalSkillPaths: [join(import.meta.dirname, "..", "skills")], noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true });
 	await resourceLoader.reload();
-	const { session } = await createAgentSession({ cwd, agentDir, modelRuntime, model: faux.getModel(), settingsManager, sessionManager: SessionManager.inMemory(), resourceLoader });
+	const { session } = await createAgentSession({ cwd, agentDir, modelRuntime, model: faux.getModel("faux-1")!, settingsManager, sessionManager: SessionManager.inMemory(), resourceLoader });
 	const notes: string[] = [];
 	const uiContext = { notify: (message: string) => void notes.push(message) } as unknown as ExtensionUIContext;
 	await session.bindExtensions({ uiContext, onError: ({ error }) => assert.fail(error) });
@@ -108,6 +121,25 @@ test("reading a .ts file once names the typescript-best-practices skill", async 
 		assert.equal(results.length, 2);
 		assert.match(results[0]!, /matches the typescript-best-practices skill's paths/);
 		assert.doesNotMatch(results[1]!, /typescript-best-practices/);
+	} finally {
+		await session.dispose();
+	}
+});
+
+test("a subagent call with Cursor's subagent type and model slug reaches pi-subagents with Pi's names", async () => {
+	const calls: Record<string, unknown>[] = [];
+	const session = await openSession({ subagentCalls: calls });
+	try {
+		const call = (args: Record<string, string>) => () => fauxAssistantMessage([fauxToolCall("subagent", args, { id: `call-${Math.random()}` })], { stopReason: "toolUse" });
+		await session.run("delegate", [
+			call({ agent: "generalPurpose", task: "t", model: "claude-opus-5-5-xhigh-fast" }),
+			call({ agent: "poteto-agent", task: "t", model: "faux-1" }),
+			reply,
+		]);
+		assert.deepEqual(calls, [
+			{ agent: "delegate", task: "t", model: "claude-opus-5-5:xhigh" },
+			{ agent: "poteto-agent", task: "t", model: "faux-1" },
+		]);
 	} finally {
 		await session.dispose();
 	}

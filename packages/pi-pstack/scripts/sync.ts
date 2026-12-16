@@ -1,13 +1,17 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { parseArgs } from "node:util";
 import { parseFrontmatter } from "@earendil-works/pi-coding-agent";
+import { parseCursorModel } from "../src/cursor.ts";
 
 export interface Upstream {
 	readonly repo: string;
-	readonly path: string;
 	readonly commit: string;
+	/** The pstack plugin's directory in the repository. */
+	readonly plugin: string;
+	/** Skill directories from other plugins in the repository that pstack's skills call, such as cursor-team-kit's deslop. */
+	readonly skills: readonly string[];
 }
 
 const PACKAGE_DIR = join(import.meta.dirname, "..");
@@ -20,12 +24,6 @@ const AGENT_KEYS = new Set(["name", "description", "is_background", "model"]);
 const AGENT_EXTRAS: Readonly<Record<string, Record<string, number>>> = {
 	"poteto-agent": { timeoutMs: 4 * 60 * 60 * 1000 },
 };
-
-/** A Cursor model slug such as `claude-opus-5-5-xhigh-fast`: the model id, then its effort, then an optional `-fast` tier. */
-export function parseCursorModel(slug: string): { model: string; thinking?: string } {
-	const match = /^(.+?)-(low|medium|high|xhigh|max)(?:-fast)?$/.exec(slug);
-	return match ? { model: match[1]!, thinking: match[2]! } : { model: slug.replace(/-fast$/, "") };
-}
 
 /**
  * pi-subagents registers `package: "pstack"` agents as `pstack.<name>` and still resolves the bare name the skills write.
@@ -63,9 +61,15 @@ export function bumpPatch(version: string): string {
 	return `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
 }
 
-/** Writes the generated directories into `out` from upstream's plugin directory `plugin` and this package's `overlay`. */
-export function build(plugin: string, overlay: string, out: string): void {
+/** Writes the generated directories into `out` from the upstream checkout at `root` and this package's `overlay`. */
+export function build(root: string, upstream: Pick<Upstream, "plugin" | "skills">, overlay: string, out: string): void {
+	const plugin = join(root, upstream.plugin);
 	cpSync(join(plugin, "skills"), join(out, "skills"), { recursive: true, filter: (from) => !SKIPPED_SKILLS.has(from.slice(join(plugin, "skills").length + 1).split(/[\\/]/)[0]!) });
+	for (const dir of upstream.skills) {
+		const target = join(out, "skills", basename(dir));
+		if (existsSync(target)) throw new Error(`${dir} has the same name as a pstack skill`);
+		cpSync(join(root, dir), target, { recursive: true });
+	}
 	cpSync(join(overlay, "skills"), join(out, "skills"), { recursive: true });
 	cpSync(join(plugin, "docs"), join(out, "docs"), { recursive: true });
 	mkdirSync(join(out, "agents"));
@@ -81,7 +85,7 @@ function git(args: string[], cwd?: string): string {
 	return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim();
 }
 
-/** A checkout of upstream's plugin directory at `upstream.commit`, fetched once and then read from the cache. */
+/** A checkout of upstream's directories at `upstream.commit`, fetched once and then read from the cache. */
 function checkout(upstream: Upstream): string {
 	const dir = join(CACHE_DIR, upstream.commit);
 	if (!existsSync(dir)) {
@@ -90,14 +94,15 @@ function checkout(upstream: Upstream): string {
 		try {
 			git(["init", "--quiet", tmp]);
 			git(["fetch", "--quiet", "--depth", "1", "--filter=blob:none", upstream.repo, upstream.commit], tmp);
-			git(["sparse-checkout", "set", upstream.path], tmp);
 			git(["-c", "advice.detachedHead=false", "checkout", "--quiet", "FETCH_HEAD"], tmp);
 			renameSync(tmp, dir);
 		} finally {
 			rmSync(tmp, { recursive: true, force: true });
 		}
 	}
-	return join(dir, upstream.path);
+	// Set on every run, so a cached checkout picks up a directory added to upstream.json.
+	git(["sparse-checkout", "set", upstream.plugin, ...upstream.skills], dir);
+	return dir;
 }
 
 async function github<T>(repo: string, endpoint: string): Promise<T> {
@@ -109,15 +114,17 @@ async function github<T>(repo: string, endpoint: string): Promise<T> {
 	return (await response.json()) as T;
 }
 
-/** The newest commit on upstream's default branch that touches the plugin directory. */
+/** The newest commit on upstream's default branch that touches the plugin or one of the other skills. */
 async function latestCommit(upstream: Upstream): Promise<string> {
-	const [commit] = await github<{ sha: string }[]>(upstream.repo, `commits?path=${encodeURIComponent(upstream.path)}&per_page=1`);
-	if (!commit) throw new Error(`${upstream.repo} has no commit that touches ${upstream.path}`);
-	return commit.sha;
+	type Commit = { sha: string; commit: { committer: { date: string } } };
+	const heads = await Promise.all([upstream.plugin, ...upstream.skills].map((path) => github<Commit[]>(upstream.repo, `commits?path=${encodeURIComponent(path)}&per_page=1`)));
+	const newest = heads.flat().sort((a, b) => b.commit.committer.date.localeCompare(a.commit.committer.date))[0];
+	if (!newest) throw new Error(`${upstream.repo} has no commit that touches ${upstream.plugin}`);
+	return newest.sha;
 }
 
 function changelogEntry(version: string, upstream: Upstream, pluginVersion: string): string {
-	const tree = `${upstream.repo.replace(/\.git$/, "")}/tree/${upstream.commit}/${upstream.path}`;
+	const tree = `${upstream.repo.replace(/\.git$/, "")}/tree/${upstream.commit}/${upstream.plugin}`;
 	return `## [${version}]\n\n- Sync with upstream pstack ${pluginVersion} ([${upstream.commit.slice(0, 7)}](${tree})).\n`;
 }
 
@@ -128,20 +135,20 @@ async function main(): Promise<void> {
 	const commit = values.commit ?? (values.latest ? await latestCommit(pinned) : pinned.commit);
 	if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error(`${commit} is not a full commit SHA, which git can fetch from GitHub`);
 	const upstream: Upstream = { ...pinned, commit };
-	const plugin = checkout(upstream);
+	const root = checkout(upstream);
 
 	const out = mkdtempSync(join(CACHE_DIR, "build-"));
 	try {
-		build(plugin, join(PACKAGE_DIR, "overlay"), out);
+		build(root, upstream, join(PACKAGE_DIR, "overlay"), out);
 		for (const dir of GENERATED) {
 			rmSync(join(PACKAGE_DIR, dir), { recursive: true, force: true });
-			renameSync(join(out, dir), join(PACKAGE_DIR, dir));
+			cpSync(join(out, dir), join(PACKAGE_DIR, dir), { recursive: true });
 		}
 	} finally {
 		rmSync(out, { recursive: true, force: true });
 	}
 
-	const pluginVersion = (JSON.parse(readFileSync(join(plugin, ".cursor-plugin", "plugin.json"), "utf8")) as { version: string }).version;
+	const pluginVersion = (JSON.parse(readFileSync(join(root, upstream.plugin, ".cursor-plugin", "plugin.json"), "utf8")) as { version: string }).version;
 	if (upstream.commit !== pinned.commit) {
 		// The pin goes first, so a run that dies after it cannot bump the version a second time.
 		writeFileSync(pinFile, `${JSON.stringify(upstream, null, "\t")}\n`);
