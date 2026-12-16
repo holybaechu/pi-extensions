@@ -50,8 +50,9 @@ SHIPPED = {"src/index.ts": b"export {};\n", "bin/tool": b"#!/bin/sh\n", "bin/too
 def test_pack_keeps_the_npm_files_and_their_committed_modes(ref, tmp_path, monkeypatch):
     repo, git = fixture_repo(tmp_path, monkeypatch, ["bin", "src"])
     write(repo, SHIPPED)
+    (repo / "bin" / "tool").chmod(0o755)  # Linux: core.filemode is true and a commit takes the bit from disk
     git("add", "-A")
-    git("update-index", "--chmod=+x", "bin/tool")
+    git("update-index", "--chmod=+x", "bin/tool")  # Windows: core.filemode is false and the index alone holds the bit
     commit(git)
     package = pack.pack(ref, tmp_path / "out")
     packed = files(package.path)
