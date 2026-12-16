@@ -70,7 +70,7 @@ pnpm run sync --commit <full sha>   # pin one commit
 
 Moving the pin bumps the package's patch version and adds a changelog entry. The build fails when an upstream agent gains a frontmatter field that has no pi-subagents mapping yet, when a `cursor-team-kit` skill has the name of a pstack skill, or when a patch no longer applies.
 
-The [Sync pstack](https://github.com/holybaechu/pi-extensions/blob/main/.github/workflows/pstack-sync.yml) workflow runs every hour. When cursor/plugins has a new commit that touches those directories, it moves the pin and opens a pull request as github-actions[bot], or updates the open one. The pull request links upstream's changes, and the workflow then dispatches CI on it, which builds the package and runs its tests. Fix `overlay/` in its own pull request to main, because each sync run rebuilds the sync branch from main.
+The [Sync pstack](https://github.com/holybaechu/pi-extensions/blob/main/.github/workflows/pstack-sync.yml) workflow runs once a day. When cursor/plugins has a new commit that touches those directories, it moves the pin and opens a pull request as github-actions[bot], or updates the open one. The pull request links upstream's changes, and the workflow then dispatches CI on it, which builds the package and runs its tests. Fix `overlay/` in its own pull request to main, because each sync run rebuilds the sync branch from main.
 
 ## License
 

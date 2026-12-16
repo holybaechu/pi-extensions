@@ -5,7 +5,7 @@ name: Sync pstack
 
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "23 4 * * *"
   workflow_dispatch:
     inputs:
       commit:
