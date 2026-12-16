@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.0]
+
+- Reads the model sheet from the `pstack` key of Pi's `settings.json` (`defaults`, `budget`, `models`), not `pstack-models.md`, and warns when that file still exists. A project's `.pi/settings.json` can override it.
+- Adds an instruction to every session but a subagent's to load `poteto-mode` for larger tasks, as pstack's session-start hook does elsewhere. `"pstack": { "routing": false }` turns it off.
+
 ## [0.1.0]
 
 First release, built from pstack 0.15.51 ([cursor/plugins@aa9d1df](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack)).

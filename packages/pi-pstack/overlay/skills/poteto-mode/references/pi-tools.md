@@ -28,7 +28,20 @@ Use pi-subagents' `subagent` tool. If the session has only `subagents_enable`, c
 
 ## Model sheet
 
-`~/.cursor/rules/pstack-models.mdc` is `pstack-models.md` in the Pi agent directory (`~/.pi/agent`, or `$PI_CODING_AGENT_DIR`), without the Cursor rule frontmatter. pi-pstack adds it to the system prompt before every turn. Another pstack port may have written lines such as `opus @high` there: `<alias> @<level>` means `<model>:<level>`, `opus` is `claude-opus-5-5`, and `fable` is `claude-fable-5-2`. When `setup-pstack` rewrites the file, keep lines it does not own or ask the user. To list the models this machine can use, call `subagent({ action: "models" })`; Cursor slugs for them work in the file.
+`~/.cursor/rules/pstack-models.mdc` is the `pstack` key of Pi's `settings.json`: the global one in the Pi agent directory (`~/.pi/agent`, or `$PI_CODING_AGENT_DIR`), or a project's `.pi/settings.json`, whose keys win. pi-pstack shows it in the system prompt as the rule's lines, so read the rule there. When `setup-pstack` writes the rule, it edits that key and leaves every other key of the file as it is:
+
+```json
+"pstack": {
+  "defaults": 3,
+  "budget": "large (xhigh)",
+  "models": {
+    "feature, refactoring": "claude-opus-5-5-xhigh-fast",
+    "arena runners": ["claude-fable-5-2-high", "claude-opus-5-5-high-fast", "gemini-4-neon-xhigh"]
+  }
+}
+```
+
+`models` has one entry per role line, a list for a panel role. `routing: false` turns off the instruction that sends larger tasks through `poteto-mode`, which pi-pstack adds to every session but a subagent's. Keep entries `setup-pstack` does not own, or ask the user. To list the models this machine can use, call `subagent({ action: "models" })`; Cursor slugs for them work as values, as do Pi ids such as `claude-opus-5-5:high`. Settings apply to sessions started after the edit, or after `/reload`.
 
 ## Cursor features
 

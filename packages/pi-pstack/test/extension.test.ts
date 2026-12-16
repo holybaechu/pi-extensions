@@ -29,7 +29,7 @@ function fakeSubagents(calls: Record<string, unknown>[]) {
 		});
 }
 
-async function openSession({ sheet, subagentCalls }: { sheet?: string; subagentCalls?: Record<string, unknown>[] } = {}) {
+async function openSession({ settings, sheet, child, subagentCalls }: { settings?: unknown; sheet?: string; child?: boolean; subagentCalls?: Record<string, unknown>[] } = {}) {
 	const root = await mkdtemp(join(tmpdir(), "pi-pstack-test-"));
 	const cwd = join(root, "work");
 	const agentDir = join(root, "agent");
@@ -37,12 +37,13 @@ async function openSession({ sheet, subagentCalls }: { sheet?: string; subagentC
 	await mkdir(agentDir);
 	if (sheet !== undefined) await writeFile(join(agentDir, "pstack-models.md"), sheet);
 	process.env.PI_CODING_AGENT_DIR = agentDir;
-	delete process.env.PI_SUBAGENT_CHILD;
+	if (child) process.env.PI_SUBAGENT_CHILD = "1";
+	else delete process.env.PI_SUBAGENT_CHILD;
 
 	const faux = fauxProvider({ models: [{ id: "faux-1" }, { id: "claude-opus-5-5" }] });
 	const modelRuntime = await ModelRuntime.create({ authPath: join(agentDir, "auth.json"), modelsPath: null, allowModelNetwork: false, refreshOnCreate: false });
 	modelRuntime.registerNativeProvider(faux.provider);
-	const settingsManager = SettingsManager.inMemory();
+	const settingsManager = SettingsManager.inMemory(settings === undefined ? {} : ({ pstack: settings } as object));
 	const resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager, extensionFactories: [pstack, ...(subagentCalls ? [fakeSubagents(subagentCalls)] : [])], additionalSkillPaths: [join(import.meta.dirname, "..", "skills")], noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true });
 	await resourceLoader.reload();
 	const { session } = await createAgentSession({ cwd, agentDir, modelRuntime, model: faux.getModel("faux-1")!, settingsManager, sessionManager: SessionManager.inMemory(), resourceLoader });
@@ -87,10 +88,33 @@ test("every session gets the pi-tools pointer and the parallel-calls sentence", 
 	}
 });
 
-test("the model sheet in the agent directory joins the system prompt", async () => {
-	const session = await openSession({ sheet: "feature, refactoring: claude-opus-5-5-xhigh-fast\n" });
+test("the pstack setting joins the system prompt as the model sheet", async () => {
+	const session = await openSession({ settings: { defaults: 3, budget: "large (xhigh)", models: { "feature, refactoring": "claude-opus-5-5-xhigh-fast", "arena runners": ["claude-fable-5-2-high", "gemini-4-neon-xhigh"] } } });
 	try {
-		assert.match(system((await session.run("hello", [reply]))[0]!), /feature, refactoring: claude-opus-5-5-xhigh-fast/);
+		const text = system((await session.run("hello", [reply]))[0]!);
+		assert.match(text, /# defaults: 3\n# budget: large \(xhigh\)\nfeature, refactoring: claude-opus-5-5-xhigh-fast\narena runners: claude-fable-5-2-high, gemini-4-neon-xhigh/);
+	} finally {
+		await session.dispose();
+	}
+});
+
+test("a session gets the poteto-mode routing instruction until routing is turned off, and a subagent never does", async () => {
+	for (const [options, routed] of [[{}, true], [{ settings: { routing: false } }, false], [{ child: true }, false]] as const) {
+		const session = await openSession(options);
+		try {
+			const text = system((await session.run("hello", [reply]))[0]!);
+			assert.equal(/<pstack-routing>[\s\S]*poteto-mode[\\/]SKILL\.md/.test(text), routed, JSON.stringify(options));
+		} finally {
+			await session.dispose();
+		}
+	}
+});
+
+test("a malformed setting and the old sheet file each get a warning", async () => {
+	const session = await openSession({ settings: { routing: "yes", models: { "bug-fix": 3 } }, sheet: "bug-fix: opus\n" });
+	try {
+		assert.equal(session.notes.filter((note) => note.includes("pstack.routing") || note.includes("pstack.models") || note.includes("pstack-models.md")).length, 3);
+		assert.match(system((await session.run("hello", [reply]))[0]!), /<pstack-routing>/);
 	} finally {
 		await session.dispose();
 	}
