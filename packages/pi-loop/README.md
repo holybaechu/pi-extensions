@@ -42,10 +42,10 @@ You need Pi 1.10.0 or later, plus an extension that lets the agent wake itself (
 The skill names capabilities, not tools. At run time the agent checks which tools its session has and uses the first kind it finds:
 
 1. A recurring scheduler, such as Grok Build's `scheduler_create` or a cron-style tool.
-2. A one-shot wakeup, such as `schedule_wakeup` from [pstack](https://github.com/michael-denyer/pstack-claude)'s Pi extension. The agent arms the next wake on every wake.
+2. A one-shot wakeup, such as a `schedule_wakeup` tool. The agent arms the next wake on every wake.
 3. A background job that starts a turn when it prints a marker line or exits, such as a shell with `notify_on_output` or a Pi extension that runs background jobs. The marker line carries the prompt.
 
-Each mechanism's limits apply. pstack's `schedule_wakeup`, for example, takes delays from 60 to 3600 seconds and holds one wakeup at a time. The agent tells you when a limit changes what you asked for. A session with none of these cannot loop. The agent then says so and offers to run the prompt once. It does not fake a loop with a foreground `sleep`. `pi -p` runs end when the prompt is done, so they cannot loop either.
+Each mechanism's limits apply, such as a shortest delay or a single pending wakeup. The agent tells you when a limit changes what you asked for. A session with none of these cannot loop. The agent then says so and offers to run the prompt once. It does not fake a loop with a foreground `sleep`. `pi -p` runs end when the prompt is done, so they cannot loop either.
 
 ## Compatibility with Grok Build's /loop
 
@@ -63,7 +63,7 @@ These match:
 
 These differ on purpose:
 
-- **The agent can load the skill itself.** Grok's skill sets `disable-model-invocation: true`. On Pi that flag hides the skill from the agent, and other skills, such as pstack's `babysit`, `shipping` and `autopilot-full` playbooks, tell the agent to use the loop skill or to arm a `/loop`. Those callers need the agent to find it. The skill tells the agent to start a loop only when the user, or a skill or prompt the user invoked, asks for one.
+- **The agent can load the skill itself.** Grok's skill sets `disable-model-invocation: true`. On Pi that flag hides the skill from the agent, and other skills, such as a babysit skill or an autopilot playbook, tell the agent to use the loop skill or to arm a `/loop`. Those callers need the agent to find it. The skill tells the agent to start a loop only when the user, or a skill or prompt the user invoked, asks for one.
 - **Any wake mechanism.** Grok's skill uses `notify_on_output` shells. This one picks a scheduler, a one-shot wakeup or a background job, whichever the session has, and says so when it has none.
 - **`/loop` with no prompt never reaches the model.** The extension shows the usage line itself. In live tests, Claude Haiku 4.5 read an empty skill expansion as documentation and summarized the skill instead of printing the usage line. `/skill:loop` with no arguments still goes to the model, and the skill tells it to print the usage line.
 - **Stop conditions and caller phrasing.** The skill also reads `until <condition>`, "dynamic mode" and cadence words such as "hourly" in instructions from other skills. When the next iteration needs no waiting, the agent does it in the same turn instead of arming a wake.
