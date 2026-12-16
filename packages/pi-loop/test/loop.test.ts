@@ -81,12 +81,12 @@ function skillBlock(user: string): { args: string } {
 	return { args: match[2] ?? "" };
 }
 
-test("/loop with arguments gives the model the skill and the arguments", async () => {
+test("/loop with arguments gives the model the skill and the /loop request", async () => {
 	const session = await openSession();
 	try {
 		const request = await session.type("/loop 5m check x");
 		assert.ok(request);
-		assert.equal(skillBlock(request.user).args, "5m check x");
+		assert.equal(skillBlock(request.user).args, "/loop 5m check x");
 	} finally {
 		await session.dispose();
 	}
