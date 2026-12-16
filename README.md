@@ -8,7 +8,7 @@ Extensions for the [Pi](https://pi.dev) coding agent. Each one is its own npm pa
 | [@holybaechu/pi-palimpsest](packages/pi-palimpsest) | Let the agent prune and rewrite its own context. The session keeps every original. |
 | [@holybaechu/pi-loop](packages/pi-loop) | Repeat a prompt on an interval or at the agent's own pace, through whatever wake mechanism the session has. |
 | [@holybaechu/pi-jobs](packages/pi-jobs) | Let the agent wake itself later with scheduled prompts and background jobs that report back. |
-| [@holybaechu/pi-pstack](packages/pi-pstack) | pstack's skills and agents, with pi-subagents running the subagents and pi-loop running `/loop`. Synced from upstream pstack by a pull request for each release. |
+| [@holybaechu/pi-pstack](packages/pi-pstack) | pstack's skills and agents from Cursor's plugins, with pi-subagents running the subagents and pi-loop running `/loop`. A pull request moves it to each new upstream commit. |
 
 Install one with `pi install npm:@holybaechu/<package>`. See [CONTRIBUTING.md](CONTRIBUTING.md) to work on them.
 

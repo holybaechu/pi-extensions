@@ -16,7 +16,7 @@ afterEach(() => {
 	}
 });
 
-async function openSession({ sheet, child = false }: { sheet?: string; child?: boolean } = {}) {
+async function openSession({ sheet }: { sheet?: string } = {}) {
 	const root = await mkdtemp(join(tmpdir(), "pi-pstack-test-"));
 	const cwd = join(root, "work");
 	const agentDir = join(root, "agent");
@@ -24,14 +24,13 @@ async function openSession({ sheet, child = false }: { sheet?: string; child?: b
 	await mkdir(agentDir);
 	if (sheet !== undefined) await writeFile(join(agentDir, "pstack-models.md"), sheet);
 	process.env.PI_CODING_AGENT_DIR = agentDir;
-	if (child) process.env.PI_SUBAGENT_CHILD = "1";
-	else delete process.env.PI_SUBAGENT_CHILD;
+	delete process.env.PI_SUBAGENT_CHILD;
 
 	const faux = fauxProvider();
 	const modelRuntime = await ModelRuntime.create({ authPath: join(agentDir, "auth.json"), modelsPath: null, allowModelNetwork: false, refreshOnCreate: false });
 	modelRuntime.registerNativeProvider(faux.provider);
 	const settingsManager = SettingsManager.inMemory();
-	const resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager, extensionFactories: [pstack], noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true });
+	const resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager, extensionFactories: [pstack], additionalSkillPaths: [join(import.meta.dirname, "..", "skills")], noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true });
 	await resourceLoader.reload();
 	const { session } = await createAgentSession({ cwd, agentDir, modelRuntime, model: faux.getModel(), settingsManager, sessionManager: SessionManager.inMemory(), resourceLoader });
 	const notes: string[] = [];
@@ -45,6 +44,8 @@ async function openSession({ sheet, child = false }: { sheet?: string; child?: b
 			const contexts: Context[] = [];
 			faux.setResponses(responses.map((respond) => (context: Context) => (contexts.push(structuredClone(context)), respond(context))));
 			await session.prompt(prompt);
+			// A command's handler sends its message without awaiting the run it starts.
+			await new Promise((resolve) => setImmediate(resolve));
 			await session.waitForIdle();
 			return contexts;
 		},
@@ -61,46 +62,35 @@ function system(context: Context): string {
 
 const reply = () => fauxAssistantMessage("ok");
 
-test("the main session gets the mandate with bare skill names, the sheet, and the pi-tools pointer", async () => {
-	const session = await openSession({ sheet: "feature, refactoring: opus @high\n" });
-	try {
-		const [context] = await session.run("hello", [reply]);
-		const text = system(context!);
-		assert.match(text, /You have pstack\./);
-		assert.match(text, /Invoke the `poteto-mode` skill/);
-		assert.match(text, /feature, refactoring: opus @high/);
-		assert.match(text, /skills[\\/]poteto-mode[\\/]references[\\/]pi-tools\.md/);
-		assert.match(text, /make all of the independent calls in the same response/);
-	} finally {
-		await session.dispose();
-	}
-});
-
-test("a subagent gets the sheet and the pointer but no mandate", async () => {
-	const session = await openSession({ sheet: "bug-fix: opus\n", child: true });
-	try {
-		const text = system((await session.run("hello", [reply]))[0]!);
-		assert.doesNotMatch(text, /You have pstack\./);
-		assert.match(text, /bug-fix: opus/);
-		assert.match(text, /pi-tools\.md/);
-	} finally {
-		await session.dispose();
-	}
-});
-
-test("`session hook: off` in the sheet drops the mandate", async () => {
-	const session = await openSession({ sheet: "session hook: off\n" });
-	try {
-		assert.doesNotMatch(system((await session.run("hello", [reply]))[0]!), /You have pstack\./);
-	} finally {
-		await session.dispose();
-	}
-});
-
-test("a missing sheet adds no sheet section", async () => {
+test("every session gets the pi-tools pointer and the parallel-calls sentence", async () => {
 	const session = await openSession();
 	try {
-		assert.doesNotMatch(system((await session.run("hello", [reply]))[0]!), /<pstack-models>/);
+		const text = system((await session.run("hello", [reply]))[0]!);
+		assert.match(text, /skills[\\/]poteto-mode[\\/]references[\\/]pi-tools\.md/);
+		assert.match(text, /make all of the independent calls in the same response/);
+		assert.doesNotMatch(text, /<pstack-models>/);
+	} finally {
+		await session.dispose();
+	}
+});
+
+test("the model sheet in the agent directory joins the system prompt", async () => {
+	const session = await openSession({ sheet: "feature, refactoring: claude-opus-5-5-xhigh-fast\n" });
+	try {
+		assert.match(system((await session.run("hello", [reply]))[0]!), /feature, refactoring: claude-opus-5-5-xhigh-fast/);
+	} finally {
+		await session.dispose();
+	}
+});
+
+test("/poteto-mode runs the poteto-mode skill with its arguments, as Cursor's command does", async () => {
+	const session = await openSession();
+	try {
+		const [context] = await session.run("/poteto-mode fix the flaky test", [reply]);
+		const user = context!.messages.findLast((message) => message.role === "user");
+		const text = typeof user?.content === "string" ? user.content : (user?.content ?? []).flatMap((part) => (part.type === "text" ? [part.text] : [])).join("");
+		assert.match(text, /^<skill name="poteto-mode" location="[^"]+poteto-mode[\\/]SKILL\.md">/);
+		assert.match(text, /\n\nfix the flaky test$/);
 	} finally {
 		await session.dispose();
 	}

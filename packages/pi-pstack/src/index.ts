@@ -1,62 +1,59 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join, matchesGlob, relative, resolve } from "node:path";
 import { type ExtensionAPI, getAgentDir, parseFrontmatter } from "@earendil-works/pi-coding-agent";
-import { readSheet } from "./sheet.ts";
 
-const ROOT = join(import.meta.dirname, "..");
-const SKILLS = join(ROOT, "skills");
+const SKILLS = join(import.meta.dirname, "..", "skills");
 const PI_TOOLS = join(SKILLS, "poteto-mode", "references", "pi-tools.md");
-const MANDATE = join(ROOT, "vendor", "session-start-context.md");
 const FILE_TOOLS = new Set(["read", "edit", "write"]);
 
 const PARALLEL_CALLS =
 	"If you intend to call multiple tools and there are no dependencies between the calls, make all of the independent calls in the same response, otherwise you MUST wait for previous calls to finish first to determine the dependent values.";
-const TOOLS_NOTE = `pstack skills are written for Claude Code. When one names a Claude Code tool (Agent, Skill, AskUserQuestion, ScheduleWakeup), a bundled skill, or a Claude model, read ${PI_TOOLS} for the Pi equivalent before following it.`;
+const TOOLS_NOTE = `pstack skills are written for Cursor. When one names a Cursor tool (Task, AskQuestion, Await), a Cursor model slug, a ~/.cursor path, or a cursor-team-kit skill, read ${PI_TOOLS} for the Pi equivalent before following it.`;
 
-/** Pi lists skills by bare name, so the mandate's `pstack:<skill>` drops its prefix. An agent type such as `pstack:poteto-agent` keeps it. */
-function mandate(): string {
-	return readFileSync(MANDATE, "utf8").replace(/pstack:([a-z0-9-]+)/g, (token, name: string) => (existsSync(join(SKILLS, name, "SKILL.md")) ? name : token));
-}
-
-interface PathSkill {
+interface Skill {
 	readonly name: string;
 	readonly file: string;
-	readonly globs: readonly string[];
+	readonly description: string;
+	readonly paths?: readonly string[];
 }
 
-function pathSkills(): PathSkill[] {
+function readSkills(): Skill[] {
 	return readdirSync(SKILLS).flatMap((name) => {
 		const file = join(SKILLS, name, "SKILL.md");
 		if (!existsSync(file)) return [];
-		const { paths } = parseFrontmatter<{ paths?: unknown }>(readFileSync(file, "utf8")).frontmatter;
-		if (paths === undefined) return [];
-		if (!Array.isArray(paths) || !paths.every((g) => typeof g === "string")) throw new Error(`${file}: paths must be a list of globs`);
-		return [{ name, file, globs: paths }];
+		const { description, paths } = parseFrontmatter<{ description?: unknown; paths?: unknown }>(readFileSync(file, "utf8")).frontmatter;
+		if (typeof description !== "string") throw new Error(`${file}: description must be a string`);
+		if (paths !== undefined && !(Array.isArray(paths) && paths.every((g) => typeof g === "string"))) throw new Error(`${file}: paths must be a list of globs`);
+		return [{ name, file, description, paths }];
 	});
 }
 
 export default function pstack(pi: ExtensionAPI): void {
-	// pi-subagents sets this in every child it starts. Claude Code runs no SessionStart hook for a subagent, so a child gets no mandate.
-	const child = process.env.PI_SUBAGENT_CHILD === "1";
-	const agentDir = getAgentDir();
+	const sheetFile = join(getAgentDir(), "pstack-models.md");
+	const skills = readSkills();
 
-	pi.on("before_agent_start", (event, ctx) => {
-		const sheet = readSheet(agentDir, ctx.cwd);
+	// Cursor offers each pstack skill as /<name>; Pi offers /skill:<name>.
+	for (const skill of skills) {
+		pi.registerCommand(skill.name, {
+			description: skill.description,
+			handler: async (args) => pi.sendUserMessage(`/skill:${skill.name}${args.trim() ? ` ${args.trim()}` : ""}`, { deliverAs: "followUp", expandPromptTemplates: true }),
+		});
+	}
+
+	pi.on("before_agent_start", (event) => {
 		const sections = event.systemPromptOptions.sections;
 		sections["pstack-parallel-calls"] = PARALLEL_CALLS;
 		sections["pstack-pi-tools"] = TOOLS_NOTE;
-		if (!child && !sheet?.hookOff) sections["pstack-session-start"] = mandate();
-		if (sheet) sections["pstack-models"] = sheet.text;
+		if (existsSync(sheetFile)) sections["pstack-models"] = readFileSync(sheetFile, "utf8");
 	});
 
 	// Pi has no hook that loads a skill when a file is touched, so the first matching tool result says to load it.
-	const skills = pathSkills();
 	const noted = new Set<string>();
 	pi.on("tool_result", (event, ctx) => {
 		const raw = event.input.path;
 		if (!FILE_TOOLS.has(event.toolName) || event.isError || typeof raw !== "string") return;
 		const path = relative(ctx.cwd, isAbsolute(raw) ? raw : resolve(ctx.cwd, raw)).split("\\").join("/");
-		const skill = skills.find((s) => !noted.has(s.name) && s.globs.some((glob) => matchesGlob(path, glob)));
+		const skill = skills.find((s) => !noted.has(s.name) && s.paths?.some((glob) => matchesGlob(path, glob)));
 		if (!skill) return;
 		noted.add(skill.name);
 		const note = `pstack: ${path} matches the ${skill.name} skill's paths. Load that skill now (read ${skill.file}) and follow it while you work on this file.`;
@@ -64,7 +61,7 @@ export default function pstack(pi: ExtensionAPI): void {
 	});
 
 	pi.on("session_start", (_event, ctx) => {
-		if (child || !ctx.hasUI) return;
+		if (process.env.PI_SUBAGENT_CHILD === "1" || !ctx.hasUI) return;
 		const tools = new Set(pi.getAllTools().map((tool) => tool.name));
 		const missing = [
 			!tools.has("subagent") && !tools.has("subagents_enable") && "pi-subagents (npm:pi-subagents)",
