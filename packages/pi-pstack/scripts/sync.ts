@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { parseFrontmatter } from "@earendil-works/pi-coding-agent";
 import { parseCursorModel } from "../src/cursor.ts";
@@ -71,6 +71,11 @@ export function build(root: string, upstream: Pick<Upstream, "plugin" | "skills"
 		cpSync(join(root, dir), target, { recursive: true });
 	}
 	cpSync(join(overlay, "skills"), join(out, "skills"), { recursive: true });
+	// Each patch fixes an upstream file that cannot work on Pi. One that no longer applies fails the sync, so it gets a look.
+	// The ceiling keeps git from finding a repository above `out`, which would make it apply relative to that repository.
+	for (const patch of readdirSync(join(overlay, "patches")).filter((n) => n.endsWith(".patch")).sort()) {
+		execFileSync("git", ["apply", join(overlay, "patches", patch)], { cwd: out, stdio: "inherit", env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(out) } });
+	}
 	cpSync(join(plugin, "docs"), join(out, "docs"), { recursive: true });
 	mkdirSync(join(out, "agents"));
 	for (const name of readdirSync(join(plugin, "agents")).filter((n) => n.endsWith(".md"))) {
@@ -94,6 +99,9 @@ function checkout(upstream: Upstream): string {
 		try {
 			git(["init", "--quiet", tmp]);
 			git(["fetch", "--quiet", "--depth", "1", "--filter=blob:none", upstream.repo, upstream.commit], tmp);
+			// Upstream's files, shell scripts included, keep LF endings on Windows, and the patches apply to them as written.
+			git(["config", "core.autocrlf", "false"], tmp);
+			git(["sparse-checkout", "set", upstream.plugin, ...upstream.skills], tmp);
 			git(["-c", "advice.detachedHead=false", "checkout", "--quiet", "FETCH_HEAD"], tmp);
 			renameSync(tmp, dir);
 		} finally {

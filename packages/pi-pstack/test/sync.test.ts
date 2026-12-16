@@ -7,14 +7,13 @@ import { parseFrontmatter } from "@earendil-works/pi-coding-agent";
 import { build, bumpPatch, convertAgent } from "../scripts/sync.ts";
 import { parseCursorModel } from "../src/cursor.ts";
 
-const OVERLAY = join(import.meta.dirname, "..", "overlay");
-
 function fakePlugin(root: string, agents: Record<string, string>): string {
 	const skill = (name: string) => {
 		mkdirSync(join(root, "skills", name, "references"), { recursive: true });
 		writeFileSync(join(root, "skills", name, "SKILL.md"), `---\nname: ${name}\ndescription: d\n---\n`);
 	};
 	skill("poteto-mode");
+	writeFileSync(join(root, "skills", "poteto-mode", "audit.sh"), "dir=cursor\n");
 	skill("make-bot-ui");
 	mkdirSync(join(root, "agents"));
 	for (const [name, text] of Object.entries(agents)) writeFileSync(join(root, "agents", name), text);
@@ -28,14 +27,24 @@ const AGENT = "---\nname: poteto-agent\ndescription: Delegate for `poteto-mode` 
 
 const UPSTREAM = { plugin: "pstack", skills: ["cursor-team-kit/skills/deslop"] };
 
-/** `root` holds a fake upstream checkout: the pstack plugin and cursor-team-kit's deslop skill. */
-function withDirs(fn: (root: string, out: string) => void, agents: Record<string, string> = { "poteto-agent.md": AGENT }): void {
+const PATCH = "--- a/skills/poteto-mode/audit.sh\n+++ b/skills/poteto-mode/audit.sh\n@@ -1 +1 @@\n-dir=cursor\n+dir=pi\n";
+
+/**
+ * `root` holds a fake upstream checkout, the pstack plugin and cursor-team-kit's deslop skill, and `overlay` an overlay with a
+ * mapping file and one patch.
+ */
+function withDirs(fn: (root: string, out: string, overlay: string) => void, agents: Record<string, string> = { "poteto-agent.md": AGENT }): void {
 	const root = mkdtempSync(join(tmpdir(), "pi-pstack-sync-test-"));
 	try {
+		const overlay = join(root, "overlay");
+		mkdirSync(join(overlay, "skills", "poteto-mode", "references"), { recursive: true });
+		writeFileSync(join(overlay, "skills", "poteto-mode", "references", "pi-tools.md"), "# Pi tool mapping\n");
+		mkdirSync(join(overlay, "patches"));
+		writeFileSync(join(overlay, "patches", "audit.patch"), PATCH);
 		fakePlugin(join(root, "repo", "pstack"), agents);
 		mkdirSync(join(root, "repo", "cursor-team-kit", "skills", "deslop"), { recursive: true });
 		writeFileSync(join(root, "repo", "cursor-team-kit", "skills", "deslop", "SKILL.md"), "---\nname: deslop\ndescription: d\n---\n");
-		fn(join(root, "repo"), join(root, "out"));
+		fn(join(root, "repo"), join(root, "out"), overlay);
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}
@@ -75,10 +84,11 @@ test("an agent description that pi-subagents would read with escapes fails the s
 });
 
 test("build ships the plugin's skills with this package's pi-tools.md, the other plugins' skills, its docs, agents and license, and skips Cursor-only skills", () => {
-	withDirs((root, out) => {
-		build(root, UPSTREAM, OVERLAY, out);
+	withDirs((root, out, overlay) => {
+		build(root, UPSTREAM, overlay, out);
+		assert.equal(readFileSync(join(out, "skills", "poteto-mode", "audit.sh"), "utf8"), "dir=pi\n");
 		assert.ok(existsSync(join(out, "skills", "deslop", "SKILL.md")));
-		assert.match(readFileSync(join(out, "skills", "poteto-mode", "references", "pi-tools.md"), "utf8"), /^# Pi tool mapping for pstack/);
+		assert.match(readFileSync(join(out, "skills", "poteto-mode", "references", "pi-tools.md"), "utf8"), /^# Pi tool mapping/);
 		assert.ok(existsSync(join(out, "skills", "poteto-mode", "SKILL.md")));
 		assert.ok(!existsSync(join(out, "skills", "make-bot-ui")));
 		assert.equal(readFileSync(join(out, "docs", "guide", "01-setup.md"), "utf8"), "setup");
@@ -88,8 +98,15 @@ test("build ships the plugin's skills with this package's pi-tools.md, the other
 });
 
 test("another plugin's skill named like a pstack skill fails the sync", () => {
-	withDirs((root, out) => {
-		assert.throws(() => build(root, { plugin: "pstack", skills: ["pstack/skills/poteto-mode"] }, OVERLAY, out), /pstack\/skills\/poteto-mode has the same name as a pstack skill/);
+	withDirs((root, out, overlay) => {
+		assert.throws(() => build(root, { plugin: "pstack", skills: ["pstack/skills/poteto-mode"] }, overlay, out), /pstack\/skills\/poteto-mode has the same name as a pstack skill/);
+	});
+});
+
+test("a patch that no longer applies to upstream fails the sync", () => {
+	withDirs((root, out, overlay) => {
+		writeFileSync(join(root, "pstack", "skills", "poteto-mode", "audit.sh"), "dir=changed upstream\n");
+		assert.throws(() => build(root, UPSTREAM, overlay, out), /git apply/);
 	});
 });
 
