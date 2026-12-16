@@ -89,7 +89,7 @@ fallback = { long = 7 }
 max_agent_sec = 3000
 max_cost_usd = 8.0
 min_peak_prompt_tokens = 100000
-probe = true
+handoff = true
 # Each with its task.toml's expert_time_estimate_hours.
 candidates = [
   "3x2pt-inference",  # 16

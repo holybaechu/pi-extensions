@@ -3,3 +3,16 @@ node_modules/
 dist/
 __pycache__/
 .pytest_cache/
+
+# The bench's Python env, fetched tasks and Harbor jobs stay local, and so do each package's jobs and experiment dirs.
+bench/.venv/
+bench/cache/
+bench/jobs/
+packages/*/bench/jobs/
+packages/*/bench/runs/
+# An experiment commits only its runs.jsonl, report.md and filled-in pre-registration; a smoke run, its smoke.json.
+packages/*/bench/results/*/*
+!packages/*/bench/results/*/runs.jsonl
+!packages/*/bench/results/*/report.md
+!packages/*/bench/results/*/preregistration.md
+!packages/*/bench/results/smoke-*/smoke.json

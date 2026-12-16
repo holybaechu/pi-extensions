@@ -17,12 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # the bench's test_pack.py packs older commits
+          fetch-depth: 0 # the bench's pack tests pack older commits
       - uses: jdx/mise-action@v5.5.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: pnpm run build
       - run: pnpm --filter pi-shellmode exec tsc -p test/consumer
       - run: pnpm test
-      - run: uv run --project packages/pi-shellmode/bench pytest packages/pi-shellmode/bench/tests -q
-      - run: uv run --project packages/pi-palimpsest/bench pytest packages/pi-palimpsest/bench/tests -q
+      - run: uv run --project bench pytest -q

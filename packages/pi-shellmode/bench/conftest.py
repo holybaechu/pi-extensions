@@ -1,52 +1,7 @@
-import json
-import os
-import subprocess
 import sys
 from pathlib import Path
 
-import pytest
+# This package's bench module, and the shared harness it plugs into.
+sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parents[3] / "bench")]
 
-sys.path.insert(0, str(Path(__file__).parent))
-
-collect_ignore_glob = ["cache/*", "jobs/*", "runs/*", "automationbench/*"]
-
-
-class GitRepo:
-    """A git repo in a temp dir, with a git that ignores the machine's config: no signing, hooks or eol defaults."""
-
-    def __init__(self, root: Path, config: Path):
-        self.root = root
-        self.env = {**os.environ, "GIT_CONFIG_GLOBAL": str(config), "GIT_CONFIG_NOSYSTEM": "1"}
-        root.mkdir(parents=True)
-        config.write_text("")
-        self.git("init", "-q")
-
-    def git(self, *args: str) -> str:
-        return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True,
-                              env=self.env).stdout.decode().strip()
-
-    def write(self, files: dict[str, bytes]) -> None:
-        for path, data in files.items():
-            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
-            (self.root / path).write_bytes(data)
-
-    def package(self, name: str, shipped: list[str], files: dict[str, bytes], at: str | None = None) -> None:
-        """Write a package's package.json with its npm `files`, and its files, at packages/<name>/ or at `at`."""
-        base = f"packages/{name}/" if at is None else at
-        self.write({f"{base}{path}": data for path, data in
-                    {"package.json": json.dumps({"name": name, "files": shipped}).encode() + b"\n", **files}.items()})
-
-    def commit(self, message: str = "base") -> str:
-        self.git("add", "-A")
-        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", message)
-        return self.git("rev-parse", "HEAD")
-
-
-@pytest.fixture
-def monorepo(tmp_path, monkeypatch) -> GitRepo:
-    """An empty repo that pack runs git in, as it runs git in the monorepo root."""
-    import pack
-
-    repo = GitRepo(tmp_path / "repo", tmp_path / "gitconfig")
-    monkeypatch.setattr(pack, "REPO", repo.root)
-    return repo
+collect_ignore_glob = ["jobs/*", "runs/*", "results/*", "smoke/*"]
