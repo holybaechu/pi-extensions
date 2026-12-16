@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 
 import pytest
@@ -163,7 +164,7 @@ def test_oracle_names_the_steps_a_multi_step_task_failed(tmp_path, monkeypatch, 
 def test_a_named_experiment_that_does_not_exist_exits_with_a_message(pkg):
     (pkg.runs / "night").mkdir(parents=True)
     for name in ("night", "nope"):
-        with pytest.raises(SystemExit, match=f"^{name}: no such experiment under {pkg.runs}$"):
+        with pytest.raises(SystemExit, match=f"^{name}: no such experiment under {re.escape(cli.shown(pkg.runs))}$"):
             run_cli(["stop", name])
     assert list(pkg.runs.rglob("*")) == [pkg.runs / "night"]
 
