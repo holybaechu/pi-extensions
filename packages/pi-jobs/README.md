@@ -72,4 +72,4 @@ pi-jobs has no cap on wakes per job and no timeout for quiet jobs. A command tha
 
 ## License
 
-[GPL-3.0-only](LICENSE)
+[GPL-3.0-only](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-jobs/LICENSE)

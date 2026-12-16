@@ -1,0 +1,33 @@
+name: Release
+
+# Publishes each package whose package.json version is not on npm yet, after CI passes on main, and gives it a
+# GitHub release. npm trusts this workflow through trusted publishing, so there is no npm token. To release a
+# package, bump its version and add its "## [version]" section to its CHANGELOG.md in the same pull request.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: jdx/mise-action@v5.5.0
+      - run: pnpm install --frozen-lockfile
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release.ts
