@@ -39,7 +39,7 @@ import { ENV } from "./protocol.mjs";
 import { shellShowsWhole, showViews } from "./render.ts";
 import { isCommandName, resolveConfig, type ShellmodeOptions } from "./settings.ts";
 import { writeShims } from "./shims.ts";
-import { bashExecute, describeNewShell, findProgram, pathKey, powershellExecute, type ShellTransport } from "./transport.ts";
+import { bashExecute, describeCwd, findProgram, pathKey, powershellExecute, type ShellTransport } from "./transport.ts";
 
 export type { OutputCap } from "./output-cap.ts";
 export type { ShellmodeOptions } from "./settings.ts";
@@ -113,6 +113,8 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 		};
 		/** The directory that holds the command's shims, from the session's first shell call to its end. */
 		let shimDir: string | undefined;
+		/** The session's directory, which the shells' descriptions name. */
+		let cwd: string | undefined;
 
 		// Pi's MCP extension loads after every other extension and writes its `mcp_servers` section last, so each request
 		// rewrites it instead, and the `codemode` section, which lists the servers codemode reaches from Pi 1.9 on. The
@@ -137,6 +139,12 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 			};
 		});
 
+		// Pi sets up each prompt's tools after this event. Unlike `session_start`, it fires even in an SDK session that
+		// never binds its extensions.
+		pi.on("before_agent_start", (_event, ctx) => {
+			cwd = ctx.cwd;
+		});
+
 		pi.on("session_start", (_event, ctx) => {
 			const { config: { command }, problems } = resolve();
 			for (const problem of problems) ctx.ui.notify(problem, "warning");
@@ -158,6 +166,9 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 
 			pi.registerTool({
 				...base,
+				// The description says the same, but in a prompt that names its path, as a task in a container's /app does,
+				// models still began commands with a `cd` to it until a rule said so too.
+				promptGuidelines: [...(base.promptGuidelines ?? []), `Never begin a ${shell} command with a \`cd\` to the current working directory: every call already starts there.`],
 				exposure: "model-only",
 				// Registering a tool activates it unless it says otherwise. Like Pi's own shells, these become active
 				// only when the selection (`--tools`, `defaultTools`, `setActiveTools()`) names them.
@@ -186,7 +197,7 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 					);
 					const capped = outputCap ? describeCap(base.description, outputCap) : base.description;
 					return {
-						descriptions: { [shell]: describeShell(syntaxOf(shell), command, describeNewShell(capped), own, declared, groups) },
+						descriptions: { [shell]: describeShell(syntaxOf(shell), command, cwd === undefined ? capped : describeCwd(capped, cwd), own, declared, groups) },
 						hiddenDeclarations: hidden,
 					};
 				},

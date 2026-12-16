@@ -20,15 +20,16 @@ export type ShellExecute = ReturnType<typeof createBashToolDefinition>["execute"
 
 export type ShellResult = Awaited<ReturnType<ShellExecute>>;
 
-/** The words of Pi's shell tool descriptions that {@link describeNewShell} follows. */
+/** The words of Pi's shell tool descriptions that {@link describeCwd} names the directory in. */
 export const PI_CWD = "in the current working directory.";
 
 /**
- * A shell tool's description that says each call starts in a new shell, so the model does not `cd` back before each
- * command. A Pi that words it otherwise keeps its description.
+ * A shell tool's description that names the session's directory and forbids a leading `cd` to it. Naming the directory
+ * alone, or saying that a `cd` lasts only for its call, left models running `cd` to it first. A Pi that words it
+ * otherwise keeps its description.
  */
-export function describeNewShell(description: string): string {
-	return description.replace(PI_CWD, () => `${PI_CWD} Each call starts there in a new shell, so a \`cd\` lasts only for its call.`);
+export function describeCwd(description: string, cwd: string): string {
+	return description.replace(PI_CWD, () => `in \`${cwd}\`, so never begin a command with a \`cd\` to it.`);
 }
 
 /** Builds a shell tool override's `execute` that runs each call after `adjust` has changed its spawn. */

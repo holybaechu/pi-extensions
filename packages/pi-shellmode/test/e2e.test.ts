@@ -55,15 +55,20 @@ test("the default export declares bash alone, while the other tools stay active"
 	assert.deepEqual(testSession.session.getActiveToolNames().sort(), ["bash", "edit", "find", "grep", "ls", "probe", "read", "write"]);
 });
 
-test("Pi's shell tools still word the directory that the new shell starts in", () => {
+test("Pi's shell tools still word the directory that the description names", () => {
 	assert.ok(createBashToolDefinition(process.cwd()).description.includes(PI_CWD));
 	assert.ok(createPowerShellToolDefinition(process.cwd()).description.includes(PI_CWD));
 });
 
-test("bash's description says each call starts in a new shell, where an earlier cd does not last", async () => {
+test("bash's description names the session's directory and forbids a cd to it", async () => {
 	const { declared } = await testSession.bash("mkdir -p away && cd away");
-	assert.ok(declared.get("bash")?.description.includes("in the current working directory. Each call starts there in a new shell"), declared.get("bash")?.description);
+	assert.ok(declared.get("bash")?.description.includes("in `<cwd>`, so never begin a command with a `cd` to it."), declared.get("bash")?.description);
 	assert.equal((await testSession.bash("ls -d away")).output, "away\n");
+});
+
+test("the rules forbid a bash command that begins with a cd to the session's directory", async () => {
+	const { system } = await testSession.bash("true");
+	assert.ok(system.includes("- Never begin a bash command with a `cd` to the current working directory: every call already starts there."), system);
 });
 
 test("shellmode output pipes into ordinary commands", async () => {
