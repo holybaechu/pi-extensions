@@ -21,6 +21,7 @@ pi install npm:pi-subagents
 pi install npm:@holybaechu/pi-loop
 pi install npm:@holybaechu/pi-jobs
 pi install npm:@holybaechu/pi-pstack
+pi install npm:@juicesharp/rpiv-ask-user-question   # optional: a dialog for pstack's multiple-choice questions
 ```
 
 You need Pi 1.10.0 or later. In an interactive session, pi-pstack warns at startup when pi-subagents or pi-loop is missing. Start with `/poteto-mode <task>`, or `/setup-pstack` to pick the models each role uses.
@@ -34,7 +35,7 @@ You need Pi 1.10.0 or later. In an interactive session, pi-pstack warns at start
 - **Model sheet.** `/setup-pstack` writes `pstack-models.md` in the Pi agent directory (`~/.pi/agent`, or `$PI_CODING_AGENT_DIR`), where Cursor uses `~/.cursor/rules/pstack-models.mdc`. pi-pstack adds it to the system prompt.
 - **Path skills.** The first `read`, `edit` or `write` of a `.ts` or `.tsx` file adds a note to the tool result that tells the agent to load `typescript-best-practices`.
 
-An `ask_user_question` tool is not included; the agent asks in plain text unless another extension provides one.
+pstack asks some questions as multiple choice, such as `/setup-pstack`'s model budget. With [rpiv-ask-user-question](https://www.npmjs.com/package/@juicesharp/rpiv-ask-user-question) installed, the agent asks them in a dialog through its `ask_user_question` tool; without it, in plain text. Do not install it next to another extension that registers `ask_user_question`, such as upstream pstack-claude's Pi extension, because Pi refuses to start with two.
 
 ## Settings for delegate
 
@@ -58,7 +59,7 @@ The override applies wherever `delegate` runs, including pi-subagents' own workf
 
 ## Staying in sync with upstream
 
-The repository holds no copy of pstack. `upstream.json` pins a commit of [cursor/plugins](https://github.com/cursor/plugins) and names the directories to take from it: the `pstack` plugin and the three `cursor-team-kit` skills. `scripts/sync.ts` builds `skills/`, `agents/`, `docs/` and `vendor/` from them plus the files in `overlay/`. Packing the package runs it, so the published package carries the built files. `pnpm test` and `pnpm run pi` run it too. The first run fetches the commit's `pstack/` directory into `node_modules/.cache/pi-pstack/`; later runs build from that cache.
+The repository holds no copy of pstack. `upstream.json` pins a commit of [cursor/plugins](https://github.com/cursor/plugins) and names the directories to take from it: the `pstack` plugin and the three `cursor-team-kit` skills. `scripts/sync.ts` builds `skills/`, `agents/`, `docs/` and `vendor/` from them plus `overlay/`: `overlay/skills/` adds `pi-tools.md`, and each patch in `overlay/patches/` fixes an upstream file that cannot work on Pi. The one patch makes `worktree-audit.sh` read Pi's sessions, so the worktree-cleanup playbook does not call a worktree in use safe to delete. Packing the package runs it, so the published package carries the built files. `pnpm test` and `pnpm run pi` run it too. The first run fetches the commit's `pstack/` directory into `node_modules/.cache/pi-pstack/`; later runs build from that cache.
 
 ```bash
 pnpm run sync                       # build from the pinned commit
@@ -66,7 +67,7 @@ pnpm run sync --latest              # pin the newest commit that touches those d
 pnpm run sync --commit <full sha>   # pin one commit
 ```
 
-Moving the pin bumps the package's patch version and adds a changelog entry. The build fails when an upstream agent gains a frontmatter field that has no pi-subagents mapping yet, or when a `cursor-team-kit` skill has the name of a pstack skill.
+Moving the pin bumps the package's patch version and adds a changelog entry. The build fails when an upstream agent gains a frontmatter field that has no pi-subagents mapping yet, when a `cursor-team-kit` skill has the name of a pstack skill, or when a patch no longer applies.
 
 The [Sync pstack](https://github.com/holybaechu/pi-extensions/blob/main/.github/workflows/pstack-sync.yml) workflow runs every hour. When cursor/plugins has a new commit that touches those directories, it moves the pin and opens a pull request as github-actions[bot], or updates the open one. The pull request links upstream's changes, and the workflow then dispatches CI on it, which builds the package and runs its tests. Fix `overlay/` in its own pull request to main, because each sync run rebuilds the sync branch from main.
 

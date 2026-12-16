@@ -51,4 +51,4 @@ Use pi-subagents' `subagent` tool. If the session has only `subagents_enable`, c
 | `.cursor/rules/`, `~/.cursor/rules/` | `AGENTS.md` in the project, or in the Pi agent directory |
 | `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | pi-pstack's installed directory (`pi list`) and its `package.json`. Never edit it; a same-named skill in `.pi/skills/` replaces the package's copy. |
 
-`worktree-audit.sh` reads Cursor transcripts only, so on Pi it never finds a worktree's last chat and can call a worktree in use safe. Before pruning, search `~/.pi/agent/sessions/` for each worktree path and treat a session from the last 4 days as `verify-recent-chat`. Ask the user for pinned chats, and skip the Cursor app-support cleanup.
+In the worktree-cleanup playbook, `worktree-audit.sh` reads Pi's sessions as well as Cursor's transcripts. Pi has no sidebar of pinned chats, so ask the user which sessions are still in use, and skip the Cursor app-support cleanup.
