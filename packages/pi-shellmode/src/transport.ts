@@ -24,11 +24,12 @@ export type ShellResult = Awaited<ReturnType<ShellExecute>>;
 export const PI_CWD = "in the current working directory.";
 
 /**
- * A shell tool's description that names the session's directory, so the model does not `cd` there before each command.
- * A Pi that words it otherwise keeps its description.
+ * A shell tool's description that names the session's directory and forbids a leading `cd` to it. Naming the directory
+ * alone, or saying that a `cd` lasts only for its call, left models running `cd` to it first. A Pi that words it
+ * otherwise keeps its description.
  */
 export function describeCwd(description: string, cwd: string): string {
-	return description.replace(PI_CWD, () => `in the current working directory, \`${cwd}\`. Each call starts there in a new shell, so it needs no \`cd\` to it, and a \`cd\` lasts only for its call.`);
+	return description.replace(PI_CWD, () => `in \`${cwd}\`, so never begin a command with a \`cd\` to it.`);
 }
 
 /** Builds a shell tool override's `execute` that runs each call after `adjust` has changed its spawn. */

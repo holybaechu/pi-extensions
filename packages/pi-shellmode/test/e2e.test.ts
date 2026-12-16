@@ -60,9 +60,9 @@ test("Pi's shell tools still word the directory that the description names", () 
 	assert.ok(createPowerShellToolDefinition(process.cwd()).description.includes(PI_CWD));
 });
 
-test("bash's description names the session's directory, where each call starts", async () => {
+test("bash's description names the session's directory and forbids a cd to it", async () => {
 	const { declared } = await testSession.bash("mkdir -p away && cd away");
-	assert.ok(declared.get("bash")?.description.includes("in the current working directory, `<cwd>`. Each call starts there"), declared.get("bash")?.description);
+	assert.ok(declared.get("bash")?.description.includes("in `<cwd>`, so never begin a command with a `cd` to it."), declared.get("bash")?.description);
 	assert.equal((await testSession.bash("ls -d away")).output, "away\n");
 });
 
