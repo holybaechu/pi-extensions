@@ -263,7 +263,8 @@ def test_a_supervisor_picks_up_a_ledger_whose_last_line_a_kill_cut_off(sup, cut,
     assert [attempt.status for attempt in sup.ledger()[KEY]] == [first, Status.INCOMPLETE]
 
 
-PLAN = {"model": "claude-sonnet-5-5", "arms": {"baseline": {"shellmode": "main", "package": "x.tar"}},
+PLAN = {"model": "claude-sonnet-5-5",
+        "arms": {"baseline": {"extension": "pi-shellmode", "ref": "main", "package": "x.tar"}},
         "token_file": "unused: no task here is judged"}
 
 

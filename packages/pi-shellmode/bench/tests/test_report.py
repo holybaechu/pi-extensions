@@ -212,8 +212,8 @@ def test_a_frozen_json_from_before_per_source_records_keeps_its_record_for_each_
 
 
 PLAN = {"name": "x", "kind": "ab", "model": "m", "judge_model": "j",
-        "arms": {"baseline": {"shellmode": "abc", "commit": "0" * 40},
-                 "candidate": {"shellmode": "worktree", "commit": "1" * 40}}}
+        "arms": {"baseline": {"extension": "pi-shellmode", "ref": "abc", "commit": "0" * 40},
+                 "candidate": {"extension": "pi-shellmode", "ref": "worktree", "commit": "1" * 40}}}
 
 
 def run(task, arm, rep, solved=True, cost=1.0, status=None, **fields):
@@ -289,7 +289,7 @@ def test_with_two_baselines_the_report_compares_the_candidate_with_each_under_it
     plan = {"name": "x", "kind": "ab", "model": "m", "judge_model": "j",
             "arms": {"codemode": {"pi": "codemode", "settings": {"defaultTools": ["+codemode"]}},
                      "default": {"pi": "default", "settings": {}},
-                     "candidate": {"shellmode": "main", "commit": "1" * 40}}}
+                     "candidate": {"extension": "pi-shellmode", "ref": "main", "commit": "1" * 40}}}
     recs = []
     for task, (cand, codemode, default) in {"t1": (1.0, 2.0, 4.0), "t2": (2.0, 1.0, 4.0)}.items():
         recs += [run(task, "candidate", 1, cost=cand, source=task, agent_sec=100, turns=10),
@@ -335,22 +335,22 @@ def test_a_temp_path_inside_a_task_container_stays_as_it_is():
     assert error_of("tar: /tmp/3f2a9c.tar: Cannot open") == "tar: /tmp/3f2a9c.tar: Cannot open"
 
 
-def shellmode_arm(ref: str) -> dict:
-    return {"shellmode": ref, "commit": ref}
+def extension_arm(ref: str) -> dict:
+    return {"extension": "pi-shellmode", "ref": ref, "commit": ref}
 
 
 COMMITTED = {
     "ab-heldout-sonnet-5-5-shorter-section": {
         "kind": "ab", "model": "claude-sonnet-5-5", "judge_model": "claude-sonnet-5-5",
-        "arms": {"baseline": shellmode_arm("ed91335c0d72594ff3abccec333a7dbc393a6a24"),
-                 "candidate": shellmode_arm("d2dd43d3f1d61b939e20a1d7a038bc9468654371")}},
+        "arms": {"baseline": extension_arm("ed91335c0d72594ff3abccec333a7dbc393a6a24"),
+                 "candidate": extension_arm("d2dd43d3f1d61b939e20a1d7a038bc9468654371")}},
     "aa-heldout-sonnet-5-5-20261206": {
         "kind": "ab", "model": "claude-sonnet-5-5", "judge_model": "claude-sonnet-5-5",
-        "arms": {"baseline": shellmode_arm("cb96996ee773b4de0bcb6b44e83315c1117361c7"),
-                 "candidate": shellmode_arm("cb96996ee773b4de0bcb6b44e83315c1117361c7")}},
+        "arms": {"baseline": extension_arm("cb96996ee773b4de0bcb6b44e83315c1117361c7"),
+                 "candidate": extension_arm("cb96996ee773b4de0bcb6b44e83315c1117361c7")}},
     "calibrate-sonnet-5-5-20261206-long": {
         "kind": "calibrate", "model": "claude-sonnet-5-5", "judge_model": "claude-sonnet-5-5",
-        "arms": {"baseline": {"shellmode": "main", "commit": "cb96996ee773"}}},
+        "arms": {"baseline": {"extension": "pi-shellmode", "ref": "main", "commit": "cb96996ee773"}}},
 }
 
 

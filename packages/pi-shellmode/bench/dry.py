@@ -15,8 +15,9 @@ import report
 import runs
 import suite
 from arms import agent_kwargs
+from extension import DryRun, Extension
 from runs import MAX_CONCURRENT
-from shellmode_agent import AGENT_IMPORT, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV
+from pi_agent import AGENT_IMPORT, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV
 from stub import CODEMODE_NAMESPACE, Stub, Usage, codemode_section, fingerprint, system_text
 from suite import Task
 from telltale import hits
@@ -91,19 +92,23 @@ def check_auth(records: list[dict], token: str, failures: list[str]) -> None:
             failures.append(f"{record['path']}: sends x-api-key")
 
 
-def mcp_reach(arm: dict) -> str:
-    """How an arm's model reaches the task's MCP tools: Shellmode's commands, codemode scripts, or direct calls."""
-    return "shellmode" if "pi" not in arm else arm.get("exposure") or "codemode"
-
-
-def declared_tools(arm: dict, mcp_servers: list[str]) -> list[str]:
-    """The tools an arm's requests declare, lowercased, besides Pi's placeholder and MCP tools."""
+def mcp_reach(arm: dict, extension: Extension) -> str:
+    """How an arm's model reaches the task's MCP tools: the extension's own way when it replaces Pi's tools, codemode
+    scripts, or direct calls."""
     if "pi" not in arm:
-        return ["bash"]
-    if arm["pi"] == "codemode":
+        return "codemode" if extension.tools is None else "extension"
+    return arm.get("exposure") or "codemode"
+
+
+def declared_tools(arm: dict, mcp_servers: list[str], extension: Extension) -> list[str]:
+    """The tools an arm's requests declare, lowercased, besides Pi's placeholder and MCP tools."""
+    reach = mcp_reach(arm, extension)
+    if reach == "extension":
+        return list(extension.tools)
+    if arm.get("pi") == "codemode":
         return ["codemode"]
     # Pi 1.10 turns codemode on from mcp.json, before the servers connect, so its scripts can call their tools.
-    return ["read", "bash", "edit", "write", *(["codemode"] if mcp_servers and mcp_reach(arm) == "codemode" else [])]
+    return ["read", "bash", "edit", "write", *(["codemode"] if mcp_servers and reach == "codemode" else [])]
 
 
 def required_share(tools: list[dict]) -> str:
@@ -122,14 +127,15 @@ def missing_tools(probe: str) -> list[str]:
     return [tool for tool, version in TOOL_VERSIONS if not re.search(version, probe, re.MULTILINE)]
 
 
-def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str], arm: dict, steps: int = 1,
-                handoff_asked: bool = False) -> None:
-    """One arm's dry run of a task of this many steps, each a request the stub answers with a tool call then text."""
+def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str], arm: dict, extension: Extension,
+                steps: int = 1, handoff_asked: bool = False) -> None:
+    """One arm's dry run of a task of this many steps, each a request the stub answers with a tool call then text.
+    The extension's own checks run once the trial is read."""
     failures, records = outcome.failures, requests(outcome.capture)
     if [record["reply"] for record in records] != ["tool_use", "text"] * steps:
         failures.append(f"expected a tool call then an answer, {steps} times, got {[r['reply'] for r in records]}")
     check_auth(records, token, failures)
-    reach = mcp_reach(arm)
+    reach = mcp_reach(arm, extension)
     for record in records:
         body = record["body"]
         if body.get("model") != model:
@@ -137,7 +143,7 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
         names = [tool.get("name") for tool in body.get("tools") or []]
         mcp = [name for name in names if name.startswith("mcp__")]
         if [name.lower() for name in names if name not in (PI_PLACEHOLDER, *mcp)] != (
-                expected := declared_tools(arm, mcp_servers)):
+                expected := declared_tools(arm, mcp_servers, extension)):
             failures.append(f"declares tools {names}, expected {expected}")
         unexpected = [name for name in mcp if reach != "direct"
                       or not any(name.startswith(f"mcp__{server}__") for server in mcp_servers)]
@@ -154,8 +160,6 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
     failures += [f"telltale in probe output: ...{hit}..." for hit in hits(probe)]
     system = system_text(records[0]["body"]) if records else ""
     for server in mcp_servers:
-        if reach == "shellmode" and server not in probe:
-            failures.append(f"probe output does not list the {server} MCP server's tools")
         if reach == "codemode" and f"mcp__{server}" not in CODEMODE_NAMESPACE.findall(codemode_section(system)):
             failures.append(f"system prompt does not offer the {server} MCP server through codemode")
         if reach == "codemode" and f"mcp__{server}__" not in probe:
@@ -205,14 +209,16 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
         "output_tokens": sum(u.output for u in used),
         "turns": len(records),
         "peak_prompt_tokens": max((u.input + u.cache_read + u.cache_write for u in used), default=None),
-        "edits": 0,
         "undos": 0,
         "request_errors": [],
         "handoff": "missing" if handoff_asked else None,  # the stub writes no handoff note
     }
+    if "pi" in arm:
+        want["edits"] = 0  # an extension's arm leaves its own edits to its checks
     for key, value in want.items():
         if got[key] != value:
             failures.append(f"report {key}={got[key]!r}, expected {value!r}")
+    failures += extension.dry_failures(DryRun(arm, records, probe, steps, mcp_servers, got))
     cost = sum(u.input * prices[0] + u.output * prices[1] + u.cache_read * prices[2] + u.cache_write * prices[3]
                for u in used) / 1e6
     if abs((got["cost_usd"] or 0) - cost) > 1e-9:
@@ -221,11 +227,12 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
                          f"{got['edits']} edits, settings {got['settings']}")
 
 
-def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_file: Path, token: str) -> Outcome:
-    spec = arm.get("shellmode") or f"pi-{arm['pi']}"
+def run_agent(task: Task, name: str, arm: dict, extension: Extension, model: str, root: Path, token_file: Path,
+              token: str) -> Outcome:
+    spec = arm.get("ref") or f"pi-{arm['pi']}"
     label = re.sub(r"[^A-Za-z0-9_.-]+", "-", f"{spec}-{task.source}-{task.name}")
     capture = root / "capture" / label
-    stub = Stub(capture, "agent")
+    stub = Stub(capture, "agent", command=extension.stub_command)
     stub.start()
     try:
         job = f"dry-{label}"
@@ -254,7 +261,7 @@ def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_fi
     directory = harbor_io.task_dir(task, harbor_io.trial_task_digest(trials[0]) if trials else None)
     task_toml = tomllib.loads((directory / "task.toml").read_text(encoding="utf-8")) if directory else {}
     servers = [server["name"] for server in task_toml.get("environment", {}).get("mcp_servers", [])]
-    check_agent(outcome, token, model, servers, arm, task.steps, suite.handoffs(task.source))
+    check_agent(outcome, token, model, servers, arm, extension, task.steps, suite.handoffs(task.source))
     return outcome
 
 
@@ -305,14 +312,15 @@ def run_judge(task: Task, model: str, root: Path, token: str) -> Outcome:
     return outcome
 
 
-def run(tasks: list[Task], arms: dict[str, dict], model: str, root: Path, judge_task: Task | None,
-        judge_model: str, concurrent: int = MAX_CONCURRENT) -> list[Outcome]:
+def run(tasks: list[Task], arms: dict[str, dict], extension: Extension, model: str, root: Path,
+        judge_task: Task | None, judge_model: str, concurrent: int = MAX_CONCURRENT) -> list[Outcome]:
     """Each arm, a plan["arms"] entry by name, on each task."""
     token = fake_token()
     token_file = write_token(root / "token", token)
     jobs = [(task, name, arm) for task in tasks for name, arm in arms.items()]
     with ThreadPoolExecutor(max_workers=concurrent) as pool:
-        futures = [pool.submit(run_agent, task, name, arm, model, root, token_file, token) for task, name, arm in jobs]
+        futures = [pool.submit(run_agent, task, name, arm, extension, model, root, token_file, token)
+                   for task, name, arm in jobs]
         outcomes = [future.result() for future in futures]
     if judge_task is not None:
         outcomes.append(run_judge(judge_task, judge_model, root, token))

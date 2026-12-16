@@ -35,7 +35,8 @@ def test_clearing_deletes_the_agents_test_reports_and_keeps_its_sources_and_buil
 
 
 def config_for(source: str, name: str, tmp_path: Path) -> JobConfig:
-    plan = {"model": "claude-sonnet-5-5", "arms": {"baseline": {"shellmode": "main", "package": "x.tar"}},
+    plan = {"model": "claude-sonnet-5-5",
+            "arms": {"baseline": {"extension": "pi-shellmode", "ref": "main", "package": "x.tar"}},
             "token_file": "unused"}
     run = {"key": {"task": f"{source}:{name}", "arm": "baseline", "rep": 1, "model": "m"}, "source": source,
            "name": name}

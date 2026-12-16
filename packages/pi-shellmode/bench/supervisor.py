@@ -18,7 +18,7 @@ import runs
 import suite
 from arms import agent_kwargs
 from runs import RunKey, Status, Verdict
-from shellmode_agent import AGENT_IMPORT, ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
+from pi_agent import AGENT_IMPORT, ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
 from suite import BENCH, Task
 
 POLL_SEC = 5

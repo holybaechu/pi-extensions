@@ -8,7 +8,7 @@ from pathlib import Path
 
 import harbor_io
 import report
-from shellmode_agent import ANTHROPIC_URL, read_token
+from pi_agent import ANTHROPIC_URL, read_token
 from suite import BENCH, Task
 
 # The ShellBench scorer's own limits, in tests/pi_scorer/run.py.

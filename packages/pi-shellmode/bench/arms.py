@@ -1,6 +1,6 @@
 """An experiment's arms, from the specs `ab` and `dry` take.
 
-A git ref, or `worktree`, is Shellmode packed from that ref. `pi:<preset>` is stock Pi with no extension and the
+A git ref, or `worktree`, is the extension packed from that ref. `pi:<preset>` is stock Pi with no extension and the
 preset's ~/.pi/agent/settings.json and MCP exposure. A git ref name cannot hold a colon, so the prefix tells the two
 apart.
 """
@@ -79,11 +79,11 @@ def probe_named(entries: list[str]) -> dict[str, str]:
 
 
 def agent_kwargs(arm: dict) -> dict:
-    """ShellmodePi's kwargs for one plan["arms"] entry. A plan made before presets had an exposure has none."""
+    """ExtensionPi's kwargs for one plan["arms"] entry. A plan made before presets had an exposure has none."""
     if "pi" in arm:
         return {"pi": arm["pi"], "settings": arm["settings"], "exposure": arm.get("exposure")}
-    return {"shellmode": arm["shellmode"], "package": arm["package"]}
+    return {"extension": arm["extension"], "ref": arm["ref"], "package": arm["package"]}
 
 
 def describe(arm: dict) -> str:
-    return f"{STOCK}{arm['pi']}" if "pi" in arm else f"{arm['shellmode']} ({arm['commit'][:12]})"
+    return f"{STOCK}{arm['pi']}" if "pi" in arm else f"{arm['ref']} ({arm['commit'][:12]})"

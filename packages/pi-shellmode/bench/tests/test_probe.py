@@ -86,7 +86,7 @@ def test_the_table_shows_each_probe_arm_beside_the_reference_runs_of_the_same_ta
     exp = bench / "runs" / "probe-cap"
     exp.mkdir(parents=True)
     plan = {"name": "probe-cap", "kind": "probe", "model": "claude-opus-5-5", "reps": 3, "reference": "ref",
-            "arms": {"cap": {"shellmode": "exp/cap-tail", "commit": "0123456789abcdef"}},
+            "arms": {"cap": {"extension": "pi-shellmode", "ref": "exp/cap-tail", "commit": "0123456789abcdef"}},
             "runs": [{"key": {"task": f"swe-rebench:{SWE}", "arm": "cap", "rep": rep, "model": "claude-opus-5-5"},
                       "source": "swe-rebench", "name": SWE, "split": None} for rep in (1, 2, 3)]}
     (exp / "plan.json").write_text(json.dumps(plan), encoding="utf-8")

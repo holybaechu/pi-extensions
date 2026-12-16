@@ -5,7 +5,7 @@ Does a Shellmode change make Pi cheaper on real tasks without solving fewer of t
 ## Prerequisites
 
 - Docker, git with LFS, and [uv](https://docs.astral.sh/uv/). `mise install` at the repo root installs uv.
-- A Claude subscription token (`sk-ant-oat…`) in `~/.config/shellmode-bench/anthropic-token`, readable only by you. Set `SHELLMODE_BENCH_TOKEN_FILE` to use another path.
+- A Claude subscription token (`sk-ant-oat…`) in `~/.config/pi-bench/anthropic-token`, readable only by you. Set `PI_BENCH_TOKEN_FILE` to use another path.
 
 Run every command from the repo root as `uv run --project bench python bench/cli.py <command>`:
 

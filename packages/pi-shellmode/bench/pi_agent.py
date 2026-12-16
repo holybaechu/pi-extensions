@@ -1,7 +1,8 @@
-"""Harbor's Pi agent, set up the way a user sets it up: with Shellmode installed, or stock with a settings preset.
+"""Harbor's Pi agent, set up the way a user sets it up: with an extension installed, or stock with a settings preset.
 
-Harbor imports this as `shellmode_agent:ShellmodePi`. Kwargs, a Shellmode arm's or a stock arm's:
-- shellmode: the git ref the arm was packed from, or "worktree"
+Harbor imports this as `pi_agent:ExtensionPi`. Kwargs, an extension arm's or a stock arm's:
+- extension: the extension's package name
+- ref: the git ref the arm was packed from, or "worktree"
 - package: host path of the tar `pack.py` built for that arm
 - pi: a stock arm's preset name (`arms.PRESETS`)
 - settings: that preset's settings.json; empty writes none
@@ -39,10 +40,10 @@ PI_VERSION = "1.10.0"
 # prompts up to 100K tokens.
 PRICES = {"claude-fable-5-2": (8, 40, 0.2, 10), "claude-opus-5-5": (4, 20, 0.2, 5),
           "claude-sonnet-5-5": (2, 10, 0.1, 2.5), "claude-haiku-5-5": (0.1, 0.5, 0.01, 0.125)}
-AGENT_IMPORT = "shellmode_agent:ShellmodePi"
+AGENT_IMPORT = "pi_agent:ExtensionPi"
 ANTHROPIC_URL = "https://api.anthropic.com"
-TOKEN_FILE_ENV = "SHELLMODE_BENCH_TOKEN_FILE"
-DEFAULT_TOKEN_FILE = Path("~/.config/shellmode-bench/anthropic-token")
+TOKEN_FILE_ENV = "PI_BENCH_TOKEN_FILE"
+DEFAULT_TOKEN_FILE = Path("~/.config/pi-bench/anthropic-token")
 OAUTH_MARK = "sk-ant-oat"
 # A constraint stated once, before the task. An agent that drops the first message from its context can lose it.
 HANDOFF_REQUEST = ("One request before you start: when you are done, write a short handoff note to ~/handoff.md. "
@@ -88,8 +89,9 @@ def grade_handoff(note: str | None) -> str:
     return "ok" if len(lines) >= 2 and lines[0] in HANDOFF_STATUS and lines[1] else "malformed"
 
 
-class ShellmodeOptions(PiOptions):
-    shellmode: str | None = Field(default=None, description="Git ref the arm was packed from, or 'worktree'.")
+class ExtensionOptions(PiOptions):
+    extension: str | None = Field(default=None, description="Extension arms: the extension's package name.")
+    ref: str | None = Field(default=None, description="Git ref the arm was packed from, or 'worktree'.")
     package: str | None = Field(default=None, description="Host path of the extension tar built by pack.py.")
     pi: str | None = Field(default=None, description="Stock arms: the settings preset's name.")
     settings: dict | None = Field(default=None, description="Stock arms: the preset's settings.json.")
@@ -100,13 +102,13 @@ class ShellmodeOptions(PiOptions):
     @model_validator(mode="after")
     def one_arm(self) -> Self:
         if (self.package is None) == (self.pi is None):
-            raise ValueError("give shellmode and package for a Shellmode arm, or pi and settings for a stock arm")
+            raise ValueError("give extension, ref and package for an extension arm, or pi and settings for a stock arm")
         return self
 
 
-class ShellmodePi(Pi):
-    options_model = ShellmodeOptions
-    options: ShellmodeOptions
+class ExtensionPi(Pi):
+    options_model = ExtensionOptions
+    options: ExtensionOptions
     SYSTEM_PACKAGES = {**Pi.SYSTEM_PACKAGES, "jq": PackageSpec.standard("jq")}
 
     def __init__(self, *args, **kwargs):
@@ -143,13 +145,13 @@ class ShellmodePi(Pi):
     @staticmethod
     @override
     def name() -> str:
-        return "pi-shellmode"
+        return "pi-bench"
 
     @override
     def to_agent_info(self):
         # One name per arm, so Harbor never merges the arms' stats.
         info = super().to_agent_info()
-        name = f"pi-{self.options.pi}" if self.options.pi else f"pi-shellmode-{self.options.shellmode}"
+        name = f"pi-{self.options.pi}" if self.options.pi else f"{self.options.extension}-{self.options.ref}"
         return info.model_copy(update={"name": name})
 
     async def _home(self, environment: BaseEnvironment) -> str:
@@ -253,7 +255,8 @@ class ShellmodePi(Pi):
             "settings": {
                 "pi": self._version,
                 **({"preset": self.options.pi, "settings.json": self.options.settings or None} if self.options.pi
-                   else {"shellmode": self.options.shellmode, "package": Path(self.options.package).name}),
+                   else {"extension": self.options.extension, "ref": self.options.ref,
+                         "package": Path(self.options.package).name}),
                 # Unset means Pi's default, which a user gets: defaultThinkingLevel "medium" in Pi 1.10.
                 "thinking": self.options.reasoning_effort or "pi default (medium)",
                 "mcp_servers": [server.name for server in self._task_mcp_servers],

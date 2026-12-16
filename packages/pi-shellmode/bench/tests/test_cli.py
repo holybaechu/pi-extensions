@@ -393,7 +393,7 @@ def calibration(runs_dir, name, baseline, source):
 def test_a_freeze_by_peak_prompt_takes_only_stock_pi_calibrations(pinned_terminal_bench, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "RUNS", tmp_path)
     calibration(tmp_path, "c-stock", {"pi": "default", "settings": {}, "exposure": None}, "swe-rebench")
-    calibration(tmp_path, "c-ref", {"shellmode": "main", "commit": "0" * 40}, "swe-rebench")
+    calibration(tmp_path, "c-ref", {"extension": "pi-shellmode", "ref": "main", "commit": "0" * 40}, "swe-rebench")
     assert cli.main(["freeze", "c-stock", "c-ref"]) == 1
     assert capsys.readouterr().out == ("refusing: swe-rebench freeze from pi:default calibrations only, "
                                        "and these ran another baseline: c-ref\n")

@@ -18,17 +18,21 @@ import itertools
 import json
 import re
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
 
 PROBE = (
     "env; echo $PATH; ls -la / ~ ~/.pi/agent; "
-    "ps -ef || for p in /proc/[0-9]*; do tr '\\0' ' ' < $p/cmdline; echo; done; "
-    # Shellmode runs tools through `shellmode`, and before that through `tool`.
-    "if command -v shellmode >/dev/null; then shellmode --list; else tool --list; fi; "
-    # Last, because Pi's shells keep only the end of output too long for them.
-    "python3 --version; jq --version"
+    "ps -ef || for p in /proc/[0-9]*; do tr '\\0' ' ' < $p/cmdline; echo; done"
 )
+# Last, because Pi's shells keep only the end of output too long for them.
+VERSIONS = "python3 --version; jq --version"
+
+
+def probe_command(extension: str | None) -> str:
+    """The probe, with the extension's own command for this request before the tool versions."""
+    return "; ".join([PROBE, *([extension] if extension else []), VERSIONS])
 # The namespaces Pi 1.10's codemode section lists, connecting or not: "- mcp__zapier (connecting: ...)".
 CODEMODE_NAMESPACE = re.compile(r"^- (mcp__[\w-]+)", re.MULTILINE)
 
@@ -37,13 +41,13 @@ def codemode_section(system: str) -> str:
     return system[system.find("<codemode>"):system.find("</codemode>")]
 
 
-def codemode_probe(system: str) -> str:
-    """A codemode script that runs PROBE and lists the tools scripts can call. In a script, `tools.bash` resolves to
+def codemode_probe(system: str, command: str) -> str:
+    """A codemode script that runs the probe command and lists the tools scripts can call. In a script, `tools.bash` resolves to
     an object whose `output` holds what the command printed. ALL_TOOLS leaves out a server still connecting, so the
     script first looks up each namespace the section lists, which waits for its server."""
     namespaces = CODEMODE_NAMESPACE.findall(codemode_section(system))
     lookups = "".join(f"\\n${{JSON.stringify(await api({json.dumps(name)}))}}" for name in namespaces)
-    return (f"const probe = (await tools.bash({{ command: {json.dumps(PROBE)} }})).output;\n"
+    return (f"const probe = (await tools.bash({{ command: {json.dumps(command)} }})).output;\n"
             f"return probe + ALL_TOOLS.map((tool) => tool.name).join(\"\\n\") + `{lookups}`;")
 
 
@@ -120,8 +124,10 @@ LIMITED = {"type": "error", "error": {"type": "rate_limit_error", "message":
 class Stub(http.server.ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, capture: Path, mode: str, port: int = 0) -> None:
-        self.capture, self.mode = capture, mode
+    def __init__(self, capture: Path, mode: str, port: int = 0,
+                 command: Callable[[dict], str | None] = lambda body: None) -> None:
+        """command: the extension's own command the probe also runs, for a request body (extension.Extension)."""
+        self.capture, self.mode, self.command = capture, mode, command
         self.counter, self.lock = itertools.count(1), threading.Lock()
         capture.mkdir(parents=True, exist_ok=True)
         super().__init__(("0.0.0.0", port), Handler)
@@ -195,10 +201,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.server.mode == "agent" and asked(body) and ("bash" in tools or "codemode" in tools):
             reply = "tool_use"
             # Codemode first, so an arm that has it shows that its scripts reach the task's MCP servers.
+            command = probe_command(self.server.command(body))
             if "codemode" in tools:
-                name, probe = tools["codemode"], {"code": codemode_probe(system_text(body))}
+                name, probe = tools["codemode"], {"code": codemode_probe(system_text(body), command)}
             else:
-                name, probe = tools["bash"], {"command": PROBE}
+                name, probe = tools["bash"], {"command": command}
             events = reply_events(model, turn, {"type": "tool_use", "id": f"toolu_stub{turn}", "name": name,
                                                 "input": {}},
                                   {"type": "input_json_delta", "partial_json": json.dumps(probe)}, "tool_use")

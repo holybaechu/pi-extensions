@@ -1,4 +1,4 @@
-"""Shellmode cost A/B on Harbor. Run `uv run --project bench python bench/cli.py -h`."""
+"""An extension's cost A/B on Harbor. Run `uv run --project bench python bench/cli.py -h`."""
 
 from __future__ import annotations
 
@@ -14,10 +14,12 @@ from collections import Counter
 from dataclasses import asdict, replace
 from pathlib import Path
 
+import extension
 import harbor_io
 import pack
 import suite
 from arms import CANDIDATE, NAME, PRESETS, describe, named, preset, probe_named
+from pi_agent import DEFAULT_TOKEN_FILE, TOKEN_FILE_ENV
 from runs import MAX_CONCURRENT
 from suite import BENCH, PLAIN, UPSTREAM, Task
 
@@ -174,7 +176,8 @@ def dry_cmd(args: argparse.Namespace) -> int:
     print(f"AutomationBench tool schemas: {args.tool_schemas}")
     for arm, info in planned.items():
         print(arm_line(arm, info))
-    outcomes = dry.run(tasks, planned, args.model, root, judge_task, judge_model=args.judge_model, concurrent=args.n)
+    outcomes = dry.run(tasks, planned, extension.load(PACKAGE).extension, args.model, root, judge_task,
+                       judge_model=args.judge_model, concurrent=args.n)
     failed = 0
     for outcome in outcomes:
         failed += bool(outcome.failures)
@@ -225,22 +228,22 @@ def diff_stat(package: pack.Package) -> str:
 
 
 def plan_arms(exp: Path, specs: dict[str, str]) -> dict[str, dict]:
-    """plan["arms"]: a stock arm's preset, settings and exposure, or the package a Shellmode arm's ref packs to."""
+    """plan["arms"]: a stock arm's preset, settings and exposure, or the package an extension arm's ref packs to."""
     out = {}
     for arm, spec in specs.items():
         if (name := preset(spec)) is not None:
             out[arm] = {"pi": name, **asdict(PRESETS[name])}
             continue
         package = pack.pack(spec, exp / "packages", PACKAGE)
-        out[arm] = {"shellmode": spec, "commit": package.commit, "package": package.path.as_posix(),
-                    "sha256": package.sha256}
+        out[arm] = {"extension": PACKAGE, "ref": spec, "commit": package.commit, "tree": package.tree,
+                    "package": package.path.as_posix(), "sha256": package.sha256}
         if spec == pack.WORKTREE:
             out[arm]["diff_stat"] = diff_stat(package)
     return out
 
 
 def token_file(args: argparse.Namespace) -> Path:
-    from shellmode_agent import TokenError, read_token, token_path
+    from pi_agent import TokenError, read_token, token_path
 
     path = Path(args.token_file).expanduser() if args.token_file else token_path()
     try:
@@ -757,8 +760,7 @@ def parser() -> argparse.ArgumentParser:
         command.add_argument("-n", type=int, default=MAX_CONCURRENT, choices=range(1, MAX_CONCURRENT + 1))
         if named:
             command.add_argument("--name", help="experiment dir name under bench/runs")
-        command.add_argument("--token-file", help="default: $SHELLMODE_BENCH_TOKEN_FILE or "
-                                                  "~/.config/shellmode-bench/anthropic-token")
+        command.add_argument("--token-file", help=f"default: ${TOKEN_FILE_ENV} or {DEFAULT_TOKEN_FILE.as_posix()}")
         command.add_argument("--endpoint", help=argparse.SUPPRESS)
         command.add_argument("--yes", action="store_true", help="launch; without it, only print the plan")
 

@@ -155,7 +155,7 @@ def pinned_split(source: str, config: dict | None = None) -> str | None:
 
 
 def handoffs(source: str, config: dict | None = None) -> bool:
-    """Whether the source's runs ask for the handoff note (shellmode_agent.HANDOFF_REQUEST)."""
+    """Whether the source's runs ask for the handoff note (pi_agent.HANDOFF_REQUEST)."""
     return (config or load())["sources"][source].get("handoff", False)
 
 

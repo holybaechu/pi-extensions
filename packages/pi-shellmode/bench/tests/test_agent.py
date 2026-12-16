@@ -11,10 +11,11 @@ from harbor.models.task.config import MCPServerConfig
 
 import cli
 from arms import agent_kwargs
-from shellmode_agent import (HANDOFF, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV, PiRunError, ShellmodePi,
+from pi_agent import (HANDOFF, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV, PiRunError, ExtensionPi,
                              grade_handoff)
 from telltale import hits
 
+ARM = {"extension": "pi-shellmode", "ref": "main", "package": "x.tar"}
 RATE_LIMITED = '429 {"type":"error","error":{"type":"rate_limit_error","message":"rate limited"}}'
 
 
@@ -38,7 +39,7 @@ class Container:
         shutil.copyfile(self.path(str(source_path)), target_path)
 
 
-def run_pi(tmp_path, monkeypatch, *messages: dict, handoff: bool = False) -> tuple[ShellmodePi, Container, list[str]]:
+def run_pi(tmp_path, monkeypatch, *messages: dict, handoff: bool = False) -> tuple[ExtensionPi, Container, list[str]]:
     container = Container(tmp_path / "container")
     instructions = []
 
@@ -49,8 +50,7 @@ def run_pi(tmp_path, monkeypatch, *messages: dict, handoff: bool = False) -> tup
         log.write_text("\n".join(json.dumps({"type": "message_end", "message": m}) for m in messages))
 
     monkeypatch.setattr(Pi, "run", pi_exits_cleanly)
-    agent = ShellmodePi(logs_dir=tmp_path / "host", model_name="anthropic/claude-sonnet-5-5", shellmode="main",
-                        package="x.tar", handoff=handoff)
+    agent = ExtensionPi(logs_dir=tmp_path / "host", model_name="anthropic/claude-sonnet-5-5", **ARM, handoff=handoff)
     asyncio.run(agent.run("do it", container, AgentContext()))
     return agent, container, instructions
 
@@ -115,8 +115,7 @@ def test_a_run_that_failed_before_copying_the_note_has_no_handoff_grade(tmp_path
         raise TimeoutError
 
     monkeypatch.setattr(Pi, "run", pi_times_out)
-    agent = ShellmodePi(logs_dir=tmp_path, model_name="anthropic/claude-sonnet-5-5", shellmode="main",
-                        package="x.tar", handoff=True)
+    agent = ExtensionPi(logs_dir=tmp_path, model_name="anthropic/claude-sonnet-5-5", **ARM, handoff=True)
     with pytest.raises(TimeoutError):
         asyncio.run(agent.run("do it", Container(tmp_path / "container"), AgentContext()))
     context = AgentContext()
@@ -130,7 +129,7 @@ def usage(cost: float, cache_read: int, cache_write: int) -> dict:
 
 
 def test_a_run_costs_the_cache_warming_pi_logs_beside_its_messages(tmp_path):
-    agent = ShellmodePi(logs_dir=tmp_path, model_name="anthropic/claude-opus-5-5", shellmode="main", package="x.tar")
+    agent = ExtensionPi(logs_dir=tmp_path, model_name="anthropic/claude-opus-5-5", **ARM)
     session = tmp_path / agent._SESSIONS_DIRECTORY / "session.jsonl"
     session.parent.mkdir(parents=True)
     entries = [
@@ -186,8 +185,7 @@ def test_a_resumed_step_counts_only_its_own_turns_and_cache_writes_as_harbor_cou
         out.write_text(json.dumps({"type": "message_end", "message": {"role": "assistant", "stopReason": "stop"}}))
 
     monkeypatch.setattr(Pi, "run", pi_appends_to_the_session)
-    agent = ShellmodePi(logs_dir=tmp_path / "host", model_name="anthropic/claude-sonnet-5-5", shellmode="main",
-                        package="x.tar")
+    agent = ExtensionPi(logs_dir=tmp_path / "host", model_name="anthropic/claude-sonnet-5-5", **ARM)
     steps = []
     for start in (agent.run, agent.resume):
         context = AgentContext()
@@ -200,7 +198,7 @@ def test_a_resumed_step_counts_only_its_own_turns_and_cache_writes_as_harbor_cou
 def test_nvm_installs_under_home_even_when_the_image_sets_xdg_config_home(tmp_path):
     # nvm's installer uses $XDG_CONFIG_HOME/nvm when that is non-empty; Harbor's Pi loads ~/.nvm/nvm.sh.
     shell = Shell()
-    agent = ShellmodePi(logs_dir=tmp_path, model_name="anthropic/claude-sonnet-5-5", shellmode="main", package="x.tar")
+    agent = ExtensionPi(logs_dir=tmp_path, model_name="anthropic/claude-sonnet-5-5", **ARM)
     asyncio.run(agent.install(shell))
     nvm = [env for command, env in shell.calls if "nvm-sh/nvm" in command]
     assert nvm == [{"XDG_CONFIG_HOME": ""}]
@@ -226,10 +224,10 @@ class BareImage(Shell):
 
 
 @pytest.mark.parametrize("manager, install", [("apt-get", "apt-get install -y"), ("apk", "apk add --no-cache")])
-@pytest.mark.parametrize("arm", [{"shellmode": "main", "package": "x.tar"}, {"pi": "default"}])
+@pytest.mark.parametrize("arm", [ARM, {"pi": "default"}])
 def test_every_arm_installs_python3_and_jq_when_the_image_lacks_them(tmp_path, manager, install, arm):
     shell = BareImage(manager)
-    agent = ShellmodePi(logs_dir=tmp_path, model_name="anthropic/claude-sonnet-5-5", **arm)
+    agent = ExtensionPi(logs_dir=tmp_path, model_name="anthropic/claude-sonnet-5-5", **arm)
     asyncio.run(agent.install(shell))
     installs = [command.split(install)[1].split() for command, _ in shell.calls if install in command]
     assert any({"python3", "jq"} <= set(packages) for packages in installs)
@@ -255,7 +253,7 @@ class UnknownManagerImage(BareImage):
 def test_install_fails_when_the_agent_cannot_run_python3_and_jq(tmp_path):
     # Harbor only warns when it finds no package manager, and checks as root; the trial must not run without the tools.
     shell = UnknownManagerImage()
-    agent = ShellmodePi(logs_dir=tmp_path, model_name="anthropic/claude-sonnet-5-5", pi="default")
+    agent = ExtensionPi(logs_dir=tmp_path, model_name="anthropic/claude-sonnet-5-5", pi="default")
     with pytest.raises(NonZeroAgentExitCodeError):
         asyncio.run(agent.install(shell))
     assert shell.checked_as == [None]  # The agent's own user, not root.
@@ -281,10 +279,10 @@ ZAPIER = MCPServerConfig(name="zapier", transport="streamable-http", url="http:/
 NOTES = MCPServerConfig(name="notes", transport="stdio", command="notes-mcp", args=["--ro"])
 
 
-def configured(tmp_path, monkeypatch, arm: dict) -> tuple[ShellmodePi, ContainerShell]:
+def configured(tmp_path, monkeypatch, arm: dict) -> tuple[ExtensionPi, ContainerShell]:
     (tmp_path / "token").write_text("sk-ant-oat01-test")
     monkeypatch.setenv(TOKEN_FILE_ENV, str(tmp_path / "token"))
-    agent = ShellmodePi(logs_dir=tmp_path / "logs", model_name="anthropic/claude-sonnet-5-5",
+    agent = ExtensionPi(logs_dir=tmp_path / "logs", model_name="anthropic/claude-sonnet-5-5",
                         mcp_servers=[ZAPIER, NOTES], **agent_kwargs(arm))
     container = ContainerShell()
     asyncio.run(agent.configure(container))
@@ -305,7 +303,8 @@ def test_an_arm_gets_its_presets_settings_and_only_a_shellmode_arm_gets_the_exte
         arm = stock_arm(tmp_path, spec)
     else:
         (tmp_path / "pi-shellmode.tar").write_bytes(b"tar")
-        arm = {"shellmode": spec, "commit": "0" * 40, "package": str(tmp_path / "pi-shellmode.tar"), "sha256": "0"}
+        arm = {"extension": "pi-shellmode", "ref": spec, "commit": "0" * 40,
+               "package": str(tmp_path / "pi-shellmode.tar"), "sha256": "0"}
     agent, container = configured(tmp_path, monkeypatch, arm)
 
     written = container.files.get("/root/.pi/agent/settings.json")
@@ -321,7 +320,7 @@ def mcp_json(container: ContainerShell) -> dict:
     return json.loads(container.files["/root/.pi/agent/mcp.json"])["mcpServers"]
 
 
-def recorded_exposure(agent: ShellmodePi) -> str:
+def recorded_exposure(agent: ExtensionPi) -> str:
     context = AgentContext()
     agent.populate_context_post_run(context)
     return context.metadata["settings"]["mcp_exposure"]
@@ -346,7 +345,8 @@ def test_an_arm_without_an_exposure_leaves_pi_its_default(tmp_path, monkeypatch,
     assert recorded_exposure(agent) == "pi default (codemode)"
 
 
-CATALOGS = sorted(cli.pack.REPO.glob("packages/*/node_modules/@earendil-works/pi-ai/dist/providers/data/anthropic.json"))
+CATALOGS = sorted(cli.pack.REPO.glob("packages/*/node_modules/@earendil-works/pi-ai/dist/providers/data/"
+                                     "anthropic.json"))
 
 
 @pytest.mark.skipif(not CATALOGS, reason="needs a package's node_modules (pnpm install)")

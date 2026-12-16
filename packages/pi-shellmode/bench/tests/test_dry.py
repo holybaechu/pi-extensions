@@ -4,8 +4,11 @@ import pytest
 
 import dry
 from dry import Outcome, check_agent, missing_tools
-from shellmode_agent import HANDOFF_REQUEST, PRICES
+from extension import Extension
+from pi_agent import HANDOFF_REQUEST, PRICES
 from stub import USAGE, fingerprint
+
+PI_TOOLS = Extension()  # an extension that keeps Pi's own tools
 
 
 @pytest.mark.parametrize("probe, missing", [
@@ -40,7 +43,7 @@ def captured(tmp_path, tools: list[str], messages: list[dict] | None = None):
 ])
 def test_a_direct_arm_passes_only_when_its_requests_declare_the_task_mcp_tools(tmp_path, tools, declared):
     outcome = captured(tmp_path, tools)
-    check_agent(outcome, "t", "m", ["zapier"], {"pi": "direct", "settings": {}, "exposure": "direct"})
+    check_agent(outcome, "t", "m", ["zapier"], {"pi": "direct", "settings": {}, "exposure": "direct"}, PI_TOOLS)
     assert ("declares none of the zapier MCP server's tools" not in outcome.failures) == declared
     assert not [failure for failure in outcome.failures if failure.startswith("declares tools")]
 
@@ -48,7 +51,6 @@ def test_a_direct_arm_passes_only_when_its_requests_declare_the_task_mcp_tools(t
 @pytest.mark.parametrize("tools, arm, servers, stray", [
     (["read", "bash", "edit", "write", "codemode", "mcp__zapier__find"], {"pi": "default", "settings": {}}, ["zapier"],
      ["mcp__zapier__find"]),
-    (["bash", "mcp__zapier__find"], {"shellmode": "main"}, ["zapier"], ["mcp__zapier__find"]),
     # A direct arm declares its task servers' tools, and no other server's.
     (["read", "bash", "edit", "write", "mcp__zapier__find", "mcp__other__find"],
      {"pi": "direct", "settings": {}, "exposure": "direct"}, ["zapier"], ["mcp__other__find"]),
@@ -57,14 +59,14 @@ def test_a_direct_arm_passes_only_when_its_requests_declare_the_task_mcp_tools(t
 ])
 def test_an_arm_must_not_declare_mcp_tools_it_does_not_reach_directly(tmp_path, tools, arm, servers, stray):
     outcome = captured(tmp_path, tools)
-    check_agent(outcome, "t", "m", servers, arm)
+    check_agent(outcome, "t", "m", servers, arm, PI_TOOLS)
     assert f"declares MCP tools {stray}, expected none of them" in outcome.failures
 
 
 def test_a_direct_arm_must_not_declare_codemode(tmp_path):
     tools = ["read", "bash", "edit", "write", "codemode", "mcp__zapier__find"]
     outcome = captured(tmp_path, tools)
-    check_agent(outcome, "t", "m", ["zapier"], {"pi": "direct", "settings": {}, "exposure": "direct"})
+    check_agent(outcome, "t", "m", ["zapier"], {"pi": "direct", "settings": {}, "exposure": "direct"}, PI_TOOLS)
     assert f"declares tools {tools}, expected ['read', 'bash', 'edit', 'write']" in outcome.failures
 
 
@@ -77,7 +79,7 @@ def test_a_direct_arm_must_not_declare_codemode(tmp_path):
 def test_dry_checks_the_handoff_request_reaches_the_model_only_where_the_source_asks_for_it(tmp_path, asked, first,
                                                                                           failure):
     outcome = captured(tmp_path, ["read", "bash", "edit", "write"], [{"role": "user", "content": first}])
-    check_agent(outcome, "sk-ant-oat-dry", "m", [], {"pi": "default", "settings": {}}, handoff_asked=asked)
+    check_agent(outcome, "sk-ant-oat-dry", "m", [], {"pi": "default", "settings": {}}, PI_TOOLS, handoff_asked=asked)
     handoff = [line for line in outcome.failures if line.startswith("the handoff")]
     assert handoff == ([failure] if failure else [])
 
@@ -150,19 +152,19 @@ def outcome(tmp_path, *, steps: int = 1, handoff_asked: bool = False, handoff: s
 @pytest.mark.parametrize("steps", [1, 3])
 def test_a_dry_run_passes_when_the_report_reads_what_the_stub_answered(tmp_path, steps):
     run = outcome(tmp_path, steps=steps)
-    dry.check_agent(run, TOKEN, MODEL, [], STOCK, steps=steps)
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK, PI_TOOLS, steps=steps)
     assert run.failures == []
 
 
 def test_a_dry_run_asked_for_the_note_finds_it_missing(tmp_path):
     run = outcome(tmp_path, handoff_asked=True, handoff="missing")
-    dry.check_agent(run, TOKEN, MODEL, [], STOCK, handoff_asked=True)
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK, PI_TOOLS, handoff_asked=True)
     assert run.failures == []
 
 
 def test_a_dry_run_fails_when_the_report_reads_a_handoff_grade_no_one_asked_for(tmp_path):
     run = outcome(tmp_path, handoff="missing")
-    dry.check_agent(run, TOKEN, MODEL, [], STOCK)
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK, PI_TOOLS)
     assert run.failures == ["report handoff='missing', expected None"]
 
 
@@ -171,7 +173,7 @@ def test_a_dry_run_fails_when_a_step_s_requests_are_missing_from_what_the_report
     result = json.loads((run.job_dir / "trial" / "result.json").read_text())
     result["step_results"][1]["agent_result"] = None
     (run.job_dir / "trial" / "result.json").write_text(json.dumps(result))
-    dry.check_agent(run, TOKEN, MODEL, [], STOCK, steps=2)
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK, PI_TOOLS, steps=2)
     assert [line.split("=")[0] for line in run.failures] == [
         "report input_tokens", "report cache_read_tokens", "report cache_write_tokens", "report output_tokens",
         "report turns", "report cost_usd"]
@@ -183,7 +185,7 @@ def test_a_dry_run_of_several_steps_fails_when_a_step_left_no_pi_log_or_pi_ended
     (run.job_dir / "trial" / "steps" / "step-2" / "agent" / "pi.txt").write_text(
         json.dumps({"type": "message_end", "message": {"role": "assistant", "stopReason": "error",
                                                        "errorMessage": "Error: 529 overloaded"}}) + "\n")
-    dry.check_agent(run, TOKEN, MODEL, [], STOCK, steps=2)
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK, PI_TOOLS, steps=2)
     assert run.failures == ["no pi.txt in ['steps/step-1/agent']",
                             "the supervisor reads the run as started=True, Pi errors ['Error: 529 overloaded'], "
                             "other output []"]
