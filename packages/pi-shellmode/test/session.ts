@@ -149,7 +149,7 @@ export async function openSession(options: SessionOptions): Promise<TestSession>
 		let sent: ToolResultMessage["content"] = [];
 		faux.setResponses([
 			(context) => {
-				declared = declaredTools(context.messages);
+				declared = declaredTools(context.messages, cwd);
 				system = context.messages.flatMap((message) => (message.role === "system" ? [getSystemMessageText(message)] : [])).join("\n\n");
 				return fauxAssistantMessage(fauxToolCall(name, args, { id }), { stopReason: "toolUse" });
 			},
@@ -176,7 +176,7 @@ export async function openSession(options: SessionOptions): Promise<TestSession>
 			let declared: ReadonlyMap<string, Tool> = new Map();
 			faux.setResponses([
 				(context) => {
-					declared = declaredTools(context.messages);
+					declared = declaredTools(context.messages, cwd);
 					return fauxAssistantMessage("done");
 				},
 			]);
@@ -205,13 +205,16 @@ export async function waitForFile(path: string, timeoutMs: number): Promise<stri
 	throw new Error(`${path} did not appear within ${timeoutMs}ms`);
 }
 
-/** Replays the transcript's tool declarations, as the provider receives them. */
-function declaredTools(messages: readonly Message[]): Map<string, Tool> {
+/**
+ * Replays the transcript's tool declarations, as the provider receives them, with the session's directory, which
+ * differs each run, read as `<cwd>`.
+ */
+function declaredTools(messages: readonly Message[], cwd: string): Map<string, Tool> {
 	const tools = new Map<string, Tool>();
 	for (const message of messages) {
 		if (message.role !== "system") continue;
 		for (const tool of message.toolsRemoved ?? []) tools.delete(tool.name);
-		for (const tool of message.toolsAdded ?? []) tools.set(tool.name, tool);
+		for (const tool of message.toolsAdded ?? []) tools.set(tool.name, { ...tool, description: tool.description.replaceAll(cwd, "<cwd>") });
 	}
 	return tools;
 }

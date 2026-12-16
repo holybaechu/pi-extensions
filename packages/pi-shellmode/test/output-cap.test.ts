@@ -12,7 +12,7 @@ import { createBashToolDefinition, createPowerShellToolDefinition, type Extensio
 import { Type } from "typebox";
 import { createShellmodeExtension, type ShellmodeOptions } from "../src/index.ts";
 import { capOutput, DEFAULT_OUTPUT_CAP, describeCap, PI_LIMIT, type OutputCap } from "../src/output-cap.ts";
-import { describeNewShell } from "../src/transport.ts";
+import { describeCwd } from "../src/transport.ts";
 import { openSession, type TestSession } from "./session.ts";
 
 /** The line that ends a cut output: the file it names, and the command it gives, if any. */
@@ -421,8 +421,8 @@ describe("the shell description", () => {
 		}
 	}
 
-	/** Pi's bash description, with the new shell Shellmode tells of. */
-	const piDescription = () => describeNewShell(createBashToolDefinition(process.cwd()).description);
+	/** Pi's bash description, naming the directory as `<cwd>` as Shellmode does. */
+	const piDescription = () => describeCwd(createBashToolDefinition(process.cwd()).description, "<cwd>");
 
 	test("Pi's shell tools still state the limit the cap rewrites", () => {
 		assert.ok(createBashToolDefinition(process.cwd()).description.includes(PI_LIMIT));
