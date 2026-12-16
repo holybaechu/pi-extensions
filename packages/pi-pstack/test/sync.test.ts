@@ -34,7 +34,7 @@ function withDirs(fn: (plugin: string, out: string) => void): void {
 
 const AGENT = "---\nname: poteto-agent\ndescription: Delegate for `poteto-mode` runs.\nis_background: true\nmodel: claude-opus-5-5-xhigh-fast\n---\n\n# Poteto subagent\n\nRead the skill.\n";
 
-test("a Cursor agent becomes a pi-subagents agent with its model, effort and background default", () => {
+test("a Cursor agent becomes a pi-subagents agent with its model, effort and background default, and poteto-agent's longer timeout", () => {
 	const { frontmatter, body } = parseFrontmatter<Record<string, unknown>>(convertAgent(AGENT, "poteto-agent.md"));
 	assert.deepEqual(frontmatter, {
 		name: "poteto-agent",
@@ -47,6 +47,7 @@ test("a Cursor agent becomes a pi-subagents agent with its model, effort and bac
 		inheritProjectContext: true,
 		inheritGlobalContext: true,
 		inheritSkills: true,
+		timeoutMs: 14400000,
 	});
 	assert.equal(body.trim(), "# Poteto subagent\n\nRead the skill.");
 });
