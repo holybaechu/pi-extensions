@@ -18,6 +18,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the bench's pack tests pack older commits
+      - name: Name main locally, as the bench's tests use it as a baseline ref
+        shell: bash
+        run: git show-ref --verify --quiet refs/heads/main || git branch main origin/main
       - uses: jdx/mise-action@v5.5.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
