@@ -22,6 +22,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck
       - run: pnpm run build
-      - run: pnpm --filter pi-shellmode exec tsc -p test/consumer
+      - run: pnpm --filter @holybaechu/pi-shellmode exec tsc -p test/consumer
       - run: pnpm test
       - run: uv run --project bench pytest -q

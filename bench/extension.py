@@ -44,7 +44,7 @@ class Extension:
 @dataclass(frozen=True)
 class Package:
     """A package with a bench. Its runs, jobs and results live in its bench dir; task sources live in the harness."""
-    name: str  # the npm name, the tar's prefix and the dir under packages/
+    name: str  # the dir under packages/ and the tar's prefix; the npm name before the packages took a scope
     bench: Path  # packages/<name>/bench
     extension: Extension = field(repr=False)
     suite: dict = field(repr=False)  # its suite.toml

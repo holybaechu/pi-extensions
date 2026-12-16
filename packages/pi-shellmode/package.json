@@ -1,5 +1,5 @@
 {
-  "name": "pi-shellmode",
+  "name": "@holybaechu/pi-shellmode",
   "version": "0.1.0",
   "description": "Call Pi tools as shell commands in bash or PowerShell",
   "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "bash", "powershell", "shell", "codemode"],
@@ -32,6 +32,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "pi": "pi -e ./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "^1.7.0"

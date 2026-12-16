@@ -1,4 +1,4 @@
-import { createShellmodeExtension, type ShellmodeOptions } from "pi-shellmode";
+import { createShellmodeExtension, type ShellmodeOptions } from "@holybaechu/pi-shellmode";
 
 const options: ShellmodeOptions = { command: "myagent", declare: ["edit"], outputCap: { maxLines: 1 } };
 export const factory = createShellmodeExtension(options);

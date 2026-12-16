@@ -3,7 +3,7 @@
 <p align="center">Let the Pi agent prune and rewrite its own context. The session keeps every original.</p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/pi-palimpsest"><img alt="npm version" src="https://img.shields.io/npm/v/pi-palimpsest"></a>
+  <a href="https://www.npmjs.com/package/@holybaechu/pi-palimpsest"><img alt="npm version" src="https://img.shields.io/npm/v/@holybaechu/pi-palimpsest"></a>
   <a href="https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-palimpsest/LICENSE"><img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-blue"></a>
   <a href="https://pi.dev"><img alt="Pi 1.7.0 or later" src="https://img.shields.io/badge/pi-1.7.0%2B-6f42c1"></a>
 </p>
@@ -15,8 +15,8 @@ Palimpsest adds no tool and sets no context limit. After each turn that runs too
 ## Try it
 
 ```bash
-pi -e npm:pi-palimpsest        # this session only
-pi install npm:pi-palimpsest   # every session
+pi -e npm:@holybaechu/pi-palimpsest        # this session only
+pi install npm:@holybaechu/pi-palimpsest   # every session
 ```
 
 You need Pi 1.7.0 or later.

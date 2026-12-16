@@ -37,7 +37,7 @@ import {
 	DefaultResourceLoader,
 	getAgentDir,
 } from "@earendil-works/pi-coding-agent";
-import { createShellmodeExtension } from "pi-shellmode";
+import { createShellmodeExtension } from "@holybaechu/pi-shellmode";
 
 const resourceLoader = new DefaultResourceLoader({
 	cwd: process.cwd(),

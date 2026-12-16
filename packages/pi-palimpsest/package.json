@@ -1,5 +1,5 @@
 {
-  "name": "pi-palimpsest",
+  "name": "@holybaechu/pi-palimpsest",
   "version": "0.1.0",
   "description": "Let the Pi agent prune and rewrite its own context, with the originals kept in the session",
   "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "context", "context-window", "context-editing"],
@@ -22,6 +22,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "pi": "pi -e ./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "^1.7.0"
