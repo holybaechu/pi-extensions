@@ -1,84 +1,60 @@
 # Pi tool mapping for pstack
 
-pstack's skills are written for Cursor: the `Task` tool, `AskQuestion`, Cursor model slugs, `~/.cursor/` paths, and Cursor's `/loop`. This file maps each to Pi as the `@holybaechu/pi-pstack` package sets it up. That package ships the skills and agents and runs subagents through [pi-subagents](https://www.npmjs.com/package/pi-subagents), `/loop` through [pi-loop](https://www.npmjs.com/package/@holybaechu/pi-loop), and wakes through [pi-jobs](https://www.npmjs.com/package/@holybaechu/pi-jobs). Read this when a pstack skill names a Cursor tool, model, path, or plugin.
+pstack's skills are written for Cursor. On Pi, pi-subagents runs subagents, pi-loop runs `/loop`, and a wake extension such as pi-jobs wakes the session. This file lists the Pi equivalent of each Cursor tool, model slug, path, and product feature that pstack names. Anything it does not list works as written.
 
-## Skills
+Every skill is also a `/<skill>` command, as in Cursor. Skills point at each other by path, `../<name>/SKILL.md` from any skill's folder.
 
-Every pstack skill except `setup-pstack` hides from the model and loads only when invoked, as in Cursor. pi-pstack registers `/<skill>` for each one, so `/poteto-mode`, `/how` and `/no-comments` work as the skills write them. `/skill:<name>` works too. Skills point at each other by path, `../<name>/SKILL.md` from any skill's folder, so read a skill by path when another skill routes to it.
+## Subagents (the `Task` tool)
 
-## Tool actions
+Use pi-subagents' `subagent` tool. If the session has only `subagents_enable`, call it first.
 
-| Cursor action | Pi equivalent |
+| `Task` | `subagent` |
 |---|---|
-| Read, create, or edit a file | `read`, `write`, `edit` (exact text replacement) |
-| Delete a file, run a command | `bash` |
-| Search file contents, find files | `grep`, `find` and `ls` when enabled, otherwise `bash` with `rg`, `grep`, `find`, `ls` |
-| Fetch a URL | `bash` with `curl` |
-| Search the web | Pi has none built in. Use an MCP server or extension that provides one. |
-| Start a subagent (the `Task` tool) | `subagent({ agent, task, label, model, async })`. See Subagents. |
-| Start N parallel subagents in one message | N `subagent` calls with `async: true` in one response |
-| Wait for a background subagent (`Await`) | Do not poll. Its completion arrives on its own as a `subagent-notify` message that ends with what to do next. |
-| Resume a subagent (`resume`) | Running: `subagent({ action: "steer", id, message })`. Finished: `subagent({ action: "resume", id, message })`. |
-| List or stop subagents | `subagent({ action: "status" })`; `subagent({ action: "stop", id })` |
-| A Project worker | A background subagent with `worktree: true` |
-| The todo list | Pi has no task tool. Keep the `todo.md` checklist in the work directory, with the playbook steps verbatim and each `skip: <reason>` line. |
-| Ask the human a fixed-choice question (`AskQuestion`) | Use an `ask_user_question` tool when the session has one. Otherwise ask in plain text and end your turn. |
-| Cursor's built-in `/loop` | pi-loop's `/loop [interval] <prompt>` and its `loop` skill. See Loops and wakes. |
-| Read this workspace's transcripts (`~/.cursor/projects/<slug>/agent-transcripts/`) | Pi sessions live in `~/.pi/agent/sessions/--<cwd>--/` (under `$PI_CODING_AGENT_DIR` when set), where `<cwd>` is the working directory without its leading `/` and with each `/` as `-`. Each file opens with a `session` header; every later line is an entry with an `id` and a `parentId`, and a message entry is `type: "message"` with `message.role` `user`, `assistant`, or `toolResult`. Abandoned branches stay in the file, so follow `parentId` back from the last entry. A subagent's session header names its parent session file as `parentSession`. Read only this workspace's directory, never a glob across `sessions/`. |
-
-## Subagents
-
-pi-subagents provides the `subagent` tool. In a fresh session it may expose only `subagents_enable`. When a pstack skill or the user calls for a subagent, call `subagents_enable({})` first, and `subagent` is available on the next request.
-
-| `Task` field | `subagent` field |
-|---|---|
-| `prompt` | `task` |
-| `description` | `label` |
-| `subagent_type` | `agent`. `poteto-agent` and `comment-sicko` keep their names; they are this package's agents. `generalPurpose` becomes `delegate`, pi-subagents' general child. pi-subagents' other agents (`scout`, `worker`, `reviewer`, `oracle`) are also available. |
-| `model` | `model`, translated as in Model names |
+| `prompt`, `description` | `task`, `label` |
+| `subagent_type: "poteto-agent"` or `"comment-sicko"` | the same `agent` name |
+| `subagent_type: generalPurpose` | `agent: "delegate"`. It has no skills catalog by default, so name any skill it needs by absolute path in the task. |
 | `run_in_background: true` | `async: true` |
-| `run_in_background: false`, or none | `async: false`, which blocks until the child finishes. pi-subagents runs a call without `async` in the background, so always pass it. |
+| `run_in_background: false`, or none | `async: false`. pi-subagents defaults to background, so always pass `async`. |
 | `readonly: true` | Say in the task that the child must not change any file. |
-| `environment: "cloud"` | Pi has no cloud agents. Run the child locally, with `worktree: true` when it writes. |
-| A worktree | `worktree: true`. pi-subagents makes a managed git worktree and refuses when the checkout has uncommitted changes, so commit first or run without it. |
+| `environment: "cloud"` | No cloud agents on Pi. Run locally, with `worktree: true` when the child writes. |
+| `cloud_base_branch: <b>` | `worktree: true, options: { baseRef: "origin/<b>" }` |
+| `resume` | `subagent({ action: "resume", id, message })`, or `action: "steer"` while it runs |
+| `Await`, a Project worker | A background child reports back on its own; do not poll. A Project worker is a background child with `worktree: true`. |
 
-The rest of the policy is unchanged. Pass file pointers, not inlined context. Give each writing worker its own worktree or output directory. Review every subagent's diff yourself.
+- A child that writes in parallel with others needs `worktree: true`, which pi-subagents refuses on a checkout with uncommitted changes. When the child must see those changes, as in `arena` and `interrogate`, make the worktree yourself: `git worktree add --detach <dir> HEAD`, `git diff HEAD --binary | git -C <dir> apply`, copy the untracked files, and pass `cwd: <dir>` instead of `worktree`.
+- pi-subagents stops a child after 30 minutes unless `options: { timeoutMs }` is longer. `poteto-agent` allows 4 hours. Give a long `delegate` child its own `timeoutMs`.
+- A foreground child (`async: false`) loads no extensions, so it has no MCP tools, no wake tools, and no pointer to this file.
+- A child cannot wait on CI or loop. It opens its PR and reports. The parent's `/loop` runs the babysit playbook for each PR and starts a fresh child for each fix round.
 
-How the children behave:
+## Model slugs
 
-- `poteto-agent` and `comment-sicko` keep Pi's base prompt, the project's instruction files, the global `AGENTS.md`, and the skills catalog. `poteto-agent` runs in the background on `claude-opus-5-5` at `xhigh` unless the call sets `model`.
-- `delegate` keeps the base prompt and the project's instruction files, but by default it has no skills catalog and only the tools `read`, `grep`, `find`, `ls`, `bash`, `edit`, and `write`. When a `delegate` task needs a pstack skill, name the skill's `SKILL.md` by absolute path in the task. The user can widen `delegate` with `subagents.agentOverrides` in Pi's settings.
-- A background child loads the parent's installed extensions, pi-pstack included, so it gets the model sheet and the pointer to this file. A foreground child (`async: false`) loads no extensions.
-- A child can start its own subagents only when its agent allows nesting. pstack's agents do not, so a child that needs a fan-out reports back and the parent runs it.
-- An unknown agent fails and suggests the closest name. `subagent({ action: "doctor" })` checks pi-subagents' setup when a launch fails. Report the failure instead of silently running the work another way.
-
-## Model names
-
-pstack names Cursor model slugs such as `claude-opus-5-5-xhigh-fast` or `gemini-4-neon-high`. A slug is a model id, then an effort, then an optional `-fast` tier. Pass the model id with the effort as a `:<level>` suffix, and drop `-fast`, which Pi does not have: `claude-opus-5-5-xhigh-fast` becomes `model: "claude-opus-5-5:xhigh"`. pi-subagents resolves a bare id against Pi's model registry, preferring the session's provider. When the id exists under more than one provider, add the provider, as in `anthropic/claude-opus-5-5:xhigh`. `pi --list-models` lists what this machine can reach. When a model is not available, fall back as the skill says, and say so.
+A Cursor slug such as `claude-opus-5-5-xhigh-fast` is a model id, an effort, and an optional `-fast` tier, which Pi does not have. Pass `model: "<id>:<effort>"`, as in `claude-opus-5-5:xhigh`. A bare id resolves only when one provider has it; otherwise pass `provider/id:effort`. `subagent({ action: "models" })` lists the ids this machine can use.
 
 ## Model sheet
 
-`~/.cursor/rules/pstack-models.mdc` is `pstack-models.md` in the Pi agent directory (`$PI_CODING_AGENT_DIR` when set, otherwise `~/.pi/agent`). pi-pstack adds it to the system prompt as the `pstack-models` section, so read the roles from there. `setup-pstack` writes that file, with the same content and no Cursor rule frontmatter. Its role values may be Cursor slugs or Pi model ids; translate a slug as in Model names.
+`~/.cursor/rules/pstack-models.mdc` is `pstack-models.md` in the Pi agent directory (`~/.pi/agent`, or `$PI_CODING_AGENT_DIR`), without the Cursor rule frontmatter. pi-pstack adds it to the system prompt before every turn. Another pstack port may have written lines such as `opus @high` there: `<alias> @<level>` means `<model>:<level>`, `opus` is `claude-opus-5-5`, and `fable` is `claude-fable-5-2`. When `setup-pstack` rewrites the file, keep lines it does not own or ask the user.
 
-## Loops and wakes
-
-pi-loop provides `/loop [interval] <prompt>` and the `loop` skill. Where a pstack skill or playbook arms a `/loop`, read pi-loop's `loop` skill and follow it. It arms the loop through whatever wake mechanism the session has, such as pi-jobs' `schedule_wake` (a delayed or recurring prompt) and `start_job` (a background command that wakes you on output or exit). Each wake starts a turn only while Pi is idle and open, so a `pi -p` run and a subagent cannot loop. Never fake a wake with a foreground `sleep`.
-
-## Cursor plugins and paths pstack references
+## Cursor features
 
 | In pstack | On Pi |
 |---|---|
-| `/deslop`, `control-ui`, `control-cli` from the `cursor-team-kit` plugin | pi-pstack does not ship them. For `/deslop`, review the diff yourself for comments a human would not write, needless defensive checks, type casts, and style that differs from the file, and remove them. For `control-cli`, run the CLI with `bash` and observe the real output. For `control-ui`, drive the UI with whatever automation you have, or hand the user a concrete manual check. |
-| Cursor's built-in skills, such as its babysit skill | Not on Pi. Use the pstack playbook the skill names. |
-| `.cursor/skills/<name>/` | `.pi/skills/<name>/` in the project |
-| `~/.cursor/skills/<name>/` | `skills/<name>/` in the Pi agent directory |
-| `.cursor/rules/`, `~/.cursor/rules/` | `AGENTS.md` in the project, or in the Pi agent directory for every project |
-| `~/.cursor/plugins/` | The pi-pstack package directory that `pi list` shows. Never edit it; a skill of the same name in `.pi/skills/` or the Pi agent directory's `skills/` replaces the package's copy. |
-| `.cursor/worktrees/` | pi-subagents' managed worktrees |
-| Bugbot | Cursor's review bot on GitHub. Its comments arrive on the pull request as from any other reviewer. |
+| `AskQuestion` | An `ask_user_question` tool if the session has one, otherwise a plain-text question that ends the turn |
+| Cursor's `/loop` | pi-loop's `/loop` and its `loop` skill |
+| The todo list | A `todo.md` checklist in the work directory |
+| `/deslop` (cursor-team-kit) | Remove from the diff the comments, defensive checks, casts, and off-style code a human would not write. |
+| `control-cli`, `control-ui` (cursor-team-kit) | Run the CLI with `bash` and read its output. Drive a UI with whatever automation you have, or hand the user a concrete manual check. |
+| Cursor's `create-skill` | Pi's `docs/skills.md`. Write the skill to `.pi/skills/<name>/` or to `skills/<name>/` in the Pi agent directory. |
+| The run's PR tool | `gh pr create`, not as a draft |
+| Custom Modes, Plan Mode, `/add-plugin` | None on Pi. Start each task with `/poteto-mode`. Install with `pi install npm:@holybaechu/pi-pstack`, plus `npm:pi-subagents` and `npm:@holybaechu/pi-loop`. |
+| `docs/harness/` | Other harnesses. This file is the Pi mapping. |
 
-A skill whose frontmatter lists `paths:` globs, such as `typescript-best-practices`, applies when a matching file is touched. On Pi, the first `read`, `edit`, or `write` of a matching file appends a note to that tool result naming the skill to load.
+## Paths
 
-## Instructions file
+| In pstack | On Pi |
+|---|---|
+| `~/.cursor/projects/<slug>/agent-transcripts/` | `~/.pi/agent/sessions/--<cwd>--/`, with `<cwd>` the working directory minus its leading `/` and each `/` as `-`. Each line is an entry with `id` and `parentId`; a message is `type: "message"` with `message.role`. Follow `parentId` back from the last entry for the active branch. |
+| `.cursor/skills/`, `~/.cursor/skills/` | `.pi/skills/`, and `skills/` in the Pi agent directory |
+| `.cursor/rules/`, `~/.cursor/rules/` | `AGENTS.md` in the project, or in the Pi agent directory |
+| `~/.cursor/plugins/`, `.cursor-plugin/plugin.json` | pi-pstack's installed directory (`pi list`) and its `package.json`. Never edit it; a same-named skill in `.pi/skills/` replaces the package's copy. |
 
-Where a pstack skill says "your instructions file" or a Cursor rule, on Pi that is `AGENTS.md` or `CLAUDE.md`, which Pi loads from the working directory and each parent directory, plus `AGENTS.md` in the Pi agent directory.
+`worktree-audit.sh` reads Cursor transcripts only, so on Pi it never finds a worktree's last chat and can call a worktree in use safe. Before pruning, search `~/.pi/agent/sessions/` for each worktree path and treat a session from the last 4 days as `verify-recent-chat`. Ask the user for pinned chats, and skip the Cursor app-support cleanup.

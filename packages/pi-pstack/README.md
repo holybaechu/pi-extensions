@@ -28,8 +28,8 @@ You need Pi 1.10.0 or later. In an interactive session, pi-pstack warns at start
 ## What it adds
 
 - **Skills.** All of pstack's skills except `make-bot-ui`, which drives a Grok bot. Each one is a command, `/poteto-mode`, `/how` and so on, as in Cursor, and `/skill:<name>` works too. As in Cursor, the model does not load them by itself; a skill or your command does.
-- **A Cursor-to-Pi map.** `skills/poteto-mode/references/pi-tools.md` tells the agent the Pi equivalent of each Cursor tool, model slug, path, and `cursor-team-kit` skill that pstack names. It maps the `Task` tool to pi-subagents' `subagent` tool and Cursor's `/loop` to pi-loop. Every session's system prompt points to it.
-- **Agents.** pstack's `poteto-agent` and `comment-sicko`, as pi-subagents agents. A skill's `generalPurpose` child runs as pi-subagents' `delegate` (see [Settings for delegate](#settings-for-delegate)).
+- **A Cursor-to-Pi map.** `skills/poteto-mode/references/pi-tools.md` tells the agent the Pi equivalent of each Cursor tool, model slug, path, and product feature that pstack names, and nothing else, so the skills stay as upstream wrote them. It maps the `Task` tool to pi-subagents' `subagent` tool and Cursor's `/loop` to pi-loop. Every session's system prompt points to it.
+- **Agents.** pstack's `poteto-agent` and `comment-sicko`, as pi-subagents agents. `poteto-agent` may run for 4 hours instead of pi-subagents' 30 minutes. A skill's `generalPurpose` child runs as pi-subagents' `delegate` (see [Settings for delegate](#settings-for-delegate)).
 - **Model sheet.** `/setup-pstack` writes `pstack-models.md` in the Pi agent directory (`~/.pi/agent`, or `$PI_CODING_AGENT_DIR`), where Cursor uses `~/.cursor/rules/pstack-models.mdc`. pi-pstack adds it to the system prompt.
 - **Path skills.** The first `read`, `edit` or `write` of a `.ts` or `.tsx` file adds a note to the tool result that tells the agent to load `typescript-best-practices`.
 

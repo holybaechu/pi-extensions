@@ -16,6 +16,10 @@ export const GENERATED = ["skills", "agents", "docs", "vendor"] as const;
 /** Upstream skills that only work in Cursor's products. */
 const SKIPPED_SKILLS = new Set(["make-bot-ui"]);
 const AGENT_KEYS = new Set(["name", "description", "is_background", "model"]);
+/** pstack's delegates run whole playbook steps, longer than pi-subagents' 30-minute default. */
+const AGENT_EXTRAS: Readonly<Record<string, Record<string, number>>> = {
+	"poteto-agent": { timeoutMs: 4 * 60 * 60 * 1000 },
+};
 
 /** A Cursor model slug such as `claude-opus-5-5-xhigh-fast`: the model id, then its effort, then an optional `-fast` tier. */
 export function parseCursorModel(slug: string): { model: string; thinking?: string } {
@@ -37,7 +41,7 @@ export function convertAgent(text: string, file: string): string {
 	if (model !== undefined && typeof model !== "string") throw new Error(`${file}: model must be a string`);
 	// pi-subagents strips the quotes around a value without unescaping it, so a value must need no escape.
 	if (/["\\\n]/.test(description)) throw new Error(`${file}: the description has a quote, backslash or newline, which pi-subagents reads literally`);
-	const fields: Record<string, string | boolean | undefined> = {
+	const fields: Record<string, string | number | boolean | undefined> = {
 		name,
 		package: "pstack",
 		description,
@@ -47,6 +51,7 @@ export function convertAgent(text: string, file: string): string {
 		inheritProjectContext: true,
 		inheritGlobalContext: true,
 		inheritSkills: true,
+		...AGENT_EXTRAS[name],
 	};
 	const yaml = Object.entries(fields).flatMap(([key, value]) => (value === undefined ? [] : [`${key}: ${typeof value === "string" ? `"${value}"` : value}`]));
 	return `---\n${yaml.join("\n")}\n---\n\n${body.trim()}\n`;
