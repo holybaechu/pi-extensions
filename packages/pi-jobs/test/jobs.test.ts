@@ -67,11 +67,11 @@ async function startTree(s: TestSession): Promise<{ log: string; pids: number[] 
 test("a job wakes the agent with the lines matching its pattern, then with its exit code and output tail", async () => {
 	const s = await open();
 	const started = await s.call("start_job", { command: `${NODE} report.js`, notify_pattern: "^READY", label: "server" }, say("seen"), say("seen"));
-	assert.match(started.text, /^Started job j1 "server", pid \d+, running/);
+	assert.match(started.text, /^Started job j1 "server", pid \d+: .+report\.js\nLog: .+j1\.log$/);
 	await s.until(() => jobWakes(s).length === 2, "the match and exit wakes");
 	const [match, exit] = jobWakes(s);
 	assert.match(match ?? "", /^\[Job j1 "server" printed 1 line matching \/\^READY\/\. Log: .+j1\.log\]\nREADY on port 4000$/);
-	assert.match(exit ?? "", /^\[Job j1 "server" exited with code 3 after \d+ms: .+report\.js\. Log: .+\]\nLast 2 lines:\nstarting\nREADY on port 4000$/);
+	assert.match(exit ?? "", /^\[Job j1 "server" exited with code 3 after \d+m?s: .+report\.js\. Log: .+\]\nLast 2 lines:\nstarting\nREADY on port 4000$/);
 });
 
 test("killing a job takes the processes it started and cancels its exit wake", async () => {

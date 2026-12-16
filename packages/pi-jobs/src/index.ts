@@ -64,16 +64,15 @@ export default function jobs(pi: ExtensionAPI): void {
 	}
 
 	function deliver(fire: Fire): void {
-		const [first = "", ...rest] = fire.wake.prompt.split(/\r?\n/);
-		const name = /^\/(\S+)/.exec(first)?.[1];
+		const { prompt } = fire.wake;
+		const name = /^\/(\S+)/.exec(prompt)?.[1];
 		if (name !== undefined && pi.getCommands().some((command) => command.name === name)) {
-			// Pi runs a command only for a user message that starts with it, so the marker goes in a message of its own before it.
-			const note = rest.join("\n").trim();
-			const content = `${wakeHeader(fire)} It runs ${first.trim()} as if the user typed it.${note === "" ? "" : `\n\n${note}`}`;
-			pi.sendMessage({ customType: MESSAGE_TYPE, content, display: true }, { triggerTurn: false });
-			pi.sendUserMessage(first.trim(), { expandPromptTemplates: true, deliverAs: "followUp" });
+			// Pi runs a command only for a user message that starts with it, so the prompt goes unchanged in a message of its
+			// own, and the marker goes in the message before it.
+			pi.sendMessage({ customType: MESSAGE_TYPE, content: `${wakeHeader(fire)} It runs ${prompt} as if the user typed it.`, display: true }, { triggerTurn: false });
+			pi.sendUserMessage(prompt, { expandPromptTemplates: true, deliverAs: "followUp" });
 		} else {
-			const content = `${wakeHeader(fire)} You scheduled this prompt earlier. It is not a new message from the user.\n\n${fire.wake.prompt}`;
+			const content = `${wakeHeader(fire)} You scheduled this prompt earlier. It is not a new message from the user.\n\n${prompt}`;
 			pi.sendMessage({ customType: MESSAGE_TYPE, content, display: true }, { triggerTurn: true });
 		}
 	}
@@ -136,19 +135,19 @@ export default function jobs(pi: ExtensionAPI): void {
 		name: "schedule_wake",
 		label: "Schedule wake",
 		description: [
-			"Send a prompt back to this session later: once after `delay`, or every `every` until cancelled or `max_fires` is reached. The first recurring fire comes one full interval from now unless `fire_now` is set.",
+			"Send a prompt back to this session later: every `every` until cancelled or `max_fires` is reached, or once after `delay`. The first recurring fire comes one full interval from now unless `fire_now` is set.",
 			"A wake arrives only while the session is idle, never mid-turn. Fires that come due during a turn wait for it to end, and ticks a recurring wake misses meanwhile fold into one fire.",
-			"If the prompt's first line is a slash command (an extension command, prompt template or /skill:name), that line runs as if the user typed it, and later lines reach you as a note. Any other prompt arrives as a message marked as this wake. To run a slash command as soon as this turn ends, schedule it with delay 0s.",
+			"A prompt that starts with a slash command (an extension command, prompt template or /skill:name) is delivered unchanged as typed input, so the command runs as if the user typed it. Text after the command becomes its arguments, so name the wake with `label`, not in the prompt. An extension command gives you no turn, so a one-shot wake that runs one cannot be re-armed: repeat it with `every`. Any other prompt arrives as a message marked as this wake.",
 			"Durations look like 30s, 5m, 1h30m or 1d. Wakes belong to this session and end when it ends, including on /reload. Returns the wake id for list_jobs and cancel_job.",
 		].join(" "),
-		promptSnippet: "Schedule a prompt or slash command to come back to this session after a delay or on an interval",
+		promptSnippet: "Schedule a prompt or slash command to come back to this session on an interval or after a delay",
 		parameters: Type.Object({
-			prompt: Type.String({ description: "What to send back. A first line such as /review src/ runs as a slash command." }),
+			prompt: Type.String({ description: "What to send back. A prompt such as /review src/ runs as that slash command." }),
 			delay: Type.Optional(Type.String({ description: "Fire once after this long, such as 90s or 10m. Give delay or every, not both." })),
 			every: Type.Optional(Type.String({ description: "Fire repeatedly at this interval, such as 5m or 1h." })),
 			max_fires: Type.Optional(Type.Integer({ minimum: 1, description: "With every: stop after this many fires." })),
-			fire_now: Type.Optional(Type.Boolean({ description: "With every: also fire once as soon as the session is idle." })),
-			label: Type.Optional(Type.String({ description: "A short name shown in listings and in the wake message." })),
+			fire_now: Type.Optional(Type.Boolean({ description: "With every: also fire once as soon as this turn ends." })),
+			label: Type.Optional(Type.String({ description: "A name for the wake, such as the loop it belongs to and its cadence. Shown in listings and in the wake marker, never added to the prompt." })),
 		}),
 		async execute(_toolCallId, params, _signal, _onUpdate, context) {
 			const refused = refusal(context, "schedule a wake");
@@ -187,7 +186,7 @@ export default function jobs(pi: ExtensionAPI): void {
 				label: params.label?.trim() || undefined,
 				pattern,
 			});
-			return { content: [{ type: "text", text: `Started ${jobLine(job)}\nLog: ${job.log}` }], details: { id: job.id, pid: job.pid, log: job.log } };
+			return { content: [{ type: "text", text: `Started job ${named(job)}, pid ${job.pid}: ${job.command}\nLog: ${job.log}` }], details: { id: job.id, pid: job.pid, log: job.log } };
 		},
 	});
 
