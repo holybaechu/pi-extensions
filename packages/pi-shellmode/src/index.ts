@@ -166,6 +166,9 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 
 			pi.registerTool({
 				...base,
+				// The description says the same, but in a prompt that names its path, as a task in a container's /app does,
+				// models still began commands with a `cd` to it until a rule said so too.
+				promptGuidelines: [...(base.promptGuidelines ?? []), `Never begin a ${shell} command with a \`cd\` to the current working directory: every call already starts there.`],
 				exposure: "model-only",
 				// Registering a tool activates it unless it says otherwise. Like Pi's own shells, these become active
 				// only when the selection (`--tools`, `defaultTools`, `setActiveTools()`) names them.

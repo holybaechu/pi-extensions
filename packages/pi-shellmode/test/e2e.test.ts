@@ -66,6 +66,11 @@ test("bash's description names the session's directory and forbids a cd to it", 
 	assert.equal((await testSession.bash("ls -d away")).output, "away\n");
 });
 
+test("the rules forbid a bash command that begins with a cd to the session's directory", async () => {
+	const { system } = await testSession.bash("true");
+	assert.ok(system.includes("- Never begin a bash command with a `cd` to the current working directory: every call already starts there."), system);
+});
+
 test("shellmode output pipes into ordinary commands", async () => {
 	const { output, isError } = await testSession.bash("shellmode tools probe --n 1 --s hello | sed 's/^/piped: /'");
 	assert.equal(isError, false, output);
