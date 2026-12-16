@@ -2,8 +2,10 @@ import json
 
 import pytest
 
+import dry
 from dry import Outcome, check_agent, missing_tools
-from shellmode_agent import HANDOFF_REQUEST
+from shellmode_agent import HANDOFF_REQUEST, PRICES
+from stub import USAGE, fingerprint
 
 
 @pytest.mark.parametrize("probe, missing", [
@@ -78,3 +80,110 @@ def test_dry_checks_the_handoff_request_reaches_the_model_only_where_the_source_
     check_agent(outcome, "sk-ant-oat-dry", "m", [], {"pi": "default", "settings": {}}, handoff_asked=asked)
     handoff = [line for line in outcome.failures if line.startswith("the handoff")]
     assert handoff == ([failure] if failure else [])
+
+
+TOKEN = "sk-ant-oat01-test"
+MODEL = "claude-sonnet-5-5"
+STOCK = {"pi": "default", "settings": {}}
+PROBED = "root\nPython 3.12.3\njq-1.7.1\n"
+
+
+def outcome(tmp_path, *, steps: int = 1, handoff_asked: bool = False, handoff: str | None = None) -> dry.Outcome:
+    """A dry run's capture and trial as the stub and Harbor leave them: for each step, a request the stub answers with
+    a tool call, then an answer. Harbor gives each step of several its own agent dir, with that step's pi.txt and the
+    session as it stood then."""
+    capture, job = tmp_path / "capture", tmp_path / "job"
+    capture.mkdir()
+    tools = [{"name": name} for name in ("read", "bash", "edit", "write")]
+    used = [USAGE[0]] + [USAGE[1]] * (2 * steps - 1)
+    messages, sent = [], []
+    for step in range(steps):
+        ask = (f"{HANDOFF_REQUEST}\n\n" if handoff_asked and step == 0 else "") + f"request {step + 1}"
+        messages.append({"role": "user", "content": [{"type": "text", "text": ask}]})
+        sent.append(("tool_use", list(messages)))
+        call = f"toolu_stub{2 * step}"
+        messages += [{"role": "assistant", "content": [{"type": "tool_use", "id": call, "name": "bash", "input": {}}]},
+                     {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call,
+                                                   "content": [{"type": "text", "text": PROBED}]}]}]
+        sent.append(("text", list(messages)))
+        messages.append({"role": "assistant", "content": [{"type": "text", "text": "Done."}]})
+    entries, sessions = [], []
+    for index, ((reply, request), usage) in enumerate(zip(sent, used)):
+        record = {"method": "POST", "path": "/v1/messages", "headers": {}, "reply": reply, "usage": usage._asdict(),
+                  "auth": {"scheme": "Bearer", "oauth": True, "sha256": fingerprint(TOKEN)},
+                  "body": {"model": MODEL, "system": [{"text": "You are a coding agent."}], "tools": tools,
+                           "messages": request}}
+        (capture / f"{index:03}.json").write_text(json.dumps(record), encoding="utf-8")
+        entries.append({"type": "message", "id": f"a{index}", "message": {
+            "role": "assistant", "stopReason": "toolUse" if reply == "tool_use" else "stop",
+            "usage": {"input": usage.input, "cacheRead": usage.cache_read, "cacheWrite": usage.cache_write}}})
+        if reply == "tool_use":
+            entries.append({"type": "message", "id": f"r{index}", "message": {"role": "toolResult"}})
+        else:
+            sessions.append(list(entries))
+    prices = PRICES[MODEL]
+
+    def agent_result(usages: list) -> dict:
+        return {"n_input_tokens": sum(u.input + u.cache_read + u.cache_write for u in usages),
+                "n_cache_tokens": sum(u.cache_read for u in usages), "n_output_tokens": sum(u.output for u in usages),
+                "cost_usd": sum(u.input * prices[0] + u.output * prices[1] + u.cache_read * prices[2]
+                                + u.cache_write * prices[3] for u in usages) / 1e6,
+                "metadata": {"turns": len(usages), "cache_write_tokens": sum(u.cache_write for u in usages),
+                             **({"handoff": handoff} if handoff else {})}}
+
+    trial = job / "trial"
+    if steps == 1:
+        agents, result = [trial / "agent"], {"agent_result": agent_result(used)}
+    else:
+        agents = [trial / "steps" / f"step-{step}" / "agent" for step in range(1, steps + 1)]
+        result = {"step_results": [{"step_name": f"step-{step}", "agent_result": agent_result(used[2 * step - 2:2 * step])}
+                                   for step in range(1, steps + 1)]}
+    for directory, session in zip(agents, sessions):
+        (directory / "pi" / "sessions").mkdir(parents=True)
+        (directory / "pi" / "sessions" / "s.jsonl").write_text(
+            "".join(json.dumps(entry) + "\n" for entry in session), encoding="utf-8")
+        (directory / "pi.txt").write_text(json.dumps({"type": "agent_end"}) + "\n", encoding="utf-8")
+    (trial / "result.json").write_text(json.dumps(result), encoding="utf-8")
+    return dry.Outcome("t", job, capture)
+
+
+@pytest.mark.parametrize("steps", [1, 3])
+def test_a_dry_run_passes_when_the_report_reads_what_the_stub_answered(tmp_path, steps):
+    run = outcome(tmp_path, steps=steps)
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK, steps=steps)
+    assert run.failures == []
+
+
+def test_a_dry_run_asked_for_the_note_finds_it_missing(tmp_path):
+    run = outcome(tmp_path, handoff_asked=True, handoff="missing")
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK, handoff_asked=True)
+    assert run.failures == []
+
+
+def test_a_dry_run_fails_when_the_report_reads_a_handoff_grade_no_one_asked_for(tmp_path):
+    run = outcome(tmp_path, handoff="missing")
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK)
+    assert run.failures == ["report handoff='missing', expected None"]
+
+
+def test_a_dry_run_fails_when_a_step_s_requests_are_missing_from_what_the_report_reads(tmp_path):
+    run = outcome(tmp_path, steps=2)
+    result = json.loads((run.job_dir / "trial" / "result.json").read_text())
+    result["step_results"][1]["agent_result"] = None
+    (run.job_dir / "trial" / "result.json").write_text(json.dumps(result))
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK, steps=2)
+    assert [line.split("=")[0] for line in run.failures] == [
+        "report input_tokens", "report cache_read_tokens", "report cache_write_tokens", "report output_tokens",
+        "report turns", "report cost_usd"]
+
+
+def test_a_dry_run_of_several_steps_fails_when_a_step_left_no_pi_log_or_pi_ended_in_an_error(tmp_path):
+    run = outcome(tmp_path, steps=2)
+    (run.job_dir / "trial" / "steps" / "step-1" / "agent" / "pi.txt").unlink()
+    (run.job_dir / "trial" / "steps" / "step-2" / "agent" / "pi.txt").write_text(
+        json.dumps({"type": "message_end", "message": {"role": "assistant", "stopReason": "error",
+                                                       "errorMessage": "Error: 529 overloaded"}}) + "\n")
+    dry.check_agent(run, TOKEN, MODEL, [], STOCK, steps=2)
+    assert run.failures == ["no pi.txt in ['steps/step-1/agent']",
+                            "the supervisor reads the run as started=True, Pi errors ['Error: 529 overloaded'], "
+                            "other output []"]

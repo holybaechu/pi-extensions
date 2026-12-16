@@ -174,7 +174,7 @@ def dry_cmd(args: argparse.Namespace) -> int:
     print(f"AutomationBench tool schemas: {args.tool_schemas}")
     for arm, info in planned.items():
         print(arm_line(arm, info))
-    outcomes = dry.run(tasks, planned, args.model, root, judge_task, judge_model=args.judge_model)
+    outcomes = dry.run(tasks, planned, args.model, root, judge_task, judge_model=args.judge_model, concurrent=args.n)
     failed = 0
     for outcome in outcomes:
         failed += bool(outcome.failures)
@@ -745,6 +745,8 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--judge-model", default="claude-sonnet-5-5", choices=JUDGE_MODELS)
     command.add_argument("--tasks", nargs="*", help="source:name keys; default one task per source with candidates")
     command.add_argument("--judge-task", default="shellbench:79115d-make-text-note")
+    command.add_argument("-n", type=int, default=MAX_CONCURRENT, choices=range(1, MAX_CONCURRENT + 1),
+                         help="arm runs at once")
     tool_schemas_arg(command)
     command.set_defaults(run=dry_cmd)
 

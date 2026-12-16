@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import harbor_io
+import report
+import runs
 import suite
 from arms import agent_kwargs
 from runs import MAX_CONCURRENT
@@ -188,31 +190,35 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
     if unlogged := [directory.relative_to(trials[0]).as_posix() for directory in harbor_io.agent_dirs(trials[0], result)
                     if not (directory / "pi.txt").is_file()]:
         failures.append(f"no pi.txt in {unlogged}")
-    # Every step's own AgentContext against what the stub answered, so each request counts once.
-    contexts = harbor_io.agent_contexts(result)
-    metadata = [context.get("metadata") or {} for context in contexts]
-    got = {key: sum(context.get(key) or 0 for context in contexts)
-           for key in ("n_input_tokens", "n_cache_tokens", "n_output_tokens", "cost_usd")}
-    got |= {key: sum(meta.get(key) or 0 for meta in metadata) for key in ("turns", "cache_write_tokens")}
+    seen = runs.evidence(trials[0])
+    if not seen.agent_started or seen.agent_errors or seen.stderr:
+        failures.append(f"the supervisor reads the run as started={seen.agent_started}, Pi errors "
+                        f"{list(seen.agent_errors)}, other output {list(seen.stderr)[:3]}")
+    # What the report reads from the trial against what the stub answered, so each request counts once.
+    got = report.measured(trials[0], result)
     used = [Usage(**record["usage"]) for record in records]
     prices = PRICES[model]
     want = {
-        "n_input_tokens": sum(u.input + u.cache_read + u.cache_write for u in used),
-        "n_cache_tokens": sum(u.cache_read for u in used),
-        "n_output_tokens": sum(u.output for u in used),
-        "turns": len(records),
+        "input_tokens": sum(u.input for u in used),
+        "cache_read_tokens": sum(u.cache_read for u in used),
         "cache_write_tokens": sum(u.cache_write for u in used),
+        "output_tokens": sum(u.output for u in used),
+        "turns": len(records),
+        "peak_prompt_tokens": max((u.input + u.cache_read + u.cache_write for u in used), default=None),
+        "edits": 0,
+        "undos": 0,
+        "request_errors": [],
+        "handoff": "missing" if handoff_asked else None,  # the stub writes no handoff note
     }
     for key, value in want.items():
         if got[key] != value:
-            failures.append(f"result {key}={got[key]}, stub reported {value}")
+            failures.append(f"report {key}={got[key]!r}, expected {value!r}")
     cost = sum(u.input * prices[0] + u.output * prices[1] + u.cache_read * prices[2] + u.cache_write * prices[3]
                for u in used) / 1e6
-    if abs(got["cost_usd"] - cost) > 1e-9:
-        failures.append(f"result cost_usd={got['cost_usd']}, expected {cost}")
-    settings = next((meta["settings"] for meta in reversed(metadata) if "settings" in meta), None)
-    outcome.notes.append(f"cost ${got['cost_usd']} for {got['n_input_tokens']} in / {got['n_output_tokens']} out, "
-                         f"settings {settings}")
+    if abs((got["cost_usd"] or 0) - cost) > 1e-9:
+        failures.append(f"report cost_usd={got['cost_usd']}, expected {cost}")
+    outcome.notes.append(f"report: ${got['cost_usd']}, {got['turns']} turns, peak prompt {got['peak_prompt_tokens']}, "
+                         f"{got['edits']} edits, settings {got['settings']}")
 
 
 def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_file: Path, token: str) -> Outcome:
@@ -300,12 +306,12 @@ def run_judge(task: Task, model: str, root: Path, token: str) -> Outcome:
 
 
 def run(tasks: list[Task], arms: dict[str, dict], model: str, root: Path, judge_task: Task | None,
-        judge_model: str) -> list[Outcome]:
+        judge_model: str, concurrent: int = MAX_CONCURRENT) -> list[Outcome]:
     """Each arm, a plan["arms"] entry by name, on each task."""
     token = fake_token()
     token_file = write_token(root / "token", token)
     jobs = [(task, name, arm) for task in tasks for name, arm in arms.items()]
-    with ThreadPoolExecutor(max_workers=MAX_CONCURRENT) as pool:
+    with ThreadPoolExecutor(max_workers=concurrent) as pool:
         futures = [pool.submit(run_agent, task, name, arm, model, root, token_file, token) for task, name, arm in jobs]
         outcomes = [future.result() for future in futures]
     if judge_task is not None:
