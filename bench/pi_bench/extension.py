@@ -12,9 +12,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import session
+from pi_bench import session
 
-HARNESS = Path(__file__).resolve().parent
+HARNESS = Path(__file__).resolve().parents[1]
 REPO = HARNESS.parent
 EXTENSIONS = "extensions"  # the dir under REPO holding one dir per extension
 
@@ -22,6 +22,7 @@ EXTENSIONS = "extensions"  # the dir under REPO holding one dir per extension
 @dataclass(frozen=True)
 class DryRun:
     """One arm's dry run, as dry read it."""
+
     arm: dict  # its plan["arms"] entry
     records: list[dict]  # the stub's saved requests, in order
     probe: str  # what the stub's probe printed, as tool results carried it
@@ -45,6 +46,7 @@ class Extension:
 @dataclass(frozen=True)
 class Package:
     """A package with a bench. Its runs, jobs and results live in its bench dir; task sources live in the harness."""
+
     name: str  # the dir under extensions/ and the tar's prefix; the npm name before the packages took a scope
     bench: Path  # extensions/<name>/bench
     extension: Extension = field(repr=False)

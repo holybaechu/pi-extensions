@@ -152,7 +152,10 @@ describe("tools other extensions register for tool search or late", () => {
 	});
 
 	test("shellmode --list names the groups, and a line of a group's list is enough to call the tool", async () => {
-		assert.equal((await testSession.bash("shellmode --list")).output, "tools: 1 tool. shellmode tools --list lists it\ntickets: 2 tools. shellmode tickets --list lists them\n");
+		assert.equal(
+			(await testSession.bash("shellmode --list")).output,
+			"tools: 1 tool. shellmode tools --list lists it\ntickets: 2 tools. shellmode tickets --list lists them\n",
+		);
 		const { output, isError } = await testSession.bash("shellmode tickets --list | grep tickets_get");
 		assert.equal(isError, false, output);
 		assert.equal(output, "tickets_get --id <int>: Look up a ticket.\n");
@@ -348,7 +351,10 @@ describe("codemode tools of no namespace", () => {
 	let testSession: TestSession;
 
 	before(async () => {
-		testSession = await openSession({ extensionFactories: [createShellmodeExtension(), createCodemodeExtension(), codemodeTool("loose", "A tool of no namespace.")], tools: ["+codemode"] });
+		testSession = await openSession({
+			extensionFactories: [createShellmodeExtension(), createCodemodeExtension(), codemodeTool("loose", "A tool of no namespace.")],
+			tools: ["+codemode"],
+		});
 	});
 
 	after(async () => {

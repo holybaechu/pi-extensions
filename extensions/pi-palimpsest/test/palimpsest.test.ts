@@ -21,7 +21,8 @@ afterEach(async () => {
 });
 
 function echo(text: string, id: string, thinking?: string): Reply {
-	return () => fauxAssistantMessage([...(thinking === undefined ? [] : [fauxThinking(thinking)]), fauxToolCall("echo", { text }, { id })], { stopReason: "toolUse" });
+	return () =>
+		fauxAssistantMessage([...(thinking === undefined ? [] : [fauxThinking(thinking)]), fauxToolCall("echo", { text }, { id })], { stopReason: "toolUse" });
 }
 
 function say(text: string): Reply {
@@ -57,7 +58,9 @@ function isOk(line: FileLine): boolean {
 }
 
 function texts(messages: readonly Message[]): string[] {
-	return messages.flatMap((message) => (typeof message.content === "string" ? [message.content] : message.content.flatMap((block) => (block.type === "text" ? [block.text] : []))));
+	return messages.flatMap((message) =>
+		typeof message.content === "string" ? [message.content] : message.content.flatMap((block) => (block.type === "text" ? [block.text] : [])),
+	);
 }
 
 function toolResult(request: Request, toolCallId: string) {
@@ -150,7 +153,9 @@ test("rewriting a tool result changes what the next request carries", async () =
 
 test("removing an assistant message with a tool call removes its result too", async () => {
 	await firstPrompt();
-	const { request, status } = await afterEdit((lines) => lines.filter((line) => !(line.role === "assistant" && JSON.stringify(line.content).includes("call-1"))));
+	const { request, status } = await afterEdit((lines) =>
+		lines.filter((line) => !(line.role === "assistant" && JSON.stringify(line.content).includes("call-1"))),
+	);
 
 	assert.equal(toolResult(request, "call-1"), undefined);
 	assert.deepEqual(orphans(request.messages), []);
@@ -171,7 +176,11 @@ test("a rewritten thinking block is refused, and its message stays unchanged", a
 	await firstPrompt("plan A");
 	const id = entryId((entry) => entry.message.role === "assistant" && entry.message.content.some((block) => block.type === "thinking"));
 	const { request, status, display } = await afterEdit((lines) =>
-		lines.map((line) => (line.id === id && Array.isArray(line.content) ? { ...line, content: line.content.map((block) => (block.type === "thinking" ? { ...block, thinking: "plan B" } : block)) } : line)),
+		lines.map((line) =>
+			line.id === id && Array.isArray(line.content)
+				? { ...line, content: line.content.map((block) => (block.type === "thinking" ? { ...block, thinking: "plan B" } : block)) }
+				: line,
+		),
 	);
 
 	const assistant = request.messages.find((message): message is AssistantMessage => message.role === "assistant");
@@ -187,7 +196,11 @@ test("a rewritten thinking block is refused, and its message stays unchanged", a
 test("shortening a tool call's arguments keeps the call and its result", async () => {
 	await t.prompt("first", echo("x".repeat(5000), "call-1"), say("ok"));
 	const { request, status } = await afterEdit((lines) =>
-		lines.map((line) => (line.role === "assistant" && Array.isArray(line.content) ? { ...line, content: line.content.map((block) => (block.type === "toolCall" ? { ...block, arguments: { text: "x" } } : block)) } : line)),
+		lines.map((line) =>
+			line.role === "assistant" && Array.isArray(line.content)
+				? { ...line, content: line.content.map((block) => (block.type === "toolCall" ? { ...block, arguments: { text: "x" } } : block)) }
+				: line,
+		),
 	);
 
 	const calls = request.messages.flatMap((message) => (message.role === "assistant" ? message.content : []));
@@ -226,8 +239,10 @@ test("a request that fails after an edit undoes the edit, and the next prompt ca
 	await firstPrompt();
 	const ok = okId();
 	const failure = "400 messages.4: unexpected tool_use_id found in tool_result blocks";
-	await t.prompt("second", editing((lines) => lines.filter((line) => !isOk(line)), echo("beta", "call-2")), () =>
-		fauxAssistantMessage("", { stopReason: "error", errorMessage: failure }),
+	await t.prompt(
+		"second",
+		editing((lines) => lines.filter((line) => !isOk(line)), echo("beta", "call-2")),
+		() => fauxAssistantMessage("", { stopReason: "error", errorMessage: failure }),
 	);
 
 	assert.deepEqual(contextEdits(), [
@@ -248,10 +263,14 @@ test("a request that fails after an edit undoes the edit, and the next prompt ca
 
 test("a request that fails with a transient status keeps the edit", async () => {
 	await firstPrompt();
-	await t.prompt("second", editing((lines) => lines.filter((line) => !isOk(line)), echo("beta", "call-2")), async () => {
-		await t.session.extensionRunner.emit({ type: "after_provider_response", status: 503, headers: {} });
-		return fauxAssistantMessage("", { stopReason: "error", errorMessage: "the provider failed" });
-	});
+	await t.prompt(
+		"second",
+		editing((lines) => lines.filter((line) => !isOk(line)), echo("beta", "call-2")),
+		async () => {
+			await t.session.extensionRunner.emit({ type: "after_provider_response", status: 503, headers: {} });
+			return fauxAssistantMessage("", { stopReason: "error", errorMessage: "the provider failed" });
+		},
+	);
 
 	assert.equal(contextEdits().length, 1);
 	const [request] = await t.prompt("third", say("done"));
@@ -343,7 +362,9 @@ test("turns without an edit append no context_edit, and each request is what Pi 
 	const built =
 		(reply: Reply): Reply =>
 		(request) => {
-			const messages = t.session.sessionManager.buildSessionContext().messages.filter((message) => message.role !== "custom" || !isStatus(message.content as string));
+			const messages = t.session.sessionManager
+				.buildSessionContext()
+				.messages.filter((message) => message.role !== "custom" || !isStatus(message.content as string));
 			const expected = convertToLlm(messages).filter((message) => message.role !== "system");
 			const sent = request.messages.map((message) =>
 				message.role === "toolResult" ? { ...message, content: message.content.filter((block) => block.type !== "text" || !isStatus(block.text)) } : message,
@@ -398,7 +419,9 @@ function breakpoints(payload: unknown): string[] {
 	return [
 		...(body.tools ?? []).flatMap((tool, i) => (tool.cache_control ? [`tools[${i}]`] : [])),
 		...(body.system ?? []).flatMap((block, i) => (block.cache_control ? [`system[${i}]`] : [])),
-		...body.messages.flatMap((message, i) => (Array.isArray(message.content) ? message.content.flatMap((block, j) => (block.cache_control ? [`messages[${i}][${j}]`] : [])) : [])),
+		...body.messages.flatMap((message, i) =>
+			Array.isArray(message.content) ? message.content.flatMap((block, j) => (block.cache_control ? [`messages[${i}][${j}]`] : [])) : [],
+		),
 	];
 }
 
@@ -409,14 +432,22 @@ function resultIndex(payload: unknown, toolCallId: string): number {
 
 /** A payload as the cache reads it: without breakpoints, and with string content as the one text block it stands for. */
 function cached(payload: unknown): Body {
-	return JSON.parse(JSON.stringify(payload, (key, value: unknown) => (key === "cache_control" ? undefined : key === "content" && typeof value === "string" ? [{ type: "text", text: value }] : value)));
+	return JSON.parse(
+		JSON.stringify(payload, (key, value: unknown) =>
+			key === "cache_control" ? undefined : key === "content" && typeof value === "string" ? [{ type: "text", text: value }] : value,
+		),
+	);
 }
 
 /** A prompt with two tool calls, then one whose first turn rewrites call-2's result. Returns the index of the payload after the edit. */
 async function editCall2(): Promise<number> {
 	await t.prompt("first", echo("alpha", "call-1"), echo("gamma", "call-2"), say("ok"));
 	const editTurn = t.payloads().length;
-	await t.prompt("second", editing((lines) => lines.map((line) => (line.toolCallId === "call-2" ? { ...line, content: "g" } : line)), echo("beta", "call-3")), say("done"));
+	await t.prompt(
+		"second",
+		editing((lines) => lines.map((line) => (line.toolCallId === "call-2" ? { ...line, content: "g" } : line)), echo("beta", "call-3")),
+		say("done"),
+	);
 	assert.equal(contextEdits().length, 1);
 	return editTurn + 1;
 }
@@ -448,7 +479,8 @@ test("requests that follow no edit go out as Pi built them, even when their earl
 	const rewriteCall2 = (pi: ExtensionAPI) =>
 		pi.on("before_provider_request", (event) => {
 			for (const message of rewrite ? (event.payload as Body).messages : []) {
-				for (const block of Array.isArray(message.content) ? message.content : []) if (block.tool_use_id === "call-2") Object.assign(block, { content: "rewritten" });
+				for (const block of Array.isArray(message.content) ? message.content : [])
+					if (block.tool_use_id === "call-2") Object.assign(block, { content: "rewritten" });
 			}
 		});
 	await anthropic(API_KEY, [rewriteCall2]);

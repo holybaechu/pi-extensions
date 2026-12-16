@@ -23,7 +23,7 @@ confirm = [
 ]
 agent_timeout_sec = 3600
 # Grades only the verifier's own test run: grading.py says why.
-verifier = "grading:FreshReports"
+verifier = "pi_bench.grading:FreshReports"
 splits = { heldout = 8, dev = 4 }
 max_agent_sec = 900
 exclude = {}

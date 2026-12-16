@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.1]
+
+- Its peer dependency on Pi is `>=1.2.0`, the oldest Pi its tests pass on, rather than any version. npm warns when you install it into an older Pi.
+
 ## [0.1.0]
 
 First release.

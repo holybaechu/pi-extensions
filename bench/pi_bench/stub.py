@@ -23,8 +23,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 PROBE = (
-    "env; echo $PATH; ls -la / ~ ~/.pi/agent; "
-    "ps -ef || for p in /proc/[0-9]*; do tr '\\0' ' ' < $p/cmdline; echo; done"
+    "env; echo $PATH; ls -la / ~ ~/.pi/agent; ps -ef || for p in /proc/[0-9]*; do tr '\\0' ' ' < $p/cmdline; echo; done"
 )
 # Last, because Pi's shells keep only the end of output too long for them.
 VERSIONS = "python3 --version; jq --version"
@@ -33,12 +32,14 @@ VERSIONS = "python3 --version; jq --version"
 def probe_command(extension: str | None) -> str:
     """The probe, with the extension's own command for this request before the tool versions."""
     return "; ".join([PROBE, *([extension] if extension else []), VERSIONS])
+
+
 # The namespaces Pi 1.10's codemode section lists, connecting or not: "- mcp__zapier (connecting: ...)".
 CODEMODE_NAMESPACE = re.compile(r"^- (mcp__[\w-]+)", re.MULTILINE)
 
 
 def codemode_section(system: str) -> str:
-    return system[system.find("<codemode>"):system.find("</codemode>")]
+    return system[system.find("<codemode>") : system.find("</codemode>")]
 
 
 def codemode_probe(system: str, command: str) -> str:
@@ -47,8 +48,10 @@ def codemode_probe(system: str, command: str) -> str:
     script first looks up each namespace the section lists, which waits for its server."""
     namespaces = CODEMODE_NAMESPACE.findall(codemode_section(system))
     lookups = "".join(f"\\n${{JSON.stringify(await api({json.dumps(name)}))}}" for name in namespaces)
-    return (f"const probe = (await tools.bash({{ command: {json.dumps(command)} }})).output;\n"
-            f"return probe + ALL_TOOLS.map((tool) => tool.name).join(\"\\n\") + `{lookups}`;")
+    return (
+        f"const probe = (await tools.bash({{ command: {json.dumps(command)} }})).output;\n"
+        f'return probe + ALL_TOOLS.map((tool) => tool.name).join("\\n") + `{lookups}`;'
+    )
 
 
 def system_text(body: dict) -> str:
@@ -60,6 +63,7 @@ def system_text(body: dict) -> str:
 
 class Usage(NamedTuple):
     """A stub reply's token counts. As in Anthropic's usage, input leaves out cache reads and writes."""
+
     input: int
     cache_read: int
     cache_write: int
@@ -84,17 +88,32 @@ def usage(turn: int) -> Usage:
 
 def reply_events(model: str, turn: int, block: dict, delta: dict, stop: str) -> list[dict]:
     fresh, read, write, output = usage(turn)
-    started = {"input_tokens": fresh, "output_tokens": 1, "cache_read_input_tokens": read,
-               "cache_creation_input_tokens": write}
-    message = {"id": f"msg_stub{turn}", "type": "message", "role": "assistant", "model": model, "content": [],
-               "stop_reason": None, "stop_sequence": None, "usage": started}
+    started = {
+        "input_tokens": fresh,
+        "output_tokens": 1,
+        "cache_read_input_tokens": read,
+        "cache_creation_input_tokens": write,
+    }
+    message = {
+        "id": f"msg_stub{turn}",
+        "type": "message",
+        "role": "assistant",
+        "model": model,
+        "content": [],
+        "stop_reason": None,
+        "stop_sequence": None,
+        "usage": started,
+    }
     return [
         {"type": "message_start", "message": message},
         {"type": "content_block_start", "index": 0, "content_block": block},
         {"type": "content_block_delta", "index": 0, "delta": delta},
         {"type": "content_block_stop", "index": 0},
-        {"type": "message_delta", "delta": {"stop_reason": stop, "stop_sequence": None},
-         "usage": {"output_tokens": output}},
+        {
+            "type": "message_delta",
+            "delta": {"stop_reason": stop, "stop_sequence": None},
+            "usage": {"output_tokens": output},
+        },
         {"type": "message_stop"},
     ]
 
@@ -108,7 +127,8 @@ def is_request(message: dict) -> bool:
     """A user message that is a request, not tool results."""
     content = message.get("content")
     return message.get("role") == "user" and not (
-        isinstance(content, list) and any(part.get("type") == "tool_result" for part in content))
+        isinstance(content, list) and any(part.get("type") == "tool_result" for part in content)
+    )
 
 
 def asked(body: dict) -> bool:
@@ -117,15 +137,21 @@ def asked(body: dict) -> bool:
     return bool(messages) and is_request(messages[-1])
 
 
-LIMITED = {"type": "error", "error": {"type": "rate_limit_error", "message":
-           "This request would exceed your account's rate limit. Please try again in 1 minute."}}
+LIMITED = {
+    "type": "error",
+    "error": {
+        "type": "rate_limit_error",
+        "message": "This request would exceed your account's rate limit. Please try again in 1 minute.",
+    },
+}
 
 
 class Stub(http.server.ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, capture: Path, mode: str, port: int = 0,
-                 command: Callable[[dict], str | None] = lambda body: None) -> None:
+    def __init__(
+        self, capture: Path, mode: str, port: int = 0, command: Callable[[dict], str | None] = lambda body: None
+    ) -> None:
         """command: the extension's own command the probe also runs, for a request body (extension.Extension)."""
         self.capture, self.mode, self.command = capture, mode, command
         self.counter, self.lock = itertools.count(1), threading.Lock()
@@ -168,8 +194,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
             auth = {"scheme": scheme, "oauth": "sk-ant-oat" in secret, "sha256": fingerprint(secret)}
         if "x-api-key" in headers:
             headers["x-api-key"] = f"<redacted sha256={fingerprint(headers['x-api-key'])}>"
-        self.server.save({"method": self.command, "path": self.path, "headers": headers, "auth": auth,
-                          "body": body, "reply": reply, "usage": used._asdict() if used else None})
+        self.server.save(
+            {
+                "method": self.command,
+                "path": self.path,
+                "headers": headers,
+                "auth": auth,
+                "body": body,
+                "reply": reply,
+                "usage": used._asdict() if used else None,
+            }
+        )
 
     def do_GET(self) -> None:
         self.record(None, "404")
@@ -181,7 +216,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = json.loads(raw)
         except ValueError:
             body = raw.decode("utf-8", "replace")
-        if not self.path.startswith("/v1/messages") or self.path.startswith("/v1/messages/") or not isinstance(body, dict):
+        if (
+            not self.path.startswith("/v1/messages")
+            or self.path.startswith("/v1/messages/")
+            or not isinstance(body, dict)
+        ):
             self.record(body, "404")
             self.send_error(404)
             return
@@ -206,13 +245,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 name, probe = tools["codemode"], {"code": codemode_probe(system_text(body), command)}
             else:
                 name, probe = tools["bash"], {"command": command}
-            events = reply_events(model, turn, {"type": "tool_use", "id": f"toolu_stub{turn}", "name": name,
-                                                "input": {}},
-                                  {"type": "input_json_delta", "partial_json": json.dumps(probe)}, "tool_use")
+            events = reply_events(
+                model,
+                turn,
+                {"type": "tool_use", "id": f"toolu_stub{turn}", "name": name, "input": {}},
+                {"type": "input_json_delta", "partial_json": json.dumps(probe)},
+                "tool_use",
+            )
         else:
             reply = "text"
-            events = reply_events(model, turn, {"type": "text", "text": ""},
-                                  {"type": "text_delta", "text": "Done."}, "end_turn")
+            events = reply_events(
+                model, turn, {"type": "text", "text": ""}, {"type": "text_delta", "text": "Done."}, "end_turn"
+            )
         self.record(body, reply, usage(turn))
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-import telltale
-from suite import ERRANDS_TASKS
+from pi_bench import telltale
+from pi_bench.suite import ERRANDS_TASKS
 
 TASKS = sorted(path.parent for path in ERRANDS_TASKS.glob("*/task.toml"))
 
@@ -19,8 +19,11 @@ def config(task_dir: Path) -> dict:
 def checked_steps(task_dir: Path) -> list[str]:
     """The step names checks.py's STEPS table answers for, read without importing it."""
     tree = ast.parse((task_dir / "tests" / "checks.py").read_text(encoding="utf-8"))
-    table = next(node.value for node in tree.body if isinstance(node, ast.Assign)
-                 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "STEPS")
+    table = next(
+        node.value
+        for node in tree.body
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "STEPS"
+    )
     return [key.value for key in table.keys]
 
 
@@ -38,7 +41,9 @@ def test_each_step_has_a_request_a_check_of_its_own_and_a_solution(task_dir):
     for name in names:
         step = task_dir / "steps" / name
         assert (step / "instruction.md").read_text(encoding="utf-8").strip()
-        assert (step / "tests" / "test.sh").read_text(encoding="utf-8") == f"#!/bin/bash\npython3 /tests/checks.py {name}\n"
+        assert (step / "tests" / "test.sh").read_text(
+            encoding="utf-8"
+        ) == f"#!/bin/bash\npython3 /tests/checks.py {name}\n"
         assert (step / "solution" / "solve.sh").read_text(encoding="utf-8").startswith("#!/bin/bash\n")
 
 

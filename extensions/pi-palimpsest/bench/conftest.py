@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-# This package's bench module, and the shared harness it plugs into.
-sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parents[3] / "bench")]
+# This package's bench module, which its tests import by name.
+sys.path.insert(0, str(Path(__file__).parent))
 
 collect_ignore_glob = ["jobs/*", "runs/*", "results/*", "smoke/*"]
 
@@ -14,7 +14,7 @@ collect_ignore_glob = ["jobs/*", "runs/*", "results/*", "smoke/*"]
 def palimpsest(tmp_path, monkeypatch):
     """pi-palimpsest's package as the CLI loads it by name: its own suite.toml, and its runs, jobs, results and
     frozen.json under tmp_path/bench."""
-    import extension
+    from pi_bench import extension
 
     load = extension.load
     package = dataclasses.replace(load("pi-palimpsest"), bench=tmp_path / "bench")

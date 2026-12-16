@@ -11,10 +11,10 @@ import json
 import re
 import shlex
 
-from dry import tool_results
-from extension import DryRun, Extension
-from session import Session
-from stub import FIRST_CALL, is_request
+from pi_bench.dry import tool_results
+from pi_bench.extension import DryRun, Extension
+from pi_bench.session import Session
+from pi_bench.stub import FIRST_CALL, is_request
 
 # The start of Palimpsest's status line, as src/index.ts writes it.
 STATUS_MARK = "[palimpsest] context"
@@ -36,7 +36,7 @@ def edit_command(body: dict) -> str | None:
     if len(requests) != 2 or not (found := CONTEXT_FILE.search(json.dumps(body))):
         return None
     path = shlex.quote(found.group(1))
-    return f"grep -v '\"toolCallId\":\"{FIRST_CALL}\"' {path} > {path}.new && mv {path}.new {path}"
+    return f'grep -v \'"toolCallId":"{FIRST_CALL}"\' {path} > {path}.new && mv {path}.new {path}'
 
 
 def result_text(body: dict, call: str) -> str | None:
@@ -45,8 +45,11 @@ def result_text(body: dict, call: str) -> str | None:
         for part in message.get("content") if isinstance(message.get("content"), list) else []:
             if part.get("type") == "tool_result" and part.get("tool_use_id") == call:
                 content = part.get("content")
-                return content if isinstance(content, str) else next(
-                    (piece.get("text") for piece in content or [] if piece.get("type") == "text"), "")
+                return (
+                    content
+                    if isinstance(content, str)
+                    else next((piece.get("text") for piece in content or [] if piece.get("type") == "text"), "")
+                )
     return None
 
 
@@ -58,8 +61,10 @@ def dry_failures(run: DryRun) -> list[str]:
     answers = [record["body"] for record in run.records[1::2]]  # each request that carries a tool call's result
     missing = [step for step, body in enumerate(answers, 1) if STATUS_MARK not in tool_results(body)]
     if ours and (missing or not answers):
-        failures.append(f"the request after the tool call has no {STATUS_MARK!r} line in a tool result"
-                        + (f" (steps {missing})" if run.steps > 1 else ""))
+        failures.append(
+            f"the request after the tool call has no {STATUS_MARK!r} line in a tool result"
+            + (f" (steps {missing})" if run.steps > 1 else "")
+        )
     if not ours and any(STATUS_MARK in json.dumps(record["body"].get("messages")) for record in run.records):
         failures.append(f"a stock arm's request carries a {STATUS_MARK!r} line")
     if ours and run.steps > 1 and run.records:

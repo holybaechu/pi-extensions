@@ -6,8 +6,8 @@ from collections.abc import Callable
 from pathlib import Path
 from time import sleep
 
-import runs
-import supervisor
+from pi_bench import runs
+from pi_bench import supervisor
 
 POLL_SEC = 60
 # Until a new supervisor writes its first heartbeat, is_running reads it as dead and a poll would start another.
@@ -34,7 +34,7 @@ def problems(name: str, steps: object, parse: Parse) -> list[str]:
         try:
             args = parse(argv)
         except SystemExit:
-            out.append(f"{where}: cli.py does not accept {argv}")
+            out.append(f"{where}: bench does not accept {argv}")
             continue
         launches = getattr(args, "command", None) in EXPERIMENT_COMMANDS and getattr(args, "yes", False)
         if exp is None:
@@ -64,8 +64,9 @@ def create(directory: Path, steps: list[dict]) -> None:
     if (directory / "plan.json").is_file():
         raise Refused(f"{name}: an experiment has this name")
     directory.mkdir(parents=True, exist_ok=True)
-    supervisor.write(directory / "chain.json",
-                     {"name": name, "created": time.strftime("%Y%m%d-%H%M%S"), "steps": steps})
+    supervisor.write(
+        directory / "chain.json", {"name": name, "created": time.strftime("%Y%m%d-%H%M%S"), "steps": steps}
+    )
 
 
 def done(directory: Path) -> set[int]:
@@ -108,7 +109,7 @@ def run_step(run: Run, argv: list[str]) -> int:
 
 def experiment_step(run: Run, argv: list[str], exp: Path) -> None:
     if not (exp / "plan.json").is_file():
-        supervisor.log(f"start {exp.name}: cli.py {' '.join(argv)}")
+        supervisor.log(f"start {exp.name}: bench {' '.join(argv)}")
         code = run_step(run, argv)
         if not (exp / "plan.json").is_file():
             raise Stopped(f"{exp.name}: `{argv[0]}` exited {code} without starting the experiment")
@@ -119,21 +120,26 @@ def experiment_step(run: Run, argv: list[str], exp: Path) -> None:
             running = supervisor.is_running(exp)
             left = pending(exp)
         except (OSError, ValueError) as error:  # Windows refuses a read while the supervisor replaces the file
-            supervisor.log(f"{exp.name}: could not read its files ({type(error).__name__}: {error}); "
-                           f"trying again in {POLL_SEC} s")
+            supervisor.log(
+                f"{exp.name}: could not read its files ({type(error).__name__}: {error}); trying again in {POLL_SEC} s"
+            )
             sleep(POLL_SEC)
             continue
         if state.get("halted"):
-            raise Stopped(f"{exp.name} halted: {state['halted']}. Fix it, run `resume {exp.name}`, "
-                          "then start the chain again.")
+            raise Stopped(
+                f"{exp.name} halted: {state['halted']}. Fix it, run `resume {exp.name}`, then start the chain again."
+            )
         if not running and not left:
             return
         if not running:
             if (exp / "STOP").exists():
                 raise Stopped(f"{exp.name} was stopped. Run `resume {exp.name}`, then start the chain again.")
             pid = supervisor.launch_detached(exp)
-            supervisor.log(f"{exp.name}: supervisor started (pid {pid})" if pid
-                           else f"{exp.name}: could not start the supervisor; trying again in {POLL_SEC} s")
+            supervisor.log(
+                f"{exp.name}: supervisor started (pid {pid})"
+                if pid
+                else f"{exp.name}: could not start the supervisor; trying again in {POLL_SEC} s"
+            )
         sleep(POLL_SEC)
 
 
@@ -151,7 +157,7 @@ def drive(directory: Path, run: Run) -> int:
             if step["exp"]:
                 experiment_step(run, step["argv"], directory.parent / step["exp"])
             else:
-                supervisor.log(f"step {index}: cli.py {' '.join(step['argv'])}")
+                supervisor.log(f"step {index}: bench {' '.join(step['argv'])}")
                 if code := run_step(run, step["argv"]):
                     raise Stopped(f"step {index} `{step['argv'][0]}` exited {code}")
             record(directory, {"step": index, **step, "at": time.time()})
@@ -182,11 +188,13 @@ def status(directory: Path) -> str:
     steps = supervisor.read(directory / "chain.json")["steps"]
     finished = done(directory)
     current = next((index for index in range(len(steps)) if index not in finished), None)
-    lines = [f"{name}: {len(finished)} of {len(steps)} steps done; driver "
-             + ("running" if driver_running(directory) else f"not running; `chain {name}` starts it")]
+    lines = [
+        f"{name}: {len(finished)} of {len(steps)} steps done; driver "
+        + ("running" if driver_running(directory) else f"not running; `chain {name}` starts it")
+    ]
     for index, step in enumerate(steps):
         state = "done" if index in finished else "current" if index == current else "waiting"
-        lines.append(f"  {index} {state:7} cli.py {' '.join(step['argv'])}")
+        lines.append(f"  {index} {state:7} bench {' '.join(step['argv'])}")
         exp = directory.parent / step["exp"] if step["exp"] else None
         if exp and (exp / "plan.json").is_file():
             lines += ["      " + line for line in supervisor.status(exp).splitlines()]

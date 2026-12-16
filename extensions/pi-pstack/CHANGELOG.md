@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.2]
+
+- Its peer dependency on Pi is `>=1.2.0`, the oldest Pi its tests pass on, rather than any version. npm warns when you install it into an older Pi.
+
 ## [0.2.1]
 
 - A wrong `pstack.routing` setting's warning names the value pi-pstack uses, `true`, rather than saying pi-pstack ignores it. pi-pstack reads its settings with `@holybaechu/pi-settings`.

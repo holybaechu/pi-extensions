@@ -13,15 +13,15 @@ from pathlib import Path
 
 from harbor.agents.installed.base import NonZeroAgentExitCodeError
 
-import extension
-import harbor_io
-import runs
-import suite
-from arms import agent_kwargs
-from extension import HARNESS
-from pi_agent import AGENT_IMPORT, ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
-from runs import RunKey, Status, Verdict
-from suite import Task
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import runs
+from pi_bench import suite
+from pi_bench.arms import agent_kwargs
+from pi_bench.extension import HARNESS
+from pi_bench.pi_agent import AGENT_IMPORT, ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
+from pi_bench.runs import RunKey, Status, Verdict
+from pi_bench.suite import Task
 
 POLL_SEC = 5
 SLACK_SEC = 60 * 60
@@ -89,8 +89,9 @@ def _family(cls: type) -> list[type]:
 
 # Harbor grades after an agent timeout or a failed agent run by default. Those runs are unsolved or go
 # again whatever the grade says, and on ShellBench the grade is a paid judge, so Harbor skips it.
-UNGRADED = sorted({"AgentTimeoutError", PiRunError.__name__,
-                   *(cls.__name__ for cls in _family(NonZeroAgentExitCodeError))})
+UNGRADED = sorted(
+    {"AgentTimeoutError", PiRunError.__name__, *(cls.__name__ for cls in _family(NonZeroAgentExitCodeError))}
+)
 
 
 def job_config(plan: dict, run: dict, jobs_dir: Path, suite_config: dict) -> tuple[dict, dict[str, str]]:
@@ -100,12 +101,14 @@ def job_config(plan: dict, run: dict, jobs_dir: Path, suite_config: dict) -> tup
         "job_name": "job",
         "jobs_dir": jobs_dir.as_posix(),
         "n_concurrent_trials": 1,
-        "agents": [{
-            "import_path": AGENT_IMPORT,
-            "model_name": f"anthropic/{plan['model']}",
-            "kwargs": agent_kwargs(plan["arms"][run["key"]["arm"]]),
-            **agent_timeouts(task, suite_config),
-        }],
+        "agents": [
+            {
+                "import_path": AGENT_IMPORT,
+                "model_name": f"anthropic/{plan['model']}",
+                "kwargs": agent_kwargs(plan["arms"][run["key"]["arm"]]),
+                **agent_timeouts(task, suite_config),
+            }
+        ],
         "override_error_policy": {name: {"should_grade": False} for name in UNGRADED},
         "verifier": suite.verifier(task.source, suite_config),
         **suite.harbor_target(task, suite_config),
@@ -119,8 +122,11 @@ def job_config(plan: dict, run: dict, jobs_dir: Path, suite_config: dict) -> tup
         config["agents"][0]["resume_trajectory"] = True
     if task.judged:
         # The judge's credential reaches only the verifier, through the variables its task.toml reads.
-        env |= {"AGENT_JUDGE_API_URL": plan.get("endpoint") or ANTHROPIC_URL, "AGENT_JUDGE_MODEL": plan["judge_model"],
-                "AGENT_JUDGE_API_KEY": read_token(Path(plan["token_file"]))}
+        env |= {
+            "AGENT_JUDGE_API_URL": plan.get("endpoint") or ANTHROPIC_URL,
+            "AGENT_JUDGE_MODEL": plan["judge_model"],
+            "AGENT_JUDGE_API_KEY": read_token(Path(plan["token_file"])),
+        }
     return config, env
 
 
@@ -141,8 +147,9 @@ def alive(pid: int | None) -> bool:
 def command_line(pid: int) -> str:
     if os.name == "nt":
         query = f"(Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}').CommandLine"
-        out = subprocess.run(["powershell", "-NoProfile", "-Command", query], capture_output=True, text=True,
-                             errors="replace").stdout
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", query], capture_output=True, text=True, errors="replace"
+        ).stdout
     else:
         try:
             out = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
@@ -213,10 +220,19 @@ class Supervisor:
         self.children: dict[RunKey, dict] = {}
 
     def save(self) -> None:
-        self.state |= {"pid": os.getpid(), "heartbeat": now(),
-                       "running": {key.slug: {"pid": c["proc"].pid, "job_dir": c["job_dir"].as_posix(),
-                                              "key": asdict(key), "attempt": c["n"]}
-                                   for key, c in self.children.items()}}
+        self.state |= {
+            "pid": os.getpid(),
+            "heartbeat": now(),
+            "running": {
+                key.slug: {
+                    "pid": c["proc"].pid,
+                    "job_dir": c["job_dir"].as_posix(),
+                    "key": asdict(key),
+                    "attempt": c["n"],
+                }
+                for key, c in self.children.items()
+            },
+        }
         write(self.exp / "state.json", self.state)
 
     def append(self, line: dict) -> None:
@@ -280,12 +296,25 @@ class Supervisor:
         output = (jobs_dir / "harbor.log").open("w", encoding="utf-8")
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
         self.record_start(key, attempt)
-        proc = subprocess.Popen(harbor_io.job_command(config_path), cwd=HARNESS, env=harbor_io.harbor_env(env),
-                                stdout=output, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                                creationflags=flags, start_new_session=os.name != "nt")
-        self.children[key] = {"proc": proc, "n": attempt, "job_dir": jobs_dir, "output": output,
-                              "started": now(), "cap": wall_cap(Task(self.runs[key]["source"], self.runs[key]["name"]), self.config),
-                              "token": self.token()}
+        proc = subprocess.Popen(
+            harbor_io.job_command(config_path),
+            cwd=HARNESS,
+            env=harbor_io.harbor_env(env),
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            creationflags=flags,
+            start_new_session=os.name != "nt",
+        )
+        self.children[key] = {
+            "proc": proc,
+            "n": attempt,
+            "job_dir": jobs_dir,
+            "output": output,
+            "started": now(),
+            "cap": wall_cap(Task(self.runs[key]["source"], self.runs[key]["name"]), self.config),
+            "token": self.token(),
+        }
         self.save()
         log(f"start {key.slug} attempt {attempt}")
 
@@ -302,7 +331,8 @@ class Supervisor:
         else:
             log_text = "" if killed else Path(child["output"].name).read_text(encoding="utf-8", errors="replace")
             verdict = runs.offline(log_text) or Verdict(
-                Status.ERRORED, killed or f"Harbor exited {child['proc'].returncode} before a trial")
+                Status.ERRORED, killed or f"Harbor exited {child['proc'].returncode} before a trial"
+            )
         self.append(runs.end_line(key, child["n"], now(), verdict, trials[0] if trials else None))
         log(f"end {key.slug} attempt {child['n']}: {verdict.status} ({verdict.reason[:160]})")
         if verdict.status is Status.LIMITED:
@@ -385,20 +415,29 @@ def launch_detached(exp: Path) -> int | None:
 
 
 def detach(package: str, cli_args: list[str]) -> int | None:
-    """Start `cli.py <package> <cli_args>` in the background, outliving this process."""
-    command = [sys.executable, str(HARNESS / "cli.py"), package, *cli_args]
+    """Start `bench <package> <cli_args>` in the background, outliving this process."""
+    command = [sys.executable, "-m", "pi_bench.cli", package, *cli_args]
     if os.name == "nt":
         # Win32_Process.Create starts the process from the WMI service, outside the caller's job
         # object, so closing the terminal or the agent session does not take it down.
         line = subprocess.list2cmdline(command).replace("'", "''")
-        script = (f"$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
-                  f"@{{CommandLine='{line}'; CurrentDirectory='{str(HARNESS).replace(chr(39), chr(39) * 2)}'}}; "
-                  "if ($r.ReturnValue -ne 0) { exit $r.ReturnValue }; $r.ProcessId")
-        out = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True,
-                             errors="replace")
+        script = (
+            f"$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
+            f"@{{CommandLine='{line}'; CurrentDirectory='{str(HARNESS).replace(chr(39), chr(39) * 2)}'}}; "
+            "if ($r.ReturnValue -ne 0) { exit $r.ReturnValue }; $r.ProcessId"
+        )
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, errors="replace"
+        )
         return int(out.stdout.strip()) if out.returncode == 0 and out.stdout.strip().isdigit() else None
-    proc = subprocess.Popen(command, cwd=HARNESS, start_new_session=True, stdin=subprocess.DEVNULL,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    proc = subprocess.Popen(
+        command,
+        cwd=HARNESS,
+        start_new_session=True,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     return proc.pid
 
 
@@ -432,6 +471,8 @@ def status(exp: Path) -> str:
         lines.append(f"  HALTED: {state['halted']}")
     paused_until = state.get("paused_until", 0)
     if paused_until > now():
-        lines.append(f"  paused until {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(paused_until))}: "
-                     f"{state.get('pause_reason', '')[:160]}")
+        lines.append(
+            f"  paused until {time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(paused_until))}: "
+            f"{state.get('pause_reason', '')[:160]}"
+        )
     return "\n".join(lines)

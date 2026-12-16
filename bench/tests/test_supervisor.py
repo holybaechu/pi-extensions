@@ -12,12 +12,12 @@ from harbor.models.job.config import JobConfig
 from harbor.models.trial.error_policy import policy_for
 from harbor.trial.trial import Trial
 
-import extension
-import harbor_io
-import runs
-import suite
-import supervisor
-from runs import RunKey, Status, Verdict
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import runs
+from pi_bench import suite
+from pi_bench import supervisor
+from pi_bench.runs import RunKey, Status, Verdict
 
 KEY = RunKey("shellbench:t1", "baseline", 1, "claude-sonnet-5-5")
 CONFIG = extension.load("pi-shellmode").suite
@@ -49,7 +49,11 @@ def clock(monkeypatch):
 def sup(tmp_path, monkeypatch, clock):
     monkeypatch.setattr(supervisor, "kill_tree", lambda pid: None)
     monkeypatch.setattr(supervisor, "remove_containers", lambda job_dir: None)
-    plan = {"model": "claude-sonnet-5-5", "package": "pi-shellmode", "runs": [{"key": asdict(KEY), "source": "shellbench", "name": "t1"}]}
+    plan = {
+        "model": "claude-sonnet-5-5",
+        "package": "pi-shellmode",
+        "runs": [{"key": asdict(KEY), "source": "shellbench", "name": "t1"}],
+    }
     (tmp_path / "plan.json").write_text(json.dumps(plan))
     return supervisor.Supervisor(tmp_path)
 
@@ -61,8 +65,14 @@ def attempt(sup, n=1, error=None, reward=0.0) -> None:
     (trial / "result.json").write_text(json.dumps({"verifier_result": {"rewards": {"reward": reward}}}))
     message = {"role": "assistant", "content": [], "stopReason": "error" if error else "stop", "errorMessage": error}
     (trial / "agent" / "pi" / "sessions" / "s.jsonl").write_text(json.dumps({"type": "message", "message": message}))
-    sup.children[KEY] = {"proc": Proc(), "n": n, "job_dir": jobs_dir, "output": (sup.exp / f"out{n}").open("w"),
-                         "started": 0.0, "cap": 10.0}
+    sup.children[KEY] = {
+        "proc": Proc(),
+        "n": n,
+        "job_dir": jobs_dir,
+        "output": (sup.exp / f"out{n}").open("w"),
+        "started": 0.0,
+        "cap": 10.0,
+    }
 
 
 def last_status(sup) -> Status:
@@ -114,7 +124,10 @@ def token_file(sup, token: str) -> str:
 
 def test_a_token_revoked_by_its_refresh_reruns_the_run_and_leaves_the_queue_going(sup):
     started_with = token_file(sup, "sk-ant-oat01-old")
-    attempt(sup, error='401 {"type":"error","error":{"type":"authentication_error","message":"OAuth access token has been revoked."}}')
+    attempt(
+        sup,
+        error='401 {"type":"error","error":{"type":"authentication_error","message":"OAuth access token has been revoked."}}',
+    )
     sup.children[KEY]["token"] = started_with
     token_file(sup, "sk-ant-oat01-new")
     sup.finish(KEY)
@@ -145,11 +158,17 @@ def test_a_run_whose_files_sit_unchanged_for_45_min_keeps_running_inside_its_wal
     # Harbor copies the agent's logs to the host only when the agent ends, so a working agent
     # changes nothing in its attempt dir until then.
     key = RunKey("terminal-bench:layout-config-recreation2", "baseline", 1, "claude-sonnet-5-5")
-    plan = {"model": "claude-sonnet-5-5", "package": "pi-shellmode", "token_file": (tmp_path / "no-token").as_posix(),
-            "runs": [{"key": asdict(key), "source": "terminal-bench", "name": "layout-config-recreation2"}]}
+    plan = {
+        "model": "claude-sonnet-5-5",
+        "package": "pi-shellmode",
+        "token_file": (tmp_path / "no-token").as_posix(),
+        "runs": [{"key": asdict(key), "source": "terminal-bench", "name": "layout-config-recreation2"}],
+    }
     (tmp_path / "plan.json").write_text(json.dumps(plan))
     monkeypatch.setattr(supervisor, "job_config", lambda plan, run, jobs_dir, config: ({}, {}))
-    monkeypatch.setattr(supervisor.subprocess, "Popen", lambda *args, **kwargs: SimpleNamespace(pid=1, poll=lambda: None))
+    monkeypatch.setattr(
+        supervisor.subprocess, "Popen", lambda *args, **kwargs: SimpleNamespace(pid=1, poll=lambda: None)
+    )
     monkeypatch.setattr(supervisor, "kill_tree", lambda pid: None)
     monkeypatch.setattr(supervisor, "remove_containers", lambda job_dir: None)
     sup = supervisor.Supervisor(tmp_path)
@@ -176,8 +195,14 @@ def test_a_stopped_attempt_reruns_without_using_a_retry(sup):
 def test_harbor_dying_before_a_trial_is_errored(sup):
     jobs_dir = sup.exp / "attempts" / KEY.slug / "1"
     jobs_dir.mkdir(parents=True)
-    sup.children[KEY] = {"proc": Proc(), "n": 1, "job_dir": jobs_dir, "output": (sup.exp / "out").open("w"),
-                         "started": 0.0, "cap": 10.0}
+    sup.children[KEY] = {
+        "proc": Proc(),
+        "n": 1,
+        "job_dir": jobs_dir,
+        "output": (sup.exp / "out").open("w"),
+        "started": 0.0,
+        "cap": 10.0,
+    }
     sup.finish(KEY)
     assert last_status(sup) is Status.ERRORED
 
@@ -188,8 +213,14 @@ def test_harbor_dying_before_a_trial_for_lack_of_network_pauses_and_keeps_the_ru
         jobs_dir = sup.exp / "attempts" / KEY.slug / str(n)
         jobs_dir.mkdir(parents=True)
         (sup.exp / f"out{n}").write_text(f"Traceback\n{lost}\n")
-        sup.children[KEY] = {"proc": Proc(), "n": n, "job_dir": jobs_dir, "output": (sup.exp / f"out{n}").open("a"),
-                             "started": 0.0, "cap": 10.0}
+        sup.children[KEY] = {
+            "proc": Proc(),
+            "n": n,
+            "job_dir": jobs_dir,
+            "output": (sup.exp / f"out{n}").open("a"),
+            "started": 0.0,
+            "cap": 10.0,
+        }
         sup.finish(KEY)
     assert last_status(sup) is Status.LIMITED
     assert sup.state["paused_until"] == 1_000 + 300
@@ -226,8 +257,12 @@ def test_a_reader_holding_state_json_open_only_delays_the_write(tmp_path):
 
 def test_state_json_lists_each_attempt_before_the_next_one_starts(tmp_path, monkeypatch, clock):
     keys = [RunKey(f"shellbench:t{i}", "baseline", 1, "claude-sonnet-5-5") for i in (1, 2)]
-    plan = {"model": "claude-sonnet-5-5", "package": "pi-shellmode", "token_file": (tmp_path / "no-token").as_posix(), "runs": [{"key": asdict(k), "source": "shellbench", "name": k.task[11:]}
-                                                   for k in keys]}
+    plan = {
+        "model": "claude-sonnet-5-5",
+        "package": "pi-shellmode",
+        "token_file": (tmp_path / "no-token").as_posix(),
+        "runs": [{"key": asdict(k), "source": "shellbench", "name": k.task[11:]} for k in keys],
+    }
     (tmp_path / "plan.json").write_text(json.dumps(plan))
     seen = []
 
@@ -266,29 +301,46 @@ def test_a_supervisor_picks_up_a_ledger_whose_last_line_a_kill_cut_off(sup, cut,
     assert [attempt.status for attempt in sup.ledger()[KEY]] == [first, Status.INCOMPLETE]
 
 
-PLAN = {"model": "claude-sonnet-5-5", "package": "pi-shellmode",
-        "arms": {"baseline": {"extension": "pi-shellmode", "ref": "main", "package": "x.tar"}},
-        "token_file": "unused: no task here is judged"}
+PLAN = {
+    "model": "claude-sonnet-5-5",
+    "package": "pi-shellmode",
+    "arms": {"baseline": {"extension": "pi-shellmode", "ref": "main", "package": "x.tar"}},
+    "token_file": "unused: no task here is judged",
+}
 
 
 def config_for(source: str, name: str, jobs_dir: Path, config: dict = CONFIG) -> dict:
-    run = {"key": {"task": f"{source}:{name}", "arm": "baseline", "rep": 1, "model": "m"}, "source": source, "name": name}
+    run = {
+        "key": {"task": f"{source}:{name}", "arm": "baseline", "rep": 1, "model": "m"},
+        "source": source,
+        "name": name,
+    }
     return supervisor.job_config(PLAN, run, jobs_dir, config)[0]
 
 
 CODEMODE = {"defaultTools": ["+codemode"], "codemode": {"mode": "only"}}
 
 
-@pytest.mark.parametrize("arm, kwargs", [
-    ({"pi": "direct", "settings": {}, "exposure": "direct"}, {"pi": "direct", "settings": {}, "exposure": "direct"}),
-    # A plan written before presets had an exposure runs as it did: Pi's default.
-    ({"pi": "codemode", "settings": CODEMODE}, {"pi": "codemode", "settings": CODEMODE, "exposure": None}),
-])
-def test_a_stock_arm_runs_stock_pi_with_its_presets_settings_and_exposure_and_no_package(tmp_path, local_tasks, arm,
-                                                                                       kwargs):
+@pytest.mark.parametrize(
+    "arm, kwargs",
+    [
+        (
+            {"pi": "direct", "settings": {}, "exposure": "direct"},
+            {"pi": "direct", "settings": {}, "exposure": "direct"},
+        ),
+        # A plan written before presets had an exposure runs as it did: Pi's default.
+        ({"pi": "codemode", "settings": CODEMODE}, {"pi": "codemode", "settings": CODEMODE, "exposure": None}),
+    ],
+)
+def test_a_stock_arm_runs_stock_pi_with_its_presets_settings_and_exposure_and_no_package(
+    tmp_path, local_tasks, arm, kwargs
+):
     plan = PLAN | {"arms": {"stock": arm}}
-    run = {"key": {"task": "shellbench:t1", "arm": "stock", "rep": 1, "model": "m"}, "source": "shellbench",
-           "name": local_tasks("t1", None)}
+    run = {
+        "key": {"task": "shellbench:t1", "arm": "stock", "rep": 1, "model": "m"},
+        "source": "shellbench",
+        "name": local_tasks("t1", None),
+    }
     config = supervisor.job_config(plan, run, tmp_path, CONFIG)[0]
     assert config["agents"][0]["kwargs"] == kwargs
 
@@ -296,8 +348,10 @@ def test_a_stock_arm_runs_stock_pi_with_its_presets_settings_and_exposure_and_no
 def harbor_agent_timeout(config: dict, own: float | None) -> float | None:
     """The agent timeout Harbor's trial resolves for a task whose task.toml sets `own`."""
     agent = JobConfig.model_validate(config).agents[0]
-    trial = SimpleNamespace(config=SimpleNamespace(agent=agent, agent_timeout_multiplier=None, timeout_multiplier=1.0),
-                            task=SimpleNamespace(config=SimpleNamespace(agent=SimpleNamespace(timeout_sec=own))))
+    trial = SimpleNamespace(
+        config=SimpleNamespace(agent=agent, agent_timeout_multiplier=None, timeout_multiplier=1.0),
+        task=SimpleNamespace(config=SimpleNamespace(agent=SimpleNamespace(timeout_sec=own))),
+    )
     trial._resolve_timeout_sec = functools.partial(Trial._resolve_timeout_sec, trial)
     return Trial._compute_agent_timeout_sec(trial)
 
@@ -336,7 +390,9 @@ def test_a_registry_task_gets_the_same_timeout_with_or_without_a_cached_copy(tmp
     assert harbor_agent_timeout(warm, 3000) == 3000
 
 
-@pytest.mark.parametrize("exception", ["AgentTimeoutError", "PiRunError", "NonZeroAgentExitCodeError", "ApiRateLimitError"])
+@pytest.mark.parametrize(
+    "exception", ["AgentTimeoutError", "PiRunError", "NonZeroAgentExitCodeError", "ApiRateLimitError"]
+)
 def test_harbor_skips_grading_after_a_failed_or_timed_out_agent(tmp_path, local_tasks, exception):
     job = JobConfig.model_validate(config_for("shellbench", local_tasks("t1", None), tmp_path))
     assert not policy_for(exception, job.override_error_policy.get(exception)).should_grade
@@ -351,8 +407,11 @@ def test_harbor_still_grades_after_a_verifier_error(tmp_path, local_tasks):
 @pytest.mark.parametrize("gone", ["token file", "task dir"])
 def test_a_run_that_cannot_start_halts_the_queue(tmp_path, monkeypatch, local_tasks, gone):
     keys = [RunKey(f"shellbench:t{i}", "baseline", 1, "claude-sonnet-5-5") for i in (1, 2)]
-    plan = PLAN | {"judge_model": "j", "token_file": (tmp_path / "token").as_posix(),
-                   "runs": [{"key": asdict(k), "source": "shellbench", "name": k.task[11:]} for k in keys]}
+    plan = PLAN | {
+        "judge_model": "j",
+        "token_file": (tmp_path / "token").as_posix(),
+        "runs": [{"key": asdict(k), "source": "shellbench", "name": k.task[11:]} for k in keys],
+    }
     (tmp_path / "plan.json").write_text(json.dumps(plan))
     if gone == "token file":
         (tmp_path / "tasks" / local_tasks("t1", None) / "tests" / "pi_scorer").mkdir(parents=True)
@@ -368,23 +427,32 @@ def test_a_run_that_cannot_start_halts_the_queue(tmp_path, monkeypatch, local_ta
     assert f"HALTED: cannot start {keys[0].slug}: " in supervisor.status(tmp_path)
 
 
-@pytest.mark.parametrize("plan, built", [(PLAN | {"tool_schemas": "plain"}, "tasks-plain"),
-                                         # A plan written before the plain build: upstream's schemas.
-                                         (PLAN, "tasks")])
+@pytest.mark.parametrize(
+    "plan, built",
+    [
+        (PLAN | {"tool_schemas": "plain"}, "tasks-plain"),
+        # A plan written before the plain build: upstream's schemas.
+        (PLAN, "tasks"),
+    ],
+)
 def test_an_automationbench_run_uses_the_build_of_its_plans_tool_schemas(tmp_path, monkeypatch, plan, built):
     monkeypatch.setitem(suite.LOCAL_TASKS, "automationbench", tmp_path / "tasks")
     monkeypatch.setitem(suite.PLAIN_TASKS, "automationbench", tmp_path / "tasks-plain")
     for root in ("tasks", "tasks-plain"):
         (tmp_path / root / "sales-503").mkdir(parents=True)
         (tmp_path / root / "sales-503" / "task.toml").write_text("")
-    run = {"key": {"task": "automationbench:sales-503", "arm": "baseline", "rep": 1, "model": "m"},
-           "source": "automationbench", "name": "sales-503"}
+    run = {
+        "key": {"task": "automationbench:sales-503", "arm": "baseline", "rep": 1, "model": "m"},
+        "source": "automationbench",
+        "name": "sales-503",
+    }
     config = supervisor.job_config(plan, run, tmp_path, CONFIG)[0]
     assert config["tasks"] == [{"path": (tmp_path / built / "sales-503").as_posix()}]
 
 
 def test_a_resuming_source_continues_the_session_of_the_step_before_and_gets_its_cap_once_per_step(
-        tmp_path, local_tasks):
+    tmp_path, local_tasks
+):
     stepped, single = local_tasks("stepped", None), local_tasks("single", None)
     (tmp_path / "tasks" / stepped / "task.toml").write_text('[[steps]]\nname = "one"\n\n[[steps]]\nname = "two"\n')
     assert not JobConfig.model_validate(config_for("shellbench", stepped, tmp_path)).agents[0].resume_trajectory

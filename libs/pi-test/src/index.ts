@@ -75,7 +75,10 @@ export const say = (text: string) => () => fauxAssistantMessage(text);
 
 /** A reply that calls the tool, with a new call id each time unless given one. */
 export function callTool(tool: string, args: Record<string, unknown>, id?: string) {
-	return () => fauxAssistantMessage(fauxToolCall(tool, args as Parameters<typeof fauxToolCall>[1], { id: id ?? `call-${tool}-${Math.random().toString(36).slice(2)}` }), { stopReason: "toolUse" });
+	return () =>
+		fauxAssistantMessage(fauxToolCall(tool, args as Parameters<typeof fauxToolCall>[1], { id: id ?? `call-${tool}-${Math.random().toString(36).slice(2)}` }), {
+			stopReason: "toolUse",
+		});
 }
 
 export function sleep(ms: number): Promise<void> {
@@ -91,7 +94,9 @@ export function textOf(message: Message | undefined): string {
 
 /** The text of the system messages in a request's conversation. */
 export function systemText(messages: readonly { role: string }[]): string {
-	return messages.flatMap((message) => (message.role === "system" ? [getSystemMessageText(message as Parameters<typeof getSystemMessageText>[0])] : [])).join("\n\n");
+	return messages
+		.flatMap((message) => (message.role === "system" ? [getSystemMessageText(message as Parameters<typeof getSystemMessageText>[0])] : []))
+		.join("\n\n");
 }
 
 /** The conversation a request carried, without its system messages. */
@@ -147,12 +152,15 @@ export async function openSession(options: SessionOptions = {}): Promise<TestSes
 	const notes: string[] = [];
 	const errors: string[] = [];
 	// Only notify is stubbed, so an extension that calls any other UI method fails the test.
-	const uiContext = new Proxy({ notify: (message: string, type = "info") => void notes.push(`${type}: ${message}`) }, {
-		get(target, name) {
-			if (name in target) return target[name as keyof typeof target];
-			throw new Error(`the test UI has no ${String(name)}`);
+	const uiContext = new Proxy(
+		{ notify: (message: string, type = "info") => void notes.push(`${type}: ${message}`) },
+		{
+			get(target, name) {
+				if (name in target) return target[name as keyof typeof target];
+				throw new Error(`the test UI has no ${String(name)}`);
+			},
 		},
-	}) as unknown as ExtensionUIContext;
+	) as unknown as ExtensionUIContext;
 	await session.bindExtensions({ mode: options.mode, uiContext, onError: ({ error }) => void errors.push(error) });
 	const check = () => {
 		if (errors.length > 0) throw new Error(`extension errors: ${errors.join("; ")}`);

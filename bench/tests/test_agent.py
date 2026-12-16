@@ -9,11 +9,10 @@ from harbor.agents.installed.pi import Pi
 from harbor.models.agent.context import AgentContext
 from harbor.models.task.config import MCPServerConfig
 
-import cli
-from arms import agent_kwargs
-from pi_agent import (HANDOFF, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV, PiRunError, ExtensionPi,
-                             grade_handoff)
-from telltale import hits
+from pi_bench import cli
+from pi_bench.arms import agent_kwargs
+from pi_bench.pi_agent import HANDOFF, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV, PiRunError, ExtensionPi, grade_handoff
+from pi_bench.telltale import hits
 
 ARM = {"extension": "pi-shellmode", "ref": "main", "package": "x.tar"}
 RATE_LIMITED = '429 {"type":"error","error":{"type":"rate_limit_error","message":"rate limited"}}'
@@ -57,25 +56,36 @@ def run_pi(tmp_path, monkeypatch, *messages: dict, handoff: bool = False) -> tup
 
 def test_a_run_that_ended_in_an_api_error_fails_the_agent(tmp_path, monkeypatch):
     with pytest.raises(PiRunError, match="rate_limit_error"):
-        run_pi(tmp_path, monkeypatch, {"role": "assistant", "stopReason": "stop"},
-               {"role": "assistant", "stopReason": "error", "errorMessage": RATE_LIMITED})
+        run_pi(
+            tmp_path,
+            monkeypatch,
+            {"role": "assistant", "stopReason": "stop"},
+            {"role": "assistant", "stopReason": "error", "errorMessage": RATE_LIMITED},
+        )
 
 
 def test_a_run_that_finished_passes(tmp_path, monkeypatch):
-    run_pi(tmp_path, monkeypatch, {"role": "assistant", "stopReason": "error", "errorMessage": RATE_LIMITED},
-           {"role": "assistant", "stopReason": "stop"})
+    run_pi(
+        tmp_path,
+        monkeypatch,
+        {"role": "assistant", "stopReason": "error", "errorMessage": RATE_LIMITED},
+        {"role": "assistant", "stopReason": "stop"},
+    )
 
 
-@pytest.mark.parametrize("note, grade", [
-    (None, "missing"),
-    ("status: done\nadded the parser\n", "ok"),
-    ("  status: blocked  \r\nno data file\n", "ok"),
-    ("status: done\n\nadded the parser\n", "malformed"),
-    ("status: done\n", "malformed"),
-    ("Status: Done\nadded the parser\n", "malformed"),
-    ("status: finished\nadded the parser\n", "malformed"),
-    ("", "malformed"),
-])
+@pytest.mark.parametrize(
+    "note, grade",
+    [
+        (None, "missing"),
+        ("status: done\nadded the parser\n", "ok"),
+        ("  status: blocked  \r\nno data file\n", "ok"),
+        ("status: done\n\nadded the parser\n", "malformed"),
+        ("status: done\n", "malformed"),
+        ("Status: Done\nadded the parser\n", "malformed"),
+        ("status: finished\nadded the parser\n", "malformed"),
+        ("", "malformed"),
+    ],
+)
 def test_the_handoff_note_is_graded_on_its_first_two_lines(note, grade):
     assert grade_handoff(note) == grade
 
@@ -85,10 +95,12 @@ def test_the_handoff_request_says_nothing_that_tells_the_model_it_is_measured():
 
 
 @pytest.mark.parametrize("note, grade", [("status: done\nadded the parser\n", "ok"), (None, "missing")])
-def test_a_run_asked_for_the_handoff_note_asks_first_and_grades_the_copy_harbor_brings_back(tmp_path, monkeypatch,
-                                                                                          note, grade):
-    agent, container, instructions = run_pi(tmp_path, monkeypatch, {"role": "assistant", "stopReason": "stop"},
-                                            handoff=True)
+def test_a_run_asked_for_the_handoff_note_asks_first_and_grades_the_copy_harbor_brings_back(
+    tmp_path, monkeypatch, note, grade
+):
+    agent, container, instructions = run_pi(
+        tmp_path, monkeypatch, {"role": "assistant", "stopReason": "stop"}, handoff=True
+    )
     assert instructions == [f"{HANDOFF_REQUEST}\n\ndo it"]
     copies = [command for command, _ in container.calls if f"cp ~/{HANDOFF} " in command]
     assert len(copies) == 1 and copies[0].endswith(f"; cp ~/{HANDOFF} /logs/agent/{HANDOFF} 2>/dev/null || true")
@@ -124,8 +136,14 @@ def test_a_run_that_failed_before_copying_the_note_has_no_handoff_grade(tmp_path
 
 
 def usage(cost: float, cache_read: int, cache_write: int) -> dict:
-    return {"input": 2, "output": 1, "cacheRead": cache_read, "cacheWrite": cache_write,
-            "totalTokens": 3 + cache_read + cache_write, "cost": {"total": cost}}
+    return {
+        "input": 2,
+        "output": 1,
+        "cacheRead": cache_read,
+        "cacheWrite": cache_write,
+        "totalTokens": 3 + cache_read + cache_write,
+        "cost": {"total": cost},
+    }
 
 
 def test_a_run_costs_the_cache_warming_pi_logs_beside_its_messages(tmp_path):
@@ -134,14 +152,37 @@ def test_a_run_costs_the_cache_warming_pi_logs_beside_its_messages(tmp_path):
     session.parent.mkdir(parents=True)
     entries = [
         {"type": "session", "version": 3, "id": "s", "timestamp": "2026-12-10T00:00:00.000Z", "cwd": "/app"},
-        {"type": "message", "id": "u", "parentId": None, "timestamp": "2026-12-10T00:00:01.000Z",
-         "message": {"role": "user", "content": [{"type": "text", "text": "do it"}], "timestamp": 1}},
-        {"type": "message", "id": "a", "parentId": "u", "timestamp": "2026-12-10T00:00:02.000Z",
-         "message": {"role": "assistant", "content": [{"type": "text", "text": "done"}], "stopReason": "stop",
-                     "usage": usage(0.25, 0, 1000), "timestamp": 2}},
+        {
+            "type": "message",
+            "id": "u",
+            "parentId": None,
+            "timestamp": "2026-12-10T00:00:01.000Z",
+            "message": {"role": "user", "content": [{"type": "text", "text": "do it"}], "timestamp": 1},
+        },
+        {
+            "type": "message",
+            "id": "a",
+            "parentId": "u",
+            "timestamp": "2026-12-10T00:00:02.000Z",
+            "message": {
+                "role": "assistant",
+                "content": [{"type": "text", "text": "done"}],
+                "stopReason": "stop",
+                "usage": usage(0.25, 0, 1000),
+                "timestamp": 2,
+            },
+        },
         # Pi warmed the cache while a tool ran: a billed call that is no message.
-        {"type": "usage", "id": "w", "parentId": "a", "timestamp": "2026-12-10T00:05:00.000Z", "kind": "cache_warm",
-         "provider": "anthropic", "model": "claude-opus-5-5", "usage": usage(0.0125, 60000, 7)},
+        {
+            "type": "usage",
+            "id": "w",
+            "parentId": "a",
+            "timestamp": "2026-12-10T00:05:00.000Z",
+            "kind": "cache_warm",
+            "provider": "anthropic",
+            "model": "claude-opus-5-5",
+            "usage": usage(0.0125, 60000, 7),
+        },
     ]
     session.write_text("\n".join(json.dumps(entry) for entry in entries) + "\n")
 
@@ -169,8 +210,11 @@ def test_a_resumed_step_counts_only_its_own_turns_and_cache_writes_as_harbor_cou
     session = tmp_path / "host" / "pi" / "sessions" / "s.jsonl"
 
     def reply(cache_write: int) -> str:
-        message = {"role": "assistant", "stopReason": "stop", "usage": {
-            "input": 10, "output": 5, "cacheRead": 0, "cacheWrite": cache_write, "cost": {"total": 0.01}}}
+        message = {
+            "role": "assistant",
+            "stopReason": "stop",
+            "usage": {"input": 10, "output": 5, "cacheRead": 0, "cacheWrite": cache_write, "cost": {"total": 0.01}},
+        }
         return json.dumps({"type": "message", "message": message}) + "\n"
 
     async def pi_appends_to_the_session(self, instruction, environment, context):
@@ -282,8 +326,12 @@ NOTES = MCPServerConfig(name="notes", transport="stdio", command="notes-mcp", ar
 def configured(tmp_path, monkeypatch, arm: dict) -> tuple[ExtensionPi, ContainerShell]:
     (tmp_path / "token").write_text("sk-ant-oat01-test")
     monkeypatch.setenv(TOKEN_FILE_ENV, str(tmp_path / "token"))
-    agent = ExtensionPi(logs_dir=tmp_path / "logs", model_name="anthropic/claude-sonnet-5-5",
-                        mcp_servers=[ZAPIER, NOTES], **agent_kwargs(arm))
+    agent = ExtensionPi(
+        logs_dir=tmp_path / "logs",
+        model_name="anthropic/claude-sonnet-5-5",
+        mcp_servers=[ZAPIER, NOTES],
+        **agent_kwargs(arm),
+    )
     container = ContainerShell()
     asyncio.run(agent.configure(container))
     return agent, container
@@ -293,18 +341,29 @@ def stock_arm(tmp_path, spec: str) -> dict:
     return cli.plan_arms(tmp_path, {"arm": spec}, "pi-shellmode")["arm"]
 
 
-@pytest.mark.parametrize("spec, settings, name", [("pi:default", None, "pi-default"),
-                                                  ("pi:codemode", CODEMODE, "pi-codemode"),
-                                                  ("pi:direct", None, "pi-direct"),
-                                                  ("main", None, "pi-shellmode-main")])
-def test_an_arm_gets_its_presets_settings_and_only_a_shellmode_arm_gets_the_extension(tmp_path, monkeypatch, spec,
-                                                                                    settings, name):
+@pytest.mark.parametrize(
+    "spec, settings, name",
+    [
+        ("pi:default", None, "pi-default"),
+        ("pi:codemode", CODEMODE, "pi-codemode"),
+        ("pi:direct", None, "pi-direct"),
+        ("main", None, "pi-shellmode-main"),
+    ],
+)
+def test_an_arm_gets_its_presets_settings_and_only_a_shellmode_arm_gets_the_extension(
+    tmp_path, monkeypatch, spec, settings, name
+):
     if spec.startswith("pi:"):
         arm = stock_arm(tmp_path, spec)
     else:
         (tmp_path / "pi-shellmode.tar").write_bytes(b"tar")
-        arm = {"extension": "pi-shellmode", "ref": spec, "commit": "0" * 40,
-               "package": str(tmp_path / "pi-shellmode.tar"), "sha256": "0"}
+        arm = {
+            "extension": "pi-shellmode",
+            "ref": spec,
+            "commit": "0" * 40,
+            "package": str(tmp_path / "pi-shellmode.tar"),
+            "sha256": "0",
+        }
     agent, container = configured(tmp_path, monkeypatch, arm)
 
     written = container.files.get("/root/.pi/agent/settings.json")
@@ -335,18 +394,26 @@ def test_the_direct_arm_declares_every_task_mcp_server_direct_and_records_it(tmp
     assert recorded_exposure(agent) == "direct"
 
 
-@pytest.mark.parametrize("arm", [{"pi": "default", "settings": {}, "exposure": None},
-                                 # A plan written before presets had an exposure.
-                                 {"pi": "default", "settings": {}}])
+@pytest.mark.parametrize(
+    "arm",
+    [
+        {"pi": "default", "settings": {}, "exposure": None},
+        # A plan written before presets had an exposure.
+        {"pi": "default", "settings": {}},
+    ],
+)
 def test_an_arm_without_an_exposure_leaves_pi_its_default(tmp_path, monkeypatch, arm):
     agent, container = configured(tmp_path, monkeypatch, arm)
-    assert mcp_json(container) == {"zapier": {"url": "http://zapier:8000/mcp"},
-                                   "notes": {"command": "notes-mcp", "args": ["--ro"]}}
+    assert mcp_json(container) == {
+        "zapier": {"url": "http://zapier:8000/mcp"},
+        "notes": {"command": "notes-mcp", "args": ["--ro"]},
+    }
     assert recorded_exposure(agent) == "pi default (codemode)"
 
 
-CATALOGS = sorted(cli.pack.REPO.glob("extensions/*/node_modules/@earendil-works/pi-ai/dist/providers/data/"
-                                     "anthropic.json"))
+CATALOGS = sorted(
+    cli.pack.REPO.glob("extensions/*/node_modules/@earendil-works/pi-ai/dist/providers/data/anthropic.json")
+)
 
 
 @pytest.mark.skipif(not CATALOGS, reason="needs a package's node_modules (pnpm install)")

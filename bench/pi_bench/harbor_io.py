@@ -10,9 +10,9 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 
-import suite
-from extension import HARNESS
-from suite import Task
+from pi_bench import suite
+from pi_bench.extension import HARNESS
+from pi_bench.suite import Task
 
 HARBOR_TASK_PACKAGES = Path("~/.cache/harbor/tasks/packages").expanduser()
 # Host env names that must never reach Harbor: its Pi agent forwards provider keys into the container.
@@ -79,14 +79,20 @@ def agent_seconds(result: dict) -> float | None:
 
 def agent_contexts(result: dict) -> list[dict]:
     """The AgentContext of each agent run: a multi-step trial records one per step and none on the trial."""
-    return [context for context in [result.get("agent_result"), *(step.get("agent_result") for step in steps(result))]
-            if context]
+    return [
+        context
+        for context in [result.get("agent_result"), *(step.get("agent_result") for step in steps(result))]
+        if context
+    ]
 
 
 def exception_info(result: dict) -> dict:
     """The trial's exception, else its last step's: a multi-step trial records a step's failure on the step."""
-    return result.get("exception_info") or next(
-        (step["exception_info"] for step in reversed(steps(result)) if step.get("exception_info")), None) or {}
+    return (
+        result.get("exception_info")
+        or next((step["exception_info"] for step in reversed(steps(result)) if step.get("exception_info")), None)
+        or {}
+    )
 
 
 def agent_dirs(trial: Path, result: dict) -> list[Path]:
@@ -97,8 +103,11 @@ def agent_dirs(trial: Path, result: dict) -> list[Path]:
 def sessions(trial: Path, result: dict) -> list[Path]:
     """Pi's session files, each once. A step that continues the session keeps a copy of the whole file so far, so the
     last step's copy is the whole session."""
-    latest = {path.name: path for directory in agent_dirs(trial, result)
-              for path in (directory / "pi" / "sessions").glob("*.jsonl")}
+    latest = {
+        path.name: path
+        for directory in agent_dirs(trial, result)
+        for path in (directory / "pi" / "sessions").glob("*.jsonl")
+    }
     return [latest[name] for name in sorted(latest)]
 
 
@@ -188,9 +197,20 @@ def image_size_mb(image: str) -> float | None:
     out = docker("buildx", "imagetools", "inspect", image, "--raw")
     manifest = json.loads(out) if out else {}
     if "manifests" in manifest:
-        entry = next((m for m in manifest["manifests"] if (m.get("platform") or {}).get("architecture") == "amd64"
-                      and (m.get("platform") or {}).get("os") == "linux"), None)
-        out = docker("buildx", "imagetools", "inspect", f"{repository(image)}@{entry['digest']}", "--raw") if entry else None
+        entry = next(
+            (
+                m
+                for m in manifest["manifests"]
+                if (m.get("platform") or {}).get("architecture") == "amd64"
+                and (m.get("platform") or {}).get("os") == "linux"
+            ),
+            None,
+        )
+        out = (
+            docker("buildx", "imagetools", "inspect", f"{repository(image)}@{entry['digest']}", "--raw")
+            if entry
+            else None
+        )
         manifest = json.loads(out) if out else {}
     layers = manifest.get("layers")
     return round(sum(layer["size"] for layer in layers) / 1e6) if layers else None

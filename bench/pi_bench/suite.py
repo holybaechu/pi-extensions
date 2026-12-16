@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import NamedTuple
 
-from extension import HARNESS
+from pi_bench.extension import HARNESS
 
 CACHE = HARNESS / "cache"
 SHELLBENCH_TASKS = CACHE / "shellbench" / "tasks"
@@ -58,9 +58,12 @@ class Task:
 def plain_required(parameters: dict) -> list[str]:
     """The parameters a plain schema requires, read off upstream's schema: those it gives no default and no null type."""
     properties = parameters.get("properties") or {}
-    return [name for name in parameters.get("required") or []
-            if "default" not in properties.get(name, {})
-            and not any(branch.get("type") == "null" for branch in properties.get(name, {}).get("anyOf") or [])]
+    return [
+        name
+        for name in parameters.get("required") or []
+        if "default" not in properties.get(name, {})
+        and not any(branch.get("type") == "null" for branch in properties.get(name, {}).get("anyOf") or [])
+    ]
 
 
 def plain_drift(task: Task) -> list[str]:
@@ -69,8 +72,10 @@ def plain_drift(task: Task) -> list[str]:
     if task.source not in PLAIN_TASKS:
         return []
     upstream, plain = replace(task, tool_schemas=UPSTREAM).local_dir, replace(task, tool_schemas=PLAIN).local_dir
-    files = {root: {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
-             for root in (upstream, plain)}
+    files = {
+        root: {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
+        for root in (upstream, plain)
+    }
     problems = [f"{task.name}: {name} is in one build only" for name in sorted(files[upstream] ^ files[plain])]
     for name in sorted(files[upstream] & files[plain]):
         ours, theirs = (upstream / name).read_bytes(), (plain / name).read_bytes()
@@ -78,11 +83,14 @@ def plain_drift(task: Task) -> list[str]:
             ours, theirs = json.loads(ours), json.loads(theirs)
             # generate.py reads the defaults off each tool's signature, so this checks it against upstream's schema.
             expected = [plain_required(tool["parameters"]) for tool in ours["tools"]]
-            required = [[tool["parameters"].pop("required", None) or [] for tool in config["tools"]]
-                        for config in (ours, theirs)]
+            required = [
+                [tool["parameters"].pop("required", None) or [] for tool in config["tools"]]
+                for config in (ours, theirs)
+            ]
             if required[1] != expected:
-                problems.append(f"{task.name}: {name} does not require exactly the parameters upstream gives no "
-                                "default")
+                problems.append(
+                    f"{task.name}: {name} does not require exactly the parameters upstream gives no default"
+                )
             # As text, so the order the model reads the tools and their parameters in counts too.
             ours, theirs = json.dumps(ours), json.dumps(theirs)
         if ours != theirs:
@@ -147,10 +155,18 @@ def sources(config: dict) -> list[str]:
 def selections(config: dict) -> dict[str, Selection]:
     """How `freeze` picks each calibrated source's tasks. A pinned source has none."""
     sections = config["sources"]
-    return {source: Selection(dict(sections[source]["splits"]), sections[source].get("max_agent_sec"),
-                              sections[source].get("max_cost_usd"), sections[source].get("min_peak_prompt_tokens"),
-                              dict(sections[source].get("floors", {})), dict(sections[source].get("fallback", {})))
-            for source in sources(config) if "splits" in sections[source]}
+    return {
+        source: Selection(
+            dict(sections[source]["splits"]),
+            sections[source].get("max_agent_sec"),
+            sections[source].get("max_cost_usd"),
+            sections[source].get("min_peak_prompt_tokens"),
+            dict(sections[source].get("floors", {})),
+            dict(sections[source].get("fallback", {})),
+        )
+        for source in sources(config)
+        if "splits" in sections[source]
+    }
 
 
 def pinned_split(source: str, config: dict) -> str | None:

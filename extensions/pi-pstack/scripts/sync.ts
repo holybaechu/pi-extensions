@@ -64,7 +64,10 @@ export function bumpPatch(version: string): string {
 /** Writes the generated directories into `out` from the upstream checkout at `root` and this package's `overlay`. */
 export function build(root: string, upstream: Pick<Upstream, "plugin" | "skills">, overlay: string, out: string): void {
 	const plugin = join(root, upstream.plugin);
-	cpSync(join(plugin, "skills"), join(out, "skills"), { recursive: true, filter: (from) => !SKIPPED_SKILLS.has(from.slice(join(plugin, "skills").length + 1).split(/[\\/]/)[0]!) });
+	cpSync(join(plugin, "skills"), join(out, "skills"), {
+		recursive: true,
+		filter: (from) => !SKIPPED_SKILLS.has(from.slice(join(plugin, "skills").length + 1).split(/[\\/]/)[0]!),
+	});
 	for (const dir of upstream.skills) {
 		const target = join(out, "skills", basename(dir));
 		if (existsSync(target)) throw new Error(`${dir} has the same name as a pstack skill`);
@@ -74,9 +77,15 @@ export function build(root: string, upstream: Pick<Upstream, "plugin" | "skills"
 	// Each patch fixes an upstream file that cannot work on Pi. One that no longer applies fails the sync, so it gets a look.
 	// The ceiling keeps git from finding a repository above `out`, which would make it apply relative to that repository, and
 	// autocrlf off keeps the patched file in LF where git would write CRLF on Windows.
-	for (const patch of readdirSync(join(overlay, "patches")).filter((n) => n.endsWith(".patch")).sort()) {
+	for (const patch of readdirSync(join(overlay, "patches"))
+		.filter((n) => n.endsWith(".patch"))
+		.sort()) {
 		try {
-			execFileSync("git", ["-c", "core.autocrlf=false", "apply", join(overlay, "patches", patch)], { cwd: out, stdio: "inherit", env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(out) } });
+			execFileSync("git", ["-c", "core.autocrlf=false", "apply", join(overlay, "patches", patch)], {
+				cwd: out,
+				stdio: "inherit",
+				env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(out) },
+			});
 		} catch (error) {
 			throw new Error(`overlay/patches/${patch} no longer applies to upstream. Update it to the new upstream file.`, { cause: error });
 		}
@@ -130,7 +139,9 @@ async function github<T>(repo: string, endpoint: string): Promise<T> {
 /** The newest commit on upstream's default branch that touches the plugin or one of the other skills. */
 async function latestCommit(upstream: Upstream): Promise<string> {
 	type Commit = { sha: string; commit: { committer: { date: string } } };
-	const heads = await Promise.all([upstream.plugin, ...upstream.skills].map((path) => github<Commit[]>(upstream.repo, `commits?path=${encodeURIComponent(path)}&per_page=1`)));
+	const heads = await Promise.all(
+		[upstream.plugin, ...upstream.skills].map((path) => github<Commit[]>(upstream.repo, `commits?path=${encodeURIComponent(path)}&per_page=1`)),
+	);
 	const newest = heads.flat().sort((a, b) => b.commit.committer.date.localeCompare(a.commit.committer.date))[0];
 	if (!newest) throw new Error(`${upstream.repo} has no commit that touches ${upstream.plugin}`);
 	return newest.sha;

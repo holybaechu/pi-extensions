@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from enum import StrEnum
 from pathlib import Path
 
-import harbor_io
+from pi_bench import harbor_io
 
 MAX_ERRORS = 3
 MAX_CONCURRENT = 3
@@ -90,7 +90,7 @@ def offline(text: str) -> Verdict | None:
     if not (match := OFFLINE.search(text)):
         return None
     start, end = text.rfind("\n", 0, match.start()) + 1, text.find("\n", match.end())
-    return Verdict(Status.LIMITED, f"offline: {text[start:end if end >= 0 else None].strip()[:300]}")
+    return Verdict(Status.LIMITED, f"offline: {text[start : end if end >= 0 else None].strip()[:300]}")
 
 
 def _first(pattern: re.Pattern, texts: Iterable[str]) -> str | None:
@@ -131,8 +131,19 @@ def classify(evidence: Evidence, now: float | None = None) -> Verdict:
     return Verdict(Status.SOLVED if evidence.reward >= 1 else Status.UNSOLVED, f"reward {evidence.reward}")
 
 
-_UNITS = {"s": 1, "sec": 1, "second": 1, "seconds": 1, "m": 60, "min": 60, "minute": 60, "minutes": 60,
-          "h": 3600, "hour": 3600, "hours": 3600}
+_UNITS = {
+    "s": 1,
+    "sec": 1,
+    "second": 1,
+    "seconds": 1,
+    "m": 60,
+    "min": 60,
+    "minute": 60,
+    "minutes": 60,
+    "h": 3600,
+    "hour": 3600,
+    "hours": 3600,
+}
 _MAX_WAIT = 8 * 24 * 3600
 
 
@@ -190,8 +201,11 @@ def pi_run(paths: Iterable[Path]) -> tuple[tuple[str, ...], tuple[str, ...]]:
                 plain.append(event)
                 continue
             message = event.get("message")
-            if event.get("type") in ("message", "message_end") and isinstance(message, dict) \
-                    and message.get("role") == "assistant":
+            if (
+                event.get("type") in ("message", "message_end")
+                and isinstance(message, dict)
+                and message.get("role") == "assistant"
+            ):
                 last = message
             if event.get("type") == "auto_retry_end" and event.get("success") is False:
                 errors.append(str(event.get("finalError") or event.get("errorMessage") or "retries failed"))
@@ -241,9 +255,16 @@ def start_line(key: RunKey, n: int, at: float) -> dict:
 
 
 def end_line(key: RunKey, n: int, at: float, verdict: Verdict, trial_dir: Path | None) -> dict:
-    return {"event": "end", "key": asdict(key), "attempt": n, "at": at, "status": verdict.status.value,
-            "reason": verdict.reason, "reset_at": verdict.reset_at,
-            "trial_dir": trial_dir.as_posix() if trial_dir else None}
+    return {
+        "event": "end",
+        "key": asdict(key),
+        "attempt": n,
+        "at": at,
+        "status": verdict.status.value,
+        "reason": verdict.reason,
+        "reset_at": verdict.reset_at,
+        "trial_dir": trial_dir.as_posix() if trial_dir else None,
+    }
 
 
 def fold(lines: Iterable[dict]) -> dict[RunKey, list[Attempt]]:
@@ -288,5 +309,4 @@ def pending(plan: list[RunKey], ledger: dict[RunKey, list[Attempt]]) -> list[Run
 
 
 def given_up(plan: list[RunKey], ledger: dict[RunKey, list[Attempt]]) -> list[RunKey]:
-    return [key for key in plan
-            if final(ledger.get(key, [])) is None and errors(ledger.get(key, [])) >= MAX_ERRORS]
+    return [key for key in plan if final(ledger.get(key, [])) is None and errors(ledger.get(key, [])) >= MAX_ERRORS]

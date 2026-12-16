@@ -5,9 +5,9 @@ from harbor.models.job.config import JobConfig
 from harbor.utils.import_path import import_class
 from harbor.verifier.base import BaseVerifier
 
-import extension
-import grading
-import supervisor
+from pi_bench import extension
+from pi_bench import grading
+from pi_bench import supervisor
 
 
 def tree(root: Path, files: list[str]) -> None:
@@ -17,14 +17,22 @@ def tree(root: Path, files: list[str]) -> None:
 
 
 # What an agent's own test runs leave: reports of classes the verifier does not run.
-STALE_DIRS = ["repo/server/test/target/surefire-reports", "repo/server/test/target/failsafe-reports",
-              "repo/webserver/build/test-results"]
-STALE = [f"{STALE_DIRS[0]}/TEST-org.example.OtherTest.xml", f"{STALE_DIRS[1]}/TEST-org.example.OtherIT.xml",
-         f"{STALE_DIRS[2]}/test/TEST-org.example.OtherTest.xml"]
-KEPT = ["repo/server/test/src/main/java/org/example/OtherTest.java",
-        "repo/server/test/target/classes/org/example/OtherTest.class",
-        "repo/webserver/build/classes/java/main/Server.class",
-        "repo/docs/test-results/notes.md"]
+STALE_DIRS = [
+    "repo/server/test/target/surefire-reports",
+    "repo/server/test/target/failsafe-reports",
+    "repo/webserver/build/test-results",
+]
+STALE = [
+    f"{STALE_DIRS[0]}/TEST-org.example.OtherTest.xml",
+    f"{STALE_DIRS[1]}/TEST-org.example.OtherIT.xml",
+    f"{STALE_DIRS[2]}/test/TEST-org.example.OtherTest.xml",
+]
+KEPT = [
+    "repo/server/test/src/main/java/org/example/OtherTest.java",
+    "repo/server/test/target/classes/org/example/OtherTest.class",
+    "repo/webserver/build/classes/java/main/Server.class",
+    "repo/docs/test-results/notes.md",
+]
 
 
 def test_clearing_deletes_the_agents_test_reports_and_keeps_its_sources_and_builds(tmp_path):
@@ -36,11 +44,17 @@ def test_clearing_deletes_the_agents_test_reports_and_keeps_its_sources_and_buil
 
 
 def config_for(source: str, name: str, tmp_path: Path) -> JobConfig:
-    plan = {"model": "claude-sonnet-5-5", "package": "pi-shellmode",
-            "arms": {"baseline": {"extension": "pi-shellmode", "ref": "main", "package": "x.tar"}},
-            "token_file": "unused"}
-    run = {"key": {"task": f"{source}:{name}", "arm": "baseline", "rep": 1, "model": "m"}, "source": source,
-           "name": name}
+    plan = {
+        "model": "claude-sonnet-5-5",
+        "package": "pi-shellmode",
+        "arms": {"baseline": {"extension": "pi-shellmode", "ref": "main", "package": "x.tar"}},
+        "token_file": "unused",
+    }
+    run = {
+        "key": {"task": f"{source}:{name}", "arm": "baseline", "rep": 1, "model": "m"},
+        "source": source,
+        "name": name,
+    }
     config = extension.load("pi-shellmode").suite
     return JobConfig.model_validate(supervisor.job_config(plan, run, tmp_path, config)[0])
 

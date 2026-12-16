@@ -3,19 +3,35 @@ from dataclasses import asdict
 
 import pytest
 
-import chain
-import cli
-import extension
-import runs
-import supervisor
-from runs import RunKey, Status, Verdict
+from pi_bench import chain
+from pi_bench import cli
+from pi_bench import extension
+from pi_bench import runs
+from pi_bench import supervisor
+from pi_bench.runs import RunKey, Status, Verdict
 
 SHELLMODE = extension.load("pi-shellmode")
 MODEL = ["--model", "claude-sonnet-5-5"]
 CALIBRATE = {"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "cal", "--yes"], "exp": "cal"}
 FREEZE = {"argv": ["freeze", "cal"], "exp": None}
-AA = {"argv": ["ab", "--baseline", "main", "--candidate", "main", "--split", "heldout", "--prereg", "p.md",
-               *MODEL, "--name", "aa", "--yes"], "exp": "aa"}
+AA = {
+    "argv": [
+        "ab",
+        "--baseline",
+        "main",
+        "--candidate",
+        "main",
+        "--split",
+        "heldout",
+        "--prereg",
+        "p.md",
+        *MODEL,
+        "--name",
+        "aa",
+        "--yes",
+    ],
+    "exp": "aa",
+}
 STEPS = [CALIBRATE, FREEZE, AA]
 
 
@@ -73,8 +89,9 @@ class World:
     def end_state(self, directory):
         finals = {}
         for exp in sorted(path for path in self.root.iterdir() if (path / "plan.json").is_file()):
-            finals[exp.name] = [run.status for attempts in runs.read_ledger(exp / "ledger.jsonl").values()
-                                for run in attempts]
+            finals[exp.name] = [
+                run.status for attempts in runs.read_ledger(exp / "ledger.jsonl").values() for run in attempts
+            ]
         launched = [argv[0] for argv in self.calls if argv[0] in ("calibrate", "ab")]
         return sorted(chain.done(directory)), finals, launched
 
@@ -244,16 +261,31 @@ def test_create_refuses_other_steps_under_an_existing_name(world):
         chain.create(world.root / "cal", [FREEZE])
 
 
-@pytest.mark.parametrize(("steps", "problem"), [
-    ([{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "cal"], "exp": "cal"}], "with --yes and --name cal"),
-    ([{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "other", "--yes"], "exp": "cal"}], "with --yes and --name cal"),
-    ([{"argv": ["freeze", "cal"], "exp": "cal"}], "with --yes and --name cal"),
-    ([{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "cal", "--yes"], "exp": None}], "set exp to its --name"),
-    ([{"argv": ["ab", "--split", "nightly"], "exp": None}], "does not accept"),
-    ([CALIBRATE, CALIBRATE], "must differ"),
-    ([{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "night", "--yes"], "exp": "night"}], "must differ"),
-    ([], "non-empty"),
-])
+@pytest.mark.parametrize(
+    ("steps", "problem"),
+    [
+        (
+            [{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "cal"], "exp": "cal"}],
+            "with --yes and --name cal",
+        ),
+        (
+            [{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "other", "--yes"], "exp": "cal"}],
+            "with --yes and --name cal",
+        ),
+        ([{"argv": ["freeze", "cal"], "exp": "cal"}], "with --yes and --name cal"),
+        (
+            [{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "cal", "--yes"], "exp": None}],
+            "set exp to its --name",
+        ),
+        ([{"argv": ["ab", "--split", "nightly"], "exp": None}], "does not accept"),
+        ([CALIBRATE, CALIBRATE], "must differ"),
+        (
+            [{"argv": ["calibrate", "--baseline", "pi:default", *MODEL, "--name", "night", "--yes"], "exp": "night"}],
+            "must differ",
+        ),
+        ([], "non-empty"),
+    ],
+)
 def test_problems_name_each_bad_step(steps, problem):
     found = chain.problems("night", steps, cli.parser(SHELLMODE).parse_args)
     assert any(problem in line for line in found), found
@@ -264,6 +296,6 @@ def test_status_shows_each_step_and_the_running_experiment(world):
     world.run(CALIBRATE["argv"])
     text = chain.status(world.root / "night")
     assert "night: 0 of 3 steps done; driver not running" in text
-    assert "0 current cli.py calibrate" in text
-    assert "1 waiting cli.py freeze cal" in text
+    assert "0 current bench calibrate" in text
+    assert "1 waiting bench freeze cal" in text
     assert "remaining 2" in text

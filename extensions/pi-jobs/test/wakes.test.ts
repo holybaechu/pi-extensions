@@ -110,7 +110,10 @@ test("a stored extension command reaches Pi byte for byte as typed input on ever
 	assert.equal(s.requests.length, before + 2, "the command reached the model as text");
 	const [first, second, ...rest] = s.messages();
 	assert.equal(first, '[Wake w1 "loop pinger, every 400ms": every 400ms, at most 2 fires, fire 1.] It runs /ping hello  there  as if the user typed it.');
-	assert.match(second ?? "", /^\[Wake w1 "loop pinger, every 400ms": every 400ms, at most 2 fires, fire 2, (.+, )?its last\.\] It runs \/ping hello {2}there {2}as if the user typed it\.$/);
+	assert.match(
+		second ?? "",
+		/^\[Wake w1 "loop pinger, every 400ms": every 400ms, at most 2 fires, fire 2, (.+, )?its last\.\] It runs \/ping hello {2}there {2}as if the user typed it\.$/,
+	);
 	assert.deepEqual(rest, []);
 });
 

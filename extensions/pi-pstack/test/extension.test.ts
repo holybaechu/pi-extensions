@@ -29,7 +29,17 @@ function fakeSubagents(calls: Record<string, unknown>[]) {
 		});
 }
 
-async function openSession({ settings, sheet, child, subagentCalls }: { settings?: unknown; sheet?: string; child?: boolean; subagentCalls?: Record<string, unknown>[] } = {}) {
+async function openSession({
+	settings,
+	sheet,
+	child,
+	subagentCalls,
+}: {
+	settings?: unknown;
+	sheet?: string;
+	child?: boolean;
+	subagentCalls?: Record<string, unknown>[];
+} = {}) {
 	if (child) process.env.PI_SUBAGENT_CHILD = "1";
 	else delete process.env.PI_SUBAGENT_CHILD;
 	const t = await openTestSession({
@@ -72,17 +82,30 @@ test("every session gets the pi-tools pointer and the parallel-calls sentence", 
 });
 
 test("the pstack setting joins the system prompt as the model sheet", async () => {
-	const session = await openSession({ settings: { defaults: 3, budget: "large (xhigh)", models: { "feature, refactoring": "claude-opus-5-5-xhigh-fast", "arena runners": ["claude-fable-5-2-high", "gemini-4-neon-xhigh"] } } });
+	const session = await openSession({
+		settings: {
+			defaults: 3,
+			budget: "large (xhigh)",
+			models: { "feature, refactoring": "claude-opus-5-5-xhigh-fast", "arena runners": ["claude-fable-5-2-high", "gemini-4-neon-xhigh"] },
+		},
+	});
 	try {
 		const text = system((await session.run("hello", [reply]))[0]!);
-		assert.match(text, /# defaults: 3\n# budget: large \(xhigh\)\nfeature, refactoring: claude-opus-5-5-xhigh-fast\narena runners: claude-fable-5-2-high, gemini-4-neon-xhigh/);
+		assert.match(
+			text,
+			/# defaults: 3\n# budget: large \(xhigh\)\nfeature, refactoring: claude-opus-5-5-xhigh-fast\narena runners: claude-fable-5-2-high, gemini-4-neon-xhigh/,
+		);
 	} finally {
 		await session.dispose();
 	}
 });
 
 test("a session gets the poteto-mode routing instruction until routing is turned off, and a subagent never does", async () => {
-	for (const [options, routed] of [[{}, true], [{ settings: { routing: false } }, false], [{ child: true }, false]] as const) {
+	for (const [options, routed] of [
+		[{}, true],
+		[{ settings: { routing: false } }, false],
+		[{ child: true }, false],
+	] as const) {
 		const session = await openSession(options);
 		try {
 			const text = system((await session.run("hello", [reply]))[0]!);
@@ -96,7 +119,10 @@ test("a session gets the poteto-mode routing instruction until routing is turned
 test("a malformed setting and the old sheet file each get a warning", async () => {
 	const session = await openSession({ settings: { routing: "yes", models: { "bug-fix": 3 } }, sheet: "bug-fix: opus\n" });
 	try {
-		assert.equal(session.notes.filter((note) => note.includes("pstack.routing") || note.includes("pstack.models") || note.includes("pstack-models.md")).length, 3);
+		assert.equal(
+			session.notes.filter((note) => note.includes("pstack.routing") || note.includes("pstack.models") || note.includes("pstack-models.md")).length,
+			3,
+		);
 		assert.match(system((await session.run("hello", [reply]))[0]!), /<pstack-routing>/);
 	} finally {
 		await session.dispose();
@@ -122,9 +148,7 @@ test("reading a .ts file once names the typescript-best-practices skill", async 
 		await writeFile(join(session.cwd, "a.ts"), "export {};\n");
 		const read = callTool("read", { path: "a.ts" });
 		const contexts = await session.run("read it twice", [read, read, reply]);
-		const results = contexts.at(-1)!.messages.flatMap((message) =>
-			message.role === "toolResult" ? [textOf(message)] : [],
-		);
+		const results = contexts.at(-1)!.messages.flatMap((message) => (message.role === "toolResult" ? [textOf(message)] : []));
 		assert.equal(results.length, 2);
 		assert.match(results[0]!, /matches the typescript-best-practices skill's paths/);
 		assert.doesNotMatch(results[1]!, /typescript-best-practices/);

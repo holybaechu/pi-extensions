@@ -66,7 +66,10 @@ function piPowerShell(): string | undefined {
 async function hidePwsh(): Promise<() => Promise<void>> {
 	const { PATH, ProgramFiles } = process.env;
 	const empty = await mkdtemp(join(tmpdir(), "no-pwsh-"));
-	process.env.PATH = (PATH ?? "").split(delimiter).filter((dir) => dir !== "" && !existsSync(join(dir, "pwsh.exe"))).join(delimiter);
+	process.env.PATH = (PATH ?? "")
+		.split(delimiter)
+		.filter((dir) => dir !== "" && !existsSync(join(dir, "pwsh.exe")))
+		.join(delimiter);
 	process.env.ProgramFiles = empty;
 	return async () => {
 		process.env.PATH = PATH;
@@ -108,7 +111,10 @@ for (const edition of EDITIONS) {
 			assert.equal(isError, false, output);
 			assert.deepEqual([...declared.keys()], ["powershell"]);
 			assert.deepEqual(testSession.session.getActiveToolNames().sort(), ["edit", "powershell", "probe", "read", "write"]);
-			const names = output.trim().split(/\r?\n/).map((line) => line.split(/\s+/, 1)[0]);
+			const names = output
+				.trim()
+				.split(/\r?\n/)
+				.map((line) => line.split(/\s+/, 1)[0]);
 			assert.deepEqual(names, ["probe"]);
 		});
 
@@ -165,7 +171,9 @@ for (const edition of EDITIONS) {
 		});
 
 		test("an integer flag parses, and numbers PowerShell would convert reach string flags as typed", async () => {
-			const { output, isError } = await powershell("shellmode tools probe --n 42 --s 1.50 --x 0.25; shellmode tools probe --n 7 --s 0x10; shellmode tools probe --n 1 --s=007");
+			const { output, isError } = await powershell(
+				"shellmode tools probe --n 42 --s 1.50 --x 0.25; shellmode tools probe --n 7 --s 0x10; shellmode tools probe --n 1 --s=007",
+			);
 			assert.equal(isError, false, output);
 			assert.equal(output, 'n: 42\ns: "1.50"\nx: 0.25\nn: 7\ns: 0x10\nn: 1\ns: "007"\n');
 		});
@@ -204,7 +212,10 @@ for (const edition of EDITIONS) {
 			const { output, isError } = await powershell(command);
 			assert.equal(isError, false, output);
 			const probed = toolCalls.slice(before).filter((call) => call.toolName === "probe");
-			assert.deepEqual(probed.map((call) => call.input), [{ n: 1, s: text }]);
+			assert.deepEqual(
+				probed.map((call) => call.input),
+				[{ n: 1, s: text }],
+			);
 		});
 
 		test("hands nothing to another shellmode on PATH: a flag it does not own, --, and Pi's subcommands are usage errors", async () => {
@@ -214,10 +225,10 @@ for (const edition of EDITIONS) {
 				[
 					// The stub comes after the command's own directory.
 					"$env:Path = (Split-Path (Get-Command shellmode -CommandType ExternalScript).Source) + ';' + (Join-Path $PWD stub) + ';' + $env:Path",
-					"shellmode --version 2>&1 | ForEach-Object { \"$_\" }; \"exit=$LASTEXITCODE\"",
+					'shellmode --version 2>&1 | ForEach-Object { "$_" }; "exit=$LASTEXITCODE"',
 					// PowerShell takes `--` itself, and the script gets the rest.
-					"shellmode -- --version 2>&1 | ForEach-Object { \"$_\" }; \"exit=$LASTEXITCODE\"",
-					"'in' | shellmode install npm:x 2>&1 | ForEach-Object { \"$_\" }; \"exit=$LASTEXITCODE\"",
+					'shellmode -- --version 2>&1 | ForEach-Object { "$_" }; "exit=$LASTEXITCODE"',
+					'\'in\' | shellmode install npm:x 2>&1 | ForEach-Object { "$_" }; "exit=$LASTEXITCODE"',
 				].join("\n"),
 			);
 			assert.equal(isError, false, output);
@@ -274,7 +285,12 @@ for (const edition of EDITIONS) {
 			assert.equal(quoted.isError, false, quoted.output);
 			assert.equal(quoted.output.trim(), "É 한글 \\ 'Q'");
 			const list = await testSession.run("powershell", 'shellmode demo --list; shellmode demo nosuch 2> $null; "usage=$LASTEXITCODE"');
-			assert.deepEqual(list.output.trim().split(/\r?\n/), ["echo [--text <str>]: Echo text back", "  --text: Text to echo", "upper --text <str>: Upper-case text", "usage=2"]);
+			assert.deepEqual(list.output.trim().split(/\r?\n/), [
+				"echo [--text <str>]: Echo text back",
+				"  --text: Text to echo",
+				"upper --text <str>: Upper-case text",
+				"usage=2",
+			]);
 		});
 	});
 }

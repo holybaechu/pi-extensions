@@ -127,7 +127,9 @@ function requestNote(file: string, earlier: Snapshot): string | undefined {
 	if (largest.length === 0) return undefined;
 	return [
 		`[palimpsest] Your context file is ${file}. These are its largest messages from before this request:`,
-		...largest.map(({ line, tokens }) => `- ${line.id}: ${line.role === "toolResult" ? `${line.toolName} result` : `${line.role} message`}, about ${count(tokens)} tokens`),
+		...largest.map(
+			({ line, tokens }) => `- ${line.id}: ${line.role === "toolResult" ? `${line.toolName} result` : `${line.role} message`}, about ${count(tokens)} tokens`,
+		),
 		"Before you start, remove from the file what this request does not need. Keep whatever it does need.",
 	].join("\n");
 }

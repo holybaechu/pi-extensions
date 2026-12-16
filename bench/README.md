@@ -5,7 +5,7 @@ The shared harness that measures whether a change to an extension makes Pi cheap
 This dir holds the harness and the task sources. Each package with a bench keeps its own part under `extensions/<name>/bench/`:
 
 - `suite.toml`: the task sources it runs and how it picks their tasks.
-- `<name>.py`, with `-` as `_`: its `Extension`, the checks and hooks that only it needs (`extension.py`).
+- `<name>.py`, with `-` as `_`: its `Extension`, the checks and hooks that only it needs (`pi_bench/extension.py`).
 - `frozen.json`, `preregistration.md` and `README.md`: its pinned tasks, its pre-registration template, and its tiers and results.
 - `runs/`, `jobs/` and `results/`: its experiments, Harbor's jobs, and the committed results.
 
@@ -18,7 +18,7 @@ Each package's tiers and results are in its own README: [pi-shellmode](../extens
 
 ## Commands
 
-Run every command from the repo root as `uv run --project bench python bench/cli.py <package> <command>`. `<package>` is a package with a bench, and `bench/cli.py <package> -h` lists its commands. Each line below is the part after `bench/cli.py`:
+Run every command from the repo root as `uv run --project bench bench <package> <command>`. `<package>` is a package with a bench, and `bench <package> -h` lists its commands. Each line below is the part after `bench`:
 
 ```sh
 <package> fetch                         # ShellBench and AutomationBench task dirs, for the sources the package runs
@@ -91,7 +91,7 @@ Every arm runs Pi 1.10.0, the version the workspace catalog pins. Before Pi inst
 
 ## Grading
 
-A SWE-rebench verifier runs the task's tests, then collects their reports from the build's report dirs, where the agent's own test runs also write. Before the verifier runs, the bench deletes every Maven Surefire, Maven Failsafe and Gradle test report dir in the container (`grading.py`), so the grade comes from the verifier's run alone. It lists the dirs it deleted in the trial's `verifier/cleared-reports.txt`. A package turns this on with `verifier = "grading:FreshReports"` in its `swe-rebench` source.
+A SWE-rebench verifier runs the task's tests, then collects their reports from the build's report dirs, where the agent's own test runs also write. Before the verifier runs, the bench deletes every Maven Surefire, Maven Failsafe and Gradle test report dir in the container (`pi_bench/grading.py`), so the grade comes from the verifier's run alone. It lists the dirs it deleted in the trial's `verifier/cleared-reports.txt`. A package turns this on with `verifier = "pi_bench.grading:FreshReports"` in its `swe-rebench` source.
 
 ## Rules
 

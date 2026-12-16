@@ -5,7 +5,7 @@ name: Sync pstack
 
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "23 4 * * *"
   workflow_dispatch:
     inputs:
       commit:
@@ -24,8 +24,8 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5.5.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: pnpm install --frozen-lockfile
       - id: sync
         env:
@@ -39,7 +39,7 @@ jobs:
           echo "short=$(jq -r '.commit[:7]' extensions/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
           echo "version=$(jq -r .version extensions/pi-pstack/package.json)" >> "$GITHUB_OUTPUT"
       - id: pr
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           branch: chore/pstack-sync
           delete-branch: true

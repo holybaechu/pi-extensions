@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from report import report_md
+from pi_bench.report import report_md
 
 
 def extension_arm(ref: str) -> dict:
@@ -13,16 +13,29 @@ def extension_arm(ref: str) -> dict:
 
 COMMITTED = {
     "ab-heldout-sonnet-5-5-shorter-section": {
-        "kind": "ab", "model": "claude-sonnet-5-5", "judge_model": "claude-sonnet-5-5",
-        "arms": {"baseline": extension_arm("ed91335c0d72594ff3abccec333a7dbc393a6a24"),
-                 "candidate": extension_arm("d2dd43d3f1d61b939e20a1d7a038bc9468654371")}},
+        "kind": "ab",
+        "model": "claude-sonnet-5-5",
+        "judge_model": "claude-sonnet-5-5",
+        "arms": {
+            "baseline": extension_arm("ed91335c0d72594ff3abccec333a7dbc393a6a24"),
+            "candidate": extension_arm("d2dd43d3f1d61b939e20a1d7a038bc9468654371"),
+        },
+    },
     "aa-heldout-sonnet-5-5-20261206": {
-        "kind": "ab", "model": "claude-sonnet-5-5", "judge_model": "claude-sonnet-5-5",
-        "arms": {"baseline": extension_arm("cb96996ee773b4de0bcb6b44e83315c1117361c7"),
-                 "candidate": extension_arm("cb96996ee773b4de0bcb6b44e83315c1117361c7")}},
+        "kind": "ab",
+        "model": "claude-sonnet-5-5",
+        "judge_model": "claude-sonnet-5-5",
+        "arms": {
+            "baseline": extension_arm("cb96996ee773b4de0bcb6b44e83315c1117361c7"),
+            "candidate": extension_arm("cb96996ee773b4de0bcb6b44e83315c1117361c7"),
+        },
+    },
     "calibrate-sonnet-5-5-20261206-long": {
-        "kind": "calibrate", "model": "claude-sonnet-5-5", "judge_model": "claude-sonnet-5-5",
-        "arms": {"baseline": {"extension": "pi-shellmode", "ref": "main", "commit": "cb96996ee773"}}},
+        "kind": "calibrate",
+        "model": "claude-sonnet-5-5",
+        "judge_model": "claude-sonnet-5-5",
+        "arms": {"baseline": {"extension": "pi-shellmode", "ref": "main", "commit": "cb96996ee773"}},
+    },
 }
 
 

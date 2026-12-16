@@ -137,10 +137,7 @@ for (const exposure of ["deferred", "codemode"] as const) {
 			const usage = await testSession.bash("shellmode demo --help");
 			assert.match(usage.output, /^Usage:\n {2}shellmode demo \[--json\] <tool> \[--key value \| --key=value\]\.\.\.\n/);
 			const help = await testSession.bash("shellmode demo upper --help");
-			assert.equal(
-				help.output,
-				"Upper-case text\n\nUsage: shellmode demo [--json] upper [flags]\nFlags:\n  --text <string> (required)\n",
-			);
+			assert.equal(help.output, "Upper-case text\n\nUsage: shellmode demo [--json] upper [flags]\nFlags:\n  --text <string> (required)\n");
 		});
 
 		test("shellmode --list lists the server's group, and Pi's full tool name is no group", async () => {
@@ -160,7 +157,13 @@ describe("one codemode MCP server named zapier, with bash alone", () => {
 	before(async () => {
 		logDir = await mkdtemp(join(tmpdir(), "shellmode-zapier-"));
 		testSession = await openSession({
-			extensionFactories: [createShellmodeExtension(), createCodemodeExtension(), createToolSearchExtension(), mcpServer("zapier", "codemode", 2000), mcpExtension(join(logDir, "mcp.log"))],
+			extensionFactories: [
+				createShellmodeExtension(),
+				createCodemodeExtension(),
+				createToolSearchExtension(),
+				mcpServer("zapier", "codemode", 2000),
+				mcpExtension(join(logDir, "mcp.log")),
+			],
 		});
 	});
 
@@ -175,15 +178,9 @@ describe("one codemode MCP server named zapier, with bash alone", () => {
 		const section = `${CODEMODE_INTRO}\n- zapier: Echoes text back`;
 		const calls = [
 			["shellmode zapier --list", "echo [--text <str>]: Echo text back\n  --text: Text to echo\nupper --text <str>: Upper-case text\n"],
-			[
-				"shellmode zapier echo --help",
-				"Echo text back\n\nUsage: shellmode zapier [--json] echo [flags]\nFlags:\n  --text <string>  Text to echo\n",
-			],
+			["shellmode zapier echo --help", "Echo text back\n\nUsage: shellmode zapier [--json] echo [flags]\nFlags:\n  --text <string>  Text to echo\n"],
 			["shellmode zapier echo --text cash", "echo: cash\n"],
-			[
-				"shellmode zapier upper --help",
-				"Upper-case text\n\nUsage: shellmode zapier [--json] upper [flags]\nFlags:\n  --text <string> (required)\n",
-			],
+			["shellmode zapier upper --help", "Upper-case text\n\nUsage: shellmode zapier [--json] upper [flags]\nFlags:\n  --text <string> (required)\n"],
 			["shellmode zapier upper --text hi", "HI\n"],
 			["shellmode --list", "zapier: 2 tools. shellmode zapier --list lists them\n"],
 		] as const;
@@ -225,7 +222,9 @@ describe("MCP servers named tools, config, and like a tool", () => {
 	});
 
 	test("tools takes Pi's namespace name, and the others keep their own", async () => {
-		const { output, isError, system } = await testSession.bash("shellmode mcp__tools upper --text a && shellmode config upper --text b && shellmode probe upper --text c && shellmode tools probe --n 1");
+		const { output, isError, system } = await testSession.bash(
+			"shellmode mcp__tools upper --text a && shellmode config upper --text b && shellmode probe upper --text c && shellmode tools probe --n 1",
+		);
 		assert.equal(isError, false, output);
 		assert.equal(output, "A\nB\nC\nprobe: 1\n");
 		assert.equal(serversSection(system), `${SECTION_INTRO}\n- config: Echoes text back\n- probe: Echoes text back\n- mcp__tools: Echoes text back`);
@@ -281,7 +280,9 @@ describe("a namespace that registers later and wants a group's name", () => {
 		const keepApi = (pi: ExtensionAPI) => {
 			api = pi;
 		};
-		const testSession = await openSession({ extensionFactories: [createShellmodeExtension(), probe("tickets_ns__probe", { name: "tickets_ns", aliases: ["tickets"] }), keepApi] });
+		const testSession = await openSession({
+			extensionFactories: [createShellmodeExtension(), probe("tickets_ns__probe", { name: "tickets_ns", aliases: ["tickets"] }), keepApi],
+		});
 		try {
 			assert.equal((await testSession.bash("shellmode tickets probe --n 1")).output, "tickets_ns__probe: 1\n");
 			assert.ok(api);
@@ -298,7 +299,12 @@ describe("a namespace that registers later and wants a group's name", () => {
 
 /** The servers that namespaces of one tool each get, in the order given, in a session with bash alone. */
 async function serversOf(namespaces: readonly string[]) {
-	const testSession = await openSession({ extensionFactories: [createShellmodeExtension(), ...namespaces.map((namespace) => probe(`${namespace}__probe`, { name: namespace, description: "Echoes n" }))] });
+	const testSession = await openSession({
+		extensionFactories: [
+			createShellmodeExtension(),
+			...namespaces.map((namespace) => probe(`${namespace}__probe`, { name: namespace, description: "Echoes n" })),
+		],
+	});
 	try {
 		const description = (await testSession.declarations()).get("bash")?.description ?? "";
 		return [...description.matchAll(/^- (\S+) \(1 tool\)/gm)].map(([, server]) => server);
@@ -320,7 +326,9 @@ describe("an MCP server at direct exposure", () => {
 	before(async () => {
 		logDir = await mkdtemp(join(tmpdir(), "shellmode-direct-"));
 		// The first prompt waits for it, and it connects while that prompt starts.
-		testSession = await openSession({ extensionFactories: [createShellmodeExtension(), mcpServer("demo", "direct", 300), mcpExtension(join(logDir, "mcp.log"))] });
+		testSession = await openSession({
+			extensionFactories: [createShellmodeExtension(), mcpServer("demo", "direct", 300), mcpExtension(join(logDir, "mcp.log"))],
+		});
 	});
 
 	after(async () => {
@@ -482,7 +490,8 @@ describe("a session's groups", () => {
 	test("include the servers the mcp_servers section lists, before they register, and leave the active tools alone", async () => {
 		const listsLater = (pi: ExtensionAPI) => {
 			pi.on("before_agent_start", (event) => {
-				event.systemPromptOptions.sections.mcp_servers = "MCP servers whose tools are not declared to you. Call the tools of `codemode` servers from codemode scripts.\n- mcp__later (codemode): Comes later";
+				event.systemPromptOptions.sections.mcp_servers =
+					"MCP servers whose tools are not declared to you. Call the tools of `codemode` servers from codemode scripts.\n- mcp__later (codemode): Comes later";
 			});
 		};
 		const testSession = await openSession({ extensionFactories: [createShellmodeExtension(), listsLater] });
@@ -525,7 +534,12 @@ describe("a namespace whose own name and namespace name are tools", () => {
 
 	before(async () => {
 		testSession = await openSession({
-			extensionFactories: [createShellmodeExtension(), createToolSearchExtension(), probe("config__probe", { name: "config" }, "deferred"), probe("tools__probe", { name: "tools" }, "deferred")],
+			extensionFactories: [
+				createShellmodeExtension(),
+				createToolSearchExtension(),
+				probe("config__probe", { name: "config" }, "deferred"),
+				probe("tools__probe", { name: "tools" }, "deferred"),
+			],
 			tools: ["+tool_search"],
 		});
 	});

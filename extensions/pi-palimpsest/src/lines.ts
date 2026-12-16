@@ -42,7 +42,10 @@ export function sourceOf(entry: SessionEntry): Source | undefined {
 		case "assistant":
 			return { line: { id, role: message.role }, raw: message.content ?? [] };
 		case "toolResult":
-			return { line: { id, role: "toolResult", toolName: message.toolName, toolCallId: message.toolCallId, ...(message.isError && { isError: true }) }, raw: message.content ?? [] };
+			return {
+				line: { id, role: "toolResult", toolName: message.toolName, toolCallId: message.toolCallId, ...(message.isError && { isError: true }) },
+				raw: message.content ?? [],
+			};
 		default:
 			return undefined;
 	}
@@ -164,7 +167,9 @@ function rebuild(role: Role, block: unknown, index: number, candidates: readonly
 }
 
 export function canonical(value: unknown): string {
-	return JSON.stringify(value, (_key, inner: unknown) => (isJsonObject(inner) ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : inner));
+	return JSON.stringify(value, (_key, inner: unknown) =>
+		isJsonObject(inner) ? Object.fromEntries(Object.entries(inner).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : inner,
+	);
 }
 
 export function isJsonObject(value: unknown): value is JsonObject {

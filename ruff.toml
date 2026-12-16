@@ -1,0 +1,2 @@
+line-length = 120
+extend-exclude = ["bench/cache", "bench/jobs", "bench/automationbench", "bench/errands", "extensions/*/bench/jobs", "extensions/*/bench/runs"]

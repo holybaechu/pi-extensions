@@ -1,9 +1,9 @@
 name: CI
 
+# Release calls this workflow for each push to main and publishes only after it passes.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -19,16 +19,32 @@ jobs:
     env:
       PYTHONUTF8: 1
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # the bench's pack tests pack older commits
       - name: Name main locally, as the bench's tests use it as a baseline ref
         shell: bash
         run: git show-ref --verify --quiet refs/heads/main || git branch main origin/main
-      - uses: jdx/mise-action@v5.5.0
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: pnpm install --frozen-lockfile
+      # Checkouts on Windows turn LF into CRLF, which the formatters would flag, so the format check runs on Linux.
+      - if: runner.os == 'Linux'
+        run: pnpm run format:check && uv run --project bench ruff format --check
       - run: pnpm run typecheck
       - run: pnpm run build
       - run: pnpm --filter @holybaechu/pi-shellmode exec tsc -p test/consumer
       - run: pnpm test
       - run: uv run --project bench pytest -q
+
+  # Each package on the oldest Pi its peer range allows, and all of them on the newest Pi on npm.
+  pi-range:
+    strategy:
+      fail-fast: false
+      matrix:
+        pi: [floor, latest]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/pi-compat.ts ${{ matrix.pi }}

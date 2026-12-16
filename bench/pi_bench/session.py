@@ -71,4 +71,3 @@ def read(paths: Iterable[Path]) -> Session:
         elif role == "toolResult":
             turn.add(entry.get("id"))
     return Session(peak, edits, undos, tuple(errors))
-

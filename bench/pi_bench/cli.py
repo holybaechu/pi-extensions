@@ -1,4 +1,4 @@
-"""An extension's cost A/B on Harbor. Run `uv run --project bench python bench/cli.py <package> -h`."""
+"""An extension's cost A/B on Harbor. Run `uv run --project bench bench <package> -h`."""
 
 from __future__ import annotations
 
@@ -15,26 +15,45 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, replace
 from pathlib import Path
 
-import extension
-import harbor_io
-import pack
-import session
-import suite
-from arms import CANDIDATE, NAME, PRESETS, agent_kwargs, describe, named, preset, probe_named
-from extension import HARNESS, REPO, Package
-from pi_agent import (AGENT_IMPORT, DEFAULT_TOKEN_FILE, PI_VERSION, PRICES, TOKEN_FILE_ENV, TokenError, read_token,
-                      token_path)
-from runs import MAX_CONCURRENT
-from suite import PLAIN, UPSTREAM, Task
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import pack
+from pi_bench import session
+from pi_bench import suite
+from pi_bench.arms import CANDIDATE, NAME, PRESETS, agent_kwargs, describe, named, preset, probe_named
+from pi_bench.extension import HARNESS, REPO, Package
+from pi_bench.pi_agent import (
+    AGENT_IMPORT,
+    DEFAULT_TOKEN_FILE,
+    PI_VERSION,
+    PRICES,
+    TOKEN_FILE_ENV,
+    TokenError,
+    read_token,
+    token_path,
+)
+from pi_bench.runs import MAX_CONCURRENT
+from pi_bench.suite import PLAIN, UPSTREAM, Task
 
 MODELS = ("claude-sonnet-5-5", "claude-opus-5-5")
 JUDGE_MODELS = ("claude-opus-5-5", "claude-sonnet-5-5")
 # dry's task for each source, when no --tasks names one.
-DRY_TASKS = {"swe-rebench": "teng-lin__notebooklm-py-826", "shellbench": "79115d-make-text-note",
-             "automationbench": "finance-4060", "terminal-bench": "cad-model",
-             "terminal-bench-science": "cilia-segmentation", "errands": "side-projects"}
-EST_WALL_MIN_PER_RUN = {"swe-rebench": 15, "shellbench": 12, "automationbench": 6, "terminal-bench": 40,
-                        "terminal-bench-science": 60, "errands": 30}
+DRY_TASKS = {
+    "swe-rebench": "teng-lin__notebooklm-py-826",
+    "shellbench": "79115d-make-text-note",
+    "automationbench": "finance-4060",
+    "terminal-bench": "cad-model",
+    "terminal-bench-science": "cilia-segmentation",
+    "errands": "side-projects",
+}
+EST_WALL_MIN_PER_RUN = {
+    "swe-rebench": 15,
+    "shellbench": 12,
+    "automationbench": 6,
+    "terminal-bench": 40,
+    "terminal-bench-science": 60,
+    "errands": 30,
+}
 SMOKE_TIMEOUT_SEC = 900
 # The smoke estimate's upper bound per run: every request writes its whole prompt to the cache.
 SMOKE_REQUESTS, SMOKE_PROMPT_TOKENS, SMOKE_OUTPUT_TOKENS = 10, 30_000, 20_000
@@ -79,7 +98,7 @@ def unfetched(tasks: list[Task]) -> bool:
 
 
 def fetch(args: argparse.Namespace) -> int:
-    import shellbench
+    from pi_bench import shellbench
 
     config = args.pkg.suite
     if "shellbench" in config["sources"]:
@@ -157,13 +176,19 @@ def print_oracle(job_dir: Path, tasks: list[Task], config: dict, *, verified: bo
         else:
             error = harbor_io.exception_info(result).get("exception_type")
             reward = ((result.get("verifier_result") or {}).get("rewards") or {}).get("reward")
-            failed_steps = [step["step_name"] for step in harbor_io.steps(result)
-                            if ((step.get("verifier_result") or {}).get("rewards") or {}).get("reward") != 1]
+            failed_steps = [
+                step["step_name"]
+                for step in harbor_io.steps(result)
+                if ((step.get("verifier_result") or {}).get("rewards") or {}).get("reward") != 1
+            ]
             if error:
                 outcome = f"FAIL {error}"
             elif verified:
-                outcome = "PASS" if reward == 1 else f"FAIL reward={reward}" + (
-                    f" ({', '.join(failed_steps)})" if failed_steps else "")
+                outcome = (
+                    "PASS"
+                    if reward == 1
+                    else f"FAIL reward={reward}" + (f" ({', '.join(failed_steps)})" if failed_steps else "")
+                )
             else:
                 outcome = "RAN (verification off)"
             wall = harbor_io.seconds(result.get("started_at"), result.get("finished_at"))
@@ -175,7 +200,7 @@ def print_oracle(job_dir: Path, tasks: list[Task], config: dict, *, verified: bo
 
 
 def dry_cmd(args: argparse.Namespace) -> int:
-    import dry
+    from pi_bench import dry
 
     try:
         specs = checked(named(pack.WORKTREE, args.baseline))
@@ -183,8 +208,9 @@ def dry_cmd(args: argparse.Namespace) -> int:
         print(f"refusing: {error}")
         return 1
     pkg = args.pkg
-    defaults = [f"{source}:{DRY_TASKS[source]}" for source in suite.sources(pkg.suite)
-                if suite.candidates(source, pkg.suite)]
+    defaults = [
+        f"{source}:{DRY_TASKS[source]}" for source in suite.sources(pkg.suite) if suite.candidates(source, pkg.suite)
+    ]
     keys = list(dict.fromkeys(args.tasks or defaults))
     tasks = [replace(find_task(key, pkg.suite), tool_schemas=args.tool_schemas) for key in keys]
     judge_task = find_task(args.judge_task, pkg.suite) if args.judge_task else None
@@ -195,8 +221,9 @@ def dry_cmd(args: argparse.Namespace) -> int:
     print(f"AutomationBench tool schemas: {args.tool_schemas}")
     for arm, info in planned.items():
         print(arm_line(arm, info))
-    outcomes = dry.run(tasks, planned, pkg, args.model, root, judge_task, judge_model=args.judge_model,
-                       concurrent=args.n)
+    outcomes = dry.run(
+        tasks, planned, pkg, args.model, root, judge_task, judge_model=args.judge_model, concurrent=args.n
+    )
     failed = 0
     for outcome in outcomes:
         failed += bool(outcome.failures)
@@ -227,13 +254,17 @@ def smoke_cmd(args: argparse.Namespace) -> int:
         return 1
     models = list(dict.fromkeys(args.models))
     commit = pack.resolve(pack.WORKTREE)
-    print(f"smoke: {pkg.name}'s bench/smoke once per model with the working tree ({commit[:12]}), Pi {PI_VERSION}, "
-          "verifier off")
+    print(
+        f"smoke: {pkg.name}'s bench/smoke once per model with the working tree ({commit[:12]}), Pi {PI_VERSION}, "
+        "verifier off"
+    )
     for model in models:
         print(f"  {model:20} at most ${smoke_estimate(model):.2f}")
-    print(f"cost: at most ${sum(map(smoke_estimate, models)):.2f}, assuming each run makes {SMOKE_REQUESTS} requests "
-          f"of {SMOKE_PROMPT_TOKENS:,} prompt tokens, all written to the cache, and {SMOKE_OUTPUT_TOKENS:,} "
-          "output tokens")
+    print(
+        f"cost: at most ${sum(map(smoke_estimate, models)):.2f}, assuming each run makes {SMOKE_REQUESTS} requests "
+        f"of {SMOKE_PROMPT_TOKENS:,} prompt tokens, all written to the cache, and {SMOKE_OUTPUT_TOKENS:,} "
+        "output tokens"
+    )
     if not args.yes:
         print("Nothing started. Add --yes to run.")
         return 0
@@ -241,8 +272,14 @@ def smoke_cmd(args: argparse.Namespace) -> int:
     name = f"smoke-{stamp()}"
     root, out = pkg.jobs / name, pkg.results / name
     package = pack.pack(pack.WORKTREE, root / "packages", pkg.name)
-    arm = {"extension": pkg.name, "ref": pack.WORKTREE, "commit": package.commit, "tree": package.tree,
-           "package": package.path.as_posix(), "sha256": package.sha256}
+    arm = {
+        "extension": pkg.name,
+        "ref": pack.WORKTREE,
+        "commit": package.commit,
+        "tree": package.tree,
+        "package": package.path.as_posix(),
+        "sha256": package.sha256,
+    }
     with ThreadPoolExecutor(max_workers=min(len(models), MAX_CONCURRENT)) as pool:
         rows = list(pool.map(lambda model: smoke_row(model, smoke_run(pkg, model, arm, root, path), pkg), models))
     candidate = {key: arm[key] for key in ("ref", "commit", "tree", "sha256")}
@@ -263,8 +300,15 @@ def smoke_run(pkg: Package, model: str, arm: dict, root: Path, token: Path) -> P
         "job_name": job,
         "jobs_dir": root.as_posix(),
         "n_concurrent_trials": 1,
-        "agents": [{"import_path": AGENT_IMPORT, "model_name": f"anthropic/{model}", "kwargs": agent_kwargs(arm),
-                    "override_timeout_sec": SMOKE_TIMEOUT_SEC, "max_timeout_sec": SMOKE_TIMEOUT_SEC}],
+        "agents": [
+            {
+                "import_path": AGENT_IMPORT,
+                "model_name": f"anthropic/{model}",
+                "kwargs": agent_kwargs(arm),
+                "override_timeout_sec": SMOKE_TIMEOUT_SEC,
+                "max_timeout_sec": SMOKE_TIMEOUT_SEC,
+            }
+        ],
         "verifier": {"disable": True},
         "tasks": [{"path": (pkg.bench / "smoke").as_posix()}],
     }
@@ -274,31 +318,46 @@ def smoke_run(pkg: Package, model: str, arm: dict, root: Path, token: Path) -> P
 
 def smoke_row(model: str, job_dir: Path, pkg: Package) -> dict:
     """One model's smoke run: the extension's edits and undos, each failed request's first line, and its verdict."""
-    from report import scrub
+    from pi_bench.report import scrub
 
     trials = harbor_io.trial_dirs(job_dir)
     result = (harbor_io.read_json(trials[0] / "result.json") if trials else None) or {}
     agent = result.get("agent_result") or {}
     pi = session.read(harbor_io.sessions(trials[0], result) if trials else [])
     error = result.get("exception_info")
-    return {"model": model, "verdict": pkg.extension.smoke_verdict(pi), "edits": pi.edits, "undos": pi.undos,
-            "request_errors": [scrub(e.message) for e in pi.request_errors],
-            "turns": (agent.get("metadata") or {}).get("turns"), "cost_usd": agent.get("cost_usd"),
-            "peak_prompt_tokens": pi.peak_prompt_tokens,
-            "trial_error": scrub(f"{error.get('exception_type')}: {error.get('exception_message')}")[:300]
-                           if error else None,
-            "trial_dir": trials[0].relative_to(pkg.bench).as_posix() if trials else None}
+    return {
+        "model": model,
+        "verdict": pkg.extension.smoke_verdict(pi),
+        "edits": pi.edits,
+        "undos": pi.undos,
+        "request_errors": [scrub(e.message) for e in pi.request_errors],
+        "turns": (agent.get("metadata") or {}).get("turns"),
+        "cost_usd": agent.get("cost_usd"),
+        "peak_prompt_tokens": pi.peak_prompt_tokens,
+        "trial_error": scrub(f"{error.get('exception_type')}: {error.get('exception_message')}")[:300]
+        if error
+        else None,
+        "trial_dir": trials[0].relative_to(pkg.bench).as_posix() if trials else None,
+    }
 
 
 def smoke_md(data: dict) -> str:
-    from report import money
+    from pi_bench.report import money
 
-    lines = [f"# {data['name']}", "", f"bench/smoke on Pi {data['pi']}, candidate {describe(data['candidate'])}.", "",
-             "| model | verdict | edits | undos | request errors | turns | cost |", "|---|---|---|---|---|---|---|"]
+    lines = [
+        f"# {data['name']}",
+        "",
+        f"bench/smoke on Pi {data['pi']}, candidate {describe(data['candidate'])}.",
+        "",
+        "| model | verdict | edits | undos | request errors | turns | cost |",
+        "|---|---|---|---|---|---|---|",
+    ]
     for row in data["rows"]:
         errors = "".join(f"<br>{error}".replace("|", r"\|") for error in row["request_errors"])
-        lines.append(f"| {row['model']} | {row['verdict']} | {row['edits']} | {row['undos']} | "
-                     f"{len(row['request_errors'])}{errors} | {row['turns'] or '-'} | {money(row['cost_usd'])} |")
+        lines.append(
+            f"| {row['model']} | {row['verdict']} | {row['edits']} | {row['undos']} | "
+            f"{len(row['request_errors'])}{errors} | {row['turns'] or '-'} | {money(row['cost_usd'])} |"
+        )
     if failed := [row for row in data["rows"] if row["trial_error"]]:
         lines += ["", "**Trial errors:**"] + [f"- {row['model']}: {row['trial_error']}" for row in failed]
     return "\n".join(lines) + "\n"
@@ -308,8 +367,11 @@ def prompt_size_line(key: str, sizes: dict[str, tuple[str, int | None]]) -> str:
     """Each arm's spec and first-request size, then the candidate's size less each baseline's."""
     candidate = sizes[CANDIDATE][1]
     shown = [f"{arm} {spec} {'-' if chars is None else f'{chars:,}'} chars" for arm, (spec, chars) in sizes.items()]
-    differences = [f"{CANDIDATE} - {arm} " + ("-" if chars is None or candidate is None else f"{candidate - chars:+,}")
-                   + " chars" for arm, (_, chars) in sizes.items() if arm != CANDIDATE]
+    differences = [
+        f"{CANDIDATE} - {arm} " + ("-" if chars is None or candidate is None else f"{candidate - chars:+,}") + " chars"
+        for arm, (_, chars) in sizes.items()
+        if arm != CANDIDATE
+    ]
     return f"{key}: " + ", ".join(shown + differences)
 
 
@@ -332,8 +394,11 @@ def checked(specs: dict[str, str]) -> dict[str, str]:
 def diff_stat(package: pack.Package, name: str) -> str:
     """What the worktree's pack of the named package changes from HEAD's, over the files npm ships."""
     files = json.loads(pack.git("show", f"{package.tree}:package.json"))["files"]
-    diff = pack.git("diff", "--stat", pack.package_tree(package.commit, name), package.tree, "--",
-                    "package.json", *files).decode().strip()
+    diff = (
+        pack.git("diff", "--stat", pack.package_tree(package.commit, name), package.tree, "--", "package.json", *files)
+        .decode()
+        .strip()
+    )
     return diff or "(no uncommitted changes to the package)"
 
 
@@ -346,8 +411,14 @@ def plan_arms(exp: Path, specs: dict[str, str], name: str) -> dict[str, dict]:
             out[arm] = {"pi": stock, **asdict(PRESETS[stock])}
             continue
         package = pack.pack(spec, exp / "packages", name)
-        out[arm] = {"extension": name, "ref": spec, "commit": package.commit, "tree": package.tree,
-                    "package": package.path.as_posix(), "sha256": package.sha256}
+        out[arm] = {
+            "extension": name,
+            "ref": spec,
+            "commit": package.commit,
+            "tree": package.tree,
+            "package": package.path.as_posix(),
+            "sha256": package.sha256,
+        }
         if spec == pack.WORKTREE:
             out[arm]["diff_stat"] = diff_stat(package, name)
     return out
@@ -364,12 +435,15 @@ def token_file(args: argparse.Namespace) -> Path:
 
 def estimate(runs_by_source: dict[str, int], concurrent: int) -> str:
     minutes = sum(EST_WALL_MIN_PER_RUN[source] * n for source, n in runs_by_source.items()) / concurrent
-    return f"about {minutes / 60:.1f} h at -n {concurrent} (rough: " + ", ".join(
-        f"{n} {source} x ~{EST_WALL_MIN_PER_RUN[source]} min" for source, n in runs_by_source.items()) + ")"
+    return (
+        f"about {minutes / 60:.1f} h at -n {concurrent} (rough: "
+        + ", ".join(f"{n} {source} x ~{EST_WALL_MIN_PER_RUN[source]} min" for source, n in runs_by_source.items())
+        + ")"
+    )
 
 
 def start(exp: Path, plan: dict) -> int:
-    import supervisor
+    from pi_bench import supervisor
 
     (exp / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
     pid = supervisor.launch_detached(exp)
@@ -378,7 +452,7 @@ def start(exp: Path, plan: dict) -> int:
         return 1
     print(f"started the supervisor (pid {pid}); log {(exp / 'supervisor.log').relative_to(exp.parent.parent)}")
     for command in ("status", "resume", "stop"):
-        print(f"  {command + ':':7} uv run --project bench python bench/cli.py {plan['package']} {command} {exp.name}")
+        print(f"  {command + ':':7} uv run --project bench bench {plan['package']} {command} {exp.name}")
     return 0
 
 
@@ -417,16 +491,32 @@ def calibrate(args: argparse.Namespace) -> int:
     except ValueError as error:
         print(f"refusing: {error}")
         return 1
-    runs = [{"key": {"task": t.key, "arm": "baseline", "rep": rep, "model": args.model},
-             "source": t.source, "name": t.name, "split": None}
-            for rep in range(1, args.reps + 1) for t in tasks]
+    runs = [
+        {
+            "key": {"task": t.key, "arm": "baseline", "rep": rep, "model": args.model},
+            "source": t.source,
+            "name": t.name,
+            "split": None,
+        }
+        for rep in range(1, args.reps + 1)
+        for t in tasks
+    ]
     if not confirm(runs, args.n, args.yes):
         return 0
     path = token_file(args)
     exp = new_experiment(pkg.runs, args.name or f"calibrate-{args.model.removeprefix('claude-')}-{stamp()}")
-    plan = {"name": exp.name, "kind": "calibrate", "package": pkg.name, "created": stamp(), "model": args.model,
-            "judge_model": args.judge_model, "arms": plan_arms(exp, {"baseline": args.baseline}, pkg.name),
-            "runs": runs, "max_concurrent": args.n, "token_file": path.as_posix()}
+    plan = {
+        "name": exp.name,
+        "kind": "calibrate",
+        "package": pkg.name,
+        "created": stamp(),
+        "model": args.model,
+        "judge_model": args.judge_model,
+        "arms": plan_arms(exp, {"baseline": args.baseline}, pkg.name),
+        "runs": runs,
+        "max_concurrent": args.n,
+        "token_file": path.as_posix(),
+    }
     if args.endpoint:
         plan["endpoint"] = args.endpoint
     return start(exp, plan)
@@ -460,17 +550,26 @@ def ab(args: argparse.Namespace) -> int:
         return 1
     picked = pick(frozen["tasks"], args.split, args.sources)
     if not picked:
-        print(f"no {args.split} tasks" + (f" from {', '.join(args.sources)}" if args.sources else "")
-              + f" in {args.frozen}")
+        print(
+            f"no {args.split} tasks"
+            + (f" from {', '.join(args.sources)}" if args.sources else "")
+            + f" in {args.frozen}"
+        )
         return 1
     # Only a source built both ways has tool schemas to choose, and the plain build is checked against the upstream one.
-    variant = ({"tool_schemas": args.tool_schemas} if any(entry["source"] in suite.PLAIN_TASKS for entry in picked)
-               else {})
+    variant = (
+        {"tool_schemas": args.tool_schemas} if any(entry["source"] in suite.PLAIN_TASKS for entry in picked) else {}
+    )
     if args.tool_schemas == PLAIN and not variant:
         print("refusing: --tool-schemas plain, and no picked task has a plain build")
         return 1
-    if unfetched([Task(entry["source"], entry["task"], tool_schemas=build) for entry in picked
-                  for build in dict.fromkeys((UPSTREAM, args.tool_schemas))]):
+    if unfetched(
+        [
+            Task(entry["source"], entry["task"], tool_schemas=build)
+            for entry in picked
+            for build in dict.fromkeys((UPSTREAM, args.tool_schemas))
+        ]
+    ):
         return 1
     drift = []
     for entry in picked:
@@ -491,9 +590,15 @@ def ab(args: argparse.Namespace) -> int:
     runs = []
     for rep in range(1, args.reps + 1):
         for index, entry in enumerate(picked):
-            runs += [{"key": {"task": f"{entry['source']}:{entry['task']}", "arm": arm, "rep": rep,
-                              "model": args.model}, "source": entry["source"], "name": entry["task"],
-                      "split": entry["split"]} for arm in arm_order(order, index, rep)]
+            runs += [
+                {
+                    "key": {"task": f"{entry['source']}:{entry['task']}", "arm": arm, "rep": rep, "model": args.model},
+                    "source": entry["source"],
+                    "name": entry["task"],
+                    "split": entry["split"],
+                }
+                for arm in arm_order(order, index, rep)
+            ]
     print("arms: " + ", ".join(f"{arm} = {spec}" for arm, spec in specs.items()))
     if variant:
         print(f"AutomationBench tool schemas: {args.tool_schemas}")
@@ -502,12 +607,25 @@ def ab(args: argparse.Namespace) -> int:
     path = token_file(args)
     exp = new_experiment(pkg.runs, args.name or f"ab-{args.split}-{args.model.removeprefix('claude-')}-{stamp()}")
     shutil.copyfile(prereg, exp / "preregistration.md")
-    plan = {"name": exp.name, "kind": "ab", "package": pkg.name, "created": stamp(), "model": args.model, "judge_model": args.judge_model,
-            "split": args.split, "sources": args.sources, **variant, "reps": args.reps,
-            "frozen": args.frozen.resolve().as_posix(), "frozen_sha256": sha256_file(args.frozen),
-            "prereg_sha256": sha256_file(prereg),
-            "arms": plan_arms(exp, specs, pkg.name),
-            "runs": runs, "max_concurrent": args.n, "token_file": path.as_posix()}
+    plan = {
+        "name": exp.name,
+        "kind": "ab",
+        "package": pkg.name,
+        "created": stamp(),
+        "model": args.model,
+        "judge_model": args.judge_model,
+        "split": args.split,
+        "sources": args.sources,
+        **variant,
+        "reps": args.reps,
+        "frozen": args.frozen.resolve().as_posix(),
+        "frozen_sha256": sha256_file(args.frozen),
+        "prereg_sha256": sha256_file(prereg),
+        "arms": plan_arms(exp, specs, pkg.name),
+        "runs": runs,
+        "max_concurrent": args.n,
+        "token_file": path.as_posix(),
+    }
     if args.endpoint:
         plan["endpoint"] = args.endpoint
     for arm, info in plan["arms"].items():
@@ -528,8 +646,8 @@ def probe_cmd(args: argparse.Namespace) -> int:
 
 
 def probe_table(pkg: Package, exp: Path, reference: str | None) -> int:
-    import probe
-    import report
+    from pi_bench import probe
+    from pi_bench import report
 
     plan = json.loads((exp / "plan.json").read_text(encoding="utf-8"))
     name = reference or plan["reference"]
@@ -539,7 +657,7 @@ def probe_table(pkg: Package, exp: Path, reference: str | None) -> int:
 
 
 def probe_launch(exp: Path, args: argparse.Namespace) -> int:
-    import probe
+    from pi_bench import probe
 
     pkg = args.pkg
     if not (args.arms and args.tasks and args.model):
@@ -556,10 +674,17 @@ def probe_launch(exp: Path, args: argparse.Namespace) -> int:
     variant = {"tool_schemas": args.tool_schemas} if any(task.source in suite.PLAIN_TASKS for task in tasks) else {}
     if unfetched(tasks):
         return 1
-    runs = [{"key": {"task": task.key, "arm": arm, "rep": rep, "model": args.model}, "source": task.source,
-             "name": task.name, "split": None}
-            for rep in range(1, args.reps + 1) for index, task in enumerate(tasks)
-            for arm in arm_order(list(specs), index, rep)]
+    runs = [
+        {
+            "key": {"task": task.key, "arm": arm, "rep": rep, "model": args.model},
+            "source": task.source,
+            "name": task.name,
+            "split": None,
+        }
+        for rep in range(1, args.reps + 1)
+        for index, task in enumerate(tasks)
+        for arm in arm_order(list(specs), index, rep)
+    ]
     print(probe.LABEL)
     print("arms: " + ", ".join(f"{arm} = {spec}" for arm, spec in specs.items()))
     if variant:
@@ -568,16 +693,27 @@ def probe_launch(exp: Path, args: argparse.Namespace) -> int:
         return 0
     path = token_file(args)
     exp = new_experiment(pkg.runs, exp.name)
-    plan = {"name": exp.name, "kind": "probe", "package": pkg.name, "created": stamp(), "model": args.model,
-            "judge_model": args.judge_model, **variant, "reps": args.reps, "reference": args.reference,
-            "arms": plan_arms(exp, specs, pkg.name), "runs": runs, "max_concurrent": args.n,
-            "token_file": path.as_posix()}
+    plan = {
+        "name": exp.name,
+        "kind": "probe",
+        "package": pkg.name,
+        "created": stamp(),
+        "model": args.model,
+        "judge_model": args.judge_model,
+        **variant,
+        "reps": args.reps,
+        "reference": args.reference,
+        "arms": plan_arms(exp, specs, pkg.name),
+        "runs": runs,
+        "max_concurrent": args.n,
+        "token_file": path.as_posix(),
+    }
     if args.endpoint:
         plan["endpoint"] = args.endpoint
     for arm, info in plan["arms"].items():
         print(arm_line(arm, info))
     status = start(exp, plan)
-    print(f"  table:  uv run --project bench python bench/cli.py {pkg.name} probe {args.name}")
+    print(f"  table:  uv run --project bench bench {pkg.name} probe {args.name}")
     return status
 
 
@@ -589,15 +725,17 @@ def experiment(runs_dir: Path, name: str | None) -> Path:
         if not (runs_dir / name / "plan.json").is_file():
             raise SystemExit(f"{name}: no such experiment under {shown(runs_dir)}")
         return runs_dir / name
-    dirs = sorted((path for path in runs_dir.glob("*") if (path / "plan.json").is_file()),
-                  key=lambda p: (p / "plan.json").stat().st_mtime)
+    dirs = sorted(
+        (path for path in runs_dir.glob("*") if (path / "plan.json").is_file()),
+        key=lambda p: (p / "plan.json").stat().st_mtime,
+    )
     if not dirs:
         raise SystemExit(f"no experiments under {shown(runs_dir)}")
     return dirs[-1]
 
 
 def supervise(args: argparse.Namespace) -> int:
-    import supervisor
+    from pi_bench import supervisor
 
     log = open(args.log, "a", encoding="utf-8", buffering=1)
     sys.stdout = sys.stderr = log
@@ -605,14 +743,14 @@ def supervise(args: argparse.Namespace) -> int:
 
 
 def status_cmd(args: argparse.Namespace) -> int:
-    import supervisor
+    from pi_bench import supervisor
 
     print(supervisor.status(experiment(args.pkg.runs, args.exp)))
     return 0
 
 
 def resume(args: argparse.Namespace) -> int:
-    import supervisor
+    from pi_bench import supervisor
 
     exp = experiment(args.pkg.runs, args.exp)
     if supervisor.is_running(exp):
@@ -637,7 +775,7 @@ def stop(args: argparse.Namespace) -> int:
 
 
 def report_cmd(args: argparse.Namespace) -> int:
-    import report
+    from pi_bench import report
 
     exp = experiment(args.pkg.runs, args.exp)
     plan = json.loads((exp / "plan.json").read_text(encoding="utf-8"))
@@ -684,7 +822,7 @@ def pinned(entries: list[dict], trial_of: dict[str, Path], config: dict) -> tupl
 
 
 def freeze_cmd(args: argparse.Namespace) -> int:
-    import report
+    from pi_bench import report
 
     pkg = args.pkg
     exps = [experiment(pkg.runs, name) for name in args.exp] if args.exp else [experiment(pkg.runs, None)]
@@ -695,16 +833,26 @@ def freeze_cmd(args: argparse.Namespace) -> int:
     config = pkg.suite
     calibrated = {run["source"] for plan in plans for run in plan["runs"]}
     picked = suite.selections(config)
-    sources = [source for source in suite.sources(config) if source in (args.sources or calibrated) and source in picked]
+    sources = [
+        source for source in suite.sources(config) if source in (args.sources or calibrated) and source in picked
+    ]
     selections = {source: selection for source, selection in picked.items() if source in sources}
     by_peak = {source for source in sources if selections[source].by_peak}
-    if others := [plan["name"] for plan in plans if plan["arms"]["baseline"].get("pi") != "default"
-                  and any(run["source"] in by_peak for run in plan["runs"])]:
-        print(f"refusing: {', '.join(sorted(by_peak))} freeze from pi:default calibrations only, "
-              f"and these ran another baseline: {', '.join(others)}")
+    if others := [
+        plan["name"]
+        for plan in plans
+        if plan["arms"]["baseline"].get("pi") != "default" and any(run["source"] in by_peak for run in plan["runs"])
+    ]:
+        print(
+            f"refusing: {', '.join(sorted(by_peak))} freeze from pi:default calibrations only, "
+            f"and these ran another baseline: {', '.join(others)}"
+        )
         return 1
-    published_pass_rates = {task.name: task.published_pass_rate
-                            for source in suite.sources(config) for task in suite.candidates(source, config)}
+    published_pass_rates = {
+        task.name: task.published_pass_rate
+        for source in suite.sources(config)
+        for task in suite.candidates(source, config)
+    }
     by_exp = [(exp, r) for exp in exps for r in report.records(exp) if r["task"] in published_pass_rates]
     recs = [r for _, r in by_exp]
     chosen, problems = report.freeze(recs, published_pass_rates, selections)
@@ -716,23 +864,36 @@ def freeze_cmd(args: argparse.Namespace) -> int:
     trial_of = {r["task"]: exp.parent.parent / r["trial_dir"] for exp, r in by_exp if r.get("trial_dir")}
     tasks, unpinned = pinned(chosen, trial_of, config)
     if unpinned:
-        print("cannot freeze; could not pin these tasks (is Docker running and the registry reachable?):\n  "
-              + "\n  ".join(unpinned))
+        print(
+            "cannot freeze; could not pin these tasks (is Docker running and the registry reachable?):\n  "
+            + "\n  ".join(unpinned)
+        )
         return 1
     created = stamp()
-    freezes = {source: {"created": created, "calibrations": [plan["name"] for plan in plans],
-                        "model": plans[0]["model"], "rule": report.freeze_rule(source, selection),
-                        "seed": report.FREEZE_SEED}
-               for source, selection in selections.items()}
+    freezes = {
+        source: {
+            "created": created,
+            "calibrations": [plan["name"] for plan in plans],
+            "model": plans[0]["model"],
+            "rule": report.freeze_rule(source, selection),
+            "seed": report.FREEZE_SEED,
+        }
+        for source, selection in selections.items()
+    }
     frozen = report.merge_frozen(harbor_io.read_json(pkg.frozen), freezes, tasks)
     pkg.frozen.write_text(json.dumps(frozen, indent=2) + "\n", encoding="utf-8")
     for entry in tasks:
-        measure = (f"median peak prompt {entry['median_peak_prompt_tokens']:,.0f}"
-                   if "median_peak_prompt_tokens" in entry else f"solve rate {entry['solve_rate']:.2f}")
+        measure = (
+            f"median peak prompt {entry['median_peak_prompt_tokens']:,.0f}"
+            if "median_peak_prompt_tokens" in entry
+            else f"solve rate {entry['solve_rate']:.2f}"
+        )
         print(f"  {entry['split']:8} {entry['source']:22} {entry['task']}  {measure}")
     kept = len(frozen["tasks"]) - len(tasks)
-    print(f"wrote {shown(pkg.frozen)}: {len(tasks)} tasks from {', '.join(sources)}; "
-          f"{kept} of other sources kept as they were")
+    print(
+        f"wrote {shown(pkg.frozen)}: {len(tasks)} tasks from {', '.join(sources)}; "
+        f"{kept} of other sources kept as they were"
+    )
     return 0
 
 
@@ -745,14 +906,15 @@ def pin_cmd(args: argparse.Namespace) -> int:
 
 def pin_source(source: str, out: Path, config: dict) -> int:
     """Every candidate of a source that takes no calibration, in its split, into frozen.json with its digests."""
-    import report
+    from pi_bench import report
 
     split = suite.pinned_split(source, config)
     candidates = suite.candidates(source, config)
     if unfetched(candidates):
         return 1
-    tasks, unpinned = pinned([{"task": task.name, "source": task.source, "split": split} for task in candidates], {},
-                             config)
+    tasks, unpinned = pinned(
+        [{"task": task.name, "source": task.source, "split": split} for task in candidates], {}, config
+    )
     if unpinned:
         print("cannot pin:\n  " + "\n  ".join(unpinned))
         return 1
@@ -770,15 +932,21 @@ def pin_confirm(out: Path, config: dict) -> int:
     chosen = {source: suite.confirm(source, config) for source in suite.sources(config)}
     if unfetched([task for tasks in chosen.values() for task in tasks]):
         return 1
-    entries = [{"task": task.name, "source": task.source, "prior": None, "split": "confirm", "solve_rate": None}
-               for tasks in chosen.values() for task in tasks]
+    entries = [
+        {"task": task.name, "source": task.source, "prior": None, "split": "confirm", "solve_rate": None}
+        for tasks in chosen.values()
+        for task in tasks
+    ]
     tasks, unpinned = pinned(entries, {}, config)
     if unpinned:
-        print("cannot pin; a registry task needs an oracle run to download it, and an image needs Docker and the "
-              "registry:\n  " + "\n  ".join(unpinned))
+        print(
+            "cannot pin; a registry task needs an oracle run to download it, and an image needs Docker and the "
+            "registry:\n  " + "\n  ".join(unpinned)
+        )
         return 1
-    rule = "; ".join(f"{source}: {config['sources'][source]['confirm_rule']}" for source, found in chosen.items()
-                     if found)
+    rule = "; ".join(
+        f"{source}: {config['sources'][source]['confirm_rule']}" for source, found in chosen.items() if found
+    )
     pinned_file = {"created": stamp(), "rule": rule, "seed": config["sources"]["swe-rebench"]["seed"], "tasks": tasks}
     out.write_text(json.dumps(pinned_file, indent=2) + "\n", encoding="utf-8")
     for entry in tasks:
@@ -788,7 +956,7 @@ def pin_confirm(out: Path, config: dict) -> int:
 
 
 def rejudge_cmd(args: argparse.Namespace) -> int:
-    import rejudge
+    from pi_bench import rejudge
 
     rows = rejudge.rejudge(experiment(args.pkg.runs, args.exp), args.n, args.judge_model)
     print(rejudge.summarize(rows))
@@ -796,7 +964,7 @@ def rejudge_cmd(args: argparse.Namespace) -> int:
 
 
 def chain_cmd(args: argparse.Namespace) -> int:
-    import chain
+    from pi_bench import chain
 
     pkg = args.pkg
     directory = pkg.runs / args.name
@@ -827,12 +995,12 @@ def chain_cmd(args: argparse.Namespace) -> int:
         print("could not start the driver in the background")
         return 1
     print(f"started the driver (pid {pid}); log {(directory / 'chain.log').relative_to(pkg.bench).as_posix()}")
-    print(f"  status: uv run --project bench python bench/cli.py {pkg.name} chain {args.name} --status")
+    print(f"  status: uv run --project bench bench {pkg.name} chain {args.name} --status")
     return 0
 
 
 def drive(args: argparse.Namespace) -> int:
-    import chain
+    from pi_bench import chain
 
     log = open(args.log, "a", encoding="utf-8", buffering=1)
     sys.stdout = sys.stderr = log
@@ -840,9 +1008,12 @@ def drive(args: argparse.Namespace) -> int:
 
 
 def tool_schemas_arg(command: argparse.ArgumentParser) -> None:
-    command.add_argument("--tool-schemas", choices=(UPSTREAM, PLAIN), default=UPSTREAM,
-                         help="AutomationBench's: upstream marks every parameter required, plain only those with no "
-                              "default")
+    command.add_argument(
+        "--tool-schemas",
+        choices=(UPSTREAM, PLAIN),
+        default=UPSTREAM,
+        help="AutomationBench's: upstream marks every parameter required, plain only those with no default",
+    )
 
 
 def parser(pkg: Package) -> argparse.ArgumentParser:
@@ -850,7 +1021,7 @@ def parser(pkg: Package) -> argparse.ArgumentParser:
     sources = suite.sources(pkg.suite)
     calibrated = [source for source in sources if suite.pinned_split(source, pkg.suite) is None]
     at = shown(pkg.bench)
-    parser = argparse.ArgumentParser(prog=f"cli.py {pkg.name}", description=__doc__)
+    parser = argparse.ArgumentParser(prog=f"bench {pkg.name}", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
 
     command = commands.add_parser("fetch", help="build the ShellBench and AutomationBench task dirs")
@@ -864,21 +1035,27 @@ def parser(pkg: Package) -> argparse.ArgumentParser:
     command.set_defaults(run=oracle)
 
     command = commands.add_parser("dry", help="every arm against a local stub with a fake token; no model calls")
-    command.add_argument("--baseline", required=True, nargs="+",
-                         help="git ref or pi:<preset>; name each of several as name=spec")
+    command.add_argument(
+        "--baseline", required=True, nargs="+", help="git ref or pi:<preset>; name each of several as name=spec"
+    )
     command.add_argument("--model", default="claude-sonnet-5-5", choices=MODELS)
     command.add_argument("--judge-model", default="claude-sonnet-5-5", choices=JUDGE_MODELS)
     command.add_argument("--tasks", nargs="*", help="source:name keys; default one task per source with candidates")
     command.add_argument("--judge-task", default="shellbench:79115d-make-text-note")
-    command.add_argument("-n", type=int, default=MAX_CONCURRENT, choices=range(1, MAX_CONCURRENT + 1),
-                         help="arm runs at once")
+    command.add_argument(
+        "-n", type=int, default=MAX_CONCURRENT, choices=range(1, MAX_CONCURRENT + 1), help="arm runs at once"
+    )
     tool_schemas_arg(command)
     command.set_defaults(run=dry_cmd)
 
     def experiment_args(command: argparse.ArgumentParser, *, model_required: bool = True, named: bool = True) -> None:
         command.add_argument("--model", required=model_required, choices=MODELS)
-        command.add_argument("--judge-model", default="claude-sonnet-5-5", choices=JUDGE_MODELS,
-                             help="the ShellBench judge, as preregistration.md fixes it")
+        command.add_argument(
+            "--judge-model",
+            default="claude-sonnet-5-5",
+            choices=JUDGE_MODELS,
+            help="the ShellBench judge, as preregistration.md fixes it",
+        )
         command.add_argument("-n", type=int, default=MAX_CONCURRENT, choices=range(1, MAX_CONCURRENT + 1))
         if named:
             command.add_argument("--name", help=f"experiment dir name under {at}/runs")
@@ -886,16 +1063,20 @@ def parser(pkg: Package) -> argparse.ArgumentParser:
         command.add_argument("--endpoint", help=argparse.SUPPRESS)
         command.add_argument("--yes", action="store_true", help="launch; without it, only print the plan")
 
-    command = commands.add_parser("smoke", help="whether the extension's edits hold on each model: its smoke task once "
-                                                "per model with the working tree; without --yes, only the plan and cost")
+    command = commands.add_parser(
+        "smoke",
+        help="whether the extension's edits hold on each model: its smoke task once "
+        "per model with the working tree; without --yes, only the plan and cost",
+    )
     command.add_argument("--models", required=True, nargs="+", choices=sorted(PRICES))
     command.add_argument("--token-file", help=f"default: ${TOKEN_FILE_ENV} or {DEFAULT_TOKEN_FILE.as_posix()}")
     command.add_argument("--yes", action="store_true", help="run; without it, only print the plan")
     command.set_defaults(run=smoke_cmd)
 
     command = commands.add_parser("calibrate", help="baseline arm once per candidate, in the background")
-    command.add_argument("--baseline", required=True, help="git ref or pi:<preset>; a freeze by peak prompt takes "
-                                                           "pi:default only")
+    command.add_argument(
+        "--baseline", required=True, help="git ref or pi:<preset>; a freeze by peak prompt takes pi:default only"
+    )
     command.add_argument("--sources", nargs="*", choices=sources)
     command.add_argument("--tasks", nargs="*", help="source:name keys instead of every candidate")
     command.add_argument("--reps", type=int, default=1)
@@ -904,19 +1085,27 @@ def parser(pkg: Package) -> argparse.ArgumentParser:
 
     command = commands.add_parser("freeze", help=f"pick each source's quota from calibrations into {at}/frozen.json")
     command.add_argument("exp", nargs="*", help="calibration names; default the newest")
-    command.add_argument("--sources", nargs="*", choices=calibrated,
-                         help="default: the sources the calibrations ran; frozen.json keeps every other source's tasks")
+    command.add_argument(
+        "--sources",
+        nargs="*",
+        choices=calibrated,
+        help="default: the sources the calibrations ran; frozen.json keeps every other source's tasks",
+    )
     command.set_defaults(run=freeze_cmd)
 
-    command = commands.add_parser("pin", help=f"every source's confirm tasks into {at}/confirm.json; or, given a "
-                                              f"source that takes no calibration, its candidates into {at}/frozen.json")
+    command = commands.add_parser(
+        "pin",
+        help=f"every source's confirm tasks into {at}/confirm.json; or, given a "
+        f"source that takes no calibration, its candidates into {at}/frozen.json",
+    )
     command.add_argument("source", nargs="?", choices=[source for source in sources if source not in calibrated])
     command.add_argument("--out", type=Path, help=f"default: {at}/confirm.json, or {at}/frozen.json for a source")
     command.set_defaults(run=pin_cmd)
 
     command = commands.add_parser("ab", help="baseline arms against a candidate arm, in the background")
-    command.add_argument("--baseline", required=True, nargs="+",
-                         help="git ref or pi:<preset>; name each of several as name=spec")
+    command.add_argument(
+        "--baseline", required=True, nargs="+", help="git ref or pi:<preset>; name each of several as name=spec"
+    )
     command.add_argument("--candidate", default=pack.WORKTREE, help="git ref or pi:<preset>; default the working tree")
     command.add_argument("--split", required=True, choices=suite.SPLITS)
     command.add_argument("--sources", nargs="*", choices=sources, help="only these sources' tasks; default all")
@@ -927,29 +1116,38 @@ def parser(pkg: Package) -> argparse.ArgumentParser:
     experiment_args(command)
     command.set_defaults(run=ab)
 
-    command = commands.add_parser("probe", help="exploratory: a few tasks, any arms, in the background; run it "
-                                                "again for each task's table beside a reference experiment's")
+    command = commands.add_parser(
+        "probe",
+        help="exploratory: a few tasks, any arms, in the background; run it "
+        "again for each task's table beside a reference experiment's",
+    )
     command.add_argument("name", help=f"the experiment is {at}/runs/probe-<name>")
     command.add_argument("--arms", nargs="+", help="git ref or pi:<preset>, each optionally as name=spec")
     command.add_argument("--tasks", nargs="+", help="source:name keys, candidates or confirm tasks")
     command.add_argument("--reps", type=int, default=1)
-    command.add_argument("--reference", help="experiment beside whose runs of the same tasks the table shows the "
-                                             f"probe's: a name under {at}/runs or {at}/results, or a path")
+    command.add_argument(
+        "--reference",
+        help="experiment beside whose runs of the same tasks the table shows the "
+        f"probe's: a name under {at}/runs or {at}/results, or a path",
+    )
     experiment_args(command, model_required=False, named=False)
     tool_schemas_arg(command)
     command.set_defaults(run=probe_cmd)
 
-    for name, run, help_text in (("status", status_cmd, "done, errored and remaining runs; pause state"),
-                                 ("resume", resume, "start the supervisor again; safe to repeat"),
-                                 ("stop", stop, "stop the supervisor and its running attempts")):
+    for name, run, help_text in (
+        ("status", status_cmd, "done, errored and remaining runs; pause state"),
+        ("resume", resume, "start the supervisor again; safe to repeat"),
+        ("stop", stop, "stop the supervisor and its running attempts"),
+    ):
         command = commands.add_parser(name, help=help_text)
         command.add_argument("exp", nargs="?", help="experiment name; default the newest")
         if name == "resume":
             command.add_argument("--now", action="store_true", help="drop a limit pause instead of waiting it out")
         command.set_defaults(run=run)
 
-    command = commands.add_parser("chain", help="cli.py steps run one after another in the background, "
-                                                "through limit pauses; safe to start again")
+    command = commands.add_parser(
+        "chain", help="bench steps run one after another in the background, through limit pauses; safe to start again"
+    )
     command.add_argument("name", help=f"the chain's dir name under {at}/runs")
     command.add_argument("--steps", help='JSON file: [{"argv": [cli args], "exp": experiment name or null}]')
     command.add_argument("--status", action="store_true", help="each step's state; experiments' run counts")
@@ -982,9 +1180,9 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     names = extension.names()
     if not argv or argv[0] not in names:
-        top = argparse.ArgumentParser(prog="cli.py", description=__doc__)
+        top = argparse.ArgumentParser(prog="bench", description=__doc__)
         top.add_argument("package", choices=names, help="the package whose bench runs")
-        top.add_argument("command", nargs=argparse.REMAINDER, help="run `cli.py <package> -h` for its commands")
+        top.add_argument("command", nargs=argparse.REMAINDER, help="run `bench <package> -h` for its commands")
         top.parse_args(argv)  # exits, with help or an unknown package's error
     pkg = extension.load(argv[0])
     args = parser(pkg).parse_args(argv[1:])

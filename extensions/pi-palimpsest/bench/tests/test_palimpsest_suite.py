@@ -5,10 +5,20 @@ from types import SimpleNamespace
 from harbor.models.job.config import JobConfig
 from harbor.trial.trial import Trial
 
-import extension
-import harbor_io
-import supervisor
-from suite import SPLITS, Task, candidates, handoffs, pinned_split, resumes, selections, sources, swe_rebench_order
+from pi_bench import extension
+from pi_bench import harbor_io
+from pi_bench import supervisor
+from pi_bench.suite import (
+    SPLITS,
+    Task,
+    candidates,
+    handoffs,
+    pinned_split,
+    resumes,
+    selections,
+    sources,
+    swe_rebench_order,
+)
 
 PALIMPSEST = extension.load("pi-palimpsest")
 CONFIG = PALIMPSEST.suite
@@ -24,9 +34,12 @@ def test_swe_rebench_candidates_follow_the_seeded_rule():
 
 def test_each_source_lists_its_candidates_with_no_excluded_task():
     config = CONFIG
-    expected = {"swe-rebench": 24, "shellbench": 20 - len(config["sources"]["shellbench"]["exclude"]),
-                "automationbench": 24,
-                "terminal-bench-science": 70 - len(config["sources"]["terminal-bench-science"]["exclude"])}
+    expected = {
+        "swe-rebench": 24,
+        "shellbench": 20 - len(config["sources"]["shellbench"]["exclude"]),
+        "automationbench": 24,
+        "terminal-bench-science": 70 - len(config["sources"]["terminal-bench-science"]["exclude"]),
+    }
     for source, count in expected.items():
         names = [task.name for task in candidates(source, config)]
         assert len(names) == len(set(names)) == count
@@ -38,8 +51,10 @@ def test_every_source_but_a_pinned_one_has_a_freeze_quota_its_candidates_can_fil
     config = CONFIG
     quotas = selections(config)
     assert set(quotas) == set(SOURCES) - {"errands"}
-    assert {source: (q.splits, q.max_agent_sec, q.max_cost_usd, q.min_peak_prompt_tokens, q.floors, q.fallback)
-            for source, q in quotas.items()} == {
+    assert {
+        source: (q.splits, q.max_agent_sec, q.max_cost_usd, q.min_peak_prompt_tokens, q.floors, q.fallback)
+        for source, q in quotas.items()
+    } == {
         "swe-rebench": ({"heldout": 8, "dev": 4}, 900, None, None, {}, {}),
         "automationbench": ({"heldout": 8, "dev": 6}, 600, None, None, {}, {}),
         "shellbench": ({"heldout": 8}, 600, None, None, {}, {}),
@@ -66,7 +81,8 @@ def test_only_the_long_tier_asks_for_the_handoff_note():
 def test_only_errands_continues_one_session_across_steps_and_skips_calibration():
     assert [source for source in SOURCES if resumes(source, CONFIG)] == ["errands"]
     assert {source: pinned_split(source, CONFIG) for source in SOURCES if pinned_split(source, CONFIG)} == {
-        "errands": "errands"}
+        "errands": "errands"
+    }
     assert "errands" in SPLITS
 
 
@@ -94,13 +110,20 @@ def test_the_committed_frozen_json_holds_the_guard_tasks_copied_from_epsilon_and
     frozen = json.loads(PALIMPSEST.frozen.read_text(encoding="utf-8"))
     assert sorted(frozen["sources"]) == ["automationbench", "errands", "shellbench", "swe-rebench"]
     assert {source["copied_from"]["sha256"] for name, source in frozen["sources"].items() if name != "errands"} == {
-        "e3ef0deb7ad33b3d89962f7620229a99e7cb08fce96445b9673370a12a123af3"}
+        "e3ef0deb7ad33b3d89962f7620229a99e7cb08fce96445b9673370a12a123af3"
+    }
     assert "no calibration" in frozen["sources"]["errands"]["rule"]
     splits = {}
     for task in frozen["tasks"]:
         splits[(task["source"], task["split"])] = splits.get((task["source"], task["split"]), 0) + 1
-    assert splits == {("automationbench", "dev"): 6, ("automationbench", "heldout"): 8, ("shellbench", "heldout"): 8,
-                      ("swe-rebench", "dev"): 4, ("swe-rebench", "heldout"): 8, ("errands", "errands"): 2}
+    assert splits == {
+        ("automationbench", "dev"): 6,
+        ("automationbench", "heldout"): 8,
+        ("shellbench", "heldout"): 8,
+        ("swe-rebench", "dev"): 4,
+        ("swe-rebench", "heldout"): 8,
+        ("errands", "errands"): 2,
+    }
 
 
 def test_frozen_json_pins_every_errands_task_as_it_is_now():
@@ -109,23 +132,34 @@ def test_frozen_json_pins_every_errands_task_as_it_is_now():
     assert sorted(pinned) == sorted(task.name for task in candidates("errands", CONFIG))
     for task in candidates("errands", CONFIG):
         assert (pinned[task.name]["split"], pinned[task.name]["task_digest"]) == (
-            "errands", harbor_io.task_digest(task, CONFIG))
+            "errands",
+            harbor_io.task_digest(task, CONFIG),
+        )
 
 
 def harbor_agent_timeout(config: dict, own: float | None) -> float | None:
     """The agent timeout Harbor's trial resolves for a task whose task.toml sets `own`."""
     agent = JobConfig.model_validate(config).agents[0]
-    trial = SimpleNamespace(config=SimpleNamespace(agent=agent, agent_timeout_multiplier=None, timeout_multiplier=1.0),
-                            task=SimpleNamespace(config=SimpleNamespace(agent=SimpleNamespace(timeout_sec=own))))
+    trial = SimpleNamespace(
+        config=SimpleNamespace(agent=agent, agent_timeout_multiplier=None, timeout_multiplier=1.0),
+        task=SimpleNamespace(config=SimpleNamespace(agent=SimpleNamespace(timeout_sec=own))),
+    )
     trial._resolve_timeout_sec = functools.partial(Trial._resolve_timeout_sec, trial)
     return Trial._compute_agent_timeout_sec(trial)
 
 
 def test_an_errands_step_keeps_its_own_timeout_and_the_run_gets_the_source_cap_once_per_step(tmp_path):
-    plan = {"model": "claude-sonnet-5-5", "package": "pi-palimpsest", "token_file": "unused",
-            "arms": {"baseline": {"pi": "default", "settings": {}}}}
-    run = {"key": {"task": "errands:side-projects", "arm": "baseline", "rep": 1, "model": "m"}, "source": "errands",
-           "name": "side-projects"}
+    plan = {
+        "model": "claude-sonnet-5-5",
+        "package": "pi-palimpsest",
+        "token_file": "unused",
+        "arms": {"baseline": {"pi": "default", "settings": {}}},
+    }
+    run = {
+        "key": {"task": "errands:side-projects", "arm": "baseline", "rep": 1, "model": "m"},
+        "source": "errands",
+        "name": "side-projects",
+    }
     job = supervisor.job_config(plan, run, tmp_path, CONFIG)[0]
     assert harbor_agent_timeout(job, 600) == 600
     assert job["agents"][0]["resume_trajectory"] and "handoff" not in job["agents"][0]["kwargs"]

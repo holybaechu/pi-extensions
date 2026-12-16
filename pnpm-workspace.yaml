@@ -12,3 +12,4 @@ catalog:
 
 allowBuilds:
   protobufjs: false
+  "@google/genai": false

@@ -47,7 +47,8 @@ export default function pstack(pi: ExtensionAPI): void {
 	for (const skill of skills) {
 		pi.registerCommand(skill.name, {
 			description: skill.description,
-			handler: async (args) => pi.sendUserMessage(`/skill:${skill.name}${args.trim() ? ` ${args.trim()}` : ""}`, { deliverAs: "followUp", expandPromptTemplates: true }),
+			handler: async (args) =>
+				pi.sendUserMessage(`/skill:${skill.name}${args.trim() ? ` ${args.trim()}` : ""}`, { deliverAs: "followUp", expandPromptTemplates: true }),
 		});
 	}
 
@@ -66,7 +67,9 @@ export default function pstack(pi: ExtensionAPI): void {
 	pi.on("tool_result", (event, ctx) => {
 		const raw = event.input.path;
 		if (!FILE_TOOLS.has(event.toolName) || event.isError || typeof raw !== "string") return;
-		const path = relative(ctx.cwd, isAbsolute(raw) ? raw : resolve(ctx.cwd, raw)).split("\\").join("/");
+		const path = relative(ctx.cwd, isAbsolute(raw) ? raw : resolve(ctx.cwd, raw))
+			.split("\\")
+			.join("/");
 		const skill = skills.find((s) => !noted.has(s.name) && s.paths?.some((glob) => matchesGlob(path, glob)));
 		if (!skill) return;
 		noted.add(skill.name);
@@ -89,12 +92,17 @@ export default function pstack(pi: ExtensionAPI): void {
 		if (process.env.PI_SUBAGENT_CHILD === "1" || !ctx.hasUI) return;
 		for (const problem of readSettings().problems) ctx.ui.notify(problem, "warning");
 		const oldSheet = join(getAgentDir(), "pstack-models.md");
-		if (existsSync(oldSheet)) ctx.ui.notify(`pi-pstack reads its model choices from the pstack key of settings.json, not ${oldSheet}. Run /setup-pstack to move them, then delete the file.`, "warning");
+		if (existsSync(oldSheet))
+			ctx.ui.notify(
+				`pi-pstack reads its model choices from the pstack key of settings.json, not ${oldSheet}. Run /setup-pstack to move them, then delete the file.`,
+				"warning",
+			);
 		const tools = new Set(pi.getAllTools().map((tool) => tool.name));
 		const missing = [
 			!tools.has("subagent") && !tools.has("subagents_enable") && "pi-subagents (npm:pi-subagents)",
 			!pi.getCommands().some((command) => command.source === "extension" && /^loop(:\d+)?$/.test(command.name)) && "pi-loop (npm:@holybaechu/pi-loop)",
 		].filter((name) => name !== false);
-		if (missing.length) ctx.ui.notify(`pi-pstack runs subagents and loops through other packages. Install ${missing.join(" and ")} with pi install.`, "warning");
+		if (missing.length)
+			ctx.ui.notify(`pi-pstack runs subagents and loops through other packages. Install ${missing.join(" and ")} with pi install.`, "warning");
 	});
 }

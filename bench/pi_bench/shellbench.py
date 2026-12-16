@@ -16,7 +16,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import suite
+from pi_bench import suite
 
 REPO_DIR = suite.CACHE / "shellbench" / "repo"
 
@@ -104,7 +104,9 @@ def overlay(task_dir: Path, executable: list[str]) -> None:
     if executable:
         # Harbor copies environment/ into /app before this healthcheck, which runs before the snapshot.
         chmod = "chmod +x " + " ".join(f"/app/{path}" for path in executable) + " && "
-        replace_exact(toml, 'command = "{ test -e /opt/initial-app.tar', f'command = "{chmod}{{ test -e /opt/initial-app.tar')
+        replace_exact(
+            toml, 'command = "{ test -e /opt/initial-app.tar', f'command = "{chmod}{{ test -e /opt/initial-app.tar'
+        )
     scorer = task_dir / "tests" / "pi_scorer"
     if scorer.is_dir():
         for old, new in RUN_PY:
@@ -114,8 +116,12 @@ def overlay(task_dir: Path, executable: list[str]) -> None:
 
 
 def git(*args: str, cwd: Path | None = None, env: dict | None = None) -> None:
-    subprocess.run(["git", "-c", "core.longpaths=true", "-c", "core.autocrlf=false", *args], cwd=cwd, check=True,
-                   env={**os.environ, **(env or {})})
+    subprocess.run(
+        ["git", "-c", "core.longpaths=true", "-c", "core.autocrlf=false", *args],
+        cwd=cwd,
+        check=True,
+        env={**os.environ, **(env or {})},
+    )
 
 
 def fetch(suite_config: dict) -> list[Path]:
@@ -135,6 +141,6 @@ def fetch(suite_config: dict) -> list[Path]:
             shutil.rmtree(target)
         shutil.copytree(REPO_DIR / "tasks" / name, target)
         prefix = f"{name}/environment/"
-        overlay(target, [path[len(prefix):] for path, x in modes.items() if x and path.startswith(prefix)])
+        overlay(target, [path[len(prefix) :] for path, x in modes.items() if x and path.startswith(prefix)])
         out.append(target)
     return out

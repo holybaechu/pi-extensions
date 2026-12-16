@@ -2,12 +2,10 @@ import dataclasses
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent))
 
 collect_ignore_glob = ["cache/*", "jobs/*", "runs/*", "automationbench/*", "errands/*"]
 
@@ -23,8 +21,11 @@ class GitRepo:
         self.git("init", "-q")
 
     def git(self, *args: str) -> str:
-        return subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True,
-                              env=self.env).stdout.decode().strip()
+        return (
+            subprocess.run(["git", "-C", str(self.root), *args], check=True, capture_output=True, env=self.env)
+            .stdout.decode()
+            .strip()
+        )
 
     def write(self, files: dict[str, bytes]) -> None:
         for path, data in files.items():
@@ -34,8 +35,15 @@ class GitRepo:
     def package(self, name: str, shipped: list[str], files: dict[str, bytes], at: str | None = None) -> None:
         """Write a package's package.json with its npm `files`, and its files, at extensions/<name>/ or at `at`."""
         base = f"extensions/{name}/" if at is None else at
-        self.write({f"{base}{path}": data for path, data in
-                    {"package.json": json.dumps({"name": name, "files": shipped}).encode() + b"\n", **files}.items()})
+        self.write(
+            {
+                f"{base}{path}": data
+                for path, data in {
+                    "package.json": json.dumps({"name": name, "files": shipped}).encode() + b"\n",
+                    **files,
+                }.items()
+            }
+        )
 
     def commit(self, message: str = "base") -> str:
         self.git("add", "-A")
@@ -46,7 +54,7 @@ class GitRepo:
 @pytest.fixture
 def monorepo(tmp_path, monkeypatch) -> GitRepo:
     """An empty repo that pack runs git in, as it runs git in the monorepo root."""
-    import pack
+    from pi_bench import pack
 
     repo = GitRepo(tmp_path / "repo", tmp_path / "gitconfig")
     monkeypatch.setattr(pack, "REPO", repo.root)
@@ -57,7 +65,7 @@ def monorepo(tmp_path, monkeypatch) -> GitRepo:
 def shellmode(tmp_path, monkeypatch):
     """pi-shellmode's package as the CLI and supervisor load it by name: its own suite.toml, and its runs, jobs,
     results and frozen.json under tmp_path/bench. A test may change its suite dict in place."""
-    import extension
+    from pi_bench import extension
 
     load = extension.load
     package = dataclasses.replace(load("pi-shellmode"), bench=tmp_path / "bench")

@@ -1,5 +1,6 @@
 /** How a wake repeats: once after a delay, or on a fixed interval until it is cancelled or has fired `maxFires` times. */
-export type Schedule = { readonly kind: "once"; readonly delayMs: number } | { readonly kind: "every"; readonly intervalMs: number; readonly maxFires: number | undefined };
+export type Schedule =
+	{ readonly kind: "once"; readonly delayMs: number } | { readonly kind: "every"; readonly intervalMs: number; readonly maxFires: number | undefined };
 
 /**
  * A prompt that comes back to the session later. Armed, it waits for `nextAt`. Due, it waits for the session to go idle,
