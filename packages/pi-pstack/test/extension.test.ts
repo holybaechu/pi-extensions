@@ -69,7 +69,7 @@ test("the main session gets the mandate with bare skill names, the sheet, and th
 		assert.match(text, /You have pstack\./);
 		assert.match(text, /Invoke the `poteto-mode` skill/);
 		assert.match(text, /feature, refactoring: opus @high/);
-		assert.match(text, /skills\/poteto-mode\/references\/pi-tools\.md/);
+		assert.match(text, /skills[\\/]poteto-mode[\\/]references[\\/]pi-tools\.md/);
 		assert.match(text, /make all of the independent calls in the same response/);
 	} finally {
 		await session.dispose();
