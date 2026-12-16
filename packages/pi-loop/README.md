@@ -71,7 +71,7 @@ These match:
 - The argument forms: an interval first (`5m`, `30s`, `2h`, `1d`) or last (`every 5m`, `every 10 minutes`, `every hour`), unit words converted to short units, and no interval for self-pacing.
 - The usage line for an empty `/loop`.
 - Fixed mode. The agent arms one wake source, checks that it started, runs the prompt once right away, and gets the first tick one interval later, so the prompt never runs twice at startup.
-- Self-paced mode. The agent runs the prompt now, arms an event watcher when the next run waits on an event, and arms a time-based wake as the last step. With a watcher, the time-based wake is a long fallback.
+- Self-paced mode. The agent runs the prompt now, arms an event watcher when the next run waits on an event, and arms a time-based wake as the last step. With a watcher, the time-based wake is a long fallback. Before it starts a watcher, the agent checks that the watcher's commands are installed, and it polls with a sleep when one is missing.
 - Wake payloads. A background job prints a line with a unique marker and the prompt as JSON, and the agent reads the newest one. When a watcher's marker line and its exit both arrive, the agent acts on the marker.
 - The confirmation when the loop starts, a short update on each tick, and a stop that cancels everything it armed, arms nothing more, and says why it stopped.
 - One loop per purpose, never duplicates.
