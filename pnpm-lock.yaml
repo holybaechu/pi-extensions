@@ -203,6 +203,21 @@ importers:
 
   .: {}
 
+  packages/pi-loop:
+    devDependencies:
+      '@earendil-works/pi-ai':
+        specifier: 'catalog:'
+        version: 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.23.2)
+      '@earendil-works/pi-coding-agent':
+        specifier: 'catalog:'
+        version: 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.2)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   packages/pi-palimpsest:
     devDependencies:
       '@earendil-works/pi-ai':
