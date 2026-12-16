@@ -27,7 +27,7 @@ You need Pi 1.10.0 or later, plus an extension that lets the agent wake itself (
 
 | You type | What happens |
 |---|---|
-| `/loop 5m /foo` | Runs `/foo` now, then every 5 minutes |
+| `/loop 5m /foo` | Runs `/foo` now, then every 5 minutes. When `/foo` is an extension command, the wake mechanism runs it, first as soon as the turn ends if the mechanism can fire at once, otherwise at the first wake |
 | `/loop 30s check status` | Runs `check status` now, then every 30 seconds, or at the mechanism's shortest delay if that is longer |
 | `/loop check deploy every 5m` | Same as `/loop 5m check deploy` |
 | `/loop run tests every 10 minutes` | Unit words become `s`, `m`, `h` or `d` |
