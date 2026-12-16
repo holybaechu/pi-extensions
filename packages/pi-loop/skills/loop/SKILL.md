@@ -91,7 +91,7 @@ For an extension command, follow section 3c instead.
 
 1. Run the prompt now.
 2. Work out what should trigger the next run: time passing, or something you can observe. A CI check finishing, a git ref moving, a file changing, and a line appearing in a log are observable.
-3. If the next run waits on an event and the session can wake on a background job, start one watcher. It waits for the event and then prints the marker line. A watcher that is still running from an earlier pass stays as it is. Do not start a second one.
+3. If the next run waits on an event and the session can wake on a background job, start one watcher. It waits for the event and then prints the marker line. A watcher that is still running from an earlier pass stays as it is. Do not start a second one. Before you start one, check with `command -v` that each command it calls is installed. When one is missing, such as `inotifywait`, poll instead: test the condition, sleep, and repeat. Every pass of a watcher's loop must block or sleep, so that a failing command cannot make it spin.
 4. As the last step of the turn, arm one time-based wake that fires once. On a scheduler, that is a one-shot job, not a recurring one. With a watcher running, this wake is only the safety net, so choose a long delay and keep idle wakes rare. Without a watcher, the delay is the pace, so pick the time when a fresh result is likely to be worth reading.
 5. Confirm in two or three lines. Say that you are pacing yourself, whether a watcher drives it and what it waits for, the delay you chose and why, the stop condition if there is one, and that the prompt has already run.
 
