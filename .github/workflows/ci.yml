@@ -25,7 +25,7 @@ jobs:
       - name: Name main locally, as the bench's tests use it as a baseline ref
         shell: bash
         run: git show-ref --verify --quiet refs/heads/main || git branch main origin/main
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - run: pnpm install --frozen-lockfile
       # Checkouts on Windows turn LF into CRLF, which the formatters would flag, so the format check runs on Linux.
       - if: runner.os == 'Linux'
@@ -45,6 +45,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - run: pnpm install --frozen-lockfile
       - run: node scripts/pi-compat.ts ${{ matrix.pi }}
