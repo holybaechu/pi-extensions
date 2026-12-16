@@ -47,10 +47,6 @@ The skill names capabilities, not tools. At run time the agent checks which tool
 
 Each mechanism's limits apply. pstack's `schedule_wakeup`, for example, takes delays from 60 to 3600 seconds and holds one wakeup at a time. The agent tells you when a limit changes what you asked for. A session with none of these cannot loop. The agent then says so and offers to run the prompt once. It does not fake a loop with a foreground `sleep`. `pi -p` runs end when the prompt is done, so they cannot loop either.
 
-## With pstack
-
-pstack's Pi extension also registers `/loop`. When two extensions register the same command, Pi keeps both under the names `/loop:1` and `/loop:2`, numbered in load order, and neither answers to bare `/loop`. pi-loop catches bare `/loop` in Pi's input event, so `/loop` still runs pi-loop, and pstack's loop stays reachable as its numbered command. pi-loop uses pstack's `schedule_wakeup` as its wake mechanism.
-
 ## Compatibility with Grok Build's /loop
 
 The skill's text is written for this package. Its behaviour follows the `loop` skill in Grok Build 2.0.21, so a prompt or skill written for Grok behaves the same way here.
