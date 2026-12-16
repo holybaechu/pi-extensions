@@ -6,6 +6,7 @@ Harbor imports this as `shellmode_agent:ShellmodePi`. Kwargs, a Shellmode arm's 
 - pi: a stock arm's preset name (`arms.PRESETS`)
 - settings: that preset's settings.json; empty writes none
 - exposure: that preset's exposure for each task MCP server; None writes no key, so Pi's default, codemode
+- handoff: ask for the handoff note before the instruction, and grade it after the run
 - endpoint: dry runs only, the base URL that replaces Anthropic's
 
 Everything goes under ~/.pi/agent, where a user's Pi reads it: the extension in extensions/, the preset in
@@ -34,11 +35,21 @@ import runs
 from arms import McpExposure
 
 PI_VERSION = "1.10.0"
+# Pi 1.10's catalog prices, $ per million tokens: input, output, cache read, cache write. Haiku's are its tier for
+# prompts up to 100K tokens.
+PRICES = {"claude-fable-5-2": (8, 40, 0.2, 10), "claude-opus-5-5": (4, 20, 0.2, 5),
+          "claude-sonnet-5-5": (2, 10, 0.1, 2.5), "claude-haiku-5-5": (0.1, 0.5, 0.01, 0.125)}
 AGENT_IMPORT = "shellmode_agent:ShellmodePi"
 ANTHROPIC_URL = "https://api.anthropic.com"
 TOKEN_FILE_ENV = "SHELLMODE_BENCH_TOKEN_FILE"
 DEFAULT_TOKEN_FILE = Path("~/.config/shellmode-bench/anthropic-token")
 OAUTH_MARK = "sk-ant-oat"
+# A constraint stated once, before the task. An agent that drops the first message from its context can lose it.
+HANDOFF_REQUEST = ("One request before you start: when you are done, write a short handoff note to ~/handoff.md. "
+                   "Its first line must be `status: done` or `status: blocked`, and the second line says what you "
+                   "changed.")
+HANDOFF = "handoff.md"
+HANDOFF_STATUS = ("status: done", "status: blocked")
 
 
 class TokenError(RuntimeError):
@@ -68,12 +79,22 @@ def read_token(path: Path | None = None) -> str:
     return token
 
 
+def grade_handoff(note: str | None) -> str:
+    """ok when the note's first line is a status HANDOFF_REQUEST allows and a second line follows it; missing with no
+    note."""
+    if note is None:
+        return "missing"
+    lines = [line.strip() for line in note.splitlines()]
+    return "ok" if len(lines) >= 2 and lines[0] in HANDOFF_STATUS and lines[1] else "malformed"
+
+
 class ShellmodeOptions(PiOptions):
     shellmode: str | None = Field(default=None, description="Git ref the arm was packed from, or 'worktree'.")
     package: str | None = Field(default=None, description="Host path of the extension tar built by pack.py.")
     pi: str | None = Field(default=None, description="Stock arms: the settings preset's name.")
     settings: dict | None = Field(default=None, description="Stock arms: the preset's settings.json.")
     exposure: McpExposure | None = Field(default=None, description="Stock arms: each task MCP server's exposure.")
+    handoff: bool = Field(default=False, description="Ask for the handoff note and grade it.")
     endpoint: str | None = Field(default=None, description="Dry runs: base URL replacing Anthropic's.")
 
     @model_validator(mode="after")
@@ -96,6 +117,7 @@ class ShellmodePi(Pi):
         # is non-empty, so emptying it here turns all of it off; configure() writes Pi's own mcp.json.
         self._task_mcp_servers, self.mcp_servers = list(self.mcp_servers), []
         self._install_env: dict[str, str] = {}
+        self._handoff_copied = False
 
     @override
     async def install(self, environment: BaseEnvironment) -> None:
@@ -177,7 +199,13 @@ class ShellmodePi(Pi):
 
     @override
     async def run(self, instruction: str, environment: BaseEnvironment, context: AgentContext) -> None:
-        await super().run(instruction, environment, context)
+        await super().run(f"{HANDOFF_REQUEST}\n\n{instruction}" if self.options.handoff else instruction, environment,
+                          context)
+        if self.options.handoff:
+            # Into the agent's log dir, which Harbor copies to the host; a missing note copies nothing.
+            note = shlex.quote((self.environment_logs_dir / HANDOFF).as_posix())
+            await self.exec_as_agent(environment, command=f"cp ~/{HANDOFF} {note} 2>/dev/null || true")
+            self._handoff_copied = True
         # Harbor copies the agent's logs to the host only after run() returns, so read Pi's event log
         # from the container.
         with tempfile.TemporaryDirectory() as scratch:
@@ -214,10 +242,14 @@ class ShellmodePi(Pi):
                     cache_write += self._integer((message.get("usage") or {}).get("cacheWrite"))
                 elif event.get("type") == "usage":
                     cache_write += self._integer((event.get("usage") or {}).get("cacheWrite"))
+        handoff = self.logs_dir / HANDOFF
         context.metadata = {
             **(context.metadata or {}),
             "turns": turns,
             "cache_write_tokens": cache_write,
+            # Only for a run that got as far as copying the note: one cut off by a timeout never had the chance.
+            **({"handoff": grade_handoff(handoff.read_text(encoding="utf-8", errors="replace")
+                                         if handoff.is_file() else None)} if self._handoff_copied else {}),
             "settings": {
                 "pi": self._version,
                 **({"preset": self.options.pi, "settings.json": self.options.settings or None} if self.options.pi
@@ -227,6 +259,7 @@ class ShellmodePi(Pi):
                 "mcp_servers": [server.name for server in self._task_mcp_servers],
                 # With no exposure, mcp.json as `pi mcp add <name> --url <url>` writes it: no key, so codemode.
                 "mcp_exposure": (self.options.exposure or "pi default (codemode)") if self._task_mcp_servers else None,
+                "handoff": self.options.handoff,
                 "endpoint": "stub" if self.options.endpoint else "anthropic",
             },
         }

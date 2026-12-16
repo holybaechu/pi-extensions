@@ -3,6 +3,7 @@ import json
 import pytest
 
 from dry import Outcome, check_agent, missing_tools
+from shellmode_agent import HANDOFF_REQUEST
 
 
 @pytest.mark.parametrize("probe, missing", [
@@ -18,13 +19,13 @@ def test_missing_tools_reads_each_tools_version_line(probe, missing):
     assert missing_tools(probe) == missing
 
 
-def captured(tmp_path, tools: list[str]):
+def captured(tmp_path, tools: list[str], messages: list[dict] | None = None):
     """An Outcome whose endpoint saw a tool call then an answer, each declaring these tools."""
     capture = tmp_path / "capture"
     capture.mkdir()
     for number, reply in enumerate(("tool_use", "text"), start=1):
         body = {"model": "m", "system": "", "tools": [{"name": name, "input_schema": {}} for name in tools],
-                "messages": []}
+                "messages": messages or []}
         record = {"path": "/v1/messages", "headers": {}, "auth": {}, "body": body, "reply": reply}
         (capture / f"{number:04d}.json").write_text(json.dumps(record), encoding="utf-8")
     return Outcome("x", tmp_path / "job", capture)
@@ -63,3 +64,17 @@ def test_a_direct_arm_must_not_declare_codemode(tmp_path):
     outcome = captured(tmp_path, tools)
     check_agent(outcome, "t", "m", ["zapier"], {"pi": "direct", "settings": {}, "exposure": "direct"})
     assert f"declares tools {tools}, expected ['read', 'bash', 'edit', 'write']" in outcome.failures
+
+
+@pytest.mark.parametrize("asked, first, failure", [
+    (True, f"{HANDOFF_REQUEST}\n\ndo it", None),
+    (True, "do it", "the handoff request is missing from the first message"),
+    (False, f"{HANDOFF_REQUEST}\n\ndo it", "the handoff request is in the first message"),
+    (False, "do it", None),
+])
+def test_dry_checks_the_handoff_request_reaches_the_model_only_where_the_source_asks_for_it(tmp_path, asked, first,
+                                                                                          failure):
+    outcome = captured(tmp_path, ["read", "bash", "edit", "write"], [{"role": "user", "content": first}])
+    check_agent(outcome, "sk-ant-oat-dry", "m", [], {"pi": "default", "settings": {}}, handoff_asked=asked)
+    handoff = [line for line in outcome.failures if line.startswith("the handoff")]
+    assert handoff == ([failure] if failure else [])

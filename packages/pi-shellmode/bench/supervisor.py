@@ -110,6 +110,8 @@ def job_config(plan: dict, run: dict, jobs_dir: Path) -> tuple[dict, dict[str, s
     env = {TOKEN_FILE_ENV: plan["token_file"]}
     if endpoint := plan.get("endpoint"):
         config["agents"][0]["kwargs"]["endpoint"] = endpoint
+    if suite.handoffs(task.source):
+        config["agents"][0]["kwargs"]["handoff"] = True
     if suite.resumes(task.source):
         config["agents"][0]["resume_trajectory"] = True
     if task.judged:

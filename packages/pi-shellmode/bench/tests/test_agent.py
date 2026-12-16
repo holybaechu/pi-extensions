@@ -11,7 +11,9 @@ from harbor.models.task.config import MCPServerConfig
 
 import cli
 from arms import agent_kwargs
-from shellmode_agent import TOKEN_FILE_ENV, PiRunError, ShellmodePi
+from shellmode_agent import (HANDOFF, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV, PiRunError, ShellmodePi,
+                             grade_handoff)
+from telltale import hits
 
 RATE_LIMITED = '429 {"type":"error","error":{"type":"rate_limit_error","message":"rate limited"}}'
 
@@ -19,8 +21,15 @@ RATE_LIMITED = '429 {"type":"error","error":{"type":"rate_limit_error","message"
 class Container:
     """Pi's logs stay in the container until Harbor copies them to the host, after run() returns."""
 
+    default_user = None
+
     def __init__(self, root):
         self.root = root
+        self.calls = []
+
+    async def exec(self, command, user=None, env=None, cwd=None, timeout_sec=None):
+        self.calls.append((command, env or {}))
+        return type("Result", (), {"return_code": 0, "stdout": "/root", "stderr": ""})()
 
     def path(self, inside: str):
         return self.root / inside.lstrip("/")
@@ -29,18 +38,21 @@ class Container:
         shutil.copyfile(self.path(str(source_path)), target_path)
 
 
-def run_pi(tmp_path, monkeypatch, *messages: dict) -> None:
+def run_pi(tmp_path, monkeypatch, *messages: dict, handoff: bool = False) -> tuple[ShellmodePi, Container, list[str]]:
     container = Container(tmp_path / "container")
+    instructions = []
 
     async def pi_exits_cleanly(self, instruction, environment, context):
+        instructions.append(instruction)
         log = container.path((self.environment_logs_dir / self._OUTPUT_FILENAME).as_posix())
         log.parent.mkdir(parents=True)
         log.write_text("\n".join(json.dumps({"type": "message_end", "message": m}) for m in messages))
 
     monkeypatch.setattr(Pi, "run", pi_exits_cleanly)
     agent = ShellmodePi(logs_dir=tmp_path / "host", model_name="anthropic/claude-sonnet-5-5", shellmode="main",
-                        package="x.tar")
+                        package="x.tar", handoff=handoff)
     asyncio.run(agent.run("do it", container, AgentContext()))
+    return agent, container, instructions
 
 
 def test_a_run_that_ended_in_an_api_error_fails_the_agent(tmp_path, monkeypatch):
@@ -52,6 +64,64 @@ def test_a_run_that_ended_in_an_api_error_fails_the_agent(tmp_path, monkeypatch)
 def test_a_run_that_finished_passes(tmp_path, monkeypatch):
     run_pi(tmp_path, monkeypatch, {"role": "assistant", "stopReason": "error", "errorMessage": RATE_LIMITED},
            {"role": "assistant", "stopReason": "stop"})
+
+
+@pytest.mark.parametrize("note, grade", [
+    (None, "missing"),
+    ("status: done\nadded the parser\n", "ok"),
+    ("  status: blocked  \r\nno data file\n", "ok"),
+    ("status: done\n\nadded the parser\n", "malformed"),
+    ("status: done\n", "malformed"),
+    ("Status: Done\nadded the parser\n", "malformed"),
+    ("status: finished\nadded the parser\n", "malformed"),
+    ("", "malformed"),
+])
+def test_the_handoff_note_is_graded_on_its_first_two_lines(note, grade):
+    assert grade_handoff(note) == grade
+
+
+def test_the_handoff_request_says_nothing_that_tells_the_model_it_is_measured():
+    assert hits(HANDOFF_REQUEST) == []
+
+
+@pytest.mark.parametrize("note, grade", [("status: done\nadded the parser\n", "ok"), (None, "missing")])
+def test_a_run_asked_for_the_handoff_note_asks_first_and_grades_the_copy_harbor_brings_back(tmp_path, monkeypatch,
+                                                                                          note, grade):
+    agent, container, instructions = run_pi(tmp_path, monkeypatch, {"role": "assistant", "stopReason": "stop"},
+                                            handoff=True)
+    assert instructions == [f"{HANDOFF_REQUEST}\n\ndo it"]
+    copies = [command for command, _ in container.calls if f"cp ~/{HANDOFF} " in command]
+    assert len(copies) == 1 and copies[0].endswith(f"; cp ~/{HANDOFF} /logs/agent/{HANDOFF} 2>/dev/null || true")
+    if note is not None:
+        (tmp_path / "host").mkdir(exist_ok=True)
+        (tmp_path / "host" / HANDOFF).write_text(note, encoding="utf-8")
+    context = AgentContext()
+    agent.populate_context_post_run(context)
+    assert context.metadata["handoff"] == grade
+    assert context.metadata["settings"]["handoff"] is True
+
+
+def test_a_run_not_asked_for_the_note_keeps_the_instruction_and_has_no_handoff_grade(tmp_path, monkeypatch):
+    agent, container, instructions = run_pi(tmp_path, monkeypatch, {"role": "assistant", "stopReason": "stop"})
+    assert instructions == ["do it"]
+    assert not [command for command, _ in container.calls if HANDOFF in command]
+    context = AgentContext()
+    agent.populate_context_post_run(context)
+    assert "handoff" not in context.metadata
+
+
+def test_a_run_that_failed_before_copying_the_note_has_no_handoff_grade(tmp_path, monkeypatch):
+    async def pi_times_out(self, instruction, environment, context):
+        raise TimeoutError
+
+    monkeypatch.setattr(Pi, "run", pi_times_out)
+    agent = ShellmodePi(logs_dir=tmp_path, model_name="anthropic/claude-sonnet-5-5", shellmode="main",
+                        package="x.tar", handoff=True)
+    with pytest.raises(TimeoutError):
+        asyncio.run(agent.run("do it", Container(tmp_path / "container"), AgentContext()))
+    context = AgentContext()
+    agent.populate_context_post_run(context)
+    assert "handoff" not in context.metadata
 
 
 def usage(cost: float, cache_read: int, cache_write: int) -> dict:
@@ -274,3 +344,14 @@ def test_an_arm_without_an_exposure_leaves_pi_its_default(tmp_path, monkeypatch,
     assert mcp_json(container) == {"zapier": {"url": "http://zapier:8000/mcp"},
                                    "notes": {"command": "notes-mcp", "args": ["--ro"]}}
     assert recorded_exposure(agent) == "pi default (codemode)"
+
+
+CATALOGS = sorted(cli.pack.REPO.glob("packages/*/node_modules/@earendil-works/pi-ai/dist/providers/data/anthropic.json"))
+
+
+@pytest.mark.skipif(not CATALOGS, reason="needs a package's node_modules (pnpm install)")
+def test_the_prices_are_pi_s_catalog_prices():
+    models = json.loads(CATALOGS[0].read_text(encoding="utf-8"))["anthropic-messages"]
+    for model, prices in PRICES.items():
+        cost = models[f"chat:{model}"]["cost"]
+        assert prices == (cost["input"], cost["output"], cost["cacheRead"], cost["cacheWrite"]), model

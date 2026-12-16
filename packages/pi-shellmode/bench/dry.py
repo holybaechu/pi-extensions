@@ -14,13 +14,11 @@ import harbor_io
 import suite
 from arms import agent_kwargs
 from runs import MAX_CONCURRENT
-from shellmode_agent import AGENT_IMPORT, TOKEN_FILE_ENV
+from shellmode_agent import AGENT_IMPORT, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV
 from stub import CODEMODE_NAMESPACE, Stub, Usage, codemode_section, fingerprint, system_text
 from suite import Task
 from telltale import hits
 
-# Pi 1.10's catalog prices, $ per million tokens: input, output, cache read, cache write.
-PRICES = {"claude-opus-5-5": (4, 20, 0.2, 5), "claude-sonnet-5-5": (2, 10, 0.1, 2.5)}
 # Pi 1.10 declares this with every tool set ("Reserved placeholder. Never available. Never call this.").
 PI_PLACEHOLDER = "__pi_deferred_placeholder__"
 DRY_TIMEOUT_SEC = 900
@@ -122,7 +120,8 @@ def missing_tools(probe: str) -> list[str]:
     return [tool for tool, version in TOOL_VERSIONS if not re.search(version, probe, re.MULTILINE)]
 
 
-def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str], arm: dict, steps: int = 1) -> None:
+def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str], arm: dict, steps: int = 1,
+                handoff_asked: bool = False) -> None:
     """One arm's dry run of a task of this many steps, each a request the stub answers with a tool call then text."""
     failures, records = outcome.failures, requests(outcome.capture)
     if [record["reply"] for record in records] != ["tool_use", "text"] * steps:
@@ -161,6 +160,8 @@ def check_agent(outcome: Outcome, token: str, model: str, mcp_servers: list[str]
             failures.append(f"the codemode probe's ALL_TOOLS does not list the {server} MCP server's tools")
     if probe:
         failures += [f"probe output shows no {tool} --version" for tool in missing_tools(probe)]
+    if records and handoff_asked != (HANDOFF_REQUEST in json.dumps(records[0]["body"].get("messages"))):
+        failures.append(f"the handoff request is {'missing from' if handoff_asked else 'in'} the first message")
     for marker in ("pi-mcp-adapter", "PI_CODING_AGENT_DIR"):
         if marker in probe:
             failures.append(f"probe output shows {marker}")
@@ -229,7 +230,8 @@ def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_fi
             "agents": [{
                 "import_path": AGENT_IMPORT,
                 "model_name": f"anthropic/{model}",
-                "kwargs": {**agent_kwargs(arm), "endpoint": host_url(stub.server_address[1])},
+                "kwargs": {**agent_kwargs(arm), "endpoint": host_url(stub.server_address[1]),
+                           **({"handoff": True} if suite.handoffs(task.source) else {})},
                 "override_timeout_sec": DRY_TIMEOUT_SEC,
                 "max_timeout_sec": DRY_TIMEOUT_SEC,
                 **({"resume_trajectory": True} if suite.resumes(task.source) else {}),
@@ -246,7 +248,7 @@ def run_agent(task: Task, name: str, arm: dict, model: str, root: Path, token_fi
     directory = harbor_io.task_dir(task, harbor_io.trial_task_digest(trials[0]) if trials else None)
     task_toml = tomllib.loads((directory / "task.toml").read_text(encoding="utf-8")) if directory else {}
     servers = [server["name"] for server in task_toml.get("environment", {}).get("mcp_servers", [])]
-    check_agent(outcome, token, model, servers, arm, task.steps)
+    check_agent(outcome, token, model, servers, arm, task.steps, suite.handoffs(task.source))
     return outcome
 
 

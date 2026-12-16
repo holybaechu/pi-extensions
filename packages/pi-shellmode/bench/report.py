@@ -7,7 +7,7 @@ import random
 import re
 import statistics
 import tempfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -65,8 +65,9 @@ def total(values) -> float | None:
 
 
 def measured(trial: Path, result: dict) -> dict:
-    """A trial's tokens, cost and time, and its Pi session's peak prompt, context edits, undos and failed requests. A
-    multi-step trial counts each step's own requests once, and its session, which every step continues, once."""
+    """A trial's tokens, cost and time, its Pi session's peak prompt, context edits, undos and failed requests, and
+    its handoff note's grade. A multi-step trial counts each step's own requests once, and its session, which every step
+    continues, once."""
     contexts = harbor_io.agent_contexts(result)
     metadata = [context.get("metadata") or {} for context in contexts]
     total_in = total(context.get("n_input_tokens") for context in contexts) or 0
@@ -86,6 +87,7 @@ def measured(trial: Path, result: dict) -> dict:
         "edits": pi.edits,
         "undos": pi.undos,
         "request_errors": [asdict(error) | {"message": scrub(error.message)} for error in pi.request_errors],
+        "handoff": next((meta["handoff"] for meta in reversed(metadata) if "handoff" in meta), None),
         "settings": next((meta["settings"] for meta in reversed(metadata) if "settings" in meta), None),
     }
 
@@ -167,15 +169,22 @@ def tokens(value: float | None) -> str:
     return "-" if value is None else f"{round(value):,}"
 
 
+HANDOFFS = ("ok", "missing", "malformed")
+
+
 def arm_lines(arms: list[str], recs: list[dict]) -> list[str]:
     """Per arm, over every run that left a session: the median peak prompt, and the context edits, undos and failed
-    requests its sessions hold."""
-    lines = ["| arm | runs | median peak prompt | edits | undos | request errors |", "|---|---|---|---|---|---|"]
+    requests its sessions hold. The handoff column counts each handoff note's grade."""
+    lines = ["| arm | runs | median peak prompt | edits | undos | request errors | handoff "
+             + " / ".join(HANDOFFS) + " |", "|---|---|---|---|---|---|---|"]
     for arm in arms:
         ran = [r for r in recs if r["arm"] == arm and r.get("peak_prompt_tokens") is not None]
         peak = statistics.median(r["peak_prompt_tokens"] for r in ran) if ran else None
+        handoffs = Counter(r.get("handoff") for r in ran)
         lines.append(f"| {arm} | {len(ran)} | {tokens(peak)} | {sum(r['edits'] for r in ran)} | "
-                     f"{sum(r['undos'] for r in ran)} | {sum(len(r['request_errors']) for r in ran)} |")
+                     f"{sum(r['undos'] for r in ran)} | {sum(len(r['request_errors']) for r in ran)} | "
+                     + (" / ".join(str(handoffs[grade]) for grade in HANDOFFS) if any(map(handoffs.get, HANDOFFS))
+                        else "-") + " |")
     return lines
 
 

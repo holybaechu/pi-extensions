@@ -390,3 +390,11 @@ def test_a_resuming_source_continues_the_session_of_the_step_before_and_gets_its
     assert JobConfig.model_validate(config_for("shellbench", stepped, tmp_path)).agents[0].resume_trajectory
     assert supervisor.wall_cap(suite.Task("shellbench", stepped)) == 1800 * 2 + supervisor.SLACK_SEC
     assert supervisor.wall_cap(suite.Task("shellbench", single)) == 1800 + supervisor.SLACK_SEC
+
+
+def test_only_a_source_that_asks_for_the_handoff_note_passes_it_to_its_runs(tmp_path, local_tasks, monkeypatch):
+    config = suite.load()
+    config["sources"]["terminal-bench"]["handoff"] = True
+    monkeypatch.setattr(suite, "load", lambda: config)
+    assert config_for("terminal-bench", "cad-model", tmp_path)["agents"][0]["kwargs"]["handoff"] is True
+    assert "handoff" not in config_for("shellbench", local_tasks("t1", None), tmp_path)["agents"][0]["kwargs"]

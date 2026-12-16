@@ -154,6 +154,11 @@ def pinned_split(source: str, config: dict | None = None) -> str | None:
     return (config or load())["sources"][source].get("split")
 
 
+def handoffs(source: str, config: dict | None = None) -> bool:
+    """Whether the source's runs ask for the handoff note (shellmode_agent.HANDOFF_REQUEST)."""
+    return (config or load())["sources"][source].get("handoff", False)
+
+
 def resumes(source: str, config: dict | None = None) -> bool:
     """Whether each step of the source's tasks continues the Pi session of the step before (Harbor's
     agent.resume_trajectory), as one user's requests do."""
