@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -80,11 +80,9 @@ export function build(source: string, overlay: string, out: string): void {
 	writeFileSync(toolsFile, tools.replace(MODELS_MARKER, modelsTable(readFileSync(join(plugin, "models.json"), "utf8"))));
 
 	const agentsDir = join(plugin, "agents");
-	cpSync(join(overlay, "agents"), join(out, "agents"), { recursive: true });
+	mkdirSync(join(out, "agents"));
 	for (const name of readdirSync(agentsDir).filter((n) => n.endsWith(".md"))) {
-		const target = join(out, "agents", name);
-		if (existsSync(target)) throw new Error(`overlay/agents/${name} would replace an upstream agent`);
-		writeFileSync(target, convertAgent(readFileSync(join(agentsDir, name), "utf8"), join(agentsDir, name)));
+		writeFileSync(join(out, "agents", name), convertAgent(readFileSync(join(agentsDir, name), "utf8"), join(agentsDir, name)));
 	}
 
 	for (const [from, to] of Object.entries(VENDORED)) cpSync(join(source, from), join(out, "vendor", to));

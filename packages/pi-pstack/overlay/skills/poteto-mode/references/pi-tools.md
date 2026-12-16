@@ -34,19 +34,19 @@ Map each `Agent` call field like this:
 |---|---|
 | `prompt` | `task` |
 | `description` | `label` |
-| `subagent_type` | `agent`, with the same value. `pstack:poteto-agent`, `pstack:comment-sicko`, `pstack:thermo-nuclear-review-subagent`, and `pstack:thermo-nuclear-code-quality-review-subagent` are aliases of this package's agents, and `general-purpose` is an alias of `pstack.general-purpose`. Claude Code's built-in types such as `Explore` and `Plan` do not exist; use `general-purpose` and put the constraint in the task. pi-subagents' own agents (`scout`, `worker`, `reviewer`, `oracle`, `delegate`) are also available. |
+| `subagent_type` | `agent`. `pstack:poteto-agent`, `pstack:comment-sicko`, `pstack:thermo-nuclear-review-subagent`, and `pstack:thermo-nuclear-code-quality-review-subagent` keep their names; they are aliases of this package's agents. `general-purpose` becomes `delegate`, pi-subagents' general child. Claude Code's built-in types such as `Explore` and `Plan` do not exist; use `delegate` and put the constraint in the task. pi-subagents' other agents (`scout`, `worker`, `reviewer`, `oracle`) are also available. |
 | `model` | `model`, as a Pi model id. Look the alias up in Model names below. |
 | `effort` | a `:<level>` suffix on `model`, as in `anthropic/claude-opus-5-5:high`. Levels are `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`. |
 | `run_in_background: true` | `async: true` |
 | `run_in_background: false`, or no `run_in_background` | `async: false`, which blocks until the child finishes and returns its output. pi-subagents runs a call without `async` in the background, unlike Claude Code, so always pass it. |
 | `isolation: "worktree"` | `worktree: true`. pi-subagents makes a managed git worktree and refuses when the checkout has uncommitted changes, so commit first or run without it. |
-| `readonly: true` | `agent: "pstack:readonly"` for a `general-purpose` child, a child without `edit` and `write`. For any other agent, say in the task that it must not change files. |
+| `readonly: true` | Say in the task that the child must not change any file. |
 
 The rest of the policy is unchanged. Pass file pointers, not inlined context. Give each writing worker its own worktree or output directory. Review every subagent's diff yourself.
 
 How the children differ from Claude Code's:
 
-- A `pstack:` agent and `general-purpose` child keep Pi's base prompt, the project's instruction files, the global `AGENTS.md`, and the skills catalog, as a Claude Code subagent does. pi-subagents' own agents start narrower; see its `docs/agents.md`.
+- A `pstack:` agent keeps Pi's base prompt, the project's instruction files, the global `AGENTS.md`, and the skills catalog. `delegate` keeps the base prompt and the project's instruction files, but by default it has no skills catalog and only the tools `read`, `grep`, `find`, `ls`, `bash`, `edit`, and `write`. When a `delegate` task needs a pstack skill, name the skill's `SKILL.md` by absolute path in the task. The user can widen `delegate` with `subagents.agentOverrides` in Pi's settings.
 - A background child loads the parent's installed extensions, pi-pstack included, so it gets the model sheet and the pointer to this file. It does not get the poteto-mode mandate, as a Claude Code subagent runs no `SessionStart` hook. A foreground child (`async: false`) loads no extensions.
 - A child can start its own subagents only when its agent allows nesting (`allowNestedSubagents`). The `pstack:` agents do not, so a child that needs a fan-out reports back and the parent runs it.
 - An unknown agent fails and suggests the closest name. `subagent({ action: "list" })` lists agents, at most 30; add `options: { search }` to narrow it.
@@ -98,7 +98,7 @@ A skill whose frontmatter lists `paths:` globs, such as `typescript-best-practic
 | `poteto-mode` | The todolist falls back to `todo.md`. The worker kickoff line still names `worker.md` by absolute path. The Eval and Session pickup playbooks read transcripts from the Pi sessions directory. |
 | `setup-pstack` | The sheet is `pstack-models.md` in the Pi agent directory, or a project's `.claude/pstack-models.md`, and pi-pstack loads it, so no include line is needed. List models with `pi --list-models`. For a family whose model is not listed, offer a `pi models:` line. The `session hook` line applies; `off` stops pi-pstack adding the mandate. The `pi agent tools`, `pi ask tool`, and `pi agent host` lines are for upstream pstack's own Pi extension and do nothing here. |
 | `interrogate`, `arena`, `swarm`, `teach`, `why`, `maintain-verification-skill` | Each parallel subagent is a background `subagent` call, mapped as in Subagents. Keep panels on distinct models. |
-| `how` | Its read-only subagent is `agent: "pstack:readonly"`. |
+| `how` | Its read-only subagent is `delegate`, with the task saying it must not change files. |
 | `no-comments` | Run `pstack:comment-sicko` without `worktree: true`, because a worktree starts from `HEAD` and lacks the uncommitted changes. Pass it the scope, not a request to run `/no-comments`. |
 | `babysit` | `loop` and `AskUserQuestion` map as above. |
 | `recall`, `reflect`, `show-me-your-work`, `automate-me` | Read transcripts from the Pi sessions directory (see Tool actions), not `~/.claude/projects/`. Pi does not discover `.claude/skills/`, so write or copy a skill to `.pi/skills/<name>/` for a project or to the Pi agent directory's `skills/<name>/` for every project. Never edit pi-pstack's installed files; a skill of the same name in those folders replaces the package's copy. |
