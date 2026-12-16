@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@holybaechu/pi-palimpsest"><img alt="npm version" src="https://img.shields.io/npm/v/@holybaechu/pi-palimpsest"></a>
-  <a href="https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-palimpsest/LICENSE"><img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-blue"></a>
+  <a href="https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-palimpsest/LICENSE"><img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-blue"></a>
   <a href="https://pi.dev"><img alt="Pi 1.7.0 or later" src="https://img.shields.io/badge/pi-1.7.0%2B-6f42c1"></a>
 </p>
 
@@ -23,12 +23,12 @@ You need Pi 1.7.0 or later.
 
 ## Documentation
 
-- [How it works](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-palimpsest/docs/how-it-works.md)
+- [How it works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-palimpsest/docs/how-it-works.md)
 - [Contributing](https://github.com/holybaechu/pi-extensions/blob/main/CONTRIBUTING.md)
 
 ## License
 
-[GPL-3.0-only](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-palimpsest/LICENSE)
+[GPL-3.0-only](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-palimpsest/LICENSE)
 
 ## See also
 

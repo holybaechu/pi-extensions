@@ -345,7 +345,7 @@ def test_an_arm_without_an_exposure_leaves_pi_its_default(tmp_path, monkeypatch,
     assert recorded_exposure(agent) == "pi default (codemode)"
 
 
-CATALOGS = sorted(cli.pack.REPO.glob("packages/*/node_modules/@earendil-works/pi-ai/dist/providers/data/"
+CATALOGS = sorted(cli.pack.REPO.glob("extensions/*/node_modules/@earendil-works/pi-ai/dist/providers/data/"
                                      "anthropic.json"))
 
 

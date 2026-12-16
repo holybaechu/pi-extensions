@@ -20,7 +20,7 @@ SHIPPED = {"src/index.ts": b"export {};\n", "bin/tool": b"#!/bin/sh\n", "bin/too
 
 @pytest.mark.parametrize("ref", ["HEAD", WORKTREE])
 def test_pack_keeps_the_npm_files_and_their_committed_modes(ref, monorepo, tmp_path):
-    base = f"packages/{NAME}"
+    base = f"extensions/{NAME}"
     monorepo.package(NAME, ["bin", "src"], SHIPPED)
     (monorepo.root / base / "bin" / "tool").chmod(0o755)  # Linux: core.filemode is true and a commit takes the bit from disk
     monorepo.git("add", "-A")
@@ -41,16 +41,19 @@ def test_pack_is_deterministic(monorepo, tmp_path):
     assert pack.pack("HEAD", tmp_path / "a", NAME).sha256 == pack.pack(WORKTREE, tmp_path / "b", NAME).sha256
 
 
-def test_a_package_packs_the_same_before_and_after_its_move_into_packages(monorepo, tmp_path):
+def test_a_package_packs_the_same_before_and_after_each_move(monorepo, tmp_path):
+    """From its own repo into packages/, then into extensions/."""
     shipped = {"src/index.ts": b"export {};\n", "test/index.test.ts": b"test\n"}
     monorepo.package(NAME, ["src"], shipped, at="")
-    before = monorepo.commit("its own repo")
+    own = monorepo.commit("its own repo")
     monorepo.git("rm", "-rq", ".")
-    monorepo.package(NAME, ["src"], shipped)
-    monorepo.package("pi-other", ["src"], {"src/other.ts": b"export {};\n"})
-    after = monorepo.commit("the move")
+    monorepo.package(NAME, ["src"], shipped, at=f"packages/{NAME}/")
+    monorepo.package("pi-other", ["src"], {"src/other.ts": b"export {};\n"}, at="packages/pi-other/")
+    packages = monorepo.commit("the move into packages/")
+    monorepo.git("mv", "packages", "extensions")
+    extensions = monorepo.commit("the move into extensions/")
 
-    packed = [pack.pack(ref, tmp_path / ref, NAME) for ref in (before, after, WORKTREE)]
+    packed = [pack.pack(ref, tmp_path / ref, NAME) for ref in (own, packages, extensions, WORKTREE)]
     assert len({package.sha256 for package in packed}) == 1
     assert len({package.tree for package in packed}) == 1
     assert sorted(files(packed[0].path)) == ["pi-shellmode/package.json", "pi-shellmode/src/index.ts"]
@@ -59,7 +62,7 @@ def test_a_package_packs_the_same_before_and_after_its_move_into_packages(monore
 def test_a_ref_that_holds_no_such_package_is_refused(monorepo, tmp_path):
     monorepo.package("pi-other", ["src"], {"src/index.ts": b"export {};\n"}, at="")
     root = monorepo.commit()
-    with pytest.raises(ValueError, match="neither at packages/pi-shellmode nor at the root"):
+    with pytest.raises(ValueError, match="at none of extensions/pi-shellmode, packages/pi-shellmode or the root"):
         pack.pack(root, tmp_path, NAME)
     with pytest.raises(ValueError, match="not a commit"):
         pack.pack("no-such-ref", tmp_path, NAME)
@@ -69,7 +72,7 @@ def test_a_pack_that_would_hold_no_package_json_is_refused(monorepo, tmp_path, m
     """Git run from inside the package resolves ls-tree's pathspecs against the subdir and lists nothing."""
     monorepo.package(NAME, ["src"], {"src/index.ts": b"export {};\n"})
     commit = monorepo.commit()
-    monkeypatch.setattr(pack, "REPO", monorepo.root / "packages" / NAME)
+    monkeypatch.setattr(pack, "REPO", monorepo.root / "extensions" / NAME)
     with pytest.raises(ValueError, match="no package.json"):
         pack.pack(commit, tmp_path, NAME)
 
@@ -77,7 +80,7 @@ def test_a_pack_that_would_hold_no_package_json_is_refused(monorepo, tmp_path, m
 def test_the_worktree_packs_as_a_commit_of_it_would_hold_it(monorepo, tmp_path):
     monorepo.git("config", "core.autocrlf", "true")  # files on disk get CRLF; git stores LF
     monorepo.git("config", "core.filemode", "false")  # as on Windows: modes come from the index alone
-    base = f"packages/{NAME}"
+    base = f"extensions/{NAME}"
     monorepo.package(NAME, ["bin", "src"], {"bin/tool": b"#!/bin/sh\nexec node \"$0.js\"\n",
                                             "src/index.ts": b"export const a = 1;\nexport const b = 2;\n",
                                             "src/edited.ts": b"// before\n"})
@@ -105,7 +108,7 @@ def test_the_worktree_packs_as_a_commit_of_it_would_hold_it(monorepo, tmp_path):
 def test_the_worktree_packs_a_same_size_edit_whose_mtime_matches_the_index(monorepo, tmp_path):
     monorepo.package(NAME, ["src"], {"src/edited.ts": b"// before\n"})
     monorepo.commit()
-    edited = monorepo.root / "packages" / NAME / "src" / "edited.ts"
+    edited = monorepo.root / "extensions" / NAME / "src" / "edited.ts"
     # An edit made in the second git wrote the index: same size, same mtime as the index records for the file.
     stamp = 1_000_000_000
     os.utime(edited, (stamp, stamp))
@@ -121,7 +124,7 @@ def test_the_worktree_packs_without_ignored_build_output(monorepo, tmp_path):
     monorepo.write({".gitignore": b"dist/\n"})
     monorepo.package(NAME, ["src", "dist"], {"src/index.ts": b"export {};\n"})
     monorepo.commit()
-    monorepo.write({f"packages/{NAME}/dist/index.d.ts": b"export {};\n"})
+    monorepo.write({f"extensions/{NAME}/dist/index.d.ts": b"export {};\n"})
 
     assert set(files(pack.pack(WORKTREE, tmp_path / "out", NAME).path)) == {"pi-shellmode/package.json",
                                                                              "pi-shellmode/src/index.ts"}

@@ -29,4 +29,4 @@ A setting that fails its `parse` counts as left out. `resolve` gets only the val
 
 ## License
 
-[GPL-3.0-only](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-settings/LICENSE)
+[GPL-3.0-only](https://github.com/holybaechu/pi-extensions/blob/main/libs/pi-settings/LICENSE)

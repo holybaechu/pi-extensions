@@ -7,9 +7,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/holybaechu/pi-extensions.git",
-    "directory": "packages/pi-pstack"
+    "directory": "extensions/pi-pstack"
   },
-  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-pstack#readme",
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/extensions/pi-pstack#readme",
   "bugs": {
     "url": "https://github.com/holybaechu/pi-extensions/issues"
   },

@@ -6,7 +6,7 @@ Copy this file, fill in every field, and commit it before `ab --yes`. `ab` store
 - **Baseline.** <git ref> = <full commit>
 - **Candidate.** <commit under the working tree>; diff: <one line per changed file>
 - **Model.** <claude-sonnet-5-5 | claude-opus-5-5>, Pi 1.10.0 defaults
-- **Split and reps.** <dev | heldout | long>, <3> reps per task and arm. Tasks from `packages/pi-shellmode/bench/frozen.json` (<sha256>).
+- **Split and reps.** <dev | heldout | long>, <3> reps per task and arm. Tasks from `extensions/pi-shellmode/bench/frozen.json` (<sha256>).
 
 ## Decision
 
@@ -32,7 +32,7 @@ Copy this file, fill in every field, and commit it before `ab --yes`. `ab` store
   - A task without a graded run with a recorded cost in both arms drops out of R. Its runs still count in the gate.
   - Nothing else is rerun or dropped.
 - **Expected effect.** <expected R>
-- **Noise floor.** Held-out on Sonnet 5.5, from the A/A run in `packages/pi-shellmode/bench/tests/fixtures/reports/aa-heldout-sonnet-5-5-20261206`: both arms cb96996, 3 reps, 144 runs. Another split or model needs its own A/A.
+- **Noise floor.** Held-out on Sonnet 5.5, from the A/A run in `extensions/pi-shellmode/bench/tests/fixtures/reports/aa-heldout-sonnet-5-5-20261206`: both arms cb96996, 3 reps, 144 runs. Another split or model needs its own A/A.
   - R = 1.062, two-sided p = 0.34.
   - The per-task log ratios have a standard deviation of 0.277, and single tasks ranged from 0.76 to 2.61. SWE-rebench spreads most, with 0.44 against 0.13 for AutomationBench and 0.07 for ShellBench.
   - The gate passed with 52 against 49 solved over 72 pairs, p = 0.79.

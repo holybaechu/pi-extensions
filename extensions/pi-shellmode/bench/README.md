@@ -24,7 +24,7 @@ pi-shellmode dry --baseline main        # each arm against a local stub with a f
 pi-shellmode calibrate --baseline main --model claude-sonnet-5-5   # prints the run count and time; add --yes to start
 pi-shellmode freeze <calibration>       # keeps each source's quota in suite.toml, most reliably solved first, in frozen.json
 pi-shellmode pin                        # pins the confirm tasks (no model run chose them) in confirm.json
-pi-shellmode ab --frozen packages/pi-shellmode/bench/confirm.json --split confirm --baseline pi:default --model claude-opus-5-5 --prereg <file>
+pi-shellmode ab --frozen extensions/pi-shellmode/bench/confirm.json --split confirm --baseline pi:default --model claude-opus-5-5 --prereg <file>
 pi-shellmode ab --baseline codemode=pi:codemode default=pi:default --model claude-sonnet-5-5 --split heldout --prereg <file>
 pi-shellmode ab --baseline main --model claude-sonnet-5-5 --split heldout --tool-schemas plain --prereg <file>
 pi-shellmode report --out <name>        # runs.jsonl and report.md, copied to results/<name>

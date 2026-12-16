@@ -36,7 +36,7 @@ function changelogSection(dir: string, version: string): string {
 	return (end === -1 ? body : body.slice(0, end)).trim();
 }
 
-const DIRS = ["packages"];
+const DIRS = ["extensions", "libs"];
 
 interface Pkg {
 	dir: string;

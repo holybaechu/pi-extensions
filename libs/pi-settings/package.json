@@ -7,9 +7,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/holybaechu/pi-extensions.git",
-    "directory": "packages/pi-settings"
+    "directory": "libs/pi-settings"
   },
-  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-settings#readme",
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/libs/pi-settings#readme",
   "bugs": {
     "url": "https://github.com/holybaechu/pi-extensions/issues"
   },

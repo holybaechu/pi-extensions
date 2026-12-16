@@ -1,5 +1,6 @@
 packages:
-  - packages/*
+  - extensions/*
+  - libs/*
 
 # One version of each shared dev tool, so every extension is tested against the same Pi.
 catalog:

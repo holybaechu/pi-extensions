@@ -1,15 +1,15 @@
 {
-  "name": "@holybaechu/pi-jobs",
-  "version": "0.1.1",
-  "description": "Scheduled wakes and background jobs that let the Pi agent wake itself later in the same session",
-  "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "schedule", "wakeup", "background-jobs"],
+  "name": "@holybaechu/pi-palimpsest",
+  "version": "0.1.0",
+  "description": "Let the Pi agent prune and rewrite its own context, with the originals kept in the session",
+  "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "context", "context-window", "context-editing"],
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/holybaechu/pi-extensions.git",
-    "directory": "packages/pi-jobs"
+    "directory": "extensions/pi-palimpsest"
   },
-  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-jobs#readme",
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/extensions/pi-palimpsest#readme",
   "bugs": {
     "url": "https://github.com/holybaechu/pi-extensions/issues"
   },
@@ -27,8 +27,8 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*",
-    "typebox": "*"
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*"
   },
   "devDependencies": {
     "@holybaechu/pi-test": "workspace:*",

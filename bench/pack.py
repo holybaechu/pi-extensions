@@ -5,8 +5,8 @@ Windows drops exec bits on disk and `npm pack` there drops them too, so modes co
 tree is packed as a commit of it would hold it, so its bytes match a ref's: with core.autocrlf the files on
 disk have CRLF line endings that git stores as LF.
 
-Git runs at the monorepo root. A package lives at packages/<name>/ from the monorepo's start on, and at
-the root of its own repo's commits before that, so a ref of either history packs.
+Git runs at the monorepo root. A package lives at extensions/<name>/ now, at packages/<name>/ from the
+monorepo's start until that move, and at the root of its own repo's commits before that, so a ref of any of them packs.
 """
 
 from __future__ import annotations
@@ -25,6 +25,8 @@ from pathlib import Path
 import extension
 
 REPO = extension.REPO
+EXTENSIONS = extension.EXTENSIONS
+LEGACY_EXTENSIONS = "packages"  # where the extensions lived before extensions/
 WORKTREE = "worktree"
 
 
@@ -32,7 +34,7 @@ WORKTREE = "worktree"
 class Package:
     ref: str
     commit: str
-    tree: str  # the package's own tree: packages/<name>/ at the commit, or in the worktree as a commit would hold it
+    tree: str  # the package's own tree: its dir at the commit, or in the worktree as a commit would hold it
     path: Path
     sha256: str
 
@@ -54,12 +56,14 @@ def resolve(ref: str) -> str:
 
 
 def package_tree(commit: str, name: str) -> str:
-    """The tree holding the package: packages/<name>/ from the move on, the repo root before it."""
-    if (nested := _git_quiet("rev-parse", "--verify", "--quiet", f"{commit}:packages/{name}")) is not None:
-        return nested
+    """The tree holding the package: extensions/<name>/ or, before that move, packages/<name>/; the repo root before
+    either."""
+    for base in (EXTENSIONS, LEGACY_EXTENSIONS):
+        if (nested := _git_quiet("rev-parse", "--verify", "--quiet", f"{commit}:{base}/{name}")) is not None:
+            return nested
     if json.loads(_git_quiet("show", f"{commit}:package.json") or "{}").get("name") == name:
         return git("rev-parse", f"{commit}^{{tree}}").decode().strip()
-    raise ValueError(f"{commit}: holds {name} neither at packages/{name} nor at the root")
+    raise ValueError(f"{commit}: holds {name} at none of {EXTENSIONS}/{name}, {LEGACY_EXTENSIONS}/{name} or the root")
 
 
 def _entries_at(tree: str) -> list[tuple[str, int, bytes]]:
@@ -83,7 +87,7 @@ def _worktree_tree(name: str) -> str:
     keeps the modes the index records. The real index is never touched. The copy keeps its mtime, so git still
     rehashes a file edited in the second the index was written, rather than trust its unchanged size.
     """
-    base = f"packages/{name}"
+    base = f"{EXTENSIONS}/{name}"
     shipped = json.loads((REPO / base / "package.json").read_text(encoding="utf-8"))["files"]
     files = [f"{base}/{path}" for path in ["package.json", *shipped]]
     index = Path(git("rev-parse", "--path-format=absolute", "--git-path", "index").decode().strip())

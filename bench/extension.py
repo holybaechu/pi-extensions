@@ -1,6 +1,6 @@
 """What the shared harness takes from one extension's package: its name, its suite, and its own dry checks.
 
-A package with a bench has packages/<name>/bench/ holding its suite.toml and a module named after it, with `-` as
+A package with a bench has extensions/<name>/bench/ holding its suite.toml and a module named after it, with `-` as
 `_`, that defines EXTENSION. Everything else is the harness's.
 """
 
@@ -16,6 +16,7 @@ import session
 
 HARNESS = Path(__file__).resolve().parent
 REPO = HARNESS.parent
+EXTENSIONS = "extensions"  # the dir under REPO holding one dir per extension
 
 
 @dataclass(frozen=True)
@@ -44,8 +45,8 @@ class Extension:
 @dataclass(frozen=True)
 class Package:
     """A package with a bench. Its runs, jobs and results live in its bench dir; task sources live in the harness."""
-    name: str  # the dir under packages/ and the tar's prefix; the npm name before the packages took a scope
-    bench: Path  # packages/<name>/bench
+    name: str  # the dir under extensions/ and the tar's prefix; the npm name before the packages took a scope
+    bench: Path  # extensions/<name>/bench
     extension: Extension = field(repr=False)
     suite: dict = field(repr=False)  # its suite.toml
 
@@ -68,11 +69,11 @@ class Package:
 
 def names() -> list[str]:
     """The packages with a bench."""
-    return sorted(path.parent.parent.name for path in (REPO / "packages").glob("*/bench/suite.toml"))
+    return sorted(path.parent.parent.name for path in (REPO / EXTENSIONS).glob("*/bench/suite.toml"))
 
 
 def load(name: str) -> Package:
-    bench = REPO / "packages" / name / "bench"
+    bench = REPO / EXTENSIONS / name / "bench"
     module = name.replace("-", "_")
     spec = importlib.util.spec_from_file_location(module, bench / f"{module}.py")
     loaded = importlib.util.module_from_spec(spec)

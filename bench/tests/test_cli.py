@@ -181,7 +181,7 @@ def test_the_default_experiment_is_the_newest_launched_not_the_last_touched(pkg,
 
 
 def test_the_worktree_diff_stat_covers_every_shipped_file_untracked_ones_too(monorepo, tmp_path):
-    base = "packages/pi-shellmode"
+    base = "extensions/pi-shellmode"
     monorepo.package("pi-shellmode", ["src", "README.md"], {"src/index.ts": b"export {};\n", "README.md": b"# a\n",
                                                            "docs/notes.md": b"a\n"})
     monorepo.commit()

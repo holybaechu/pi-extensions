@@ -7,9 +7,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/holybaechu/pi-extensions.git",
-    "directory": "packages/pi-shellmode"
+    "directory": "extensions/pi-shellmode"
   },
-  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-shellmode#readme",
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/extensions/pi-shellmode#readme",
   "bugs": {
     "url": "https://github.com/holybaechu/pi-extensions/issues"
   },
@@ -24,7 +24,7 @@
   "files": ["src", "dist", "README.md", "CHANGELOG.md"],
   "pi": {
     "extensions": ["./src/index.ts"],
-    "image": "https://raw.githubusercontent.com/holybaechu/pi-extensions/main/packages/pi-shellmode/docs/assets/cover.png"
+    "image": "https://raw.githubusercontent.com/holybaechu/pi-extensions/main/extensions/pi-shellmode/docs/assets/cover.png"
   },
   "scripts": {
     "build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json",

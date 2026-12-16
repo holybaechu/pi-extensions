@@ -1,33 +1,33 @@
 {
-  "name": "@holybaechu/pi-palimpsest",
+  "name": "@holybaechu/pi-loop",
   "version": "0.1.0",
-  "description": "Let the Pi agent prune and rewrite its own context, with the originals kept in the session",
-  "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "context", "context-window", "context-editing"],
+  "description": "A /loop command for Pi that repeats a prompt on an interval or at the agent's pace, through whatever wake mechanism the session has",
+  "keywords": ["pi-package", "pi", "pi-extension", "pi-skill", "coding-agent", "loop", "schedule"],
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/holybaechu/pi-extensions.git",
-    "directory": "packages/pi-palimpsest"
+    "directory": "extensions/pi-loop"
   },
-  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-palimpsest#readme",
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/extensions/pi-loop#readme",
   "bugs": {
     "url": "https://github.com/holybaechu/pi-extensions/issues"
   },
   "type": "module",
-  "files": ["src", "README.md", "CHANGELOG.md"],
+  "files": ["src", "skills", "README.md", "CHANGELOG.md"],
   "pi": {
-    "extensions": ["./src/index.ts"]
+    "extensions": ["./src/index.ts"],
+    "skills": ["./skills"]
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
-    "pi": "pi -e ./src/index.ts"
+    "pi": "pi -e ."
   },
   "publishConfig": {
     "access": "public"
   },
   "peerDependencies": {
-    "@earendil-works/pi-ai": "*",
     "@earendil-works/pi-coding-agent": "*"
   },
   "devDependencies": {
@@ -35,7 +35,6 @@
     "@earendil-works/pi-ai": "catalog:",
     "@earendil-works/pi-coding-agent": "catalog:",
     "@types/node": "catalog:",
-    "typebox": "catalog:",
     "typescript": "catalog:"
   }
 }

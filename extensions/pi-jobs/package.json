@@ -1,40 +1,41 @@
 {
-  "name": "@holybaechu/pi-loop",
-  "version": "0.1.0",
-  "description": "A /loop command for Pi that repeats a prompt on an interval or at the agent's pace, through whatever wake mechanism the session has",
-  "keywords": ["pi-package", "pi", "pi-extension", "pi-skill", "coding-agent", "loop", "schedule"],
+  "name": "@holybaechu/pi-jobs",
+  "version": "0.1.1",
+  "description": "Scheduled wakes and background jobs that let the Pi agent wake itself later in the same session",
+  "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "schedule", "wakeup", "background-jobs"],
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/holybaechu/pi-extensions.git",
-    "directory": "packages/pi-loop"
+    "directory": "extensions/pi-jobs"
   },
-  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-loop#readme",
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/extensions/pi-jobs#readme",
   "bugs": {
     "url": "https://github.com/holybaechu/pi-extensions/issues"
   },
   "type": "module",
-  "files": ["src", "skills", "README.md", "CHANGELOG.md"],
+  "files": ["src", "README.md", "CHANGELOG.md"],
   "pi": {
-    "extensions": ["./src/index.ts"],
-    "skills": ["./skills"]
+    "extensions": ["./src/index.ts"]
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
-    "pi": "pi -e ."
+    "pi": "pi -e ./src/index.ts"
   },
   "publishConfig": {
     "access": "public"
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*"
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
   },
   "devDependencies": {
     "@holybaechu/pi-test": "workspace:*",
     "@earendil-works/pi-ai": "catalog:",
     "@earendil-works/pi-coding-agent": "catalog:",
     "@types/node": "catalog:",
+    "typebox": "catalog:",
     "typescript": "catalog:"
   }
 }

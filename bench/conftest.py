@@ -32,8 +32,8 @@ class GitRepo:
             (self.root / path).write_bytes(data)
 
     def package(self, name: str, shipped: list[str], files: dict[str, bytes], at: str | None = None) -> None:
-        """Write a package's package.json with its npm `files`, and its files, at packages/<name>/ or at `at`."""
-        base = f"packages/{name}/" if at is None else at
+        """Write a package's package.json with its npm `files`, and its files, at extensions/<name>/ or at `at`."""
+        base = f"extensions/{name}/" if at is None else at
         self.write({f"{base}{path}": data for path, data in
                     {"package.json": json.dumps({"name": name, "files": shipped}).encode() + b"\n", **files}.items()})
 

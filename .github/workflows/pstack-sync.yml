@@ -32,24 +32,24 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           COMMIT: ${{ inputs.commit }}
         run: |
-          echo "old=$(jq -r .commit packages/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
+          echo "old=$(jq -r .commit extensions/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
           if [ -n "$COMMIT" ]; then target=(--commit "$COMMIT"); else target=(--latest); fi
-          node packages/pi-pstack/scripts/sync.ts "${target[@]}"
-          echo "new=$(jq -r .commit packages/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
-          echo "short=$(jq -r '.commit[:7]' packages/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
-          echo "version=$(jq -r .version packages/pi-pstack/package.json)" >> "$GITHUB_OUTPUT"
+          node extensions/pi-pstack/scripts/sync.ts "${target[@]}"
+          echo "new=$(jq -r .commit extensions/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
+          echo "short=$(jq -r '.commit[:7]' extensions/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r .version extensions/pi-pstack/package.json)" >> "$GITHUB_OUTPUT"
       - id: pr
         uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/pstack-sync
           delete-branch: true
-          add-paths: packages/pi-pstack
+          add-paths: extensions/pi-pstack
           commit-message: "chore(pstack): sync with upstream pstack at cursor/plugins@${{ steps.sync.outputs.short }}"
           title: "chore(pstack): sync with upstream pstack at cursor/plugins@${{ steps.sync.outputs.short }}"
           body: |
             Moves `@holybaechu/pi-pstack`'s upstream pin to cursor/plugins@${{ steps.sync.outputs.new }} and bumps it to ${{ steps.sync.outputs.version }}. The package builds its skills from the pin when it is packed, so this diff holds only the pin, the version and the changelog.
 
-            Upstream changes: https://github.com/cursor/plugins/compare/${{ steps.sync.outputs.old }}...${{ steps.sync.outputs.new }} (only the directories `packages/pi-pstack/upstream.json` names matter).
+            Upstream changes: https://github.com/cursor/plugins/compare/${{ steps.sync.outputs.old }}...${{ steps.sync.outputs.new }} (only the directories `extensions/pi-pstack/upstream.json` names matter).
 
             `scripts/sync.ts` wrote every change, and the next upstream change rebuilds this branch from main. Review the upstream changes for anything that changes how the skills use subagents, loops or the model sheet. When one does, fix `overlay/` in a separate pull request to main, not on this branch.
       - if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'

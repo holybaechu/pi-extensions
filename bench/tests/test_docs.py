@@ -10,7 +10,7 @@ import cli
 import extension
 from extension import REPO
 
-READMES = [REPO / "bench" / "README.md", *sorted(REPO.glob("packages/*/bench/README.md"))]
+READMES = [REPO / "bench" / "README.md", *sorted(REPO.glob("extensions/*/bench/README.md"))]
 FENCE = re.compile(r"```sh\n(.*?)```", re.S)
 
 

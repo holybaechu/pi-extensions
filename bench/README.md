@@ -2,14 +2,14 @@
 
 The shared harness that measures whether a change to an extension makes Pi cheaper on real tasks without solving fewer of them. Each experiment pairs arms on the same tasks through [Harbor](https://harborframework.com/docs). An arm is the extension packed from a git ref, or the working tree, or stock Pi with a settings preset.
 
-This dir holds the harness and the task sources. Each package with a bench keeps its own part under `packages/<name>/bench/`:
+This dir holds the harness and the task sources. Each package with a bench keeps its own part under `extensions/<name>/bench/`:
 
 - `suite.toml`: the task sources it runs and how it picks their tasks.
 - `<name>.py`, with `-` as `_`: its `Extension`, the checks and hooks that only it needs (`extension.py`).
 - `frozen.json`, `preregistration.md` and `README.md`: its pinned tasks, its pre-registration template, and its tiers and results.
 - `runs/`, `jobs/` and `results/`: its experiments, Harbor's jobs, and the committed results.
 
-Each package's tiers and results are in its own README: [pi-shellmode](../packages/pi-shellmode/bench/README.md), [pi-palimpsest](../packages/pi-palimpsest/bench/README.md).
+Each package's tiers and results are in its own README: [pi-shellmode](../extensions/pi-shellmode/bench/README.md), [pi-palimpsest](../extensions/pi-palimpsest/bench/README.md).
 
 ## Prerequisites
 
@@ -31,13 +31,13 @@ Run every command from the repo root as `uv run --project bench python bench/cli
 <package> freeze <calibration>          # picks the calibrated sources' quotas into frozen.json and keeps every other source's
 <package> ab --baseline <spec> --model claude-sonnet-5-5 --split heldout --prereg <file> --yes   # --candidate <spec>; default the working tree
 <package> ab --baseline released=main default=pi:default --model claude-sonnet-5-5 --split heldout --prereg <file>   # several baselines, each named
-<package> report --out <name>           # runs.jsonl and report.md, copied to packages/<package>/bench/results/<name>
+<package> report --out <name>           # runs.jsonl and report.md, copied to extensions/<package>/bench/results/<name>
 <package> rejudge                       # judges 10 saved ShellBench runs again and prints the flip rate
 ```
 
 A spec is a git ref, `worktree`, or a stock preset: `pi:default`, `pi:codemode` or `pi:direct`. `dry` and `calibrate` take `--baseline` with no default. `pi:default` and `pi:codemode` reach a task's MCP tools through codemode scripts, Pi's default. `pi:direct` declares each one to the model. Pi turns its `codemode` tool on only for a server reached through it, so `pi:direct` has `read`, `bash`, `edit`, `write` and the MCP tools, and no `codemode`.
 
-A git ref packs from the monorepo, or from the package's own repo before the move into `packages/<name>/`. The package's tree is the same object on both sides of the move, so a ref from either history packs to the same tar. A ref that names no commit, or holds no such package, is refused before anything is created.
+A git ref packs from the monorepo, with the package at `extensions/<name>/` or, before that move, at `packages/<name>/`, or from the package's own repo before the monorepo. The package's tree is the same object on every side of these moves, so a ref from any of them packs to the same tar. A ref that names no commit, or holds no such package, is refused before anything is created.
 
 `calibrate` and `ab` run in the background and survive closing the terminal. A usage or rate limit pauses the queue until the limit resets, then the runs pick up again. A lost network connection pauses it too, for 5 minutes and then longer each time, and its attempts use none of a run's 3 retries. To pick up after a crash, a reboot or `stop`, run this; it is safe to run twice:
 
@@ -53,7 +53,7 @@ To run calibrate, freeze and an A/A run one after another while you are away, wr
 <package> chain <name> --status
 ```
 
-Tests, from the repo root: `uv run --project bench pytest`. It runs the harness's tests in `bench/tests/` and each package's in `packages/<name>/bench/tests/`.
+Tests, from the repo root: `uv run --project bench pytest`. It runs the harness's tests in `bench/tests/` and each package's in `extensions/<name>/bench/tests/`.
 
 ## Probe
 
@@ -64,7 +64,7 @@ A probe is exploratory. It has no pre-registration and no split, so its table ca
 <package> probe <name>                  # its table so far
 ```
 
-An arm is a git ref or `pi:<preset>`, named after it (`exp-cap-tail`, `default`) or as `name=spec`. A task is a candidate or confirm task, as `dry --tasks` takes it. The runs go under `packages/<package>/bench/runs/probe-<name>` and run in the background like `ab`'s, with the same token file, limit pauses, reruns and `status`, `resume` and `stop`. Run `probe <name>` again for each task's table: solved runs, then the median cost, turns, output tokens and truncation notices in the tool results of the transcript. Rows marked `ref:` are the same tasks' runs in the reference experiment, a name under the package's `runs/` or `results/`, or a path. A reference under `results/` has no transcripts, so its truncation notices show as `-`.
+An arm is a git ref or `pi:<preset>`, named after it (`exp-cap-tail`, `default`) or as `name=spec`. A task is a candidate or confirm task, as `dry --tasks` takes it. The runs go under `extensions/<package>/bench/runs/probe-<name>` and run in the background like `ab`'s, with the same token file, limit pauses, reruns and `status`, `resume` and `stop`. Run `probe <name>` again for each task's table: solved runs, then the median cost, turns, output tokens and truncation notices in the tool results of the transcript. Rows marked `ref:` are the same tasks' runs in the reference experiment, a name under the package's `runs/` or `results/`, or a path. A reference under `results/` has no transcripts, so its truncation notices show as `-`.
 
 ## Multi-step tasks
 

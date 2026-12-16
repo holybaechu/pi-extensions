@@ -8,11 +8,11 @@ __pycache__/
 bench/.venv/
 bench/cache/
 bench/jobs/
-packages/*/bench/jobs/
-packages/*/bench/runs/
+extensions/*/bench/jobs/
+extensions/*/bench/runs/
 # An experiment commits only its runs.jsonl, report.md and filled-in pre-registration; a smoke run, its smoke.json.
-packages/*/bench/results/*/*
-!packages/*/bench/results/*/runs.jsonl
-!packages/*/bench/results/*/report.md
-!packages/*/bench/results/*/preregistration.md
-!packages/*/bench/results/smoke-*/smoke.json
+extensions/*/bench/results/*/*
+!extensions/*/bench/results/*/runs.jsonl
+!extensions/*/bench/results/*/report.md
+!extensions/*/bench/results/*/preregistration.md
+!extensions/*/bench/results/smoke-*/smoke.json

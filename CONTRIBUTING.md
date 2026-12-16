@@ -2,7 +2,7 @@
 
 Install [mise](https://mise.jdx.dev) and run `mise install` at the repo root to get the Node, pnpm, and uv versions that CI uses. Without mise, install Node 24, [pnpm](https://pnpm.io/installation) and [uv](https://docs.astral.sh/uv/).
 
-Each extension is a package under `packages/`. Run these from the repo root for every package, or from a package's directory for that one:
+Each extension is a package under `extensions/`, and the code they share is a package under `libs/`. Run these from the repo root for every package, or from a package's directory for that one:
 
 ```bash
 pnpm install
@@ -12,7 +12,7 @@ pnpm test           # every package's unit tests and faux-model sessions
 pnpm run pi         # in a package's directory: Pi with that extension loaded from src/
 ```
 
-To use your checkout as an installed package, run `pi install ./path/to/pi-extensions/packages/<name>`.
+To use your checkout as an installed package, run `pi install ./path/to/pi-extensions/extensions/<name>`.
 
 Shellmode's PowerShell tests run on Windows only. CI runs every suite on Windows and Linux. macOS has no test runs yet, so a report from it is welcome.
 
