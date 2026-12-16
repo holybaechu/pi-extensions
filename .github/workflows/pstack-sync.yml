@@ -1,0 +1,49 @@
+name: Sync pstack
+
+# Pull requests opened with the default GITHUB_TOKEN do not start CI. Add a PSTACK_SYNC_TOKEN
+# secret (a fine-grained token with contents and pull-requests write) so that CI runs on them.
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Upstream tag to sync, such as v0.9.188. Empty means the latest release.
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pstack-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5.5.0
+      - run: pnpm install --frozen-lockfile
+      - id: sync
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "$TAG" ]; then target=(--tag "$TAG"); else target=(--latest); fi
+          node packages/pi-pstack/scripts/sync.ts "${target[@]}"
+          echo "tag=$(jq -r .tag packages/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
+          echo "version=$(jq -r .version packages/pi-pstack/package.json)" >> "$GITHUB_OUTPUT"
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.PSTACK_SYNC_TOKEN || github.token }}
+          branch: chore/pstack-sync
+          delete-branch: true
+          add-paths: packages/pi-pstack
+          commit-message: "chore(pstack): sync with upstream pstack ${{ steps.sync.outputs.tag }}"
+          title: "chore(pstack): sync with upstream pstack ${{ steps.sync.outputs.tag }}"
+          body: |
+            Syncs `@holybaechu/pi-pstack` with upstream pstack [${{ steps.sync.outputs.tag }}](https://github.com/michael-denyer/pstack-claude/releases/tag/${{ steps.sync.outputs.tag }}) and bumps it to ${{ steps.sync.outputs.version }}.
+
+            `scripts/sync.ts` wrote every change, and the next upstream release rebuilds this branch from main. Review upstream's release notes for anything that changes how the skills use subagents, loops or the model sheet. When one does, fix `overlay/` in a separate pull request to main, not on this branch.
