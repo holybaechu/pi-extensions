@@ -90,4 +90,4 @@ On top of the harness's rules:
 
 ## Results
 
-`results/` holds the three A/Bs and the smoke run recorded before the move into this repo, on Pi 1.7.0. Those arms ran without `python3` and `jq` installed in every container; every arm now gets both, and Pi 1.10.0.
+`results/` holds the three A/Bs and the smoke run recorded before the move into this repo, on Pi 1.7.0. Those arms ran without `python3` and `jq` installed in every container, which the harness's arms get on Pi 1.10.0.
