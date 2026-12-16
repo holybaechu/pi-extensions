@@ -1,6 +1,8 @@
 name: CI
 
-# Release calls this workflow for each push to main and publishes only after it passes.
+# Release calls this workflow for each push to main and publishes only after it passes. The ruleset on main requires
+# the `ci` job, which passes when every job it needs passed or was skipped, so a pull request that changes only docs
+# skips the tests and can still merge.
 on:
   pull_request:
   workflow_call:
@@ -9,8 +11,33 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run for the old one. Other runs each get their own group.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # A pull request that changes only Markdown skips the tests, unless it touches skills, which ship as Markdown.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(git diff --name-only "$BASE"...HEAD)
+          code=$(grep -vE '\.md$' <<< "$files"; grep -E '^extensions/(pi-pstack/|[^/]+/skills/)' <<< "$files") || true
+          if [ -n "$code" ]; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+
   test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -25,8 +52,7 @@ jobs:
       - name: Name main locally, as the bench's tests use it as a baseline ref
         shell: bash
         run: git show-ref --verify --quiet refs/heads/main || git branch main origin/main
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       # Checkouts on Windows turn LF into CRLF, which the formatters would flag, so the format check runs on Linux.
       - if: runner.os == 'Linux'
         run: pnpm run format:check && uv run --project bench ruff format --check
@@ -38,6 +64,8 @@ jobs:
 
   # Each package on the oldest Pi its peer range allows, and all of them on the newest Pi on npm.
   pi-range:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +73,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: node scripts/pi-compat.ts ${{ matrix.pi }}
+
+  ci:
+    needs: [changes, test, pi-range]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo "Every job passed or was skipped"
