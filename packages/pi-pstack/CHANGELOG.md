@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1]
+
+- A wrong `pstack.routing` setting's warning names the value pi-pstack uses, `true`, rather than saying pi-pstack ignores it. pi-pstack reads its settings with `@holybaechu/pi-settings`.
+
 ## [0.2.0]
 
 - Reads the model sheet from the `pstack` key of Pi's `settings.json` (`defaults`, `budget`, `models`), not `pstack-models.md`, and warns when that file still exists. A project's `.pi/settings.json` can override it.

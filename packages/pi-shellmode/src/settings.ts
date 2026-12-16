@@ -1,4 +1,5 @@
 // Shellmode's options: the factory's, over the `shellmode` key of Pi's settings.json, over the defaults.
+import { isRecord, type Read, readSettings, type Settings } from "@holybaechu/pi-settings";
 import { DEFAULT_OUTPUT_CAP, type OutputCap } from "./output-cap.ts";
 
 /**
@@ -33,8 +34,7 @@ export function isCommandName(name: unknown): name is string {
 	return typeof name === "string" && COMMAND_NAME.test(name) && !DEVICES.has(name.toLowerCase());
 }
 
-/** Each setting under `shellmode`: what it must be, and its value when it is that, else undefined. */
-const SETTINGS: { readonly [Key in keyof ShellmodeConfig]: { readonly rule: string; readonly parse: (value: unknown) => ShellmodeConfig[Key] | undefined } } = {
+const SETTINGS: Settings<ShellmodeConfig> = {
 	command: {
 		rule: "one word of letters, digits, _ and - that starts with a letter, and no Windows device name",
 		parse: (value) => (isCommandName(value) ? value : undefined),
@@ -46,34 +46,16 @@ const SETTINGS: { readonly [Key in keyof ShellmodeConfig]: { readonly rule: stri
 	outputCap: { rule: "false, or an object with a positive whole maxBytes, maxLines or both", parse: parseOutputCap },
 };
 
-const KEYS = Object.keys(SETTINGS) as (keyof ShellmodeConfig)[];
-
 /**
  * Each option from `options` when it is set, else from `raw`, the `shellmode` key of Pi's settings, else its default. A
  * setting that is not what it must be counts as left out, and gets one line in `problems`.
  */
-export function resolveConfig(options: ShellmodeOptions, raw: unknown): { readonly config: ShellmodeConfig; readonly problems: readonly string[] } {
-	const settings = isRecord(raw) ? raw : {};
-	const fromSettings: Partial<ShellmodeConfig> = {
-		command: SETTINGS.command.parse(settings.command),
-		declare: SETTINGS.declare.parse(settings.declare),
-		outputCap: SETTINGS.outputCap.parse(settings.outputCap),
-	};
-	const config: ShellmodeConfig = {
-		command: options.command ?? fromSettings.command ?? DEFAULTS.command,
-		declare: options.declare ?? fromSettings.declare ?? DEFAULTS.declare,
-		outputCap: withDefaults(options.outputCap) ?? fromSettings.outputCap ?? DEFAULTS.outputCap,
-	};
-	const problems = [
-		...(raw === undefined || isRecord(raw) ? [] : [`Shellmode: shellmode must be an object, not ${JSON.stringify(raw)}. Shellmode ignores it.`]),
-		...KEYS.filter((key) => settings[key] !== undefined && fromSettings[key] === undefined).map(
-			(key) => `Shellmode: shellmode.${key} must be ${SETTINGS[key].rule}, not ${JSON.stringify(settings[key])}. Shellmode uses ${JSON.stringify(config[key])}.`,
-		),
-		...Object.keys(settings)
-			.filter((key) => !Object.hasOwn(SETTINGS, key))
-			.map((key) => `Shellmode: shellmode.${key} is no setting of Shellmode, whose settings are ${KEYS.join(", ")}. Shellmode ignores it.`),
-	];
-	return { config, problems };
+export function resolveConfig(options: ShellmodeOptions, raw: unknown): Read<ShellmodeConfig> {
+	return readSettings("Shellmode", "shellmode", raw, SETTINGS, (given) => ({
+		command: options.command ?? given.command ?? DEFAULTS.command,
+		declare: options.declare ?? given.declare ?? DEFAULTS.declare,
+		outputCap: withDefaults(options.outputCap) ?? given.outputCap ?? DEFAULTS.outputCap,
+	}));
 }
 
 /** Pi merges a project's settings into the global ones key by key, so either file can give one limit of the two. */
@@ -91,8 +73,4 @@ function withDefaults(cap: Partial<OutputCap> | false | undefined): OutputCap | 
 
 function isLimit(value: unknown): value is number {
 	return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
 }

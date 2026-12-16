@@ -9,7 +9,7 @@ import { createBashToolDefinition, createPowerShellToolDefinition, type Extensio
 import { Type } from "typebox";
 import { createShellmodeExtension } from "../src/index.ts";
 import { PI_CWD, pathKey } from "../src/transport.ts";
-import { openSession, probeTool, recordUI, type ShellResult, type TestSession, waitForFile } from "./session.ts";
+import { openSession, probeTool, type ShellResult, type TestSession, waitForFile } from "./session.ts";
 
 const EXTENSION = fileURLToPath(new URL("../src/index.ts", import.meta.url));
 
@@ -448,7 +448,7 @@ describe("a program named like the command on PATH", () => {
 			process.env[key] = `${entry(dir)}${delimiter}${path}`;
 			const testSession = await openSession({ extensionPaths: [EXTENSION], tools });
 			try {
-				const { notices, errors } = await recordUI(testSession.session);
+				const { notes: notices, errors } = testSession;
 				assert.deepEqual(errors, []);
 				return notices.map((notice) => notice.replaceAll(dir, "<dir>"));
 			} finally {

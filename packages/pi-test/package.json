@@ -1,0 +1,22 @@
+{
+  "name": "@holybaechu/pi-test",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A real Pi session on a faux model, for the extensions' tests",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "catalog:",
+    "@earendil-works/pi-coding-agent": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

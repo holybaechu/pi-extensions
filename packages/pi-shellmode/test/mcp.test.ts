@@ -81,8 +81,6 @@ for (const exposure of ["deferred", "codemode"] as const) {
 					mcpExtension(join(logDir, "mcp.log")),
 				],
 			});
-			// The MCP extension starts its servers once the session binds its extensions.
-			await testSession.session.bindExtensions({});
 			first = await testSession.bash("shellmode demo upper --text hi");
 		});
 
@@ -164,7 +162,6 @@ describe("one codemode MCP server named zapier, with bash alone", () => {
 		testSession = await openSession({
 			extensionFactories: [createShellmodeExtension(), createCodemodeExtension(), createToolSearchExtension(), mcpServer("zapier", "codemode", 2000), mcpExtension(join(logDir, "mcp.log"))],
 		});
-		await testSession.session.bindExtensions({});
 	});
 
 	after(async () => {
@@ -220,7 +217,6 @@ describe("MCP servers named tools, config, and like a tool", () => {
 				mcpExtension(join(logDir, "mcp.log")),
 			],
 		});
-		await testSession.session.bindExtensions({});
 	});
 
 	after(async () => {
@@ -260,7 +256,6 @@ describe("a namespace aliased docs and a server named docs", () => {
 				mcpExtension(join(logDir, "mcp.log")),
 			],
 		});
-		await testSession.session.bindExtensions({});
 	});
 
 	after(async () => {
@@ -326,7 +321,6 @@ describe("an MCP server at direct exposure", () => {
 		logDir = await mkdtemp(join(tmpdir(), "shellmode-direct-"));
 		// The first prompt waits for it, and it connects while that prompt starts.
 		testSession = await openSession({ extensionFactories: [createShellmodeExtension(), mcpServer("demo", "direct", 300), mcpExtension(join(logDir, "mcp.log"))] });
-		await testSession.session.bindExtensions({});
 	});
 
 	after(async () => {
@@ -352,7 +346,6 @@ describe("the command typed in another case", { skip: !["win32", "darwin"].inclu
 		testSession = await openSession({
 			extensionFactories: [createShellmodeExtension(), createToolSearchExtension(), mcpServer("demo", "deferred", 2000), mcpExtension(join(logDir, "mcp.log"))],
 		});
-		await testSession.session.bindExtensions({});
 	});
 
 	after(async () => {

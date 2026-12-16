@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, test } from "node:test";
-import { type Context, fauxAssistantMessage, fauxProvider, fauxToolCall, getSystemMessageText } from "@earendil-works/pi-ai";
-import { createAgentSession, DefaultResourceLoader, type ExtensionAPI, type ExtensionUIContext, ModelRuntime, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent";
+import { type Context, fauxAssistantMessage } from "@earendil-works/pi-ai";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { callTool, openSession as openTestSession, systemText, textOf } from "@holybaechu/pi-test";
 import { Type } from "typebox";
 import pstack from "../src/index.ts";
 
@@ -30,49 +30,32 @@ function fakeSubagents(calls: Record<string, unknown>[]) {
 }
 
 async function openSession({ settings, sheet, child, subagentCalls }: { settings?: unknown; sheet?: string; child?: boolean; subagentCalls?: Record<string, unknown>[] } = {}) {
-	const root = await mkdtemp(join(tmpdir(), "pi-pstack-test-"));
-	const cwd = join(root, "work");
-	const agentDir = join(root, "agent");
-	await mkdir(cwd);
-	await mkdir(agentDir);
-	if (sheet !== undefined) await writeFile(join(agentDir, "pstack-models.md"), sheet);
-	process.env.PI_CODING_AGENT_DIR = agentDir;
 	if (child) process.env.PI_SUBAGENT_CHILD = "1";
 	else delete process.env.PI_SUBAGENT_CHILD;
-
-	const faux = fauxProvider({ models: [{ id: "faux-1" }, { id: "claude-opus-5-5" }] });
-	const modelRuntime = await ModelRuntime.create({ authPath: join(agentDir, "auth.json"), modelsPath: null, allowModelNetwork: false, refreshOnCreate: false });
-	modelRuntime.registerNativeProvider(faux.provider);
-	const settingsManager = SettingsManager.inMemory(settings === undefined ? {} : ({ pstack: settings } as object));
-	const resourceLoader = new DefaultResourceLoader({ cwd, agentDir, settingsManager, extensionFactories: [pstack, ...(subagentCalls ? [fakeSubagents(subagentCalls)] : [])], additionalSkillPaths: [join(import.meta.dirname, "..", "skills")], noSkills: true, noPromptTemplates: true, noThemes: true, noContextFiles: true });
-	await resourceLoader.reload();
-	const { session } = await createAgentSession({ cwd, agentDir, modelRuntime, model: faux.getModel("faux-1")!, settingsManager, sessionManager: SessionManager.inMemory(), resourceLoader });
-	const notes: string[] = [];
-	const uiContext = { notify: (message: string) => void notes.push(message) } as unknown as ExtensionUIContext;
-	await session.bindExtensions({ uiContext, onError: ({ error }) => assert.fail(error) });
-
+	const t = await openTestSession({
+		extensions: [pstack, ...(subagentCalls ? [fakeSubagents(subagentCalls)] : [])],
+		skillPaths: [join(import.meta.dirname, "..", "skills")],
+		settings: settings === undefined ? {} : { pstack: settings },
+		models: [{ id: "faux-1" }, { id: "claude-opus-5-5" }],
+		async prepare({ agentDir }) {
+			if (sheet !== undefined) await writeFile(join(agentDir, "pstack-models.md"), sheet);
+			process.env.PI_CODING_AGENT_DIR = agentDir;
+		},
+	});
 	return {
-		cwd,
-		notes,
+		cwd: t.cwd,
+		notes: t.notes,
 		async run(prompt: string, responses: ((context: Context) => ReturnType<typeof fauxAssistantMessage>)[]): Promise<Context[]> {
 			const contexts: Context[] = [];
-			faux.setResponses(responses.map((respond) => (context: Context) => (contexts.push(structuredClone(context)), respond(context))));
-			await session.prompt(prompt);
-			// A command's handler sends its message without awaiting the run it starts.
-			await new Promise((resolve) => setImmediate(resolve));
-			await session.waitForIdle();
+			t.faux.setResponses(responses.map((respond) => (context: Context) => (contexts.push(structuredClone(context)), respond(context))));
+			await t.prompt(prompt);
 			return contexts;
 		},
-		async dispose() {
-			session.dispose();
-			await rm(root, { recursive: true, force: true, maxRetries: 5 });
-		},
+		dispose: t.dispose,
 	};
 }
 
-function system(context: Context): string {
-	return context.messages.flatMap((message) => (message.role === "system" ? [getSystemMessageText(message)] : [])).join("\n\n");
-}
+const system = (context: Context) => systemText(context.messages);
 
 const reply = () => fauxAssistantMessage("ok");
 
@@ -125,7 +108,7 @@ test("/poteto-mode runs the poteto-mode skill with its arguments, as Cursor's co
 	try {
 		const [context] = await session.run("/poteto-mode fix the flaky test", [reply]);
 		const user = context!.messages.findLast((message) => message.role === "user");
-		const text = typeof user?.content === "string" ? user.content : (user?.content ?? []).flatMap((part) => (part.type === "text" ? [part.text] : [])).join("");
+		const text = textOf(user);
 		assert.match(text, /^<skill name="poteto-mode" location="[^"]+poteto-mode[\\/]SKILL\.md">/);
 		assert.match(text, /\n\nfix the flaky test$/);
 	} finally {
@@ -137,10 +120,10 @@ test("reading a .ts file once names the typescript-best-practices skill", async 
 	const session = await openSession();
 	try {
 		await writeFile(join(session.cwd, "a.ts"), "export {};\n");
-		const read = () => fauxAssistantMessage([fauxToolCall("read", { path: "a.ts" }, { id: `call-${Math.random()}` })], { stopReason: "toolUse" });
+		const read = callTool("read", { path: "a.ts" });
 		const contexts = await session.run("read it twice", [read, read, reply]);
 		const results = contexts.at(-1)!.messages.flatMap((message) =>
-			message.role === "toolResult" ? [message.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n")] : [],
+			message.role === "toolResult" ? [textOf(message)] : [],
 		);
 		assert.equal(results.length, 2);
 		assert.match(results[0]!, /matches the typescript-best-practices skill's paths/);
@@ -154,7 +137,7 @@ test("a subagent call with Cursor's subagent type and model slug reaches pi-suba
 	const calls: Record<string, unknown>[] = [];
 	const session = await openSession({ subagentCalls: calls });
 	try {
-		const call = (args: Record<string, string>) => () => fauxAssistantMessage([fauxToolCall("subagent", args, { id: `call-${Math.random()}` })], { stopReason: "toolUse" });
+		const call = (args: Record<string, string>) => callTool("subagent", args);
 		await session.run("delegate", [
 			call({ agent: "generalPurpose", task: "t", model: "claude-opus-5-5-xhigh-fast" }),
 			call({ agent: "poteto-agent", task: "t", model: "faux-1" }),

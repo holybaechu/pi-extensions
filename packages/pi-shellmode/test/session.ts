@@ -1,23 +1,11 @@
 // A real Pi session for tests: a faux model that issues one tool call per prompt, real shells, no discovered resources.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { type JsonObject, type Message, type Tool, type ToolResultMessage, fauxAssistantMessage, fauxProvider, fauxToolCall, getSystemMessageText } from "@earendil-works/pi-ai";
-import {
-	type AgentSession,
-	createAgentSession,
-	createMcpExtension,
-	DefaultResourceLoader,
-	type ExtensionFactory,
-	type ExtensionAPI,
-	type ExtensionUIContext,
-	ModelRuntime,
-	SessionManager,
-	SettingsManager,
-} from "@earendil-works/pi-coding-agent";
+import { type JsonObject, type Message, type Tool, type ToolResultMessage, fauxAssistantMessage } from "@earendil-works/pi-ai";
+import { type AgentSession, createMcpExtension, type ExtensionAPI, type ExtensionFactory } from "@earendil-works/pi-coding-agent";
+import { callTool, openSession as openTestSession, systemText } from "@holybaechu/pi-test";
 import { Type } from "typebox";
 import type { Shell } from "../src/command.ts";
 
@@ -36,6 +24,10 @@ export interface ShellResult {
 export interface TestSession {
 	readonly cwd: string;
 	readonly session: AgentSession;
+	/** Each message the extensions showed with `notify`, as `<type>: <message>`. */
+	readonly notes: readonly string[];
+	/** Each error an extension's handler threw. */
+	readonly errors: readonly string[];
 	/** Has the faux model issue one call of a tool, and returns that call's result. */
 	call(name: string, args: JsonObject): Promise<ShellResult>;
 	/** Has the faux model issue one call of the shell tool, and returns that call's result. */
@@ -57,15 +49,6 @@ export interface SessionOptions {
 	readonly shellPath?: string;
 	/** The `shellmode` setting. */
 	readonly shellmode?: unknown;
-}
-
-/** Binds a UI that records each message extensions show with `notify`, as `<type>: <message>`, and each error of their handlers. */
-export async function recordUI(session: AgentSession): Promise<{ notices: string[]; errors: string[] }> {
-	const notices: string[] = [];
-	const errors: string[] = [];
-	const uiContext = { notify: (message: string, type = "info") => notices.push(`${type}: ${message}`) } as unknown as ExtensionUIContext;
-	await session.bindExtensions({ uiContext, onError: ({ error }) => errors.push(error) });
-	return { notices, errors };
 }
 
 /** An extension tool that echoes its arguments as JSON, so a test sees exactly what reached it. `--s fail` makes it fail. */
@@ -99,47 +82,17 @@ export function mcpExtension(logPath: string) {
 }
 
 export async function openSession(options: SessionOptions): Promise<TestSession> {
-	const root = await mkdtemp(join(tmpdir(), "shellmode-e2e-"));
-	const cwd = join(root, "work");
-	const agentDir = join(root, "agent");
-	await mkdir(cwd);
-	await mkdir(agentDir);
-
-	const faux = fauxProvider();
-	const modelRuntime = await ModelRuntime.create({
-		authPath: join(agentDir, "auth.json"),
-		modelsPath: null,
-		allowModelNetwork: false,
-		refreshOnCreate: false,
+	const t = await openTestSession({
+		extensions: options.extensionFactories,
+		extensionPaths: options.extensionPaths,
+		tools: options.tools,
+		settings: {
+			...(options.defaultTools && { defaultTools: [...options.defaultTools] }),
+			...(options.shellPath && { shellPath: options.shellPath }),
+			...(options.shellmode !== undefined && { shellmode: options.shellmode }),
+		},
 	});
-	modelRuntime.registerNativeProvider(faux.provider);
-	const settingsManager = SettingsManager.inMemory({
-		...(options.defaultTools && { defaultTools: [...options.defaultTools] }),
-		...(options.shellPath && { shellPath: options.shellPath }),
-		...(options.shellmode !== undefined && { shellmode: options.shellmode }),
-	});
-	const resourceLoader = new DefaultResourceLoader({
-		cwd,
-		agentDir,
-		settingsManager,
-		additionalExtensionPaths: [...(options.extensionPaths ?? [])],
-		extensionFactories: [...(options.extensionFactories ?? [])],
-		noSkills: true,
-		noPromptTemplates: true,
-		noThemes: true,
-		noContextFiles: true,
-	});
-	await resourceLoader.reload();
-	const { session } = await createAgentSession({
-		cwd,
-		agentDir,
-		modelRuntime,
-		model: faux.getModel(),
-		settingsManager,
-		sessionManager: SessionManager.inMemory(),
-		resourceLoader,
-		tools: options.tools && [...options.tools],
-	});
+	const { session, faux, cwd } = t;
 
 	let calls = 0;
 	const call = async (name: string, args: JsonObject): Promise<ShellResult> => {
@@ -150,8 +103,8 @@ export async function openSession(options: SessionOptions): Promise<TestSession>
 		faux.setResponses([
 			(context) => {
 				declared = declaredTools(context.messages, cwd);
-				system = context.messages.flatMap((message) => (message.role === "system" ? [getSystemMessageText(message)] : [])).join("\n\n");
-				return fauxAssistantMessage(fauxToolCall(name, args, { id }), { stopReason: "toolUse" });
+				system = systemText(context.messages);
+				return callTool(name, args, id)();
 			},
 			(context) => {
 				const result = context.messages.find((message) => message.role === "toolResult" && message.toolCallId === id);
@@ -159,7 +112,7 @@ export async function openSession(options: SessionOptions): Promise<TestSession>
 				return fauxAssistantMessage("done");
 			},
 		]);
-		await session.prompt(`run ${id}`);
+		await t.prompt(`run ${id}`);
 		const result = session.messages.find((message) => message.role === "toolResult" && message.toolCallId === id);
 		assert.ok(result && result.role === "toolResult", `no tool result for ${id}`);
 		const output = result.content.map((part) => (part.type === "text" ? part.text : "")).join("");
@@ -169,6 +122,8 @@ export async function openSession(options: SessionOptions): Promise<TestSession>
 	return {
 		cwd,
 		session,
+		notes: t.notes,
+		errors: t.errors,
 		call,
 		run,
 		bash: (command) => run("bash", command),
@@ -180,15 +135,10 @@ export async function openSession(options: SessionOptions): Promise<TestSession>
 					return fauxAssistantMessage("done");
 				},
 			]);
-			await session.prompt("hello");
+			await t.prompt("hello");
 			return declared;
 		},
-		async dispose() {
-			// As Pi's runtime does on exit, so extensions stop what they started, such as MCP servers.
-			await session.extensionRunner.emit({ type: "session_shutdown", reason: "quit" });
-			session.dispose();
-			await rm(root, { recursive: true, force: true, maxRetries: 5 });
-		},
+		dispose: t.dispose,
 	};
 }
 

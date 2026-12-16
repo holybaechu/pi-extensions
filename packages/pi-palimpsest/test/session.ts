@@ -1,18 +1,8 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { type AssistantMessage, fauxProvider, getSystemMessageText, type Message } from "@earendil-works/pi-ai";
-import {
-	type AgentSession,
-	createAgentSession,
-	type CustomMessageEntry,
-	DefaultResourceLoader,
-	type ExtensionAPI,
-	ModelRuntime,
-	type SessionEntry,
-	SessionManager,
-	SettingsManager,
-} from "@earendil-works/pi-coding-agent";
+import type { AssistantMessage, Message } from "@earendil-works/pi-ai";
+import type { AgentSession, CustomMessageEntry, ExtensionAPI, SessionEntry } from "@earendil-works/pi-coding-agent";
+import { conversation, openSession as openTestSession, systemText } from "@holybaechu/pi-test";
 import { Type } from "typebox";
 import palimpsest from "../src/index.ts";
 
@@ -96,19 +86,21 @@ function anthropicStream(message: AssistantMessage, model: string): Response {
 }
 
 export async function openSession(options: SessionOptions = {}): Promise<TestSession> {
-	const root = await mkdtemp(join(tmpdir(), "palimpsest-test-"));
-	const cwd = join(root, "work");
-	const agentDir = join(root, "agent");
-	await mkdir(cwd);
-	await mkdir(agentDir);
-
 	const { anthropicKey } = options;
-	if (anthropicKey !== undefined) await writeFile(join(agentDir, "auth.json"), JSON.stringify({ anthropic: { type: "api_key", key: anthropicKey } }));
-	const faux = fauxProvider();
-	const modelRuntime = await ModelRuntime.create({ authPath: join(agentDir, "auth.json"), modelsPath: null, allowModelNetwork: false, refreshOnCreate: false });
-	modelRuntime.registerNativeProvider(faux.provider);
-	const model = anthropicKey === undefined ? faux.getModel() : modelRuntime.getModel("anthropic", "claude-sonnet-5-5");
-	if (!model) throw new Error("Pi's catalog has no claude-sonnet-5-5");
+	const payloads: Payload[] = [];
+	let built: unknown;
+	const recordBuilt = (pi: ExtensionAPI) => pi.on("before_provider_request", (event) => void (built = structuredClone(event.payload)));
+	const recordSent = (pi: ExtensionAPI) => pi.on("before_provider_request", (event) => void payloads.push({ built, sent: structuredClone(event.payload) }));
+	const t = await openTestSession({
+		extensions: [echoTool, ...(options.before ?? []), recordBuilt, palimpsest, recordSent],
+		...(anthropicKey !== undefined && {
+			settings: { cacheWarming: "off" },
+			prepare: ({ agentDir }) => writeFile(join(agentDir, "auth.json"), JSON.stringify({ anthropic: { type: "api_key", key: anthropicKey } })),
+			model: (_faux, runtime) => runtime.getModel("anthropic", "claude-sonnet-5-5"),
+		}),
+	});
+	const { session, faux } = t;
+	const model = session.model!;
 
 	let replies: Reply[] = [];
 	let requests: Request[] = [];
@@ -122,26 +114,6 @@ export async function openSession(options: SessionOptions = {}): Promise<TestSes
 			return anthropicStream(await reply(request), model.id);
 		};
 	}
-
-	const payloads: Payload[] = [];
-	let built: unknown;
-	const recordBuilt = (pi: ExtensionAPI) => pi.on("before_provider_request", (event) => void (built = structuredClone(event.payload)));
-	const recordSent = (pi: ExtensionAPI) => pi.on("before_provider_request", (event) => void payloads.push({ built, sent: structuredClone(event.payload) }));
-	const settingsManager = SettingsManager.inMemory(anthropicKey === undefined ? undefined : { cacheWarming: "off" });
-	const resourceLoader = new DefaultResourceLoader({
-		cwd,
-		agentDir,
-		settingsManager,
-		extensionFactories: [echoTool, ...(options.before ?? []), recordBuilt, palimpsest, recordSent],
-		noSkills: true,
-		noPromptTemplates: true,
-		noThemes: true,
-		noContextFiles: true,
-	});
-	await resourceLoader.reload();
-	const { session } = await createAgentSession({ cwd, agentDir, modelRuntime, model, settingsManager, sessionManager: SessionManager.inMemory(), resourceLoader });
-	const errors: string[] = [];
-	await session.bindExtensions({ onError: ({ error }) => errors.push(error) });
 
 	const statusMessages = () => session.sessionManager.getBranch().filter((entry): entry is CustomMessageEntry => entry.type === "custom_message" && entry.customType === "palimpsest");
 	const file = () => {
@@ -164,18 +136,14 @@ export async function openSession(options: SessionOptions = {}): Promise<TestSes
 			if (anthropicKey === undefined) {
 				faux.setResponses(
 					given.map((reply) => (context) => {
-						const request = {
-							messages: context.messages.filter((message): message is Message => message.role !== "system"),
-							system: context.messages.flatMap((message) => (message.role === "system" ? [getSystemMessageText(message)] : [])).join("\n\n"),
-						};
+						const request = { messages: conversation(context.messages), system: systemText(context.messages) };
 						requests.push(request);
 						return reply(request);
 					}),
 				);
 				replies = [];
 			}
-			await session.prompt(text);
-			if (errors.length > 0) throw new Error(`extension errors: ${errors.join("; ")}`);
+			await t.prompt(text);
 			const pending = faux.getPendingResponseCount() + replies.length;
 			if (pending > 0) throw new Error(`${pending} replies were not used`);
 			const last = session.state.messages.at(-1);
@@ -192,9 +160,7 @@ export async function openSession(options: SessionOptions = {}): Promise<TestSes
 		payloads: () => payloads,
 		async dispose() {
 			globalThis.fetch = realFetch;
-			await session.extensionRunner.emit({ type: "session_shutdown", reason: "quit" });
-			session.dispose();
-			await rm(root, { recursive: true, force: true, maxRetries: 5 });
+			await t.dispose();
 		},
 	};
 }

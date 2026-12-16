@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.1]
+
+- pi-jobs detects a child agent by `PI_SUBAGENT_CHILD=1`, which pi-subagents sets in every child process, rather than by `PI_SUBAGENT_PARENT_SESSION`, which it leaves out when the parent session has no id.
+
 ## [0.1.0]
 
 First release.

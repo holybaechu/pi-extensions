@@ -258,7 +258,6 @@ for (const edition of EDITIONS) {
 				extensionFactories: [createShellmodeExtension(), createCodemodeExtension(), mcpServer("demo", "codemode"), mcpExtension(join(logDir, "mcp.log"))],
 				tools: ["+powershell", "-bash"],
 			});
-			await testSession.session.bindExtensions({});
 			first = await testSession.run("powershell", "shellmode demo upper --text hi");
 		});
 
@@ -298,7 +297,6 @@ describe("MCP servers in PowerShell", { skip: !WINDOWS && "the powershell tool i
 			shellPath: join(logDir, "no-such-bash.exe"),
 		});
 		try {
-			await testSession.session.bindExtensions({});
 			const { output, isError } = await testSession.run("powershell", "shellmode demo upper --text hi");
 			assert.equal(isError, false, output);
 			assert.equal(output.trim(), "HI");

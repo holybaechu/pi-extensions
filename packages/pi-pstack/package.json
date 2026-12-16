@@ -1,6 +1,6 @@
 {
   "name": "@holybaechu/pi-pstack",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "pstack's skills and agents from Cursor's plugins, for Pi, with pi-subagents running the subagents and pi-loop running /loop",
   "keywords": ["pi-package", "pi", "pi-extension", "pi-skill", "coding-agent", "pstack", "poteto-mode", "subagents"],
   "license": "GPL-3.0-only",
@@ -32,10 +32,14 @@
   "publishConfig": {
     "access": "public"
   },
+  "dependencies": {
+    "@holybaechu/pi-settings": "workspace:^"
+  },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
   },
   "devDependencies": {
+    "@holybaechu/pi-test": "workspace:*",
     "@earendil-works/pi-ai": "catalog:",
     "@earendil-works/pi-coding-agent": "catalog:",
     "@types/node": "catalog:",

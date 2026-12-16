@@ -55,7 +55,7 @@ export default function pstack(pi: ExtensionAPI): void {
 		const sections = event.systemPromptOptions.sections;
 		sections["pstack-parallel-calls"] = PARALLEL_CALLS;
 		sections["pstack-pi-tools"] = TOOLS_NOTE;
-		const { settings } = readSettings();
+		const { config: settings } = readSettings();
 		const sheet = renderSheet(settings);
 		if (sheet !== undefined) sections["pstack-models"] = sheet;
 		if (settings.routing && process.env.PI_SUBAGENT_CHILD !== "1") sections["pstack-routing"] = ROUTING;

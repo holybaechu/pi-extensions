@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1]
+
+- Shellmode reads its settings with `@holybaechu/pi-settings`, a new dependency. Its warnings are unchanged.
+
 ## [0.2.0]
 
 - The package is `@holybaechu/pi-shellmode` on npm.

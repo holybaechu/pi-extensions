@@ -8,7 +8,7 @@ import { after, before, describe, test } from "node:test";
 import { SettingsManager } from "@earendil-works/pi-coding-agent";
 import { createShellmodeExtension } from "../src/index.ts";
 import { resolveConfig } from "../src/settings.ts";
-import { openSession, probeTool, recordUI, type TestSession } from "./session.ts";
+import { openSession, probeTool, type TestSession } from "./session.ts";
 
 const DEFAULTS = { command: "shellmode", declare: [], outputCap: { maxBytes: 51_200, maxLines: 2000 } };
 
@@ -181,7 +181,7 @@ describe("a session with a shellmode setting of the wrong shape", () => {
 	});
 
 	test("warns at session start, and runs the tools as shellmode", async () => {
-		const { notices, errors } = await recordUI(testSession.session);
+		const { notes: notices, errors } = testSession;
 		assert.deepEqual(errors, []);
 		assert.deepEqual(notices, [
 			'warning: Shellmode: shellmode.command must be one word of letters, digits, _ and - that starts with a letter, and no Windows device name, not "1pi". Shellmode uses "shellmode".',

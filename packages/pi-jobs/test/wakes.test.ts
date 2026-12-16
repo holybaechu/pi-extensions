@@ -135,6 +135,21 @@ test("print mode refuses wakes and jobs instead of accepting what could never fi
 	assert.match((await s.call("list_jobs", {})).text, /No wakes or background jobs/);
 });
 
+test("a child agent refuses wakes and jobs, as its parent ends it when its run ends", async () => {
+	process.env.PI_SUBAGENT_CHILD = "1";
+	try {
+		const s = await open();
+		const wake = await s.call("schedule_wake", { prompt: "later", delay: "1m" });
+		assert.equal(wake.isError, true);
+		assert.match(wake.text, /child agent/);
+		const job = await s.call("start_job", { command: "echo hi" });
+		assert.equal(job.isError, true);
+		assert.match(job.text, /child agent/);
+	} finally {
+		delete process.env.PI_SUBAGENT_CHILD;
+	}
+});
+
 test("/reload ends every wake and says so in the reloaded session", async () => {
 	const s = await open();
 	await s.call("schedule_wake", { prompt: "check later", delay: "500ms", label: "later" });

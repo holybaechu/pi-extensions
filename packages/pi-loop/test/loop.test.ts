@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fauxAssistantMessage, fauxProvider, getSystemMessageText, type Message } from "@earendil-works/pi-ai";
-import { createAgentSession, DefaultResourceLoader, type ExtensionUIContext, ModelRuntime, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent";
+import { fauxAssistantMessage } from "@earendil-works/pi-ai";
+import { openSession as openTestSession, systemText, textOf } from "@holybaechu/pi-test";
 import loop from "../src/index.ts";
 
 const SKILL_DIR = join(import.meta.dirname, "..", "skills");
@@ -18,59 +16,22 @@ interface Request {
 
 /** A session on the faux model with pi-loop and its skill. */
 async function openSession() {
-	const root = await mkdtemp(join(tmpdir(), "pi-loop-test-"));
-	const cwd = join(root, "work");
-	const agentDir = join(root, "agent");
-	await mkdir(cwd);
-	await mkdir(agentDir);
-	const faux = fauxProvider();
-	const modelRuntime = await ModelRuntime.create({ authPath: join(agentDir, "auth.json"), modelsPath: null, allowModelNetwork: false, refreshOnCreate: false });
-	modelRuntime.registerNativeProvider(faux.provider);
-	const settingsManager = SettingsManager.inMemory();
-	const resourceLoader = new DefaultResourceLoader({
-		cwd,
-		agentDir,
-		settingsManager,
-		extensionFactories: [loop],
-		additionalSkillPaths: [SKILL_DIR],
-		noSkills: true,
-		noPromptTemplates: true,
-		noThemes: true,
-		noContextFiles: true,
-	});
-	await resourceLoader.reload();
-	const { session } = await createAgentSession({ cwd, agentDir, modelRuntime, model: faux.getModel(), settingsManager, sessionManager: SessionManager.inMemory(), resourceLoader });
-	const notes: string[] = [];
-	// Only notify is used; any other UI call fails the test.
-	const uiContext = { notify: (message: string) => void notes.push(message) } as unknown as ExtensionUIContext;
-	await session.bindExtensions({ uiContext, onError: ({ error }) => assert.fail(error) });
-
+	const t = await openTestSession({ extensions: [loop], skillPaths: [SKILL_DIR] });
 	return {
-		notes,
+		notes: t.notes,
 		/** Submit text as typed, and return the request the model got, or undefined when none came. */
 		async type(text: string): Promise<Request | undefined> {
 			let request: Request | undefined;
-			faux.setResponses([
+			t.faux.setResponses([
 				(context) => {
-					const last = context.messages.findLast((message): message is Message => message.role === "user");
-					const content = last?.content ?? "";
-					request = {
-						user: typeof content === "string" ? content : content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n"),
-						system: context.messages.flatMap((message) => (message.role === "system" ? [getSystemMessageText(message)] : [])).join("\n\n"),
-					};
+					request = { user: textOf(context.messages.findLast((message) => message.role === "user")), system: systemText(context.messages) };
 					return fauxAssistantMessage("ok");
 				},
 			]);
-			await session.prompt(text);
-			// A command's handler sends its message without awaiting the run it starts.
-			await new Promise((resolve) => setImmediate(resolve));
-			await session.waitForIdle();
+			await t.prompt(text);
 			return request;
 		},
-		async dispose() {
-			session.dispose();
-			await rm(root, { recursive: true, force: true, maxRetries: 5 });
-		},
+		dispose: t.dispose,
 	};
 }
 
@@ -97,7 +58,7 @@ test("an empty /loop shows the usage line and asks the model nothing", async () 
 	try {
 		assert.equal(await session.type("/loop"), undefined);
 		assert.equal(await session.type("/loop   "), undefined);
-		assert.deepEqual(session.notes, [USAGE, USAGE]);
+		assert.deepEqual(session.notes, [`info: ${USAGE}`, `info: ${USAGE}`]);
 	} finally {
 		await session.dispose();
 	}

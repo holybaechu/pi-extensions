@@ -67,7 +67,7 @@ pi-jobs has no cap on wakes per job and no timeout for quiet jobs. A command tha
 
 - **One session.** Wakes and jobs belong to the session that made them. When the session ends, pi-jobs cancels every wake, kills every job and deletes the logs. Quitting, `/new`, `/resume` and `/fork` all end the session.
 - **`/reload`.** `/reload` ends wakes and jobs too, because it replaces the extension. After the reload, pi-jobs posts a message that lists what ended, so the agent can schedule or start it again.
-- **Print and JSON mode, and child agents.** `pi -p` and `pi --mode json` exit when the run ends, and a parent agent ends its child agents the same way, so nothing could fire. In these modes, `schedule_wake` and `start_job` return an error. pi-jobs detects a child agent by the `PI_SUBAGENT_PARENT_SESSION` variable that subagent extensions set.
+- **Print and JSON mode, and child agents.** `pi -p` and `pi --mode json` exit when the run ends, and a parent agent ends its child agents the same way, so nothing could fire. In these modes, `schedule_wake` and `start_job` return an error. pi-jobs detects a child agent by `PI_SUBAGENT_CHILD=1`, which pi-subagents sets in every process that runs one.
 - **Windows.** On Windows, `taskkill /T` follows the process tree from the job's shell. A process that the shell started in the background and left behind after the shell exited is out of that tree's reach.
 
 ## License

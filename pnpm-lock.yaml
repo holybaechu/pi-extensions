@@ -211,6 +211,9 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: 'catalog:'
         version: 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.2)
+      '@holybaechu/pi-test':
+        specifier: workspace:*
+        version: link:../pi-test
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -229,6 +232,9 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: 'catalog:'
         version: 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.2)
+      '@holybaechu/pi-test':
+        specifier: workspace:*
+        version: link:../pi-test
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -244,6 +250,9 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: 'catalog:'
         version: 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.2)
+      '@holybaechu/pi-test':
+        specifier: workspace:*
+        version: link:../pi-test
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -255,6 +264,10 @@ importers:
         version: 7.0.2
 
   packages/pi-pstack:
+    dependencies:
+      '@holybaechu/pi-settings':
+        specifier: workspace:^
+        version: link:../pi-settings
     devDependencies:
       '@earendil-works/pi-ai':
         specifier: 'catalog:'
@@ -262,6 +275,9 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: 'catalog:'
         version: 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.2)
+      '@holybaechu/pi-test':
+        specifier: workspace:*
+        version: link:../pi-test
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -272,7 +288,41 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  packages/pi-settings:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   packages/pi-shellmode:
+    dependencies:
+      '@holybaechu/pi-settings':
+        specifier: workspace:^
+        version: link:../pi-settings
+    devDependencies:
+      '@earendil-works/pi-ai':
+        specifier: 'catalog:'
+        version: 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.23.2)
+      '@earendil-works/pi-coding-agent':
+        specifier: 'catalog:'
+        version: 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1)(ws@8.23.2)
+      '@holybaechu/pi-test':
+        specifier: workspace:*
+        version: link:../pi-test
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      typebox:
+        specifier: 'catalog:'
+        version: 1.3.27
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
+  packages/pi-test:
     devDependencies:
       '@earendil-works/pi-ai':
         specifier: 'catalog:'
@@ -283,9 +333,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      typebox:
-        specifier: 'catalog:'
-        version: 1.3.27
       typescript:
         specifier: 'catalog:'
         version: 7.0.2

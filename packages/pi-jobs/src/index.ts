@@ -86,7 +86,7 @@ export default function jobs(pi: ExtensionAPI): void {
 		if (context.mode === "print" || context.mode === "json") {
 			return `Cannot ${what} in ${context.mode} mode. Pi exits when this run ends, so nothing could wake you later.`;
 		}
-		if (process.env.PI_SUBAGENT_PARENT_SESSION) return `Cannot ${what} in a child agent. Its parent ends it when its run ends, so nothing could wake you later.`;
+		if (process.env.PI_SUBAGENT_CHILD === "1") return `Cannot ${what} in a child agent. Its parent ends it when its run ends, so nothing could wake you later.`;
 		return undefined;
 	}
 
