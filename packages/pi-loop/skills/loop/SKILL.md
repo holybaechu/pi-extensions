@@ -28,7 +28,7 @@ Find three things in the request: the interval, the prompt, and any stop conditi
 
 Write the interval in short units. `sec`, `second` and `seconds` become `s`; `min`, `minute` and `minutes` become `m`; `hr`, `hour` and `hours` become `h`; `day` and `days` become `d`. So `every 10 minutes` is `10m` and `every hour` is `1h`.
 
-The prompt can be a slash command or a skill, such as `/foo` or `/skill:review src/`. Keep it exactly as typed. To run one yourself, read the file of a skill (`/skill:name`) or prompt template and follow it. You cannot run an extension command yourself, and it is not a shell command, so never pass it to a shell. If the user typed it, it already ran or will run as their message; otherwise say that this session cannot run it now, and let a wake that delivers it as typed input run it.
+The prompt can be a slash command or a skill, such as `/foo` or `/skill:review src/`. Keep it exactly as typed. To run a skill (`/skill:name`) or a prompt template yourself, read its file and follow it. Any other slash command is an extension command. You cannot run it yourself, and it is not a shell command, so never pass it to a shell. Only a wake that delivers it as typed input runs it, its first run included (section 3c).
 
 ### Instructions from a prompt or skill
 
@@ -78,20 +78,30 @@ Check every arming, at the start and on each wake. The tool must return success,
 
 ### 3a. Fixed interval
 
-1. Arm one wake source at the interval. Its first wake must come one full interval from now, not at once. A scheduler that also fires on creation, or a background job that prints before it sleeps, would run the prompt twice at startup.
+1. Arm one wake source at the interval. Its first wake must come one full interval from now, not at once, unless the prompt is an extension command (section 3c). A scheduler that also fires on creation, or a background job that prints before it sleeps, would run the prompt twice at startup.
 2. Check that the arming worked.
-3. Run the prompt now.
+3. Run the prompt now. For an extension command, the wake source runs it (section 3c).
 4. Confirm in two or three lines. Name the interval, say that the prompt has already run once, say when the first wake comes, and say that it repeats every interval until the user says stop or the stop condition holds.
 
 With a one-shot wakeup, arm the next wake on every wake, as section 4 says.
 
 ### 3b. Self-paced
 
+For an extension command, follow section 3c instead.
+
 1. Run the prompt now.
 2. Work out what should trigger the next run: time passing, or something you can observe. A CI check finishing, a git ref moving, a file changing, and a line appearing in a log are observable.
 3. If the next run waits on an event and the session can wake on a background job, start one watcher. It waits for the event and then prints the marker line. A watcher that is still running from an earlier pass stays as it is. Do not start a second one.
 4. As the last step of the turn, arm one time-based wake that fires once. On a scheduler, that is a one-shot job, not a recurring one. With a watcher running, this wake is only the safety net, so choose a long delay and keep idle wakes rare. Without a watcher, the delay is the pace, so pick the time when a fresh result is likely to be worth reading.
 5. Confirm in two or three lines. Say that you are pacing yourself, whether a watcher drives it and what it waits for, the delay you chose and why, the stop condition if there is one, and that the prompt has already run.
+
+### 3c. An extension command as the prompt
+
+You cannot run an extension command, so the wake mechanism must run it every time, the first time too. Read the tool's description to learn whether it delivers its prompt as typed input. If no mechanism here does, tell the user that this session cannot loop the command.
+
+- Arm a recurring wake, even when the loop is self-paced. A wake that runs the command starts no turn for you, so nothing would arm the next one-shot wake. When self-paced, choose the interval and say what you chose.
+- For the first run, use the mechanism's way to fire right away, such as an option that also fires at once, or a one-shot wake with a zero or the shortest delay. The command then runs as soon as this turn ends. Say so when you confirm.
+- If the mechanism cannot fire right away, say that the first run comes at the first wake, one interval from now.
 
 ## 4. What a wake carries, and what to do on one
 
