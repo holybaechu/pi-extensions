@@ -106,7 +106,7 @@ test("another plugin's skill named like a pstack skill fails the sync", () => {
 test("a patch that no longer applies to upstream fails the sync", () => {
 	withDirs((root, out, overlay) => {
 		writeFileSync(join(root, "pstack", "skills", "poteto-mode", "audit.sh"), "dir=changed upstream\n");
-		assert.throws(() => build(root, UPSTREAM, overlay, out), /git apply/);
+		assert.throws(() => build(root, UPSTREAM, overlay, out), /overlay\/patches\/audit\.patch no longer applies to upstream/);
 	});
 });
 
