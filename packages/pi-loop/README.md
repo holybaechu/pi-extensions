@@ -45,7 +45,20 @@ The skill names capabilities, not tools. At run time the agent checks which tool
 2. A one-shot wakeup, such as a `schedule_wakeup` tool. The agent arms the next wake on every wake.
 3. A background job that starts a turn when it prints a marker line or exits, such as a shell with `notify_on_output` or a Pi extension that runs background jobs. The marker line carries the prompt.
 
-Each mechanism's limits apply, such as a shortest delay or a single pending wakeup. The agent tells you when a limit changes what you asked for. A session with none of these cannot loop. The agent then says so and offers to run the prompt once. It does not fake a loop with a foreground `sleep`. `pi -p` runs end when the prompt is done, so they cannot loop either.
+Each mechanism's limits apply, such as a shortest delay, a single pending wakeup, a cap on wakes per job, an expiry, or woken turns that may only read. The agent reads them from the tool's description, works within them, and tells you when one changes what you asked for or would end the loop early. A session with none of these cannot loop. The agent then says so and offers to run the prompt once. It does not fake a loop with a foreground `sleep`. `pi -p` runs end when the prompt is done, so they cannot loop either.
+
+## Tested with
+
+These schedulers were tested live on Pi 1.10.0 with Claude Haiku 4.5, one at a time, with pi-loop and nothing else. None of them is required. Any extension that can start a turn later works the same way.
+
+- **[pi-schedule-prompt](https://www.npmjs.com/package/pi-schedule-prompt) 0.5.1** (`schedule_prompt`). Fixed loops work: one interval job, the first wake one interval later, no second run at startup, and `stop` removes the job. `/loop … until done` works. It refuses to add a job from a turn that a job started. Updating a one-shot job that has already fired reports success but leaves the job disabled, so self-paced loops tend to stop after their first wake. Use a fixed interval with it.
+- **[@lexiupon/pi-scheduler](https://www.npmjs.com/package/@lexiupon/pi-scheduler) 0.4.0** (`schedule_task`, `cancel_scheduled_task`). Fixed loops work, and so does `/loop … until done`. Wakes arrive with a header above the prompt. The agent sometimes arms a shell job with a follow-up prompt instead of a prompt job. That works for prompts that run one command. Self-paced loops work with one-shot jobs.
+- **[pi-schedule](https://www.npmjs.com/package/pi-schedule) 0.6.1** (`schedule`). Jobs outlive the session and fire in later sessions, in this project or in every project. Woken turns default to `tier=read_only`, which blocks `bash`, edits, tools it does not know, and cancelling the job. Loops that run commands need `tier=mutate`, and Haiku kept the default. Its shortest interval is one minute, and its shell jobs do not wake the agent unless `wakeOn` says so.
+- **[pi-background](https://www.npmjs.com/package/pi-background) 0.4.18** (`bg_run` with `wake_on`, `bg_kill`). Fixed loops work as a `while true; do sleep 60; echo <marker>; done` job, and `stop` kills it. Self-paced loops and `until` loops work through a watcher job. It wakes the agent at most 10 times per job, so a fixed loop on one job stops after its tenth wake unless the agent starts a new job. It also wakes the agent once more after 10 minutes without output, and refuses commands that start with `sleep N;`.
+
+### pi-scheduler registers its own /loop
+
+[pi-scheduler](https://www.npmjs.com/package/pi-scheduler) 0.3.2 loads on Pi 1.10.0, with a warning about its `@sinclair/typebox` dependency. It registers a `/loop` command of its own. When both packages are installed, Pi renames the two commands `/loop:1` and `/loop:2` in load order, and a typed `/loop` matches neither. The text then reaches the agent as an ordinary message. The agent loads the loop skill because the message mentions `/loop`, and arms the loop with whatever scheduler the session has. An empty `/loop` reaches the agent too, instead of showing the usage line. To pick one command, type its numbered name, or use `/skill:loop`.
 
 ## Compatibility with Grok Build's /loop
 

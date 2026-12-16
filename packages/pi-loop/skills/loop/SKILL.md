@@ -14,7 +14,7 @@ Start a loop only when the user asked for one, directly or through a prompt, ski
 A loop request reaches you in one of two ways:
 
 - **As arguments**, `[interval] <prompt>`, after `/loop` or `/skill:loop`.
-- **As an instruction** in a prompt, skill or playbook, such as `/loop until done` in the middle of a message, "use the loop skill to pace re-checks", or "arm an hourly tick as a `/loop` in dynamic mode". The loop's prompt is then the work that instruction describes, stated so that it makes sense on its own when a wake brings it back. For example: "re-check PR 42's CI and review comments and act on them".
+- **As an instruction** in a prompt, skill or playbook, such as `/loop until done` in the middle of a message, "use the loop skill to pace re-checks", or "arm an hourly tick as a `/loop` in dynamic mode". The loop's prompt is then the work that instruction describes, stated so that it makes sense on its own when a wake brings it back. For example: "re-check PR 42's CI and review comments and act on them". Leave the `/loop` instruction out of it, so that a wake does not read as a request for another loop.
 
 Find three things in the request: the interval, the prompt, and any stop condition.
 
@@ -49,21 +49,37 @@ A loop needs something that starts a new turn for you later, after this turn end
 
 A background process that cannot start a turn does not count. `nohup sleep 300 &` in a plain shell wakes nobody. If nothing qualifies, or the tool refuses to schedule here (some hosts refuse in a one-shot or print-mode run), tell the user in one line that this session cannot wake itself, so you cannot loop the prompt. Offer to run it once now. Never fake a loop with a foreground `sleep`, a blocking poll, or a turn that waits.
 
-Each mechanism has its own limits, such as a shortest delay, a longest delay, an expiry, or a single slot that a new call overwrites. Follow them, and tell the user when one changes the request:
+Each mechanism has its own limits. Read the tool's description and parameters for them before you arm anything. A mechanism may:
+
+- have a shortest or a longest delay;
+- expire jobs, or stop waking you after a set number of wakes per job;
+- wake you when a job has printed nothing for a while, because it takes the job for stuck;
+- refuse some commands, such as a background job that starts with `sleep`;
+- hold one wakeup at a time, so that a new call overwrites the last;
+- refuse to arm a job from a turn that a job started, or let such a turn only read;
+- keep jobs after the session ends and fire them in later sessions or other projects.
+
+Work within these limits. Choose options that make each wake start a turn that can do the prompt's work and stop the loop, and that keep the job to this session when the mechanism allows it. Tell the user when a limit changes the request or would end the loop early:
 
 - Below the shortest delay, raise the interval to it and say so.
 - Above the longest delay, arm the longest. On a wake that comes before the interval is up, re-arm for the time left and do not run the prompt.
-- If the mechanism expires loops, say when this one ends.
+- If the mechanism expires jobs or caps their wakes, say when this loop would end. Where the mechanism lets you, re-arm before that point so that the loop keeps going.
+- A wake that reports a quiet job, rather than one that carries your prompt, is not a run. Check the job and do not run the prompt.
 - If it holds one wakeup at a time, a new loop replaces the old one. Say that it does.
+- If no option avoids a limit that breaks the loop, such as wakes that may not run what the prompt needs, say so and offer to run the prompt once.
 
 ## 3. Arm and run once
 
 Before you arm anything, look for a loop you already armed for the same purpose: in this conversation, in the scheduler's job list, or among running background jobs. If one is running, keep it or replace it. Never run two loops for the same purpose.
 
+Both modes arm the next run in the same turn that runs the prompt. A turn that runs the prompt and ends without arming anything has not started a loop.
+
+Check every arming, at the start and on each wake. The tool must return success, and the job must show a next run time; list the jobs when the reply does not show one. Some tools report success when they update a job that already fired and will not fire again. A background job must start cleanly and print nothing early. Keep the job ID or process ID so that you can cancel it.
+
 ### 3a. Fixed interval
 
 1. Arm one wake source at the interval. Its first wake must come one full interval from now, not at once. A scheduler that also fires on creation, or a background job that prints before it sleeps, would run the prompt twice at startup.
-2. Check that the arming worked: the tool returned success, or the background job started cleanly and printed nothing early. Keep its job ID or process ID so that you can cancel it.
+2. Check that the arming worked.
 3. Run the prompt now.
 4. Confirm in two or three lines. Name the interval, say that the prompt has already run once, say when the first wake comes, and say that it repeats every interval until the user says stop or the stop condition holds.
 
@@ -74,7 +90,7 @@ With a one-shot wakeup, arm the next wake on every wake, as section 4 says.
 1. Run the prompt now.
 2. Work out what should trigger the next run: time passing, or something you can observe. A CI check finishing, a git ref moving, a file changing, and a line appearing in a log are observable.
 3. If the next run waits on an event and the session can wake on a background job, start one watcher. It waits for the event and then prints the marker line. A watcher that is still running from an earlier pass stays as it is. Do not start a second one.
-4. As the last step of the turn, arm one time-based wake. With a watcher running, this wake is only the safety net, so choose a long delay and keep idle wakes rare. Without a watcher, the delay is the pace, so pick the time when a fresh result is likely to be worth reading.
+4. As the last step of the turn, arm one time-based wake that fires once. On a scheduler, that is a one-shot job, not a recurring one. With a watcher running, this wake is only the safety net, so choose a long delay and keep idle wakes rare. Without a watcher, the delay is the pace, so pick the time when a fresh result is likely to be worth reading.
 5. Confirm in two or three lines. Say that you are pacing yourself, whether a watcher drives it and what it waits for, the delay you chose and why, the stop condition if there is one, and that the prompt has already run.
 
 ## 4. What a wake carries, and what to do on one
@@ -86,10 +102,12 @@ Arm each wake so that it explains itself. A conversation can be compacted betwee
 
 On each wake:
 
+A recurring job keeps firing by itself. On its wakes, arm nothing new; a second job would run the prompt twice per interval.
+
 1. Read the prompt from the wake. For a background job, read the newest marker line. The prompt may differ from one wake to the next.
 2. For a one-shot wakeup on a fixed interval, arm the next wake first, so that a slow or failing run does not end the loop.
 3. Run the prompt.
-4. If the stop condition holds, stop the loop (section 5) and arm nothing. Otherwise, when self-paced, arm the next time-based wake, and start a new watcher only when the old one has exited.
+4. If the stop condition holds, stop the loop (section 5) and arm nothing. Otherwise, when self-paced, arm the next time-based wake, check that it took (section 3), and start a new watcher only when the old one has exited.
 5. Report briefly: what you found and what changed since the last run, plus when the next run comes. Do not repeat the setup.
 
 A watcher can wake you twice for one event: once for its marker line and once when it exits. Act on the marker and ignore the exit.
@@ -101,3 +119,7 @@ When the user asks you to stop, or the loop's stop condition holds:
 1. Cancel everything you armed. Delete the scheduler job, cancel the pending wakeup, and kill each background job and watcher by its ID. If the host reports a background job's completion, collect that report now, so that it does not wake you later.
 2. Arm nothing more. If a wake was already on its way, ignore it when it arrives and do not re-arm.
 3. Tell the user it stopped and give the reason, for example because they asked, because its stop condition holds, or because the mechanism expired it.
+
+## The request
+
+When this skill came from `/loop` or `/skill:loop`, the arguments follow this line. Start a loop with them: run the prompt now and arm the next run in this same turn. With no interval, the loop is self-paced, not a single run.
