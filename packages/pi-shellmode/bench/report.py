@@ -8,11 +8,12 @@ import re
 import statistics
 import tempfile
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import harbor_io
 import runs
+import session
 import stats
 from arms import BASELINE, CANDIDATE, describe
 from runs import RunKey, Status
@@ -64,12 +65,14 @@ def total(values) -> float | None:
 
 
 def measured(trial: Path, result: dict) -> dict:
-    """A trial's tokens, cost and time. A multi-step trial counts each step's own requests once."""
+    """A trial's tokens, cost and time, and its Pi session's peak prompt, context edits, undos and failed requests. A
+    multi-step trial counts each step's own requests once, and its session, which every step continues, once."""
     contexts = harbor_io.agent_contexts(result)
     metadata = [context.get("metadata") or {} for context in contexts]
     total_in = total(context.get("n_input_tokens") for context in contexts) or 0
     cache_read = total(context.get("n_cache_tokens") for context in contexts) or 0
     cache_write = total(meta.get("cache_write_tokens") for meta in metadata) or 0
+    pi = session.read(harbor_io.sessions(trial, result))
     return {
         "input_tokens": total_in - cache_read - cache_write,
         "cache_read_tokens": cache_read,
@@ -79,6 +82,10 @@ def measured(trial: Path, result: dict) -> dict:
         "wall_sec": harbor_io.seconds(result.get("started_at"), result.get("finished_at")),
         "agent_sec": harbor_io.agent_seconds(result),
         "turns": total(meta.get("turns") for meta in metadata),
+        "peak_prompt_tokens": pi.peak_prompt_tokens,
+        "edits": pi.edits,
+        "undos": pi.undos,
+        "request_errors": [asdict(error) | {"message": scrub(error.message)} for error in pi.request_errors],
         "settings": next((meta["settings"] for meta in reversed(metadata) if "settings" in meta), None),
     }
 
@@ -156,6 +163,22 @@ def ratio(value: float | None) -> str:
     return "-" if value is None else f"{value:.3f}"
 
 
+def tokens(value: float | None) -> str:
+    return "-" if value is None else f"{round(value):,}"
+
+
+def arm_lines(arms: list[str], recs: list[dict]) -> list[str]:
+    """Per arm, over every run that left a session: the median peak prompt, and the context edits, undos and failed
+    requests its sessions hold."""
+    lines = ["| arm | runs | median peak prompt | edits | undos | request errors |", "|---|---|---|---|---|---|"]
+    for arm in arms:
+        ran = [r for r in recs if r["arm"] == arm and r.get("peak_prompt_tokens") is not None]
+        peak = statistics.median(r["peak_prompt_tokens"] for r in ran) if ran else None
+        lines.append(f"| {arm} | {len(ran)} | {tokens(peak)} | {sum(r['edits'] for r in ran)} | "
+                     f"{sum(r['undos'] for r in ran)} | {sum(len(r['request_errors']) for r in ran)} |")
+    return lines
+
+
 def versus(graded: list[dict], baseline: str) -> list[str]:
     """The Primary statistic and the Gate of the candidate against one baseline arm, over all tasks and then
     over each source's, with secondary numbers that are not part of the rule."""
@@ -207,6 +230,10 @@ def report_md(plan: dict, recs: list[dict]) -> str:
              f"{plan['kind']} on {plan['model']}; judge {plan.get('judge_model')}; "
              + (f"AutomationBench tool schemas {plan['tool_schemas']}; " if "tool_schemas" in plan else "")
              + "arms: " + ", ".join(f"{arm} = {describe(info)}" for arm, info in plan["arms"].items()), ""]
+    # Records from before the session was read have no peak prompt, and their reports show none of its columns.
+    peaks = any(r.get("peak_prompt_tokens") is not None for r in recs)
+    if peaks:
+        lines += arm_lines(list(plan["arms"]), recs) + [""]
     if plan["kind"] == "ab":
         baselines = [arm for arm in plan["arms"] if arm != CANDIDATE]
         for index, baseline in enumerate(baselines):
@@ -214,11 +241,13 @@ def report_md(plan: dict, recs: list[dict]) -> str:
                 lines += ([""] if index else []) + [f"## Candidate against {baseline}", ""]
             lines += versus(graded, baseline)
     else:
-        lines += ["| task | source | solved | agent min | agent cost | judge cost |", "|---|---|---|---|---|---|"]
+        lines += ["| task | source | solved | agent min | " + ("peak prompt | " if peaks else "")
+                  + "agent cost | judge cost |", "|---|---|---|---|---|---|" + ("---|" if peaks else "")]
         for r in recs:
             agent_min = f"{r['agent_sec'] / 60:.1f}" if r.get("agent_sec") else "-"
             lines.append(f"| {r['task']} | {r['source']} | {r.get('solved', '-')} | {agent_min} | "
-                         f"{money(r.get('cost_usd'))} | {money(r.get('judge_cost_usd'))} |")
+                         + (f"{tokens(r.get('peak_prompt_tokens'))} | " if peaks else "")
+                         + f"{money(r.get('cost_usd'))} | {money(r.get('judge_cost_usd'))} |")
     if excluded:
         lines += ["", "**Excluded** (no final outcome):"] + [
             f"- {r['task']} {r['arm']} rep {r['rep']}: {r['status']}, {r['error']}" for r in excluded]

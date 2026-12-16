@@ -367,11 +367,60 @@ def test_a_record_names_the_plans_tool_schemas_only_for_a_source_built_both_ways
     assert all("tool_schemas" not in rec for rec in records(tmp_path / "old"))
 
 
-def test_a_record_counts_each_step_s_requests_once(tmp_path, monkeypatch):
+def trial(tmp_path, session_entries, metadata):
+    directory = tmp_path / "jobs" / "job" / "t1__abc"
+    (directory / "agent" / "pi" / "sessions").mkdir(parents=True)
+    (directory / "agent" / "pi" / "sessions" / "s.jsonl").write_text(
+        "".join(json.dumps(entry) + "\n" for entry in session_entries), encoding="utf-8")
+    (directory / "result.json").write_text(json.dumps({"agent_result": {
+        "n_input_tokens": 1_000, "n_cache_tokens": 600, "n_output_tokens": 50, "cost_usd": 0.5,
+        "metadata": {"turns": 2, "cache_write_tokens": 300, **metadata}}}), encoding="utf-8")
+    return directory
+
+
+def test_a_record_carries_the_session_s_peak_prompt_edits_undos_and_errors(tmp_path, monkeypatch):
+    monkeypatch.setattr(report, "BENCH", tmp_path)
+    home = Path.home().as_posix()
+    entries = [
+        {"type": "message", "id": "a1", "message": {"role": "assistant", "stopReason": "toolUse",
+                                                    "usage": {"input": 5, "cacheRead": 1_000, "cacheWrite": 200}}},
+        {"type": "message", "id": "r1", "message": {"role": "toolResult"}},
+        {"type": "context_edit", "id": "e1", "targetId": "r0", "replacement": None},
+        {"type": "message", "id": "a2", "message": {"role": "assistant", "stopReason": "error",
+                                                    "errorMessage": f"400 bad request at {home}/x"}},
+        {"type": "context_edit", "id": "e2", "targetId": "r0", "replacement": {"content": "back"}},
+    ]
+    directory = trial(tmp_path, entries, {})
+    key = RunKey("shellbench:t1", "candidate", 1, "m")
+    out = record({"key": asdict(key), "name": "t1", "source": "shellbench", "split": "heldout"},
+                 Attempt(key, 1, Status.ERRORED, "PiRunError", str(directory)), 1)
+    assert {field: out[field] for field in ("peak_prompt_tokens", "edits", "undos", "request_errors")} == {
+        "peak_prompt_tokens": 1_205, "edits": 1, "undos": 1,
+        "request_errors": [{"status": 400, "message": "400 bad request at ~/x", "edits_before": 1}]}
+    assert out["trial_dir"] == "jobs/job/t1__abc"
+
+
+def test_a_record_counts_each_step_s_requests_once_and_the_continued_session_once(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "BENCH", tmp_path)
     directory = tmp_path / "jobs" / "job" / "t1__abc"
+    first = [{"type": "message", "id": "a1", "message": {"role": "assistant", "stopReason": "toolUse",
+                                                         "usage": {"input": 5, "cacheRead": 0, "cacheWrite": 900}}},
+             {"type": "message", "id": "r1", "message": {"role": "toolResult"}},
+             {"type": "message", "id": "a2", "message": {"role": "assistant", "stopReason": "stop",
+                                                         "usage": {"input": 5, "cacheRead": 900, "cacheWrite": 100}}}]
+    second = [{"type": "message", "id": "u2", "message": {"role": "user"}},
+              {"type": "message", "id": "a3", "message": {"role": "assistant", "stopReason": "toolUse",
+                                                          "usage": {"input": 5, "cacheRead": 1_000, "cacheWrite": 50}}},
+              {"type": "message", "id": "r3", "message": {"role": "toolResult"}},
+              {"type": "context_edit", "id": "e1", "targetId": "r1", "replacement": {"content": "[result removed]"}},
+              {"type": "message", "id": "a4", "message": {"role": "assistant", "stopReason": "stop",
+                                                          "usage": {"input": 5, "cacheRead": 700, "cacheWrite": 20}}}]
+    # Each step keeps a copy of the session so far, and accounts for its own requests only.
+    for name, entries in (("one", first), ("two", first + second)):
+        (directory / "steps" / name / "agent" / "pi" / "sessions").mkdir(parents=True)
+        (directory / "steps" / name / "agent" / "pi" / "sessions" / "s.jsonl").write_text(
+            "".join(json.dumps(entry) + "\n" for entry in entries), encoding="utf-8")
     minute = {"started_at": "2026-12-09T10:00:00Z", "finished_at": "2026-12-09T10:01:00Z"}
-    directory.mkdir(parents=True)
     (directory / "result.json").write_text(json.dumps({"step_results": [
         {"step_name": name, "agent_execution": minute, "agent_result": {
             "n_input_tokens": fresh + read + write, "n_cache_tokens": read, "n_output_tokens": 40, "cost_usd": cost,
@@ -382,6 +431,33 @@ def test_a_record_counts_each_step_s_requests_once(tmp_path, monkeypatch):
     out = record({"key": asdict(key), "name": "t1", "source": "errands", "split": "errands"},
                  Attempt(key, 1, Status.SOLVED, "reward 1.0", str(directory)), 1)
     assert {field: out[field] for field in ("cost_usd", "cache_read_tokens", "cache_write_tokens", "input_tokens",
-                                            "output_tokens", "turns", "agent_sec", "settings")} == {
+                                            "output_tokens", "turns", "agent_sec", "peak_prompt_tokens", "edits",
+                                            "undos", "settings")} == {
         "cost_usd": 0.75, "cache_read_tokens": 2_600, "cache_write_tokens": 1_070, "input_tokens": 20,
-        "output_tokens": 80, "turns": 4, "agent_sec": 120.0, "settings": {"pi": "1.10.0"}}
+        "output_tokens": 80, "turns": 4, "agent_sec": 120.0, "peak_prompt_tokens": 1_055, "edits": 1, "undos": 0,
+        "settings": {"pi": "1.10.0"}}
+
+
+def arm_rec(arm, peak, edits=0, undos=0, errors=0):
+    return run("t", arm, 1) | {"peak_prompt_tokens": peak, "edits": edits, "undos": undos,
+                               "request_errors": [{"status": 500}] * errors}
+
+
+def test_the_report_shows_each_arm_s_median_peak_prompt_and_its_totals():
+    recs = [arm_rec("baseline", 100_000), arm_rec("baseline", 300_000, errors=1),
+            arm_rec("candidate", 90_000, edits=3), arm_rec("candidate", 110_000, edits=1, undos=1, errors=2),
+            arm_rec("candidate", 200_000), run("t", "candidate", 2, status="errored")]
+    text = report_md(PLAN, recs)
+    assert ("| arm | runs | median peak prompt | edits | undos | request errors |\n"
+            "|---|---|---|---|---|---|\n"
+            "| baseline | 2 | 200,000 | 0 | 0 | 1 |\n"
+            "| candidate | 3 | 110,000 | 4 | 1 | 2 |\n") in text
+
+
+def test_a_report_of_records_without_a_peak_prompt_shows_none_of_the_session_columns():
+    calibration = PLAN | {"kind": "calibrate", "arms": {"baseline": PLAN["arms"]["baseline"]}}
+    calibrated = run("t", "baseline", 1) | {"source": "a"}
+    assert "peak" not in report_md(PLAN, [run("t", "candidate", 1)]) + report_md(calibration, [calibrated])
+    with_peak = report_md(calibration, [calibrated | {"peak_prompt_tokens": 1_000, "edits": 0, "undos": 0,
+                                                      "request_errors": []}])
+    assert "| task | source | solved | agent min | peak prompt | agent cost | judge cost |" in with_peak

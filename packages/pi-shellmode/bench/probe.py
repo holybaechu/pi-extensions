@@ -11,6 +11,7 @@ import statistics
 from dataclasses import dataclass
 from pathlib import Path
 
+import harbor_io
 import report
 from arms import describe
 from report import GRADED, money
@@ -26,7 +27,7 @@ TRUNCATION = re.compile(r"\[\.\.\. \d+ (?:lines?|bytes) (?:of the view )?omitted
 
 def truncation_notices(trial: Path) -> int | None:
     """Truncation notices in the tool results of the run's Pi transcript; None with no transcript."""
-    sessions = sorted((trial / "agent" / "pi" / "sessions").glob("*.jsonl"))
+    sessions = harbor_io.sessions(trial, harbor_io.read_json(trial / "result.json") or {})
     if not sessions:
         return None
     count = 0
