@@ -1,4 +1,5 @@
 // Publishes each package whose version is not on npm yet, then gives it a GitHub release tagged <dir>@<version>.
+// A package goes out after the workspace packages it depends on, so it never lands on npm before them.
 // Run it again after a failure: it skips what is already published and released.
 // --dry-run packs each pending package and runs `npm publish --dry-run`, and creates no release.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -35,10 +36,54 @@ function changelogSection(dir: string, version: string): string {
 	return (end === -1 ? body : body.slice(0, end)).trim();
 }
 
-for (const dir of readdirSync(join(root, "packages")).sort()) {
-	const path = join(root, "packages", dir);
-	const { name, version, private: isPrivate } = JSON.parse(readFileSync(join(path, "package.json"), "utf8"));
-	if (isPrivate) continue;
+const DIRS = ["packages"];
+
+interface Pkg {
+	dir: string;
+	path: string;
+	name: string;
+	version: string;
+	deps: string[];
+}
+
+function packages(): Pkg[] {
+	const found: Pkg[] = [];
+	for (const parent of DIRS) {
+		for (const dir of readdirSync(join(root, parent))) {
+			const path = join(root, parent, dir);
+			const manifest = JSON.parse(readFileSync(join(path, "package.json"), "utf8"));
+			if (manifest.private) continue;
+			const deps = [manifest.dependencies, manifest.peerDependencies, manifest.optionalDependencies].flatMap((field) => Object.keys(field ?? {}));
+			found.push({ dir, path, name: manifest.name, version: manifest.version, deps });
+		}
+	}
+	const dirs = found.map((pkg) => pkg.dir);
+	const twice = dirs.find((dir, i) => dirs.indexOf(dir) !== i);
+	if (twice) throw new Error(`two packages sit in a dir named ${twice}, so their release tags would clash`);
+	return found;
+}
+
+/** Each package after the workspace packages it depends on, and in name order where that leaves a choice. */
+function publishOrder(found: Pkg[]): Pkg[] {
+	const byName = new Map(found.map((pkg) => [pkg.name, pkg]));
+	const order: Pkg[] = [];
+	const state = new Map<string, "visiting" | "done">();
+	const visit = (pkg: Pkg, path: string[]): void => {
+		if (state.get(pkg.name) === "done") return;
+		if (state.get(pkg.name) === "visiting") throw new Error(`workspace packages depend on each other in a cycle: ${[...path, pkg.name].join(" -> ")}`);
+		state.set(pkg.name, "visiting");
+		for (const dep of [...pkg.deps].sort()) {
+			const local = byName.get(dep);
+			if (local) visit(local, [...path, pkg.name]);
+		}
+		state.set(pkg.name, "done");
+		order.push(pkg);
+	};
+	for (const pkg of [...found].sort((a, b) => a.name.localeCompare(b.name))) visit(pkg, []);
+	return order;
+}
+
+for (const { dir, path, name, version } of publishOrder(packages())) {
 	const tag = `${dir}@${version}`;
 	const notes = changelogSection(path, version);
 
