@@ -1,6 +1,6 @@
 {
   "name": "@holybaechu/pi-loop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A /loop command for Pi that repeats a prompt on an interval or at the agent's pace, through whatever wake mechanism the session has",
   "keywords": ["pi-package", "pi", "pi-extension", "pi-skill", "coding-agent", "loop", "schedule"],
   "license": "GPL-3.0-only",
@@ -28,7 +28,7 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*"
+    "@earendil-works/pi-coding-agent": ">=1.2.0"
   },
   "devDependencies": {
     "@holybaechu/pi-test": "workspace:*",

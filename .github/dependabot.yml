@@ -8,3 +8,14 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # The workspace catalog pins the Pi the tests run on. A new Pi arrives as one pull request, so CI tests it.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: "@earendil-works/*"
+    groups:
+      pi:
+        patterns: ["@earendil-works/*"]

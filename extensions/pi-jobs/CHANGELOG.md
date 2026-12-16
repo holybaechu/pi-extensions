@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.2]
+
+- Its peer dependency on Pi is `>=1.8.0`, the oldest Pi its tests pass on, rather than any version. npm warns when you install it into an older Pi.
+
 ## [0.1.1]
 
 - pi-jobs detects a child agent by `PI_SUBAGENT_CHILD=1`, which pi-subagents sets in every child process, rather than by `PI_SUBAGENT_PARENT_SESSION`, which it leaves out when the parent session has no id.

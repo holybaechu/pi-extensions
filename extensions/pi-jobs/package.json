@@ -1,6 +1,6 @@
 {
   "name": "@holybaechu/pi-jobs",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Scheduled wakes and background jobs that let the Pi agent wake itself later in the same session",
   "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "schedule", "wakeup", "background-jobs"],
   "license": "GPL-3.0-only",
@@ -27,7 +27,7 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-coding-agent": ">=1.8.0",
     "typebox": "*"
   },
   "devDependencies": {

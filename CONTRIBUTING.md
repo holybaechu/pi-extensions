@@ -14,6 +14,10 @@ pnpm run pi         # in a package's directory: Pi with that extension loaded fr
 
 To use your checkout as an installed package, run `pi install ./path/to/pi-extensions/extensions/<name>`.
 
+Run `pnpm run format` and `uv run --project bench ruff format` before you commit. CI checks that Biome and Ruff leave the code as it is.
+
+Each extension's peer dependency on Pi is `>=` the oldest Pi its tests pass on. The tests run on the catalog's Pi in `pnpm-workspace.yaml`. `node scripts/pi-compat.ts floor` runs each package on its oldest Pi, and `node scripts/pi-compat.ts latest` runs all of them on the newest. CI runs both. When a change needs a newer Pi, raise the package's range in the same pull request.
+
 Shellmode's PowerShell tests run on Windows only. CI runs every suite on Windows and Linux. macOS has no test runs yet, so a report from it is welcome.
 
 To check a change against real models, use the shared bench: [bench/README.md](bench/README.md) covers the harness and its commands, and each package's `bench/README.md` its tiers and results. `uv run --project bench pytest` runs the bench's tests.
