@@ -1,6 +1,6 @@
 {
   "name": "@holybaechu/pi-shellmode",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Call Pi tools as shell commands in bash or PowerShell",
   "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "bash", "powershell", "shell", "codemode"],
   "license": "GPL-3.0-only",

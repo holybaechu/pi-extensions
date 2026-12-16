@@ -1,7 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0]
 
+- The package is `@holybaechu/pi-shellmode` on npm.
 - `shellmode <group> --list` shows under each tool's line what each flag's schema says of it: its description, cut at 120 characters, its default, and choices too long for the tool's line. The shell's description does not grow.
 - When the output cap or Pi cuts a shell call's output, the line after it names the lines left out and gives a command, in the shell's syntax, that prints them from the saved file: `[Showing lines 1001-3000 of 3000. Lines 1-1000 are in <file>: sed -n 1,1000p <file>]`. It takes the place of Pi's own line. When the model sees a view of the JSON, the line names the file and says it holds the JSON as printed.
 - The output cap defaults to Pi's own limits, 2,000 lines or 50 KiB, and keeps the end of longer output, as Pi does, not its start and end. It used to cut at 256 lines or 10 KiB, and the model often read the cut middle again.
@@ -30,7 +31,7 @@
 - Each shell's description states a smaller output cap's limits. It used to state only Pi's 2,000 lines or 50KB, even when the cap cut earlier.
 - When the PowerShell shim's request file cannot be read, `shellmode` prints one line and exits 3, not a stack trace and exit 1.
 - Pi's settings set Shellmode's options under `shellmode`, in `~/.pi/agent/settings.json` or a trusted project's `.pi/settings.json`. An option passed to `createShellmodeExtension` wins over the setting.
-- An SDK agent imports `createShellmodeExtension` from `pi-shellmode`. The path `pi-shellmode/src/index.ts` no longer resolves.
+- An SDK agent imports `createShellmodeExtension` from `@holybaechu/pi-shellmode`. The path `pi-shellmode/src/index.ts` no longer resolves.
 - The package ships type declarations, so a TypeScript project imports it without `allowImportingTsExtensions`.
 - A call's JSON object or array that reaches the shell's output whole, at the start of a line, reaches the model as a view when that is shorter, such as a table for an array of objects and a field's string that holds JSON shown parsed. Pipes, files and captures get the exact text, and printing them later in the same shell call shows the view too. When the view is over the output cap and the shell's own text is not, the model gets the shell's text, and the cap's file always holds the shell's text.
 - `--json` prints an MCP tool's data, its own `structuredContent` or else the JSON its one text part holds as the server wrote it, instead of Pi's whole call result. A result with neither, as when its text is not JSON or it has several parts, still prints Pi's whole call result.
