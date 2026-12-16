@@ -1,7 +1,7 @@
 {
   "name": "@holybaechu/pi-pstack",
   "version": "0.1.0",
-  "description": "pstack's skills and agents for Pi, with pi-subagents running the subagents and pi-loop running /loop",
+  "description": "pstack's skills and agents from Cursor's plugins, for Pi, with pi-subagents running the subagents and pi-loop running /loop",
   "keywords": ["pi-package", "pi", "pi-extension", "pi-skill", "coding-agent", "pstack", "poteto-mode", "subagents"],
   "license": "GPL-3.0-only",
   "repository": {
@@ -14,7 +14,7 @@
     "url": "https://github.com/holybaechu/pi-extensions/issues"
   },
   "type": "module",
-  "files": ["src", "skills", "agents", "vendor", "upstream.json", "README.md", "CHANGELOG.md"],
+  "files": ["src", "skills", "agents", "docs", "vendor", "upstream.json", "README.md", "CHANGELOG.md"],
   "pi": {
     "extensions": ["./src/index.ts"],
     "skills": ["./skills"],
@@ -24,9 +24,10 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.test.ts",
     "sync": "node scripts/sync.ts",
-    "pi": "pi -e ."
+    "test": "node scripts/sync.ts && node --test test/*.test.ts",
+    "prepack": "node scripts/sync.ts",
+    "pi": "node scripts/sync.ts && pi -e ."
   },
   "publishConfig": {
     "access": "public"
