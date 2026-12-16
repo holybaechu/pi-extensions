@@ -16,7 +16,7 @@ To use your checkout as an installed package, run `pi install ./path/to/pi-exten
 
 Shellmode's PowerShell tests run on Windows only. CI runs every suite on Windows and Linux. macOS has no test runs yet, so a report from it is welcome.
 
-To check a change against real models, see each package's `bench/README.md`.
+To check a change against real models, use the shared bench: [bench/README.md](bench/README.md) covers the harness and its commands, and each package's `bench/README.md` its tiers and results. `uv run --project bench pytest` runs the bench's tests.
 
 ## Commits and branches
 

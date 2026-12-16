@@ -9,7 +9,7 @@ Copy this file, fill in every field, and commit it before `ab --yes`. `ab` store
 - **Baseline.** `pi:default`: stock Pi 1.7.0 with no extension and no settings.json.
 - **Candidate.** The working tree, packed: <commit, or tree before the first commit>; diff: <one line per changed file>
 - **Model.** <claude-sonnet-5-5 | claude-opus-5-5>, Pi 1.7.0 defaults
-- **Split and reps.** <heldout | long>, <3> reps per task and arm. Tasks from `bench/frozen.json` (<sha256>).
+- **Split and reps.** <heldout | long>, <3> reps per task and arm. Tasks from `packages/pi-palimpsest/bench/frozen.json` (<sha256>).
 
 ## Decision
 
