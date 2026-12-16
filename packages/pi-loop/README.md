@@ -86,4 +86,4 @@ These differ on purpose:
 
 ## License
 
-[GPL-3.0-only](LICENSE)
+[GPL-3.0-only](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-loop/LICENSE)

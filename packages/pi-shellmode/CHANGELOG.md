@@ -32,7 +32,7 @@
 - When the PowerShell shim's request file cannot be read, `shellmode` prints one line and exits 3, not a stack trace and exit 1.
 - Pi's settings set Shellmode's options under `shellmode`, in `~/.pi/agent/settings.json` or a trusted project's `.pi/settings.json`. An option passed to `createShellmodeExtension` wins over the setting.
 - An SDK agent imports `createShellmodeExtension` from `@holybaechu/pi-shellmode`. The path `pi-shellmode/src/index.ts` no longer resolves.
-- The package ships type declarations, so a TypeScript project imports it without `allowImportingTsExtensions`.
+- The package ships compiled JavaScript and type declarations, so an SDK agent imports it in plain Node and a TypeScript project without `allowImportingTsExtensions`. Pi itself loads `src/index.ts`.
 - A call's JSON object or array that reaches the shell's output whole, at the start of a line, reaches the model as a view when that is shorter, such as a table for an array of objects and a field's string that holds JSON shown parsed. Pipes, files and captures get the exact text, and printing them later in the same shell call shows the view too. When the view is over the output cap and the shell's own text is not, the model gets the shell's text, and the cap's file always holds the shell's text.
 - `--json` prints an MCP tool's data, its own `structuredContent` or else the JSON its one text part holds as the server wrote it, instead of Pi's whole call result. A result with neither, as when its text is not JSON or it has several parts, still prints Pi's whole call result.
 

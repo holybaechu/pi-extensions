@@ -9,8 +9,8 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-  <img src="docs/assets/hero-light.svg" alt="A bash loop that calls an MCP fetch tool">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/holybaechu/pi-extensions/main/packages/pi-shellmode/docs/assets/hero-dark.svg">
+  <img src="https://raw.githubusercontent.com/holybaechu/pi-extensions/main/packages/pi-shellmode/docs/assets/hero-light.svg" alt="A bash loop that calls an MCP fetch tool">
 </picture>
 
 The model gets one tool, its shell, and edits files with it. Your extensions' tools and MCP servers become `shellmode` commands inside it. Above, one bash call loops over three homepages, fetches each with the `fetch` server, and greps out the install lines. Each call still goes through Pi's hooks and permission checks.
@@ -26,13 +26,13 @@ You need Pi 1.7.0 or later. On Windows, Pi's `bash` is Git Bash. To use PowerShe
 
 ## Documentation
 
-- [The `shellmode` command](docs/command.md)
-- [Configuration](docs/configuration.md)
-- [How it works](docs/how-it-works.md)
-- [Windows](docs/windows.md)
-- [Benchmark](bench/README.md)
-- [Contributing](CONTRIBUTING.md)
+- [The `shellmode` command](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-shellmode/docs/command.md)
+- [Configuration](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-shellmode/docs/configuration.md)
+- [How it works](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-shellmode/docs/how-it-works.md)
+- [Windows](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-shellmode/docs/windows.md)
+- [Benchmark](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-shellmode/bench/README.md)
+- [Contributing](https://github.com/holybaechu/pi-extensions/blob/main/CONTRIBUTING.md)
 
 ## License
 
-[GPL-3.0-only](LICENSE)
+[GPL-3.0-only](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-shellmode/LICENSE)

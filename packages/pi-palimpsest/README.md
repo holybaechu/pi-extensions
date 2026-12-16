@@ -23,12 +23,12 @@ You need Pi 1.7.0 or later.
 
 ## Documentation
 
-- [How it works](docs/how-it-works.md)
-- [Contributing](CONTRIBUTING.md)
+- [How it works](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-palimpsest/docs/how-it-works.md)
+- [Contributing](https://github.com/holybaechu/pi-extensions/blob/main/CONTRIBUTING.md)
 
 ## License
 
-[GPL-3.0-only](LICENSE)
+[GPL-3.0-only](https://github.com/holybaechu/pi-extensions/blob/main/packages/pi-palimpsest/LICENSE)
 
 ## See also
 

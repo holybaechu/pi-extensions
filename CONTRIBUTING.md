@@ -31,3 +31,16 @@ fix(bench): stop the watchdog after the last run
 Name branches `type/short-description` with the same types, such as `feat/tool-timeout` or `fix/watchdog-exit`.
 
 Types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
+
+## Releases
+
+To release a package, bump `version` in its `package.json` and add a `## [<version>]` section to its `CHANGELOG.md` in the same pull request. After CI passes on main, the Release workflow runs `scripts/release.ts`, which publishes each package whose version is not on npm yet and creates a GitHub release tagged `<package>@<version>` with the changelog section. It fails when the section is missing.
+
+npm trusts the workflow through [trusted publishing](https://docs.npmjs.com/trusted-publishers), so the repository holds no npm token. A new package must be published once by hand before npm can trust the workflow for it:
+
+```bash
+npm login
+node scripts/release.ts --dry-run   # packs every unpublished package and shows what would happen
+node scripts/release.ts
+npm trust github @holybaechu/<package> --file release.yml --repo holybaechu/pi-extensions --allow-publish --yes
+```
