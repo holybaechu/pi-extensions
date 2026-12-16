@@ -1,0 +1,39 @@
+{
+  "name": "@holybaechu/pi-loop",
+  "version": "0.1.0",
+  "description": "A /loop command for Pi that repeats a prompt on an interval or at the agent's pace, through whatever wake mechanism the session has",
+  "keywords": ["pi-package", "pi", "pi-extension", "pi-skill", "coding-agent", "loop", "schedule"],
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/holybaechu/pi-extensions.git",
+    "directory": "packages/pi-loop"
+  },
+  "homepage": "https://github.com/holybaechu/pi-extensions/tree/main/packages/pi-loop#readme",
+  "bugs": {
+    "url": "https://github.com/holybaechu/pi-extensions/issues"
+  },
+  "type": "module",
+  "files": ["src", "skills", "README.md", "CHANGELOG.md"],
+  "pi": {
+    "extensions": ["./src/index.ts"],
+    "skills": ["./skills"]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "pi": "pi -e ."
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.10.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "catalog:",
+    "@earendil-works/pi-coding-agent": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}
