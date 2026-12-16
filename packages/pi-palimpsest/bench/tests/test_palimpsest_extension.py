@@ -29,12 +29,16 @@ def outcome(tmp_path, *, status_line: str | None, handoff_asked: bool, handoff: 
     tools = [{"name": name} for name in ("read", "bash", "edit", "write")]
     used = [USAGE[0]] + [USAGE[1]] * (2 * steps - 1)
     messages, sent = [], []
+
+    def status_line_of(step: int) -> dict:
+        return {"type": "text", "text": f"[palimpsest] context 9k / 1M tokens | file /tmp/p/{step % files}/c.jsonl"}
+
     for step in range(steps):
         ask = (f"{HANDOFF_REQUEST}\n\n" if handoff_asked and step == 0 else "") + f"request {step + 1}"
         messages.append({"role": "user", "content": [{"type": "text", "text": ask}]})
         sent.append(("tool_use", list(messages)))
         call = f"toolu_stub{2 * step}"
-        status = {"type": "text", "text": f"[palimpsest] context 9k / 1M tokens | file /tmp/p/{step % files}/c.jsonl"}
+        status = status_line_of(step)
         result = [{"type": "text", "text": f"root\n{VERSIONS}"}, *([status] if status_line == "in result" else [])]
         messages += [{"role": "assistant", "content": [{"type": "tool_use", "id": call, "name": "bash", "input": {}}]},
                      {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call, "content": result}]}]
@@ -42,11 +46,9 @@ def outcome(tmp_path, *, status_line: str | None, handoff_asked: bool, handoff: 
             messages.append({"role": "user", "content": [status]})
         if edited and step == 1:
             # Pi sends a tool result's text as one string, and the first turn's status line still ends it.
-            removed = "[result removed]" + (f"\n{first_status['text']}" if status_line == "in result" else "")
+            removed = "[result removed]" + (f"\n{status_line_of(0)['text']}" if status_line == "in result" else "")
             messages[2] = {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_stub0",
                                                         "content": [{"type": "text", "text": removed}]}]}
-        if step == 0:
-            first_status = status
         sent.append(("text", list(messages)))
         messages.append({"role": "assistant", "content": [{"type": "text", "text": "Done."}]})
     entries, sessions = [], []
@@ -82,10 +84,10 @@ def outcome(tmp_path, *, status_line: str | None, handoff_asked: bool, handoff: 
         agents = [trial / "steps" / f"step-{step}" / "agent" for step in range(1, steps + 1)]
         result = {"step_results": [{"step_name": f"step-{step}", "agent_result": agent_result(used[2 * step - 2:2 * step])}
                                    for step in range(1, steps + 1)]}
-    for directory, session in zip(agents, sessions):
+    for directory, lines in zip(agents, sessions):
         (directory / "pi" / "sessions").mkdir(parents=True)
         (directory / "pi" / "sessions" / "s.jsonl").write_text(
-            "".join(json.dumps(entry) + "\n" for entry in session), encoding="utf-8")
+            "".join(json.dumps(entry) + "\n" for entry in lines), encoding="utf-8")
         (directory / "pi.txt").write_text(json.dumps({"type": "agent_end"}) + "\n", encoding="utf-8")
     (trial / "result.json").write_text(json.dumps(result), encoding="utf-8")
     return dry.Outcome("t", job, capture)
