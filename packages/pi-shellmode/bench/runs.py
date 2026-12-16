@@ -57,6 +57,7 @@ class Evidence:
     stderr: tuple[str, ...] = ()
     judge_status: str | None = None
     killed: str | None = None
+    agent_started: bool = True
 
 
 # Anthropic's API errors read `429 {"type":"error","error":{"type":"rate_limit_error",...}}`. A status
@@ -73,6 +74,25 @@ AUTH = re.compile(
 )
 
 
+# The machine lost its network: a name lookup or connection failed, so the run says nothing about the task. It pauses
+# the queue like a limit, and its attempt uses no retry. Before Pi starts, the setup's apt, pip and Docker say it in
+# their own words. After, those words come from the agent's commands, and reading them as offline would retry a paid
+# run forever.
+OFFLINE = re.compile(
+    r"getaddrinfo|ENOTFOUND|EAI_AGAIN|name resolution|network is unreachable|ENETUNREACH|ApiConnectionError"
+    r"|\bConnection error\.|Temporary failure resolving|read operation timed out|lookup \S+: no such host",
+    re.IGNORECASE,
+)
+
+
+def offline(text: str) -> Verdict | None:
+    """A limited verdict naming the line that shows a lost network, or None."""
+    if not (match := OFFLINE.search(text)):
+        return None
+    start, end = text.rfind("\n", 0, match.start()) + 1, text.find("\n", match.end())
+    return Verdict(Status.LIMITED, f"offline: {text[start:end if end >= 0 else None].strip()[:300]}")
+
+
 def _first(pattern: re.Pattern, texts: Iterable[str]) -> str | None:
     return next((text for text in texts if pattern.search(text)), None)
 
@@ -84,6 +104,8 @@ def classify(evidence: Evidence, now: float | None = None) -> Verdict:
         return Verdict(Status.FATAL, f"credential refused: {auth[:300]}")
     if limit := _first(LIMIT, evidence.agent_errors):
         return Verdict(Status.LIMITED, limit[:300], parse_reset(limit, now))
+    if lost := _first(OFFLINE, evidence.agent_errors):
+        return offline(lost)
     if evidence.exception_type == "AgentTimeoutError":
         return Verdict(Status.UNSOLVED, "agent timeout")
     if evidence.agent_errors:
@@ -101,6 +123,8 @@ def classify(evidence: Evidence, now: float | None = None) -> Verdict:
             return Verdict(Status.FATAL, f"credential refused: {auth[:300]}")
         if limit := _first(LIMIT, evidence.stderr):
             return Verdict(Status.LIMITED, limit[:300], parse_reset(limit, now))
+        if not evidence.agent_started and (lost := offline(evidence.exception_message)):
+            return lost
         if evidence.exception_type:
             return Verdict(Status.ERRORED, f"{evidence.exception_type}: {evidence.exception_message[:300]}")
         return Verdict(Status.ERRORED, "no reward")
@@ -199,6 +223,7 @@ def evidence(trial_dir: Path, killed: str | None = None) -> Evidence:
         stderr=agent_plain + tuple(judge_plain),
         judge_status=(harbor_io.read_json(trial_dir / "verifier" / "scorecard.json") or {}).get("status"),
         killed=killed,
+        agent_started=log.exists(),
     )
 
 

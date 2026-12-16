@@ -37,15 +37,17 @@ def lines(events) -> str:
     return "\n".join(e if isinstance(e, str) else json.dumps(e) for e in events)
 
 
-def trial(tmp_path: Path, *, reward=None, exception=None, session=(), pi_txt=(), judge=(), judge_stderr=(),
-          scorecard=None) -> Path:
+def trial(tmp_path: Path, *, reward=None, exception=None, message="...", started=True, session=(), pi_txt=(),
+          judge=(), judge_stderr=(), scorecard=None) -> Path:
     root = tmp_path / "trial"
-    (root / "agent" / "pi" / "sessions").mkdir(parents=True)
+    (root / "agent" / "setup").mkdir(parents=True)
     result = {"verifier_result": {"rewards": {"reward": reward}} if reward is not None else None,
-              "exception_info": {"exception_type": exception, "exception_message": "..."} if exception else None}
+              "exception_info": {"exception_type": exception, "exception_message": message} if exception else None}
     (root / "result.json").write_text(json.dumps(result))
-    (root / "agent" / "pi" / "sessions" / "s.jsonl").write_text(lines(session))
-    (root / "agent" / "pi.txt").write_text(lines(pi_txt))
+    if started:
+        (root / "agent" / "pi" / "sessions").mkdir(parents=True)
+        (root / "agent" / "pi" / "sessions" / "s.jsonl").write_text(lines(session))
+        (root / "agent" / "pi.txt").write_text(lines(pi_txt))
     if judge or judge_stderr or scorecard:
         (root / "verifier" / "judge").mkdir(parents=True)
         (root / "verifier" / "judge" / "turn-0-0.jsonl").write_text(lines(judge))
@@ -119,6 +121,44 @@ def test_a_limit_pi_recovered_from_does_not_explain_a_later_failure(tmp_path):
 def test_a_terminal_rate_limit_is_limited(tmp_path):
     result = verdict(tmp_path, exception="PiRunError", session=[assistant(), assistant("", "error", RATE_LIMITED)])
     assert result.status is Status.LIMITED
+
+
+def test_a_run_that_lost_the_network_is_limited_not_errored(tmp_path):
+    lost = "Connection error.: getaddrinfo ENOTFOUND api.anthropic.com"
+    result = verdict(tmp_path, exception="PiRunError", session=[assistant(), assistant("", "error", lost)])
+    assert result == Verdict(Status.LIMITED, f"offline: {lost}")
+
+
+# Setups cut off by the outage at 08:00 on 2026-12-09: Pi's install, and a task's image build.
+APT_OFFLINE = ("Command failed (exit 100): apt-get update && apt-get install -y curl\n"
+               "  Temporary failure resolving 'deb.debian.org' [IP: 151.101.194.132 80]\n"
+               "E: Some index files failed to download.")
+PIP_OFFLINE = ("Docker compose command failed for environment betalactam-multimodal-transfer.\n"
+               "#9 49.67 TimeoutError: The read operation timed out")
+# And a Wi-Fi switch at 08:17 the same day, while Docker rebuilt a task's image.
+REGISTRY_OFFLINE = ("#3 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm\n"
+                    "#3 ERROR: failed to do request: Head \"https://registry-1.docker.io/v2/library/python/manifests/"
+                    "3.12-slim-bookworm\": dial tcp: lookup registry-1.docker.io: no such host\n")
+
+
+@pytest.mark.parametrize("exception, message, line", [
+    ("NonZeroAgentExitCodeError", APT_OFFLINE, "Temporary failure resolving 'deb.debian.org' [IP: 151.101.194.132 80]"),
+    ("RuntimeError", PIP_OFFLINE, "#9 49.67 TimeoutError: The read operation timed out"),
+    ("RuntimeError", REGISTRY_OFFLINE, REGISTRY_OFFLINE.splitlines()[1]),
+])
+def test_a_setup_that_lost_the_network_is_limited_not_errored(tmp_path, exception, message, line):
+    result = verdict(tmp_path, exception=exception, message=message, started=False)
+    assert result == Verdict(Status.LIMITED, f"offline: {line}")
+
+
+def test_network_words_after_pi_started_are_the_agent_s_errors(tmp_path):
+    result = verdict(tmp_path, exception="NonZeroAgentExitCodeError", message=APT_OFFLINE, session=[assistant()])
+    assert result.status is Status.ERRORED
+
+
+def test_a_setup_that_failed_with_the_network_up_is_errored(tmp_path):
+    result = verdict(tmp_path, exception="RuntimeError", message="Docker compose command failed: exit 1", started=False)
+    assert result.status is Status.ERRORED
 
 
 def test_limit_words_in_tool_output_are_task_content(tmp_path):

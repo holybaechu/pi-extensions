@@ -294,7 +294,9 @@ class Supervisor:
         if trials:
             verdict = runs.classify(runs.evidence(trials[0], killed), now())
         else:
-            verdict = Verdict(Status.ERRORED, killed or f"Harbor exited {child['proc'].returncode} before a trial")
+            log_text = "" if killed else Path(child["output"].name).read_text(encoding="utf-8", errors="replace")
+            verdict = runs.offline(log_text) or Verdict(
+                Status.ERRORED, killed or f"Harbor exited {child['proc'].returncode} before a trial")
         self.append(runs.end_line(key, child["n"], now(), verdict, trials[0] if trials else None))
         log(f"end {key.slug} attempt {child['n']}: {verdict.status} ({verdict.reason[:160]})")
         if verdict.status is Status.LIMITED:

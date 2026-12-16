@@ -179,6 +179,20 @@ def test_harbor_dying_before_a_trial_is_errored(sup):
     assert last_status(sup) is Status.ERRORED
 
 
+def test_harbor_dying_before_a_trial_for_lack_of_network_pauses_and_keeps_the_run(sup):
+    lost = "ApiConnectionError: Connection to https://api.harborframework.com/manifest failed: [Errno 11001] getaddrinfo failed"
+    for n in (1, 2, 3):
+        jobs_dir = sup.exp / "attempts" / KEY.slug / str(n)
+        jobs_dir.mkdir(parents=True)
+        (sup.exp / f"out{n}").write_text(f"Traceback\n{lost}\n")
+        sup.children[KEY] = {"proc": Proc(), "n": n, "job_dir": jobs_dir, "output": (sup.exp / f"out{n}").open("a"),
+                             "started": 0.0, "cap": 10.0}
+        sup.finish(KEY)
+    assert last_status(sup) is Status.LIMITED
+    assert sup.state["paused_until"] == 1_000 + 300
+    assert runs.pending([KEY], runs.read_ledger(sup.exp / "ledger.jsonl")) == [KEY]
+
+
 def test_status_reports_counts_and_the_pause(sup, monkeypatch):
     attempt(sup, error="429 rate limit. Please try again in 10 minutes")
     sup.finish(KEY)
