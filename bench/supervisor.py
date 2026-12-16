@@ -13,14 +13,14 @@ from pathlib import Path
 
 from harbor.agents.installed.base import NonZeroAgentExitCodeError
 
+import extension
 import harbor_io
 import runs
-import extension
 import suite
 from arms import agent_kwargs
-from runs import RunKey, Status, Verdict
-from pi_agent import AGENT_IMPORT, ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
 from extension import HARNESS
+from pi_agent import AGENT_IMPORT, ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
+from runs import RunKey, Status, Verdict
 from suite import Task
 
 POLL_SEC = 5

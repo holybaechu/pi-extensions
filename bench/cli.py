@@ -22,7 +22,8 @@ import session
 import suite
 from arms import CANDIDATE, NAME, PRESETS, agent_kwargs, describe, named, preset, probe_named
 from extension import HARNESS, REPO, Package
-from pi_agent import AGENT_IMPORT, DEFAULT_TOKEN_FILE, PI_VERSION, PRICES, TOKEN_FILE_ENV
+from pi_agent import (AGENT_IMPORT, DEFAULT_TOKEN_FILE, PI_VERSION, PRICES, TOKEN_FILE_ENV, TokenError, read_token,
+                      token_path)
 from runs import MAX_CONCURRENT
 from suite import PLAIN, UPSTREAM, Task
 
@@ -353,8 +354,6 @@ def plan_arms(exp: Path, specs: dict[str, str], name: str) -> dict[str, dict]:
 
 
 def token_file(args: argparse.Namespace) -> Path:
-    from pi_agent import TokenError, read_token, token_path
-
     path = Path(args.token_file).expanduser() if args.token_file else token_path()
     try:
         read_token(path)
