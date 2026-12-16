@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parseFrontmatter } from "@earendil-works/pi-coding-agent";
-import { build, bumpPatch, convertAgent, parseCursorModel } from "../scripts/sync.ts";
+import { build, bumpPatch, convertAgent } from "../scripts/sync.ts";
+import { parseCursorModel } from "../src/cursor.ts";
 
 const OVERLAY = join(import.meta.dirname, "..", "overlay");
 
@@ -23,16 +24,23 @@ function fakePlugin(root: string, agents: Record<string, string>): string {
 	return root;
 }
 
-function withDirs(fn: (plugin: string, out: string) => void): void {
+const AGENT = "---\nname: poteto-agent\ndescription: Delegate for `poteto-mode` runs.\nis_background: true\nmodel: claude-opus-5-5-xhigh-fast\n---\n\n# Poteto subagent\n\nRead the skill.\n";
+
+const UPSTREAM = { plugin: "pstack", skills: ["cursor-team-kit/skills/deslop"] };
+
+/** `root` holds a fake upstream checkout: the pstack plugin and cursor-team-kit's deslop skill. */
+function withDirs(fn: (root: string, out: string) => void, agents: Record<string, string> = { "poteto-agent.md": AGENT }): void {
 	const root = mkdtempSync(join(tmpdir(), "pi-pstack-sync-test-"));
 	try {
-		fn(join(root, "pstack"), join(root, "out"));
+		fakePlugin(join(root, "repo", "pstack"), agents);
+		mkdirSync(join(root, "repo", "cursor-team-kit", "skills", "deslop"), { recursive: true });
+		writeFileSync(join(root, "repo", "cursor-team-kit", "skills", "deslop", "SKILL.md"), "---\nname: deslop\ndescription: d\n---\n");
+		fn(join(root, "repo"), join(root, "out"));
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}
 }
 
-const AGENT = "---\nname: poteto-agent\ndescription: Delegate for `poteto-mode` runs.\nis_background: true\nmodel: claude-opus-5-5-xhigh-fast\n---\n\n# Poteto subagent\n\nRead the skill.\n";
 
 test("a Cursor agent becomes a pi-subagents agent with its model, effort and background default, and poteto-agent's longer timeout", () => {
 	const { frontmatter, body } = parseFrontmatter<Record<string, unknown>>(convertAgent(AGENT, "poteto-agent.md"));
@@ -66,15 +74,22 @@ test("an agent description that pi-subagents would read with escapes fails the s
 	assert.throws(() => convertAgent('---\nname: a\ndescription: say "hi"\n---\nx', "a.md"), /a\.md: the description has a quote/);
 });
 
-test("build ships the plugin's skills with this package's pi-tools.md, its docs, agents and license, and skips Cursor-only skills", () => {
-	withDirs((plugin, out) => {
-		build(fakePlugin(plugin, { "poteto-agent.md": AGENT }), OVERLAY, out);
+test("build ships the plugin's skills with this package's pi-tools.md, the other plugins' skills, its docs, agents and license, and skips Cursor-only skills", () => {
+	withDirs((root, out) => {
+		build(root, UPSTREAM, OVERLAY, out);
+		assert.ok(existsSync(join(out, "skills", "deslop", "SKILL.md")));
 		assert.match(readFileSync(join(out, "skills", "poteto-mode", "references", "pi-tools.md"), "utf8"), /^# Pi tool mapping for pstack/);
 		assert.ok(existsSync(join(out, "skills", "poteto-mode", "SKILL.md")));
 		assert.ok(!existsSync(join(out, "skills", "make-bot-ui")));
 		assert.equal(readFileSync(join(out, "docs", "guide", "01-setup.md"), "utf8"), "setup");
 		assert.match(readFileSync(join(out, "agents", "poteto-agent.md"), "utf8"), /package: "pstack"/);
 		assert.equal(readFileSync(join(out, "vendor", "LICENSE"), "utf8"), "MIT");
+	});
+});
+
+test("another plugin's skill named like a pstack skill fails the sync", () => {
+	withDirs((root, out) => {
+		assert.throws(() => build(root, { plugin: "pstack", skills: ["pstack/skills/poteto-mode"] }, OVERLAY, out), /pstack\/skills\/poteto-mode has the same name as a pstack skill/);
 	});
 });
 
