@@ -2,12 +2,12 @@
 // allows, and `latest` runs all of them on the newest Pi on npm. It points the catalog at that Pi, installs, then
 // typechecks and tests the packages, and puts pnpm-workspace.yaml and pnpm-lock.yaml back when it ends. Run `pnpm install` after it to restore node_modules.
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { packages as workspacePackages, root } from "./workspace.ts";
 
 const PI = "@earendil-works/pi-coding-agent";
 const CATALOG_PI = [PI, "@earendil-works/pi-ai"];
-const root = join(import.meta.dirname, "..");
 const shell = process.platform === "win32";
 
 function run(cmd: string, args: string[], cwd = root): void {
@@ -21,18 +21,14 @@ interface Pkg {
 }
 
 function packages(): Pkg[] {
-	return ["extensions", "libs"].flatMap((parent) =>
-		readdirSync(join(root, parent)).flatMap((name) => {
-			const dir = join(root, parent, name);
-			const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-			if (manifest.private) return [];
-			const range: string | undefined = manifest.peerDependencies?.[PI];
-			if (range === undefined) return [];
-			const floor = /^>=(\d+\.\d+\.\d+)$/.exec(range)?.[1];
-			if (!floor) throw new Error(`${dir}: its ${PI} peer range is ${range}, not >=<version>`);
-			return [{ dir, floor }];
-		}),
-	);
+	return workspacePackages().flatMap(({ path, manifest }) => {
+		if (manifest.private) return [];
+		const range = manifest.peerDependencies?.[PI];
+		if (range === undefined) return [];
+		const floor = /^>=(\d+\.\d+\.\d+)$/.exec(range)?.[1];
+		if (!floor) throw new Error(`${path}: its ${PI} peer range is ${range}, not >=<version>`);
+		return [{ dir: path, floor }];
+	});
 }
 
 function setCatalog(text: string, version: string): string {
