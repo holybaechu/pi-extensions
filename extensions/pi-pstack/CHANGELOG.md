@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.0]
+
+- The routing instruction says to read `poteto-mode` in full and follow every step of its playbook, including `deslop` before commit and the `no-comments` review before review or ship.
+- The first `git commit`, `git push`, `gh pr create`, `gh pr merge`, `npm publish` or `pnpm publish` in a session that loaded none of `deslop`, `no-comments` and `interrogate` gets a one-time note in its `bash` result to run them. It never blocks, and skips subagents and sessions with routing off.
+
 ## [0.2.2]
 
 - Its peer dependency on Pi is `>=1.2.0`, the oldest Pi its tests pass on, rather than any version. npm warns when you install it into an older Pi.
