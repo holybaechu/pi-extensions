@@ -203,6 +203,10 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 					);
 					// `tools` lists its tools, and a namespace's tools get one line together, so a large MCP server stays short.
 					const own = scope.groups.find(({ namespace }) => namespace === undefined)?.tools ?? [];
+					// Like codemode, which never names a deferred tool: one that tool_search has not loaded is counted, not
+					// listed, so a tool registered deferred to stay out of the prompt, such as pi-subagents' subagent_launch,
+					// does, and `shellmode tools --list` still finds it.
+					const listed = own.filter(({ name }) => loadout.getExposure(name) !== "deferred" || names.includes(name));
 					const namespaced = scope.groups.filter(({ namespace }) => namespace !== undefined);
 					// Like codemode's "only": hide the tools that the command runs, the direct tools whose work the shell
 					// does, and the ones the command replaces once it runs every tool they reach. A tool of a namespace
@@ -221,7 +225,17 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 					);
 					const capped = outputCap ? describeCap(base.description, outputCap) : base.description;
 					return {
-						descriptions: { [shell]: describeShell(syntaxOf(shell), command, cwd === undefined ? capped : describeCwd(capped, cwd), own, declared, groups) },
+						descriptions: {
+							[shell]: describeShell(
+								syntaxOf(shell),
+								command,
+								cwd === undefined ? capped : describeCwd(capped, cwd),
+								listed,
+								declared,
+								groups,
+								own.length - listed.length,
+							),
+						},
 						hiddenDeclarations: hidden,
 					};
 				},

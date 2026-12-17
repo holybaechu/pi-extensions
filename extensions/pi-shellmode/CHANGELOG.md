@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.3]
+
+- The shell's description counts the deferred tools of no namespace that `tool_search` has not loaded, as `- tools (12 tools, 1 unlisted)`, and lists them only in `shellmode tools --list`, as codemode names no deferred tool. A tool that an extension registers deferred to keep it from the model, such as pi-subagents' `subagent_launch`, no longer shows its flags and description there.
+
 ## [0.2.2]
 
 - Its peer dependency on Pi is `>=1.10.0`, the oldest Pi its tests pass on, rather than any version. npm warns when you install it into an older Pi.

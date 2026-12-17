@@ -232,7 +232,7 @@ function usageOf(scope: CommandScope | GroupScope): string {
  * `tools` are those of {@link TOOLS_GROUP}, which the section lists. `declared` names the tools whose declarations the
  * model also sees, so the section does not repeat their guidelines. The system prompt leaves the guidelines of
  * undeclared tools out, so the section shows those under the tool's line. Each of `groups`, a namespace's group, gets
- * one line.
+ * one line. `unlisted` counts the other tools of {@link TOOLS_GROUP}, which only `<command> tools --list` shows.
  */
 export function describeShell(
 	syntax: ShellSyntax,
@@ -241,15 +241,18 @@ export function describeShell(
 	tools: readonly CommandTool[],
 	declared: readonly string[],
 	groups: readonly ToolGroup[] = [],
+	unlisted = 0,
 ): string {
-	if (tools.length === 0 && groups.length === 0) return base;
+	const own = tools.length + unlisted;
+	if (own === 0 && groups.length === 0) return base;
 	const call = `${command} <group> <tool>`;
 	const flags =
 		tools.length === 0
 			? `\`${command} <group> --list\` lists`
-			: groups.length === 0
+			: groups.length === 0 && unlisted === 0
 				? "each tool lists below"
 				: `each tool lists, below or in \`${command} <group> --list\``;
+	const ownLine = `- ${TOOLS_GROUP} (${count(own)}${unlisted > 0 && tools.length > 0 ? `, ${unlisted} unlisted` : ""})${tools.length > 0 ? ":" : ""}`;
 	const lines = [
 		`In this shell, \`${command}\` runs Pi tools, so tool calls mix with ${syntax.mixes}.`,
 		`- \`${call} --key value\`, with the flags ${flags}. \`<json>\` flags take JSON.`,
@@ -258,7 +261,7 @@ export function describeShell(
 		`- Errors go to stderr with a nonzero exit code. \`${command}\` works only while this ${syntax.shell} call runs.`,
 		`- Run independent calls in parallel with ${syntax.parallel}.`,
 		"Groups:",
-		...(tools.length === 0 ? [] : [`- ${TOOLS_GROUP} (${count(tools.length)}):`]),
+		...(own === 0 ? [] : [ownLine]),
 		...tools.flatMap((tool) => [`  - ${toolLine(tool)}`, ...(declared.includes(tool.name) ? [] : items(tool.guidelines ?? [], "    "))]),
 		...groups.map(({ name, description, count: tools }) => `- ${name} (${count(tools)})${description ? `: ${firstLine(description)}` : ""}`),
 	];

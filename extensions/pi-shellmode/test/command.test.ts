@@ -840,6 +840,17 @@ describe("describeShell with bash syntax", () => {
 		]);
 	});
 
+	test("counts the tools group's unlisted tools and points at its list for them", () => {
+		const description = describeShell(BASH_SYNTAX, "shellmode", "Run a command.", [upload], ["bash"], [], 2);
+		assert.match(description, /\n- `shellmode <group> <tool> --key value`, with the flags each tool lists, below or in `shellmode <group> --list`\./);
+		assert.deepEqual(description.split("\n").slice(-3), [
+			"Groups:",
+			"- tools (3 tools, 2 unlisted):",
+			"  - upload --path <str> --content <str>: Upload a file.",
+		]);
+		assert.deepEqual(describeShell(BASH_SYNTAX, "shellmode", "Run a command.", [], ["bash"], [], 1).split("\n").slice(-2), ["Groups:", "- tools (1 tool)"]);
+	});
+
 	test("teaches the same grammar when only namespaces have tools", () => {
 		const description = describeShell(BASH_SYNTAX, "shellmode", "Run a command.", [], ["bash"], [{ name: "ci", count: 2 }]);
 		assert.equal(
