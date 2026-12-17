@@ -63,6 +63,20 @@ An extension command starts no turn for the agent. A one-shot wake that runs one
 
 pi-jobs has no cap on wakes per job and no timeout for quiet jobs. A command that starts with `sleep` runs like any other.
 
+## Herdr
+
+When Pi runs in a [Herdr](https://herdr.dev) pane, pi-jobs reports its running jobs and pending wakes to that pane as the `jobs` metadata token, such as `⚙ 1 job · ⏰ 2 wakes`. The token clears when none are left and when the session ends. Herdr's default Agent sidebar shows no metadata tokens, so add `$jobs` to a row to see it:
+
+```toml
+[ui.sidebar.agents]
+rows = [
+  ["state_icon", "machine", "workspace", "tab"],
+  ["agent", "$jobs"],
+]
+```
+
+pi-jobs runs `herdr` from `HERDR_BIN_PATH`, which Herdr sets in its panes, or from `PATH`. A report Herdr does not take is dropped. The token expires after two minutes unless pi-jobs refreshes it, so a Pi process that dies without clearing it leaves nothing behind for long.
+
 ## Limits
 
 - **One session.** Wakes and jobs belong to the session that made them. When the session ends, pi-jobs cancels every wake, kills every job and deletes the logs. Quitting, `/new`, `/resume` and `/fork` all end the session.

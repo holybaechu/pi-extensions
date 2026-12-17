@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.0]
+
+- In a Herdr pane, pi-jobs reports its running jobs and pending wakes as the pane's `jobs` metadata token, such as `⚙ 1 job · ⏰ 2 wakes`, and clears it when none are left. Add `$jobs` to a row of Herdr's Agent sidebar to see it.
+
 ## [0.1.2]
 
 - Its peer dependency on Pi is `>=1.8.0`, the oldest Pi its tests pass on, rather than any version. npm warns when you install it into an older Pi.
