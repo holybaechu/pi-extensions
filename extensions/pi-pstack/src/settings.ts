@@ -2,12 +2,10 @@
 import { isRecord, type Read, readSettings, type Settings } from "@holybaechu/pi-settings";
 
 /**
- * `routing` adds the instruction that sends larger tasks through poteto-mode: on when left out.
  * `models` maps each role, by the label poteto-mode uses, to a model or, for a panel, a list of models.
  * `defaults` and `budget` record what `/setup-pstack` last wrote, as the rule's `# defaults` and `# budget` lines do.
  */
 export interface PstackSettings {
-	readonly routing: boolean;
 	readonly defaults?: number;
 	readonly budget?: string;
 	readonly models?: Readonly<Record<string, string | readonly string[]>>;
@@ -17,7 +15,6 @@ const isModels = (value: unknown): value is string | readonly string[] =>
 	(typeof value === "string" && value !== "") || (Array.isArray(value) && value.length > 0 && value.every((m) => typeof m === "string" && m !== ""));
 
 const SETTINGS: Settings<PstackSettings> = {
-	routing: { rule: "true or false", parse: (value) => (typeof value === "boolean" ? value : undefined) },
 	defaults: { rule: "a whole number", parse: (value) => (Number.isSafeInteger(value) ? (value as number) : undefined) },
 	budget: { rule: "a string", parse: (value) => (typeof value === "string" ? value : undefined) },
 	models: {
@@ -28,7 +25,7 @@ const SETTINGS: Settings<PstackSettings> = {
 
 /** The settings in `raw`, the `pstack` key of Pi's settings. A setting that is not what it must be counts as left out, and gets one line in `problems`. */
 export function parseSettings(raw: unknown): Read<PstackSettings> {
-	return readSettings("pi-pstack", "pstack", raw, SETTINGS, (given) => ({ ...given, routing: given.routing ?? true }));
+	return readSettings("pi-pstack", "pstack", raw, SETTINGS, (given) => given);
 }
 
 /** The model sheet the skills read, in the shape of Cursor's rule, or undefined when the settings choose no model. */

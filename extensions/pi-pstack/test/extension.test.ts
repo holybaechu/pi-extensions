@@ -31,11 +31,13 @@ function fakeSubagents(calls: Record<string, unknown>[]) {
 
 async function openSession({
 	settings,
+	piSettings,
 	sheet,
 	child,
 	subagentCalls,
 }: {
 	settings?: unknown;
+	piSettings?: Record<string, unknown>;
 	sheet?: string;
 	child?: boolean;
 	subagentCalls?: Record<string, unknown>[];
@@ -45,7 +47,7 @@ async function openSession({
 	const t = await openTestSession({
 		extensions: [pstack, ...(subagentCalls ? [fakeSubagents(subagentCalls)] : [])],
 		skillPaths: [join(import.meta.dirname, "..", "skills")],
-		settings: settings === undefined ? {} : { pstack: settings },
+		settings: { ...piSettings, ...(settings === undefined ? {} : { pstack: settings }) },
 		models: [{ id: "faux-1" }, { id: "claude-opus-5-5" }],
 		async prepare({ agentDir }) {
 			if (sheet !== undefined) await writeFile(join(agentDir, "pstack-models.md"), sheet);
@@ -60,6 +62,11 @@ async function openSession({
 			t.faux.setResponses(responses.map((respond) => (context: Context) => (contexts.push(structuredClone(context)), respond(context))));
 			await t.prompt(prompt);
 			return contexts;
+		},
+		reload: () => t.session.reload(),
+		async compact() {
+			t.faux.setResponses([() => fauxAssistantMessage("summary")]);
+			await t.session.compact();
 		},
 		dispose: t.dispose,
 	};
@@ -100,41 +107,76 @@ test("the pstack setting joins the system prompt as the model sheet", async () =
 	}
 });
 
-test("a session gets the poteto-mode routing instruction until routing is turned off, and a subagent never does", async () => {
-	for (const [options, routed] of [
-		[{}, true],
-		[{ settings: { routing: false } }, false],
-		[{ child: true }, false],
+/** The pstack-mode section a request carried after Pi applied each mid-conversation patch, or undefined when it had none. */
+function modeSection(context: Context): string | undefined {
+	const patches = context.messages.flatMap((message) => {
+		const sections = (message as { role: string; sections?: Record<string, string | null> }).sections;
+		return message.role === "system" && sections && Object.hasOwn(sections, "pstack-mode") ? [sections["pstack-mode"]] : [];
+	});
+	return patches.at(-1) ?? undefined;
+}
+const modeOn = (context: Context) => /poteto-mode[\\/]SKILL\.md/.test(modeSection(context) ?? "");
+
+test("poteto-mode is off until the user turns it on with /poteto-mode or /skill:poteto-mode", async () => {
+	for (const [prompt, on] of [
+		["hello", false],
+		["/poteto-mode fix the flaky test", true],
+		["/poteto-mode", true],
+		["/skill:poteto-mode fix the flaky test", true],
+		["/how does this work", false],
 	] as const) {
-		const session = await openSession(options);
+		const session = await openSession();
 		try {
-			const text = system((await session.run("hello", [reply]))[0]!);
-			assert.equal(/<pstack-routing>[\s\S]*poteto-mode[\\/]SKILL\.md/.test(text), routed, JSON.stringify(options));
+			await session.run(prompt, [reply]);
+			assert.equal(modeOn((await session.run("next task", [reply]))[0]!), on, prompt);
 		} finally {
 			await session.dispose();
 		}
 	}
 });
 
-test("the routing instruction says to read poteto-mode in full and run its review steps", async () => {
+test("the mode section says to follow poteto-mode, run its review steps, and reread it after compaction", async () => {
 	const session = await openSession();
 	try {
-		const text = system((await session.run("hello", [reply]))[0]!);
-		assert.match(text, /Read the poteto-mode skill in full/);
+		const text = modeSection((await session.run("/poteto-mode go", [reply]))[0]!) ?? "";
 		assert.match(text, /deslop before each commit and the no-comments review/);
+		assert.match(text, /read it in full again/);
+	} finally {
+		await session.dispose();
+	}
+});
+
+test("poteto-mode stays on through compaction and /reload, and /poteto-mode off turns it off", async () => {
+	const session = await openSession({ piSettings: { compaction: { keepRecentTokens: 1 } } });
+	try {
+		await session.run("/poteto-mode go", [reply]);
+		await session.compact();
+		assert.ok(modeOn((await session.run("after compaction", [reply]))[0]!));
+		await session.reload();
+		assert.ok(modeOn((await session.run("after reload", [reply]))[0]!));
+		await session.run("/poteto-mode off", []);
+		assert.ok(!modeOn((await session.run("after off", [reply]))[0]!));
+	} finally {
+		await session.dispose();
+	}
+});
+
+test("a subagent's session never turns poteto-mode on", async () => {
+	const session = await openSession({ child: true });
+	try {
+		assert.ok(!modeOn((await session.run("/skill:poteto-mode go", [reply]))[0]!));
 	} finally {
 		await session.dispose();
 	}
 });
 
 test("a malformed setting and the old sheet file each get a warning", async () => {
-	const session = await openSession({ settings: { routing: "yes", models: { "bug-fix": 3 } }, sheet: "bug-fix: opus\n" });
+	const session = await openSession({ settings: { routing: false, models: { "bug-fix": 3 } }, sheet: "bug-fix: opus\n" });
 	try {
 		assert.equal(
 			session.notes.filter((note) => note.includes("pstack.routing") || note.includes("pstack.models") || note.includes("pstack-models.md")).length,
 			3,
 		);
-		assert.match(system((await session.run("hello", [reply]))[0]!), /<pstack-routing>/);
 	} finally {
 		await session.dispose();
 	}
@@ -210,8 +252,8 @@ async function lastRequestToolResults(options: Parameters<typeof openSession>[0]
 	}
 }
 
-test("the first git commit in a session that ran no review skill says to run deslop and no-comments, once", async () => {
-	const results = await lastRequestToolResults({}, "ship it", [commit, commit]);
+test("the first git commit in a poteto-mode session that ran no review skill says to run deslop and no-comments, once", async () => {
+	const results = await lastRequestToolResults({}, "/poteto-mode ship it", [commit, commit]);
 	assert.equal(results.length, 2);
 	assert.match(results[0]!, SHIP_NOTE);
 	assert.match(results[0]!, /run deslop and the no-comments review before the next ship step/);
@@ -227,17 +269,30 @@ test("a git commit after reading deslop's SKILL.md, or after /skill:no-comments,
 		["command", "/no-comments", [commit]],
 	] as const;
 	const noted: [string, boolean][] = [];
-	for (const [label, prompt, responses] of cases) noted.push([label, SHIP_NOTE.test((await lastRequestToolResults({}, prompt, responses)).at(-1)!)]);
+	for (const [label, prompt, responses] of cases) {
+		const session = await openSession();
+		try {
+			await session.run("/poteto-mode", [reply]);
+			const contexts = await session.run(prompt, [...responses, reply]);
+			const results = contexts.at(-1)!.messages.flatMap((message) => (message.role === "toolResult" ? [textOf(message)] : []));
+			noted.push([label, SHIP_NOTE.test(results.at(-1)!)]);
+		} finally {
+			await session.dispose();
+		}
+	}
 	assert.deepEqual(
 		noted,
 		cases.map(([label]) => [label, false]),
 	);
 });
 
-test("a subagent's session and a session with routing off get no review note", async () => {
-	for (const options of [{ child: true }, { settings: { routing: false } }]) {
-		const results = await lastRequestToolResults(options, "ship it", [commit]);
+test("a subagent's session and a session without poteto-mode get no review note", async () => {
+	for (const [options, prompt] of [
+		[{ child: true }, "/skill:poteto-mode ship it"],
+		[{}, "ship it"],
+	] as const) {
+		const results = await lastRequestToolResults(options, prompt, [commit]);
 		assert.equal(results.length, 1);
-		assert.doesNotMatch(results[0]!, SHIP_NOTE, JSON.stringify(options));
+		assert.doesNotMatch(results[0]!, SHIP_NOTE, prompt);
 	}
 });
