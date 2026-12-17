@@ -116,6 +116,17 @@ test("a session gets the poteto-mode routing instruction until routing is turned
 	}
 });
 
+test("the routing instruction says to read poteto-mode in full and run its review steps", async () => {
+	const session = await openSession();
+	try {
+		const text = system((await session.run("hello", [reply]))[0]!);
+		assert.match(text, /Read the poteto-mode skill in full/);
+		assert.match(text, /deslop before each commit and the no-comments review/);
+	} finally {
+		await session.dispose();
+	}
+});
+
 test("a malformed setting and the old sheet file each get a warning", async () => {
 	const session = await openSession({ settings: { routing: "yes", models: { "bug-fix": 3 } }, sheet: "bug-fix: opus\n" });
 	try {
@@ -183,5 +194,50 @@ test("a session without pi-subagents or pi-loop says which packages to install",
 		assert.match(session.notes[0]!, /pi-subagents .* and pi-loop/);
 	} finally {
 		await session.dispose();
+	}
+});
+
+const SHIP_NOTE = /no review skill \(deslop, no-comments, interrogate\) ran this session/;
+const commit = callTool("bash", { command: "git commit --help >/dev/null || true" });
+
+async function lastRequestToolResults(options: Parameters<typeof openSession>[0], prompt: string, responses: readonly ReturnType<typeof callTool>[]) {
+	const session = await openSession(options);
+	try {
+		const contexts = await session.run(prompt, [...responses, reply]);
+		return contexts.at(-1)!.messages.flatMap((message) => (message.role === "toolResult" ? [textOf(message)] : []));
+	} finally {
+		await session.dispose();
+	}
+}
+
+test("the first git commit in a session that ran no review skill says to run deslop and no-comments, once", async () => {
+	const results = await lastRequestToolResults({}, "ship it", [commit, commit]);
+	assert.equal(results.length, 2);
+	assert.match(results[0]!, SHIP_NOTE);
+	assert.match(results[0]!, /run deslop and the no-comments review before the next ship step/);
+	assert.doesNotMatch(results[1]!, SHIP_NOTE);
+});
+
+test("a git commit after reading deslop's SKILL.md, or after /skill:no-comments, has no review note", async () => {
+	const deslop = join(import.meta.dirname, "..", "skills", "deslop", "SKILL.md");
+	const cases = [
+		["bash cat", "ship it", [callTool("bash", { command: `cat ${deslop} >/dev/null` }), commit]],
+		["read", "ship it", [callTool("read", { path: deslop }), commit]],
+		["/skill:", "/skill:no-comments", [commit]],
+		["command", "/no-comments", [commit]],
+	] as const;
+	const noted: [string, boolean][] = [];
+	for (const [label, prompt, responses] of cases) noted.push([label, SHIP_NOTE.test((await lastRequestToolResults({}, prompt, responses)).at(-1)!)]);
+	assert.deepEqual(
+		noted,
+		cases.map(([label]) => [label, false]),
+	);
+});
+
+test("a subagent's session and a session with routing off get no review note", async () => {
+	for (const options of [{ child: true }, { settings: { routing: false } }]) {
+		const results = await lastRequestToolResults(options, "ship it", [commit]);
+		assert.equal(results.length, 1);
+		assert.doesNotMatch(results[0]!, SHIP_NOTE, JSON.stringify(options));
 	}
 });
