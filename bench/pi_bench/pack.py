@@ -27,6 +27,7 @@ from pi_bench import extension
 REPO = extension.REPO
 EXTENSIONS = extension.EXTENSIONS
 LEGACY_EXTENSIONS = "packages"  # where the extensions lived before extensions/
+LIBS = "libs"  # workspace libraries an extension depends on, one dir each, named without the npm scope
 WORKTREE = "worktree"
 
 
@@ -68,8 +69,9 @@ def package_tree(commit: str, name: str) -> str:
     raise ValueError(f"{commit}: holds {name} at none of {EXTENSIONS}/{name}, {LEGACY_EXTENSIONS}/{name} or the root")
 
 
-def _entries_at(tree: str) -> list[tuple[str, int, bytes]]:
-    files = json.loads(git("show", f"{tree}:package.json"))["files"]
+def _entries_at(tree: str, files: list[str] | None = None) -> list[tuple[str, int, bytes]]:
+    if files is None:
+        files = json.loads(git("show", f"{tree}:package.json"))["files"]
     listing = git("ls-tree", "-r", "-z", tree, "--", "package.json", *files).split(b"\0")
     entries = []
     for line in filter(None, listing):
@@ -82,15 +84,15 @@ def _entries_at(tree: str) -> list[tuple[str, int, bytes]]:
     return entries
 
 
-def _worktree_tree(name: str) -> str:
+def _worktree_tree(base: str, shipped: list[str] | None = None) -> str:
     """The package's tree a commit of its files would hold now, untracked files included.
 
     `git add -A` into a copy of the index applies clean filters and line endings as a commit does, and
     keeps the modes the index records. The real index is never touched. The copy keeps its mtime, so git still
     rehashes a file edited in the second the index was written, rather than trust its unchanged size.
     """
-    base = f"{EXTENSIONS}/{name}"
-    shipped = json.loads((REPO / base / "package.json").read_text(encoding="utf-8"))["files"]
+    if shipped is None:
+        shipped = json.loads((REPO / base / "package.json").read_text(encoding="utf-8"))["files"]
     files = [f"{base}/{path}" for path in ["package.json", *shipped]]
     index = Path(git("rev-parse", "--path-format=absolute", "--git-path", "index").decode().strip())
     with tempfile.TemporaryDirectory() as scratch:
@@ -121,10 +123,33 @@ def _tar(name: str, entries: list[tuple[str, int, bytes]]) -> bytes:
     return buffer.getvalue()
 
 
+# A workspace library ships its built dist/, which git does not hold. Its package.json exports src/ in the
+# repo, and Pi loads TypeScript, so the pack carries the library's source in its place.
+LIB_FILES = ["src"]
+
+
+def _workspace_deps(tree: str, ref: str, commit: str, seen: set[str]) -> list[tuple[str, int, bytes]]:
+    """The workspace libraries the package depends on, transitively, under node_modules/ as npm install puts them."""
+    deps = json.loads(git("show", f"{tree}:package.json")).get("dependencies", {})
+    entries = []
+    for dep, spec in sorted(deps.items()):
+        if not spec.startswith("workspace:") or dep in seen:
+            continue
+        seen.add(dep)
+        base = f"{LIBS}/{dep.rsplit('/', 1)[-1]}"
+        if ref == WORKTREE:
+            lib = _worktree_tree(base, LIB_FILES)
+        elif (lib := _git_quiet("rev-parse", "--verify", "--quiet", f"{commit}:{base}")) is None:
+            raise ValueError(f"{commit}: depends on {dep} but holds no {base}")
+        entries += [(f"node_modules/{dep}/{path}", mode, data) for path, mode, data in _entries_at(lib, LIB_FILES)]
+        entries += _workspace_deps(lib, ref, commit, seen)  # hoisted beside it, as npm installs it
+    return entries
+
+
 def pack(ref: str, out_dir: Path, name: str) -> Package:
     commit = resolve(ref)
-    tree = _worktree_tree(name) if ref == WORKTREE else package_tree(commit, name)
-    data = _tar(name, _entries_at(tree))
+    tree = _worktree_tree(f"{EXTENSIONS}/{name}") if ref == WORKTREE else package_tree(commit, name)
+    data = _tar(name, _entries_at(tree) + _workspace_deps(tree, ref, commit, set()))
     digest = hashlib.sha256(data).hexdigest()
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{name}-{digest[:16]}.tar"
