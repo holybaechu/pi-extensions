@@ -143,12 +143,12 @@ describe("tools other extensions register for tool search or late", () => {
 		assert.deepEqual(testSession.session.getActiveToolNames().sort(), ["bash", "codemode", "read", "tool_search"]);
 	});
 
-	test("a namespace's deferred tools get one line, and a deferred tool without one is listed with its flags", async () => {
-		const { declared } = await testSession.bash("true");
-		assert.match(
-			declared.get("bash")?.description ?? "",
-			/\nGroups:\n- tools \(1 tool\):\n {2}- lookup_user --id <int>: Look up a user\.\n- tickets \(2 tools\): The ticket tracker$/,
-		);
+	test("a namespace's deferred tools get one line, and a deferred tool without one is counted, not listed", async () => {
+		const description = (await testSession.bash("true")).declared.get("bash")?.description ?? "";
+		assert.match(description, /\n- `shellmode <group> <tool> --key value`, with the flags `shellmode <group> --list` lists\./);
+		assert.match(description, /\nGroups:\n- tools \(1 tool\)\n- tickets \(2 tools\): The ticket tracker$/);
+		const listed = await testSession.bash("shellmode tools --list");
+		assert.equal(listed.output, "lookup_user --id <int>: Look up a user.\n");
 	});
 
 	test("shellmode --list names the groups, and a line of a group's list is enough to call the tool", async () => {
