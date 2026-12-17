@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.0]
+
+- `shellmode tools read --path <file>` shows the model an image file, such as one pasted with ctrl+v, whose path is all the prompt holds. Shellmode hid Pi's `read` and could not run it, so the model could not see pasted images. The shell's description lists `read` for images alone, with `--path` as its only flag, and the shell still reads text. A session with no other tool for `shellmode` now gets its section, which lists `read`, rather than Pi's bash description alone.
+
 ## [0.2.4]
 
 - Shellmode takes the shell path and command prefix of Pi's bash tool from `@holybaechu/pi-shell`, a new dependency. The shell it runs is unchanged.

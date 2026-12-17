@@ -54,7 +54,7 @@ const upload: ToolSpec = {
 		required: ["path", "content"],
 	},
 };
-const excluded = ["read", "ls", "grep", "find", "edit", "write", "bash", "powershell", "codemode"].map(
+const excluded = ["ls", "grep", "find", "edit", "write", "bash", "powershell", "codemode"].map(
 	(name): ToolSpec => ({ name, description: `${name} tool`, parameters: { type: "object", properties: {} } }),
 );
 const tools = [probe, upload, ...excluded];
@@ -943,6 +943,20 @@ describe("splitTools", () => {
 		const scope = splitTools("shellmode", [...excluded, ns("mcp__fs__write")], namespaceOf, new Map([["mcp__fs", "fs"]]));
 		assert.deepEqual(namesOf(scope), []);
 		assert.deepEqual(leavesOf(scope), [["fs", [["write", "mcp__fs__write"]]]]);
+	});
+
+	test("keeps Pi's read in the tools group, for images alone, and a server's read by its leaf", () => {
+		const read: ToolSpec = {
+			name: "read",
+			description: "Read the contents of a file.",
+			parameters: { type: "object", properties: { path: { type: "string" } } },
+		};
+		const scope = splitTools("shellmode", [read, ns("mcp__fs__read")], namespaceOf, new Map([["mcp__fs", "fs"]]), () => ["Read text."]);
+		const [own] = toolsOf(scope);
+		assert.equal(own?.name, "read");
+		assert.match(own?.description ?? "", /^Show an image file .* to the model/);
+		assert.deepEqual(own?.guidelines, ["Use it for images only. Read text files with the shell."]);
+		assert.deepEqual(leavesOf(scope), [["fs", [["read", "mcp__fs__read"]]]]);
 	});
 
 	test("keeps a tool's full name when its leaf is empty or starts with -, which no command could run", () => {
