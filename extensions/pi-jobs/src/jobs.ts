@@ -2,7 +2,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { createWriteStream, type WriteStream } from "node:fs";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
-import { SHELL_COMMAND_ENV_VAR, type ShellConfig } from "@earendil-works/pi-coding-agent";
+import { SHELL_COMMAND_ENV_VAR } from "@earendil-works/pi-coding-agent";
+import type { BashSpawn } from "@holybaechu/pi-shell";
 
 export type JobState =
 	{ readonly kind: "running" } | { readonly kind: "exited"; readonly code: number | null; readonly signal: string | null; readonly endedAt: number };
@@ -57,23 +58,18 @@ export class Jobs {
 		this.#events = events;
 	}
 
-	async start(options: {
-		command: string;
-		cwd: string;
-		dir: string;
-		shell: ShellConfig;
-		label: string | undefined;
-		pattern: RegExp | undefined;
-	}): Promise<Job> {
-		const { command, cwd, dir, shell, label, pattern } = options;
+	/** Start `spawn`, which Pi's bash tool would run for `command`. */
+	async start(options: { command: string; spawn: BashSpawn; dir: string; label: string | undefined; pattern: RegExp | undefined }): Promise<Job> {
+		const { command, spawn: run, dir, label, pattern } = options;
+		const { shell } = run;
 		const id = `j${++this.#count}`;
 		const log = join(dir, `${id}.log`);
 		const transport = shell.commandTransport ?? "argv";
-		const child = spawn(shell.shell, transport === "argv" ? [...shell.args, command] : shell.args, {
-			cwd,
+		const child = spawn(shell.shell, transport === "argv" ? [...shell.args, run.command] : shell.args, {
+			cwd: run.cwd,
 			// Its own process group on POSIX, so a kill reaches every process the command starts.
 			detached: process.platform !== "win32",
-			env: transport === "env" ? { ...process.env, [SHELL_COMMAND_ENV_VAR]: command } : process.env,
+			env: transport === "env" ? { ...run.env, [SHELL_COMMAND_ENV_VAR]: run.command } : run.env,
 			stdio: [transport === "stdin" ? "pipe" : "ignore", "pipe", "pipe"],
 			windowsHide: true,
 		});
@@ -82,7 +78,7 @@ export class Jobs {
 			child.once("error", reject);
 		});
 		child.on("error", () => {});
-		if (transport === "stdin") child.stdin?.on("error", () => {}).end(command);
+		if (transport === "stdin") child.stdin?.on("error", () => {}).end(run.command);
 		const job: Job = {
 			id,
 			label,

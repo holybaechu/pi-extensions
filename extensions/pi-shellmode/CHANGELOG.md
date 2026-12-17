@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.4]
+
+- Shellmode takes the shell path and command prefix of Pi's bash tool from `@holybaechu/pi-shell`, a new dependency. The shell it runs is unchanged.
+
 ## [0.2.3]
 
 - The shell's description counts the deferred tools of no namespace that `tool_search` has not loaded, as `- tools (12 tools, 1 unlisted)`, and lists them only in `shellmode tools --list`, as codemode names no deferred tool. A tool that an extension registers deferred to keep it from the model, such as pi-subagents' `subagent_launch`, no longer shows its flags and description there.

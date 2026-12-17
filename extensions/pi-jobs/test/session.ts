@@ -22,6 +22,8 @@ export interface SessionOptions {
 	skills?: Record<string, string>;
 	/** Extensions loaded before pi-jobs. */
 	before?: ((pi: ExtensionAPI) => void)[];
+	/** Pi's settings, as settings.json holds them. */
+	settings?: Record<string, unknown>;
 }
 
 export interface TestSession {
@@ -54,7 +56,12 @@ export function slow(ms: number, reply: Reply): Reply {
 }
 
 export async function openSession(options: SessionOptions = {}): Promise<TestSession> {
-	const t = await openTestSession({ mode: options.mode ?? "rpc", skills: options.skills, extensions: [...(options.before ?? []), jobs] });
+	const t = await openTestSession({
+		mode: options.mode ?? "rpc",
+		skills: options.skills,
+		settings: options.settings,
+		extensions: [...(options.before ?? []), jobs],
+	});
 	const { session, faux } = t;
 	const requests: Message[][] = [];
 	const record = (reply: Reply) => (context: { messages: Message[] }) => {
