@@ -1,8 +1,8 @@
+import json
 import os
 import tarfile
 
 import pytest
-
 from pi_bench import pack
 from pi_bench.pack import WORKTREE
 
@@ -146,3 +146,32 @@ def test_the_worktree_packs_without_ignored_build_output(monorepo, tmp_path):
         "pi-shellmode/package.json",
         "pi-shellmode/src/index.ts",
     }
+
+
+@pytest.mark.parametrize("ref", ["HEAD", WORKTREE])
+def test_pack_carries_workspace_libraries_under_node_modules(ref, monorepo, tmp_path):
+    """The container never runs npm install, so a workspace dependency ships inside the pack, transitively."""
+    monorepo.write(
+        {
+            f"extensions/{NAME}/package.json": json.dumps(
+                {"name": NAME, "files": ["src"], "dependencies": {"@s/pi-settings": "workspace:^", "left-pad": "^1"}}
+            ).encode(),
+            f"extensions/{NAME}/src/index.ts": b"import '@s/pi-settings';\n",
+            "libs/pi-settings/package.json": json.dumps(
+                {"name": "@s/pi-settings", "files": ["dist"], "dependencies": {"@s/pi-base": "workspace:*"}}
+            ).encode(),
+            "libs/pi-settings/src/index.ts": b"export {};\n",
+            "libs/pi-settings/test/index.test.ts": b"test\n",
+            "libs/pi-base/package.json": json.dumps({"name": "@s/pi-base", "files": ["dist"]}).encode(),
+            "libs/pi-base/src/index.ts": b"export {};\n",
+        }
+    )
+    monorepo.commit()
+    assert sorted(files(pack.pack(ref, tmp_path, NAME).path)) == [
+        f"{NAME}/node_modules/@s/pi-base/package.json",
+        f"{NAME}/node_modules/@s/pi-base/src/index.ts",
+        f"{NAME}/node_modules/@s/pi-settings/package.json",
+        f"{NAME}/node_modules/@s/pi-settings/src/index.ts",
+        f"{NAME}/package.json",
+        f"{NAME}/src/index.ts",
+    ]
