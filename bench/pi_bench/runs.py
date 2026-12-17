@@ -80,7 +80,8 @@ AUTH = re.compile(
 # run forever.
 OFFLINE = re.compile(
     r"getaddrinfo|ENOTFOUND|EAI_AGAIN|name resolution|network is unreachable|ENETUNREACH|ApiConnectionError"
-    r"|\bConnection error\.|Temporary failure resolving|read operation timed out|lookup \S+: no such host",
+    r"|\bConnection error\.|Temporary failure resolving|read operation timed out|lookup \S+: no such host"
+    r"|Could not resolve host",
     re.IGNORECASE,
 )
 

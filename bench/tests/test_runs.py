@@ -173,6 +173,12 @@ REGISTRY_OFFLINE = (
     '3.12-slim-bookworm": dial tcp: lookup registry-1.docker.io: no such host\n'
 )
 
+# And a network switch at 18:16 on 2026-12-17, while Pi's install fetched its script.
+CURL_OFFLINE = (
+    "Command failed (exit 1): set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/install.sh | bash\n"
+    "curl: (6) Could not resolve host: raw.githubusercontent.com"
+)
+
 
 @pytest.mark.parametrize(
     "exception, message, line",
@@ -184,6 +190,7 @@ REGISTRY_OFFLINE = (
         ),
         ("RuntimeError", PIP_OFFLINE, "#9 49.67 TimeoutError: The read operation timed out"),
         ("RuntimeError", REGISTRY_OFFLINE, REGISTRY_OFFLINE.splitlines()[1]),
+        ("NetworkConnectionError", CURL_OFFLINE, CURL_OFFLINE.splitlines()[1]),
     ],
 )
 def test_a_setup_that_lost_the_network_is_limited_not_errored(tmp_path, exception, message, line):
