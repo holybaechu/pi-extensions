@@ -80,8 +80,17 @@ export type AttachImage = (image: Image) => string;
 /** Takes the text a nested call printed. */
 export type ReportPrinted = (printed: string) => void;
 
-/** Pi's built-in tools. The shell reads, lists, searches and edits files itself, and the rest would recurse or nest an orchestrator. */
-const EXCLUDED = new Set(["read", "ls", "grep", "find", "edit", "write", "bash", "powershell", "codemode"]);
+/** Pi's built-in tools but `read` ({@link IMAGE_READ}). The shell lists, searches and edits files itself, and the rest would recurse or nest an orchestrator. */
+const EXCLUDED = new Set(["ls", "grep", "find", "edit", "write", "bash", "powershell", "codemode"]);
+
+/**
+ * Pi's `read`, which the command runs for images alone: the shell reads text, but only `read` gives the model an image
+ * file, such as one pasted from the clipboard, whose path the prompt holds. Its result's image comes back attached.
+ */
+const IMAGE_READ = {
+	description: "Show an image file (jpg, png, gif or webp) to the model, such as a pasted image's path.",
+	guidelines: ["Use it for images only. Read text files with the shell."],
+};
 
 export function shellmodeTools<T extends { readonly name: string }>(tools: readonly T[]): T[] {
 	return tools.filter((tool) => !EXCLUDED.has(tool.name));
@@ -118,6 +127,13 @@ function ownName({ namespace, alias }: NamespaceName): string {
 	return namespace.startsWith("mcp__") ? namespace.slice("mcp__".length) : (alias ?? namespace);
 }
 
+/** `read`'s schema with `path` alone, as `offset` and `limit` page text, which the shell reads. */
+function pathOnly(parameters: object): object {
+	const { properties } = parameters as { properties?: Record<string, unknown> };
+	const path = properties?.path;
+	return path === undefined ? parameters : { ...parameters, properties: { path }, required: ["path"] };
+}
+
 /**
  * The command's scope: {@link TOOLS_GROUP} with the tools of no namespace, then the group of each namespace `names`
  * names, with its tools. The tools of a namespace without a name are in no group. `guidelinesOf` gives a tool's
@@ -135,6 +151,7 @@ export function splitTools(
 	for (const tool of shellmodeTools(tools)) {
 		const namespace = namespaceOf(tool.name);
 		if (namespace !== undefined) namespaced.get(namespace)?.tools.push(tool);
+		else if (tool.name === "read") own.push({ ...tool, ...IMAGE_READ, parameters: pathOnly(tool.parameters) });
 		else own.push({ ...tool, guidelines: guidelinesOf(tool.name) });
 	}
 	const groups = [...namespaced].map(

@@ -42,6 +42,8 @@ Requests declare no MCP server's tools, whatever exposure Pi's MCP extension giv
 
 A nested call's images go into the shell call's result, after its text, and `shellmode` prints a line for each instead. A shell call takes at most 4 images and 20 MiB of them, decoded. An image past that, or from a nested call that ends after the shell call, is left out, and its line says so. Pi resizes them as it does any tool's images.
 
+The shell reads text files itself, so Pi's `read` is no direct tool. It is `shellmode tools read --path <file>` instead, which the model uses only for images, such as the file Pi saves an image pasted with ctrl+v to and names in the prompt. It takes `--path` alone, and its image comes back as a nested call's does.
+
 ## Output cap
 
 Pi's shell tools keep the last 2,000 lines or 50 KiB of longer output, save all of it to a file, and add a line after it that names the file. Shellmode caps the text the model gets at the same limits by default, so the shell's own output reaches the model as Pi kept it. In place of Pi's line, the model gets one that names the lines it does not see and a command, in the shell's own syntax, that prints them:
