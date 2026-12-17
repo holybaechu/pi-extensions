@@ -1,10 +1,10 @@
 name: Sync pstack
 
-# With the SYNC_APP_CLIENT_ID variable and SYNC_APP_PRIVATE_KEY secret set, a GitHub App opens the pull request, and
-# its push starts CI and the pull request checks like anyone's. The app needs Contents and Pull requests write access
-# on this repository. Without them, github-actions[bot] opens it, which needs the repository setting "Allow GitHub
-# Actions to create and approve pull requests". That push starts no workflow, so the last step dispatches CI and
-# the pull request checks on the branch.
+# With the PSTACK_SYNC_TOKEN secret set, the pull request is opened with that fine-grained personal access token, and
+# its push starts CI and the pull request checks like anyone's. The token needs Contents and Pull requests read and
+# write access on this repository only. Without it, github-actions[bot] opens the pull request, which needs the
+# repository setting "Allow GitHub Actions to create and approve pull requests". That push starts no workflow, so the
+# last step dispatches CI and the pull request checks on the branch.
 
 on:
   schedule:
@@ -26,6 +26,8 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    env:
+      HAS_SYNC_TOKEN: ${{ secrets.PSTACK_SYNC_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -40,16 +42,10 @@ jobs:
           echo "new=$(jq -r .commit extensions/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
           echo "short=$(jq -r '.commit[:7]' extensions/pi-pstack/upstream.json)" >> "$GITHUB_OUTPUT"
           echo "version=$(jq -r .version extensions/pi-pstack/package.json)" >> "$GITHUB_OUTPUT"
-      - id: app
-        if: vars.SYNC_APP_CLIENT_ID != ''
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
-          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
       - id: pr
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
-          token: ${{ steps.app.outputs.token || github.token }}
+          token: ${{ secrets.PSTACK_SYNC_TOKEN || github.token }}
           branch: chore/pstack-sync
           delete-branch: true
           add-paths: extensions/pi-pstack
@@ -61,7 +57,7 @@ jobs:
             Upstream changes: https://github.com/cursor/plugins/compare/${{ steps.sync.outputs.old }}...${{ steps.sync.outputs.new }} (only the directories `extensions/pi-pstack/upstream.json` names matter).
 
             `scripts/sync.ts` wrote every change, and the next upstream change rebuilds this branch from main. Review the upstream changes for anything that changes how the skills use subagents, loops or the model sheet. When one does, fix `overlay/` in a separate pull request to main, not on this branch.
-      - if: steps.app.outputs.token == '' && (steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated')
+      - if: env.HAS_SYNC_TOKEN != 'true' && (steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
