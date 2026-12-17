@@ -2,20 +2,42 @@ version: 2
 updates:
   # Actions are pinned to commit SHAs, and this keeps the pins current.
   - package-ecosystem: github-actions
-    directory: /
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: weekly
+    commit-message:
+      prefix: build(deps)
     groups:
       actions:
         patterns: ["*"]
 
-  # The workspace catalog pins the Pi the tests run on. A new Pi arrives as one pull request, so CI tests it.
+  # The workspace catalog pins the Pi the tests run on and the shared dev tools. A new Pi arrives as its own pull
+  # request, so CI tests it apart from the tools.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: build(deps)
     allow:
       - dependency-name: "@earendil-works/*"
+      - dependency-name: "@biomejs/biome"
+      - dependency-name: "@types/node"
+      - dependency-name: typebox
+      - dependency-name: typescript
     groups:
       pi:
         patterns: ["@earendil-works/*"]
+      dev-tools:
+        patterns: ["*"]
+
+  # The bench's Python dependencies, pinned in bench/uv.lock.
+  - package-ecosystem: uv
+    directory: /bench
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(deps)
+    groups:
+      bench:
+        patterns: ["*"]

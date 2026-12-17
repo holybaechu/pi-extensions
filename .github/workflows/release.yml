@@ -2,7 +2,7 @@ name: Release
 
 # Runs CI on each push to main, then publishes each package whose package.json version is not on npm yet and gives
 # it a GitHub release. npm trusts this workflow through trusted publishing, so there is no npm token. To release a
-# package, bump its version and add its "## [version]" section to its CHANGELOG.md in the same pull request.
+# package, run `node scripts/bump.ts <package> patch|minor|major` and fill in the changelog section it starts.
 
 on:
   push:
@@ -28,8 +28,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release.ts

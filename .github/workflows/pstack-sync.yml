@@ -1,7 +1,10 @@
 name: Sync pstack
 
-# github-actions[bot] opens the pull request, which needs the repository setting "Allow GitHub Actions
-# to create and approve pull requests". Its push starts no workflow, so the last step dispatches CI on the branch.
+# With the PSTACK_SYNC_TOKEN secret set, the pull request is opened with that fine-grained personal access token, and
+# its push starts CI and the pull request checks like anyone's. The token needs Contents and Pull requests read and
+# write access on this repository only. Without it, github-actions[bot] opens the pull request, which needs the
+# repository setting "Allow GitHub Actions to create and approve pull requests". That push starts no workflow, so the
+# last step dispatches CI and the pull request checks on the branch.
 
 on:
   schedule:
@@ -23,10 +26,11 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    env:
+      HAS_SYNC_TOKEN: ${{ secrets.PSTACK_SYNC_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - id: sync
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -41,6 +45,7 @@ jobs:
       - id: pr
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
+          token: ${{ secrets.PSTACK_SYNC_TOKEN || github.token }}
           branch: chore/pstack-sync
           delete-branch: true
           add-paths: extensions/pi-pstack
@@ -52,7 +57,9 @@ jobs:
             Upstream changes: https://github.com/cursor/plugins/compare/${{ steps.sync.outputs.old }}...${{ steps.sync.outputs.new }} (only the directories `extensions/pi-pstack/upstream.json` names matter).
 
             `scripts/sync.ts` wrote every change, and the next upstream change rebuilds this branch from main. Review the upstream changes for anything that changes how the skills use subagents, loops or the model sheet. When one does, fix `overlay/` in a separate pull request to main, not on this branch.
-      - if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+      - if: env.HAS_SYNC_TOKEN != 'true' && (steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run ci.yml --ref chore/pstack-sync
+        run: |
+          gh workflow run ci.yml --ref chore/pstack-sync
+          gh workflow run pr.yml --ref chore/pstack-sync

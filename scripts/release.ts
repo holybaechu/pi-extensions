@@ -3,12 +3,12 @@
 // Run it again after a failure: it skips what is already published and released.
 // --dry-run packs each pending package and runs `npm publish --dry-run`, and creates no release.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { packages as workspacePackages, root } from "./workspace.ts";
 
 const dryRun = process.argv.includes("--dry-run");
-const root = join(import.meta.dirname, "..");
 const out = mkdtempSync(join(tmpdir(), "release-"));
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
 
@@ -36,8 +36,6 @@ function changelogSection(dir: string, version: string): string {
 	return (end === -1 ? body : body.slice(0, end)).trim();
 }
 
-const DIRS = ["extensions", "libs"];
-
 interface Pkg {
 	dir: string;
 	path: string;
@@ -47,16 +45,12 @@ interface Pkg {
 }
 
 function packages(): Pkg[] {
-	const found: Pkg[] = [];
-	for (const parent of DIRS) {
-		for (const dir of readdirSync(join(root, parent))) {
-			const path = join(root, parent, dir);
-			const manifest = JSON.parse(readFileSync(join(path, "package.json"), "utf8"));
-			if (manifest.private) continue;
+	const found = workspacePackages()
+		.filter((pkg) => !pkg.manifest.private)
+		.map(({ dir, path, manifest }) => {
 			const deps = [manifest.dependencies, manifest.peerDependencies, manifest.optionalDependencies].flatMap((field) => Object.keys(field ?? {}));
-			found.push({ dir, path, name: manifest.name, version: manifest.version, deps });
-		}
-	}
+			return { dir, path, name: manifest.name, version: manifest.version, deps };
+		});
 	const dirs = found.map((pkg) => pkg.dir);
 	const twice = dirs.find((dir, i) => dirs.indexOf(dir) !== i);
 	if (twice) throw new Error(`two packages sit in a dir named ${twice}, so their release tags would clash`);

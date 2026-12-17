@@ -1,0 +1,38 @@
+name: Pull request
+
+# Checks what a pull request will do to history and releases: its commits and title follow Conventional Commits, each
+# package that changes what it ships has a new version and changelog section, and the packages it would publish pack.
+# The ruleset on main requires the `pr` job. It reruns when the title or labels change. Sync pstack dispatches it on
+# its branch when no app token starts it, and a dispatched run compares the branch with main and has no title.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Commits and title follow Conventional Commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        run: node scripts/check-commits.ts "$BASE" HEAD
+      - name: Changed packages have a new version
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+          SKIP_RELEASE: ${{ contains(github.event.pull_request.labels.*.name, 'skip-release') && '1' || '' }}
+        run: node scripts/check-versions.ts "$BASE"
+      - name: The packages a merge would publish pack
+        run: node scripts/release.ts --dry-run
