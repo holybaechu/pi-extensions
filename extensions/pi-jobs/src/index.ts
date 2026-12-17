@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { type ExtensionAPI, type ExtensionContext, getShellConfig } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { formatDuration, parseDuration } from "./duration.ts";
+import { HerdrStatus } from "./herdr.ts";
 import { type Job, Jobs, RECENT_LINES } from "./jobs.ts";
 import { type Fire, type Schedule, type Wake, Wakes } from "./wakes.ts";
 
@@ -34,6 +35,12 @@ export default function jobs(pi: ExtensionAPI): void {
 		match: (job, lines) => queue({ job, kind: "match", text: matchText(job, lines) }),
 		exit: (job) => queue({ job, kind: "exit", text: exitText(job) }),
 	});
+	const herdr = HerdrStatus.fromEnv(process.env, (args) => pi.exec(process.env.HERDR_BIN_PATH || "herdr", args, { timeout: 5_000 }));
+
+	function showPending(): Promise<void> | undefined {
+		const jobs = background.list().filter((job) => job.state.kind === "running").length;
+		return herdr?.show({ jobs, wakes: wakes.list().length });
+	}
 
 	function queue(notice: Notice): void {
 		notices.push(notice);
@@ -42,6 +49,7 @@ export default function jobs(pi: ExtensionAPI): void {
 
 	/** Deliver the next pending notice batch or wake fire, if the session is idle and took the last delivery. */
 	function drain(): void {
+		void showPending();
 		clearTimeout(retry);
 		retry = undefined;
 		if (!ctx || (notices.length === 0 && !wakes.hasDue())) return;
@@ -61,6 +69,7 @@ export default function jobs(pi: ExtensionAPI): void {
 		}
 		const fire = wakes.takeDue();
 		if (fire) deliver(fire);
+		void showPending();
 	}
 
 	function deliver(fire: Fire): void {
@@ -115,6 +124,7 @@ export default function jobs(pi: ExtensionAPI): void {
 
 	async function cancel(id: string): Promise<string> {
 		const wake = wakes.cancel(id);
+		void showPending();
 		if (wake) return `Cancelled wake ${id}. It will not fire again.`;
 		const job = background.get(id);
 		if (!job) throw new Error(unknownId(id));
@@ -124,6 +134,7 @@ export default function jobs(pi: ExtensionAPI): void {
 		}
 		notices = notices.filter((notice) => notice.job !== job);
 		await background.kill(id);
+		void showPending();
 		return job.state.kind === "exited"
 			? `Killed job ${id} and the processes it started. Its exit will not wake you.`
 			: `Sent job ${id} a kill, but it has not exited yet. Its exit will not wake you.`;
@@ -163,6 +174,7 @@ export default function jobs(pi: ExtensionAPI): void {
 			const schedule = parseSchedule(params);
 			if (params.prompt.trim() === "") throw new Error("prompt is empty.");
 			const wake = wakes.add(params.prompt, params.label?.trim() || undefined, schedule, params.fire_now === true);
+			void showPending();
 			return { content: [{ type: "text", text: `Scheduled ${wakeLine(wake)}` }], details: { id: wake.id } };
 		},
 	});
@@ -194,6 +206,7 @@ export default function jobs(pi: ExtensionAPI): void {
 				label: params.label?.trim() || undefined,
 				pattern,
 			});
+			void showPending();
 			return {
 				content: [{ type: "text", text: `Started job ${named(job)}, pid ${job.pid}: ${job.command}\nLog: ${job.log}` }],
 				details: { id: job.id, pid: job.pid, log: job.log },
@@ -278,6 +291,7 @@ export default function jobs(pi: ExtensionAPI): void {
 		notices = [];
 		wakes.clear();
 		await background.killAll();
+		await showPending();
 		const dir = logDir;
 		logDir = undefined;
 		if (dir) await rm(await dir, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
