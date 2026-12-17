@@ -2,6 +2,7 @@
 
 - **Question.** Does pi-shellmode (A) cost less than codemode (B) and Pi's default tools (C) on coding and shell tasks, while solving no fewer?
 - **Candidate.** bb0d60eb05708af4ba6342cc2e6023a6e09df412 (the working tree at HEAD, clean, packed), pi-shellmode as shipped. No diff: this compares modes, not a change.
+  - Amended before any valid run: the runs start from 5dea363, which adds the bench pack fix (#10) for the workspace dependency `@holybaechu/pi-settings`. `git diff bb0d60e 5dea363 -- extensions/pi-shellmode libs ':!extensions/pi-shellmode/bench'` is empty, so the extension each arm runs is the same. A first launch at dc4bc46 was stopped after 11 runs, because the candidate could not load that dependency; its runs are discarded.
 - **Baselines.** `codemode` = pi:codemode (Pi's codemode-only mode); `default` = pi:default (Pi 1.10.0's default tools, no extension). Each is judged separately.
 - **Model.** claude-sonnet-5-5, Pi 1.10.0 defaults
 - **Split and reps.** heldout, 3 reps per task and arm, sources swe-rebench, shellbench. Tasks from `extensions/pi-shellmode/bench/frozen.json` (e3ef0deb7ad33b3d89962f7620229a99e7cb08fce96445b9673370a12a123af3).
