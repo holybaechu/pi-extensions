@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1]
+
+- A job runs as Pi's bash tool would run its command: after the `shellCommandPrefix` setting, with Pi's bin dir on PATH, and with this session's `PI_SESSION_ID` and other `PI_*` variables. A job started by a subagent used to see the variables of the Pi that started it, and ran without the prefix. pi-jobs gets this from `@holybaechu/pi-shell`, a new dependency.
+
 ## [0.2.0]
 
 - In a Herdr pane, pi-jobs reports its running jobs and pending wakes as the pane's `jobs` metadata token, such as `⚙ 1 job · ⏰ 2 wakes`, and clears it when none are left. Add `$jobs` to a row of Herdr's Agent sidebar to see it.
