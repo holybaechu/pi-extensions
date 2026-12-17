@@ -12,8 +12,8 @@ import {
 	type ExtensionAPI,
 	getAgentDir,
 	getShellConfig,
-	SettingsManager,
 } from "@earendil-works/pi-coding-agent";
+import { bashToolOptions } from "@holybaechu/pi-shell";
 import type { Shell } from "./command.ts";
 
 export type ShellExecute = ReturnType<typeof createBashToolDefinition>["execute"];
@@ -42,16 +42,13 @@ export type ShellTransport = (pi: ExtensionAPI, adjust: (spawn: BashSpawnContext
 export const bashExecute: ShellTransport = (pi, adjust) => async (toolCallId, params, signal, onUpdate, ctx) => {
 	const script = process.platform === "win32" ? join(tmpdir(), `pi-bash-${randomBytes(8).toString("hex")}.sh`) : undefined;
 	try {
-		const settings = pi.getSettings();
-		// Pi's own bash reads the setting through SettingsManager, which expands `~` and Git Bash's `/c/...` form.
-		const shellPath = SettingsManager.inMemory({ shellPath: settings.shellPath }).getShellPath();
+		const options = bashToolOptions(pi.getSettings());
 		const bash = createBashToolDefinition(ctx.cwd, {
-			shellPath,
-			commandPrefix: settings.shellCommandPrefix,
+			...options,
 			spawnHook: (spawn) => {
 				const adjusted = adjust(spawn);
 				// WSL's bash.exe reads the command from stdin, intact, and could not open a Windows path.
-				if (!script || getShellConfig(shellPath).commandTransport === "stdin") return adjusted;
+				if (!script || getShellConfig(options.shellPath).commandTransport === "stdin") return adjusted;
 				writeFileSync(script, `${adjusted.command}\n`);
 				return { ...adjusted, command: `. ${shellQuote(script.replaceAll("\\", "/"))}` };
 			},

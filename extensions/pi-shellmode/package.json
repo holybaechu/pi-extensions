@@ -37,7 +37,8 @@
     "access": "public"
   },
   "dependencies": {
-    "@holybaechu/pi-settings": "workspace:^"
+    "@holybaechu/pi-settings": "workspace:^",
+    "@holybaechu/pi-shell": "workspace:^"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": ">=1.10.0"
