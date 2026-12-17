@@ -28,8 +28,8 @@ setInterval(() => {}, 1000);`,
 	"quick.js": `console.log("done quickly");`,
 };
 
-async function open(): Promise<TestSession> {
-	t = await openSession();
+async function open(settings?: Record<string, unknown>): Promise<TestSession> {
+	t = await openSession({ settings });
 	for (const [name, source] of Object.entries(SCRIPTS)) await writeFile(join(t.cwd, name), source);
 	return t;
 }
@@ -105,4 +105,12 @@ test("session shutdown kills every job's processes, cancels wakes and removes th
 	await s.until(() => !existsSync(dirname(log)), "the log directory to go");
 	await sleep(600);
 	assert.equal(s.requests.length, requests, "a wake fired after shutdown");
+});
+
+test("a job runs as the bash tool would: after the settings' command prefix, with this session's variables", async () => {
+	const s = await open({ shellCommandPrefix: "export FROM_PREFIX=yes" });
+	const result = await s.call("start_job", { command: `echo "prefix=$FROM_PREFIX session=$PI_SESSION_ID"` });
+	assert.equal(result.isError, false, result.text);
+	await s.until(() => jobWakes(s).length === 1, "the exit wake");
+	assert.equal(readFileSync(result.details.log as string, "utf8").trim(), `prefix=yes session=${s.session.sessionManager.getSessionId()}`);
 });

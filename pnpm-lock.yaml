@@ -208,6 +208,10 @@ importers:
         version: 2.6.11
 
   extensions/pi-jobs:
+    dependencies:
+      '@holybaechu/pi-shell':
+        specifier: workspace:^
+        version: link:../../libs/pi-shell
     devDependencies:
       '@earendil-works/pi-ai':
         specifier: 'catalog:'
@@ -297,6 +301,9 @@ importers:
       '@holybaechu/pi-settings':
         specifier: workspace:^
         version: link:../../libs/pi-settings
+      '@holybaechu/pi-shell':
+        specifier: workspace:^
+        version: link:../../libs/pi-shell
     devDependencies:
       '@earendil-works/pi-ai':
         specifier: 'catalog:'

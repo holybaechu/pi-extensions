@@ -1,7 +1,8 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type ExtensionAPI, type ExtensionContext, getShellConfig } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { bashSpawn } from "@holybaechu/pi-shell";
 import { Type } from "typebox";
 import { formatDuration, parseDuration } from "./duration.ts";
 import { HerdrStatus } from "./herdr.ts";
@@ -200,9 +201,8 @@ export default function jobs(pi: ExtensionAPI): void {
 			logDir ??= mkdtemp(join(tmpdir(), "pi-jobs-"));
 			const job = await background.start({
 				command: params.command,
-				cwd: context.cwd,
+				spawn: await bashSpawn(pi.getSettings(), params.command, context),
 				dir: await logDir,
-				shell: getShellConfig(pi.getSettings().shellPath),
 				label: params.label?.trim() || undefined,
 				pattern,
 			});
