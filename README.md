@@ -10,9 +10,10 @@ Extensions for the [Pi](https://pi.dev) coding agent. Each one is its own npm pa
 | [@holybaechu/pi-jobs](extensions/pi-jobs) | Let the agent wake itself later with scheduled prompts and background jobs that report back. |
 | [@holybaechu/pi-pstack](extensions/pi-pstack) | pstack's skills and agents from Cursor's plugins, with pi-subagents running the subagents and pi-loop running `/loop`. A pull request moves it to each new upstream commit. |
 
-Two packages under `libs/` are shared by the others rather than installed into Pi:
+Three packages under `libs/` are shared by the others rather than installed into Pi:
 
 - [@holybaechu/pi-settings](libs/pi-settings) reads and checks an extension's key of Pi's `settings.json`.
+- [@holybaechu/pi-shell](libs/pi-shell) tells an extension what Pi's bash tool would run, so its own commands run in the same shell, prefix and env.
 - `libs/pi-test`, which is private, opens a real Pi session on a faux model for the extensions' tests.
 
 Install one with `pi install npm:@holybaechu/<package>`. See [CONTRIBUTING.md](CONTRIBUTING.md) to work on them.
