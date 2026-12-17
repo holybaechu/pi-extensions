@@ -1,7 +1,9 @@
 name: Dependabot auto-merge
 
 # Turns on auto-merge for each Dependabot pull request, so it merges once the checks the ruleset on main requires pass.
-# It needs the repository setting "Allow auto-merge".
+# It needs the repository setting "Allow auto-merge". A merge that the workflow's own token turns on pushes to main as
+# github-actions, and that push starts no workflow, so Release would not run. With the PSTACK_SYNC_TOKEN Dependabot
+# secret set (Dependabot's runs read only Dependabot secrets), the merge pushes as that token's owner and Release runs.
 on: pull_request
 
 permissions:
@@ -14,6 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PSTACK_SYNC_TOKEN || github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: gh pr merge --auto --merge "$PR_URL"
