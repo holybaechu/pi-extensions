@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- `/poteto-mode` turns poteto-mode on for the session, and `/poteto-mode off` turns it off. While it is on, the system prompt points to the skill on every request, so its rules outlast compaction. `/skill:poteto-mode` turns it on too.
+- Removes the `pstack.routing` setting and the routing instruction every session got. A session follows `poteto-mode` only once you turn the mode on, and only then gets the review note before a ship step. A leftover `routing` key gets the unknown-setting warning.
+
 ## [0.3.0]
 
 - The routing instruction says to read `poteto-mode` in full and follow every step of its playbook, including `deslop` before commit and the `no-comments` review before review or ship.

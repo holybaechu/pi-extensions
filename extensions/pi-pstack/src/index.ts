@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join, matchesGlob, relative, resolve } from "node:path";
-import { type ExtensionAPI, getAgentDir, parseFrontmatter } from "@earendil-works/pi-coding-agent";
+import { type ExtensionAPI, type ExtensionContext, getAgentDir, parseFrontmatter } from "@earendil-works/pi-coding-agent";
 import { piModel } from "./cursor.ts";
 import { parseSettings, renderSheet } from "./settings.ts";
 
@@ -12,20 +12,15 @@ const PARALLEL_CALLS =
 	"If you intend to call multiple tools and there are no dependencies between the calls, make all of the independent calls in the same response, otherwise you MUST wait for previous calls to finish first to determine the dependent values.";
 const TOOLS_NOTE = `pstack skills are written for Cursor. When one names a Cursor tool (Task, AskQuestion, Await), a Cursor model slug, a ~/.cursor path, or a cursor-team-kit skill, read ${PI_TOOLS} for the Pi equivalent before following it.`;
 
-// Other pstack ports add this at session start. A subagent's session goes without it, as a Cursor subagent does.
-const ROUTING = `You have pstack. Read the poteto-mode skill in full (${join(SKILLS, "poteto-mode", "SKILL.md")}), not just its first lines, when a task meets any of these:
-
-- it touches more than one file, or changes a signature other files call
-- it involves a design or architecture choice
-- it is a bug whose cause is not yet known, or a performance issue
-
-Then open the playbook it routes the task to and follow all of its steps, including deslop before each commit and the no-comments review before review or ship. For smaller tasks, such as a contained change to one file with an obvious test, a question, or a one-line edit, work directly and verify on the real artifact. When the intent is already specific, load that skill directly: tdd, architect, how, why, arena, or interrogate. The user's instructions (AGENTS.md, direct requests) take precedence.`;
+const POTETO_MODE = join(SKILLS, "poteto-mode", "SKILL.md");
+const MODE_ENTRY = "pstack-mode";
+const MODE = `poteto-mode is on for this session: the user turned it on with /poteto-mode. Follow ${POTETO_MODE} and the playbook it routes each task to, including deslop before each commit and the no-comments review before review or ship. If the skill's text is no longer in your context, as after compaction, read it in full again before you go on. The user turns the mode off with /poteto-mode off.`;
 
 const REVIEW_SKILLS = ["deslop", "no-comments", "interrogate"];
 const SHIP_COMMAND = /\b(?:git(?:\s+-[Cc]\s+\S+|\s+--\S+)*\s+(?:commit|push)|gh\s+pr\s+(?:create|merge)|p?npm\s+publish)(?![\w-])/;
 const SKILL_FILE = /[\\/]skills[\\/]([\w.-]+)[\\/]SKILL\.md/g;
 const SKILL_COMMAND = /^\/skill:([\w.-]+)/;
-const SHIP_NOTE = `pstack: no review skill (${REVIEW_SKILLS.join(", ")}) ran this session. If this change met the routing conditions, run deslop and the no-comments review before the next ship step: read ${join(SKILLS, "deslop", "SKILL.md")} and ${join(SKILLS, "no-comments", "SKILL.md")}.`;
+const SHIP_NOTE = `pstack: no review skill (${REVIEW_SKILLS.join(", ")}) ran this session. poteto-mode is on, so run deslop and the no-comments review before the next ship step: read ${join(SKILLS, "deslop", "SKILL.md")} and ${join(SKILLS, "no-comments", "SKILL.md")}.`;
 
 interface Skill {
 	readonly name: string;
@@ -49,23 +44,37 @@ export default function pstack(pi: ExtensionAPI): void {
 	const skills = readSkills();
 	const readSettings = () => parseSettings((pi.getSettings() as { pstack?: unknown }).pstack);
 
+	// The latest mode entry on the branch decides, so /reload, resume and /tree each see the mode the branch last set.
+	const modeOn = (ctx: ExtensionContext) => {
+		if (process.env.PI_SUBAGENT_CHILD === "1") return false;
+		const entry = ctx.sessionManager.getBranch().findLast((e) => e.type === "custom" && e.customType === MODE_ENTRY);
+		return entry?.type === "custom" && entry.data === true;
+	};
+
 	// Cursor offers each pstack skill as /<name>; Pi offers /skill:<name>.
 	for (const skill of skills) {
 		pi.registerCommand(skill.name, {
-			description: skill.description,
-			handler: async (args) =>
-				pi.sendUserMessage(`/skill:${skill.name}${args.trim() ? ` ${args.trim()}` : ""}`, { deliverAs: "followUp", expandPromptTemplates: true }),
+			description:
+				skill.name === "poteto-mode" ? `${skill.description} Turns poteto-mode on for the session; /poteto-mode off turns it off.` : skill.description,
+			handler: async (args, ctx) => {
+				if (skill.name === "poteto-mode" && args.trim() === "off") {
+					if (modeOn(ctx)) pi.appendEntry(MODE_ENTRY, false);
+					ctx.ui.notify("poteto-mode is off for this session.", "info");
+					return;
+				}
+				pi.sendUserMessage(`/skill:${skill.name}${args.trim() ? ` ${args.trim()}` : ""}`, { deliverAs: "followUp", expandPromptTemplates: true });
+			},
 		});
 	}
 
-	pi.on("before_agent_start", (event) => {
+	pi.on("before_agent_start", (event, ctx) => {
 		const sections = event.systemPromptOptions.sections;
 		sections["pstack-parallel-calls"] = PARALLEL_CALLS;
 		sections["pstack-pi-tools"] = TOOLS_NOTE;
 		const { config: settings } = readSettings();
 		const sheet = renderSheet(settings);
 		if (sheet !== undefined) sections["pstack-models"] = sheet;
-		if (settings.routing && process.env.PI_SUBAGENT_CHILD !== "1") sections["pstack-routing"] = ROUTING;
+		if (modeOn(ctx)) sections["pstack-mode"] = MODE;
 	});
 
 	// Pi has no hook that loads a skill when a file is touched, so the first matching tool result says to load it.
@@ -87,18 +96,20 @@ export default function pstack(pi: ExtensionAPI): void {
 	const names = new Set(skills.map((s) => s.name));
 	const loaded = new Set<string>();
 	let reminded = false;
-	pi.on("input", (event) => {
+	pi.on("input", (event, ctx) => {
 		const name = SKILL_COMMAND.exec(event.text)?.[1];
-		if (name && names.has(name)) loaded.add(name);
+		if (!name || !names.has(name)) return;
+		loaded.add(name);
+		if (name === "poteto-mode" && !modeOn(ctx)) pi.appendEntry(MODE_ENTRY, true);
 	});
 	pi.on("tool_result", (event) => {
 		for (const arg of Object.values(event.input))
 			if (typeof arg === "string") for (const [, name] of arg.matchAll(SKILL_FILE)) if (names.has(name!)) loaded.add(name!);
 	});
-	pi.on("tool_result", (event) => {
+	pi.on("tool_result", (event, ctx) => {
 		const command = event.input.command;
 		if (reminded || event.toolName !== "bash" || event.isError || typeof command !== "string" || !SHIP_COMMAND.test(command)) return;
-		if (process.env.PI_SUBAGENT_CHILD === "1" || !readSettings().config.routing || REVIEW_SKILLS.some((name) => loaded.has(name))) return;
+		if (!modeOn(ctx) || REVIEW_SKILLS.some((name) => loaded.has(name))) return;
 		reminded = true;
 		return { content: [...event.content, { type: "text", text: SHIP_NOTE }], structuredContent: event.structuredContent };
 	});
