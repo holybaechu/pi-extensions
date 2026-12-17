@@ -27,12 +27,20 @@ describe("Pi's default tools, and no extension tools", () => {
 		assert.deepEqual(testSession.session.getActiveToolNames().sort(), ["bash", "edit", "read", "write"]);
 	});
 
-	test("the bash description is Pi's own with the cap's limit and the directory, because shellmode has nothing to call", async () => {
+	test("the bash description is Pi's own with the cap's limit and the directory, then a section that lists Pi's read alone", async () => {
 		const plain = await openSession({});
 		try {
 			const pis = (await plain.declarations()).get("bash")?.description;
 			assert.ok(pis, "Pi declared no bash");
-			assert.equal((await testSession.declarations()).get("bash")?.description, describeCwd(describeCap(pis, DEFAULT_OUTPUT_CAP), "<cwd>"));
+			const description = (await testSession.declarations()).get("bash")?.description ?? "";
+			assert.ok(
+				description.startsWith(`${describeCwd(describeCap(pis, DEFAULT_OUTPUT_CAP), "<cwd>")}\n\nIn this shell, \`shellmode\` runs Pi tools`),
+				description,
+			);
+			assert.match(
+				description,
+				/\nGroups:\n- tools \(1 tool\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.$/,
+			);
 		} finally {
 			await plain.dispose();
 		}
@@ -49,7 +57,7 @@ describe("Pi's default tools, and no extension tools", () => {
 		];
 		for (const [name, args] of calls) {
 			const { output } = await testSession.bash(`shellmode tools ${name} ${args}\necho "exit=$?"`);
-			assert.equal(output, `unknown tool "${name}" of shellmode tools\nexit=2\n`);
+			assert.equal(output, `unknown tool "${name}" of shellmode tools\nTools: read\nexit=2\n`);
 		}
 		assert.equal(await readFile(notes, "utf8"), "alpha\n");
 	});
@@ -85,7 +93,7 @@ describe("declare", () => {
 
 	test("a declared edit is still no tool of shellmode", async () => {
 		const { output } = await testSession.bash('shellmode tools edit --path notes.txt\necho "exit=$?"');
-		assert.equal(output, 'unknown tool "edit" of shellmode tools\nexit=2\n');
+		assert.equal(output, 'unknown tool "edit" of shellmode tools\nTools: read\nexit=2\n');
 	});
 });
 
@@ -145,16 +153,19 @@ describe("tools other extensions register for tool search or late", () => {
 
 	test("a namespace's deferred tools get one line, and a deferred tool without one is counted, not listed", async () => {
 		const description = (await testSession.bash("true")).declared.get("bash")?.description ?? "";
-		assert.match(description, /\n- `shellmode <group> <tool> --key value`, with the flags `shellmode <group> --list` lists\./);
-		assert.match(description, /\nGroups:\n- tools \(1 tool\)\n- tickets \(2 tools\): The ticket tracker$/);
+		assert.match(description, /\n- `shellmode <group> <tool> --key value`, with the flags each tool lists, below or in `shellmode <group> --list`\./);
+		assert.match(
+			description,
+			/\nGroups:\n- tools \(2 tools, 1 unlisted\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n- tickets \(2 tools\): The ticket tracker$/,
+		);
 		const listed = await testSession.bash("shellmode tools --list");
-		assert.equal(listed.output, "lookup_user --id <int>: Look up a user.\n");
+		assert.match(listed.output, /^read --path <str>: [^]*\nlookup_user --id <int>: Look up a user\.\n$/);
 	});
 
 	test("shellmode --list names the groups, and a line of a group's list is enough to call the tool", async () => {
 		assert.equal(
 			(await testSession.bash("shellmode --list")).output,
-			"tools: 1 tool. shellmode tools --list lists it\ntickets: 2 tools. shellmode tickets --list lists them\n",
+			"tools: 2 tools. shellmode tools --list lists them\ntickets: 2 tools. shellmode tickets --list lists them\n",
 		);
 		const { output, isError } = await testSession.bash("shellmode tickets --list | grep tickets_get");
 		assert.equal(isError, false, output);
@@ -270,7 +281,10 @@ describe("guidelines of the tools the section lists", () => {
 
 	test("the section lists the extension's tools and says nothing of Pi's edit and write", async () => {
 		const description = (await testSession.declarations()).get("bash")?.description ?? "";
-		assert.match(description, /\nGroups:\n- tools \(2 tools\):\n {2}- lookup_ticket --id <int>: .*\n {4}- .*\n {2}- lookup_user --id <int>: Look up a user\.$/);
+		assert.match(
+			description,
+			/\nGroups:\n- tools \(3 tools\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n {2}- lookup_ticket --id <int>: .*\n {4}- .*\n {2}- lookup_user --id <int>: Look up a user\.$/,
+		);
 		// No edit guidance, no search/replace markers, and none of Pi's edit guidelines.
 		assert.doesNotMatch(description, /\b(edit|write)\b|<{7}|>{7}/);
 	});
@@ -365,6 +379,9 @@ describe("codemode tools of no namespace", () => {
 		const { declared, system } = await testSession.bash("true");
 		assert.deepEqual([...declared.keys()], ["bash"]);
 		assert.deepEqual(codemodeSections(system), []);
-		assert.match(declared.get("bash")?.description ?? "", /\n- tools \(1 tool\):\n {2}- loose --n <int>: A tool of no namespace\.$/);
+		assert.match(
+			declared.get("bash")?.description ?? "",
+			/\n- tools \(2 tools\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n {2}- loose --n <int>: A tool of no namespace\.$/,
+		);
 	});
 });

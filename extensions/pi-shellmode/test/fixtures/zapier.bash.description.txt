@@ -1,10 +1,13 @@
 Execute a bash command in `<cwd>`, so never begin a command with a `cd` to it. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.
 
 In this shell, `shellmode` runs Pi tools, so tool calls mix with pipes, loops, and other CLIs.
-- `shellmode <group> <tool> --key value`, with the flags `shellmode <group> --list` lists. `<json>` flags take JSON.
+- `shellmode <group> <tool> --key value`, with the flags each tool lists, below or in `shellmode <group> --list`. `<json>` flags take JSON.
 - `shellmode <group> <tool> --help` describes a tool. `shellmode --json <group> <tool> ...` prints its structured output as JSON.
 - A call's JSON result is shown compactly wherever the output prints it whole. Pipes, files and variables hold the exact JSON.
 - Errors go to stderr with a nonzero exit code. `shellmode` works only while this bash call runs.
 - Run independent calls in parallel with `&` and `wait`.
 Groups:
+- tools (1 tool):
+  - read --path <str>: Show an image file (jpg, png, gif or webp) to the model, such as a pasted image's path.
+    - Use it for images only. Read text files with the shell.
 - zapier (2 tools): Echoes text back

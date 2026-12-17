@@ -113,7 +113,10 @@ for (const exposure of ["deferred", "codemode"] as const) {
 		test("requests declare bash alone, whose description gives the server one line", async () => {
 			const { declared } = await testSession.bash("true");
 			assert.deepEqual([...declared.keys()], ["bash"]);
-			assert.match(declared.get("bash")?.description ?? "", /\n\nIn this shell, `shellmode` runs Pi tools[^]*\nGroups:\n- demo \(2 tools\): Echoes text back$/);
+			assert.match(
+				declared.get("bash")?.description ?? "",
+				/\n\nIn this shell, `shellmode` runs Pi tools[^]*\nGroups:\n- tools \(1 tool\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n- demo \(2 tools\): Echoes text back$/,
+			);
 		});
 
 		test(`the ${exposure === "codemode" ? "codemode" : "mcp_servers"} section the model receives names the server's group, from the first request on`, async () => {
@@ -142,9 +145,9 @@ for (const exposure of ["deferred", "codemode"] as const) {
 
 		test("shellmode --list lists the server's group, and Pi's full tool name is no group", async () => {
 			const list = await testSession.bash("shellmode --list");
-			assert.equal(list.output, "demo: 2 tools. shellmode demo --list lists them\n");
+			assert.equal(list.output, "tools: 1 tool. shellmode tools --list lists it\ndemo: 2 tools. shellmode demo --list lists them\n");
 			const { output } = await testSession.bash('shellmode mcp__demo__upper --text hi\necho "exit=$?"');
-			assert.equal(output, 'unknown group "mcp__demo__upper"\nGroups: demo\nexit=2\n');
+			assert.equal(output, 'unknown group "mcp__demo__upper"\nGroups: tools, demo\nexit=2\n');
 		});
 	});
 }
@@ -174,6 +177,8 @@ describe("one codemode MCP server named zapier, with bash alone", () => {
 
 	test("the bash description, the codemode section, and the calls' output stay as test/fixtures/zapier.bash.description.txt and this test pin them", async () => {
 		const description = await readFile(new URL("./fixtures/zapier.bash.description.txt", import.meta.url), "utf8");
+		// The first request goes out before the server connects, so the Shellmode section lists Pi's read alone.
+		const first = description.replace("each tool lists, below or in `shellmode <group> --list`.", "each tool lists below.").replace(/\n- zapier .*$/, "");
 		// Pi lists the server while it connects, and again once it connected, as the section changed.
 		const section = `${CODEMODE_INTRO}\n- zapier: Echoes text back`;
 		const calls = [
@@ -182,14 +187,13 @@ describe("one codemode MCP server named zapier, with bash alone", () => {
 			["shellmode zapier echo --text cash", "echo: cash\n"],
 			["shellmode zapier upper --help", "Upper-case text\n\nUsage: shellmode zapier [--json] upper [flags]\nFlags:\n  --text <string> (required)\n"],
 			["shellmode zapier upper --text hi", "HI\n"],
-			["shellmode --list", "zapier: 2 tools. shellmode zapier --list lists them\n"],
+			["shellmode --list", "tools: 1 tool. shellmode tools --list lists it\nzapier: 2 tools. shellmode zapier --list lists them\n"],
 		] as const;
 		for (const [index, [command, output]] of calls.entries()) {
 			const result = await testSession.bash(command);
 			assert.deepEqual({ output: result.output, isError: result.isError }, { output, isError: false }, command);
 			assert.deepEqual([...result.declared.keys()], ["bash"], command);
-			// The first request goes out before the server connects, so the description has no Shellmode section yet.
-			assert.equal(result.declared.get("bash")?.description, index === 0 ? description.split("\n\n", 1)[0] : description, command);
+			assert.equal(result.declared.get("bash")?.description, index === 0 ? first : description, command);
 			assert.equal(serversSection(result.system), undefined, command);
 			assert.deepEqual(codemodeSections(result.system), index === 0 ? [section] : [section, section], command);
 		}
@@ -230,7 +234,7 @@ describe("MCP servers named tools, config, and like a tool", () => {
 		assert.equal(serversSection(system), `${SECTION_INTRO}\n- config: Echoes text back\n- probe: Echoes text back\n- mcp__tools: Echoes text back`);
 		// The servers' groups list in the order they connect.
 		const [tools, ...servers] = (await testSession.bash("shellmode --list")).output.trim().split("\n");
-		assert.equal(tools, "tools: 1 tool. shellmode tools --list lists it");
+		assert.equal(tools, "tools: 2 tools. shellmode tools --list lists them");
 		assert.deepEqual(servers.sort(), [
 			"config: 2 tools. shellmode config --list lists them",
 			"mcp__tools: 2 tools. shellmode mcp__tools --list lists them",
@@ -265,11 +269,20 @@ describe("a namespace aliased docs and a server named docs", () => {
 	test("keep the groups the first request names, in its calls and every later one", async () => {
 		const first = await testSession.bash("shellmode docs probe --n 1 && shellmode mcp__docs upper --text hi");
 		assert.equal(first.output, "docs_ns__probe: 1\nHI\n");
-		assert.match(first.declared.get("bash")?.description ?? "", /\nGroups:\n- docs \(1 tool\): Docs tools$/);
+		assert.match(
+			first.declared.get("bash")?.description ?? "",
+			/\nGroups:\n- tools \(1 tool\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n- docs \(1 tool\): Docs tools$/,
+		);
 		assert.equal(serversSection(first.system), `${SECTION_INTRO}\n- mcp__docs: Echoes text back`);
 		const later = await testSession.bash("shellmode docs probe --n 2 && shellmode --list");
-		assert.equal(later.output, "docs_ns__probe: 2\ndocs: 1 tool. shellmode docs --list lists it\nmcp__docs: 2 tools. shellmode mcp__docs --list lists them\n");
-		assert.match(later.declared.get("bash")?.description ?? "", /\nGroups:\n- docs \(1 tool\): Docs tools\n- mcp__docs \(2 tools\): Echoes text back$/);
+		assert.equal(
+			later.output,
+			"docs_ns__probe: 2\ntools: 1 tool. shellmode tools --list lists it\ndocs: 1 tool. shellmode docs --list lists it\nmcp__docs: 2 tools. shellmode mcp__docs --list lists them\n",
+		);
+		assert.match(
+			later.declared.get("bash")?.description ?? "",
+			/\nGroups:\n- tools \(1 tool\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n- docs \(1 tool\): Docs tools\n- mcp__docs \(2 tools\): Echoes text back$/,
+		);
 		assert.equal(serversSection(later.system), `${SECTION_INTRO}\n- mcp__docs: Echoes text back`);
 	});
 });
@@ -290,7 +303,10 @@ describe("a namespace that registers later and wants a group's name", () => {
 			testSession.session.setActiveToolsByName(testSession.session.getActiveToolNames());
 			const { output, declared } = await testSession.bash("shellmode tickets probe --n 2 && shellmode late_ns probe --n 3");
 			assert.equal(output, "tickets_ns__probe: 2\nlate_ns__probe: 3\n");
-			assert.match(declared.get("bash")?.description ?? "", /\nGroups:\n- tickets \(1 tool\)\n- late_ns \(1 tool\)$/);
+			assert.match(
+				declared.get("bash")?.description ?? "",
+				/\nGroups:\n- tools \(1 tool\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n- tickets \(1 tool\)\n- late_ns \(1 tool\)$/,
+			);
 		} finally {
 			await testSession.dispose();
 		}
@@ -307,7 +323,7 @@ async function serversOf(namespaces: readonly string[]) {
 	});
 	try {
 		const description = (await testSession.declarations()).get("bash")?.description ?? "";
-		return [...description.matchAll(/^- (\S+) \(1 tool\)/gm)].map(([, server]) => server);
+		return [...description.matchAll(/^- (\S+) \(1 tool\)/gm)].map(([, server]) => server).filter((server) => server !== "tools");
 	} finally {
 		await testSession.dispose();
 	}
@@ -341,7 +357,10 @@ describe("an MCP server at direct exposure", () => {
 		assert.equal(isError, false, output);
 		assert.equal(output, "HI\n");
 		assert.deepEqual([...declared.keys()], ["bash"]);
-		assert.match(declared.get("bash")?.description ?? "", /\nGroups:\n- demo \(2 tools\): Echoes text back$/);
+		assert.match(
+			declared.get("bash")?.description ?? "",
+			/\nGroups:\n- tools \(1 tool\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n- demo \(2 tools\): Echoes text back$/,
+		);
 	});
 });
 
@@ -443,7 +462,10 @@ describe("namespaces of extension tools", () => {
 		assert.equal(isError, false, output);
 		assert.equal(output, "probe: 1\n");
 		assert.deepEqual([...declared.keys()], ["bash"]);
-		assert.match(declared.get("bash")?.description ?? "", /\nGroups:\n- _internal \(1 tool\): Internal tools\n- docs \(2 tools\): Searches the docs$/);
+		assert.match(
+			declared.get("bash")?.description ?? "",
+			/\nGroups:\n- tools \(1 tool\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n- _internal \(1 tool\): Internal tools\n- docs \(2 tools\): Searches the docs$/,
+		);
 		const list = await testSession.bash("shellmode _internal --list");
 		assert.equal(list.output, "probe --n <int>: Echo n.\n  - Pass n as a whole number.\n");
 		const help = await testSession.bash("shellmode _internal probe --help");
@@ -551,6 +573,9 @@ describe("a namespace whose own name and namespace name are tools", () => {
 	test("is no group, and tool_search, which still reaches its tools, stays declared", async () => {
 		const declared = await testSession.declarations();
 		assert.deepEqual([...declared.keys()].sort(), ["bash", "tool_search"]);
-		assert.match(declared.get("bash")?.description ?? "", /\nGroups:\n- config \(1 tool\)$/);
+		assert.match(
+			declared.get("bash")?.description ?? "",
+			/\nGroups:\n- tools \(1 tool\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n- config \(1 tool\)$/,
+		);
 	});
 });

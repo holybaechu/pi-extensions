@@ -134,7 +134,7 @@ test("usage errors and excluded tools exit 2", async () => {
 		["shellmode tools probe --nope x", /unknown flag --nope/],
 		["shellmode tools probe notes.txt", /unexpected argument "notes\.txt"/],
 		["shellmode tools probe -", /unexpected argument "-"/],
-		["shellmode tools bash --command ls", /^unknown tool "bash" of shellmode tools\nTools: probe$/m],
+		["shellmode tools bash --command ls", /^unknown tool "bash" of shellmode tools\nTools: read, probe$/m],
 		["shellmode probe --n 1", /^unknown group "probe"\nGroups: tools$/m],
 		["shellmode zappier --list", /^unknown group "zappier"\nGroups: tools$/m],
 	];
@@ -151,11 +151,19 @@ test("a background job that outlives its bash call gets exit 3", async () => {
 	assert.equal((await waitForFile(join(cwd, "late.log"), 10_000)).trim(), "late=3");
 });
 
-test("shellmode --list lists the tools group, and shellmode tools --list its tool and none of Pi's built-in ones", async () => {
-	assert.equal((await testSession.bash("shellmode --list")).output, "tools: 1 tool. shellmode tools --list lists it\n");
+test("shellmode --list lists the tools group, and shellmode tools --list its tool and Pi's read, for images, but no other built-in one", async () => {
+	assert.equal((await testSession.bash("shellmode --list")).output, "tools: 2 tools. shellmode tools --list lists them\n");
 	const { output, isError } = await testSession.bash("shellmode tools --list");
 	assert.equal(isError, false, output);
-	assert.equal(output, "probe --n <int> [--s <str>] [--x <num>]: Echo the arguments as JSON.\n");
+	assert.equal(
+		output,
+		[
+			"read --path <str>: Show an image file (jpg, png, gif or webp) to the model, such as a pasted image's path.",
+			"  --path: Path to the file to read (relative or absolute)",
+			"  - Use it for images only. Read text files with the shell.",
+			"probe --n <int> [--s <str>] [--x <num>]: Echo the arguments as JSON.\n",
+		].join("\n"),
+	);
 });
 
 test("the bash description is exactly test/fixtures/bash.description.txt", async () => {
@@ -168,7 +176,10 @@ test("the model sees the Shellmode section in the bash description", async () =>
 	assert.ok(bashDescription, "the faux model saw no bash declaration");
 	assert.match(bashDescription, /^Execute a bash command/);
 	assert.match(bashDescription, /In this shell, `shellmode` runs Pi tools/);
-	assert.match(bashDescription, /\nGroups:\n- tools \(1 tool\):\n {2}- probe --n <int> \[--s <str>\] \[--x <num>\]: Echo the arguments as JSON\.$/);
+	assert.match(
+		bashDescription,
+		/\nGroups:\n- tools \(2 tools\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n {2}- probe --n <int> \[--s <str>\] \[--x <num>\]: Echo the arguments as JSON\.$/,
+	);
 	// Nothing about Pi's file tools: no edit guidance and no search/replace markers.
 	assert.doesNotMatch(bashDescription, /\b(edit|write)\b|<{7}|>{7}/);
 });
@@ -252,6 +263,14 @@ describe("images", () => {
 		const result = await images.bash("shellmode tools snap");
 		assert.equal(result.isError, false, result.output);
 		assert.equal(result.output, "a picture\n[image 1 attached: image/png]\n");
+		assert.deepEqual(parts(result), ["text", "image image/png"]);
+	});
+
+	test("Pi's read shows an image file to the model, as a pasted image's path needs", async () => {
+		await writeFile(join(images.cwd, "pasted.png"), Buffer.from(PNG, "base64"));
+		const result = await images.bash("shellmode tools read --path pasted.png");
+		assert.equal(result.isError, false, result.output);
+		assert.match(result.output, /\[image 1 attached: image\/png\]\n$/);
 		assert.deepEqual(parts(result), ["text", "image image/png"]);
 	});
 

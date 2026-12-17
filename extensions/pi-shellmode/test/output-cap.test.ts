@@ -455,6 +455,8 @@ describe("the shell description", () => {
 
 	/** Pi's bash description, naming the directory as `<cwd>` as Shellmode does. */
 	const piDescription = () => describeCwd(createBashToolDefinition(process.cwd()).description, "<cwd>");
+	/** The description before its Shellmode section, which lists Pi's read in every session. */
+	const ownPart = async (...args: Parameters<typeof bashDescription>) => (await bashDescription(...args)).split("\n\n", 1)[0];
 
 	test("Pi's shell tools still state the limit the cap rewrites", () => {
 		assert.ok(createBashToolDefinition(process.cwd()).description.includes(PI_LIMIT));
@@ -475,12 +477,12 @@ describe("the shell description", () => {
 		assert.ok(description.includes(` ${PI_LIMIT} `), description);
 	});
 
-	test("keeps Pi's description with the default cap when the command has nothing to call", async () => {
-		assert.equal(await bashDescription({}), piDescription());
+	test("keeps Pi's description with the default cap when the command lists Pi's read alone", async () => {
+		assert.equal(await ownPart({}), piDescription());
 	});
 
 	test("states a smaller cap in its own values", async () => {
-		const description = await bashDescription({ outputCap: { maxLines: 256, maxBytes: 10_240 } });
+		const description = await ownPart({ outputCap: { maxLines: 256, maxBytes: 10_240 } });
 		assert.equal(description, piDescription().replace(PI_LIMIT, capped(256, "10KB")));
 		const bytes = await bashDescription({ outputCap: { maxLines: 40, maxBytes: 3000 } });
 		assert.ok(bytes.includes(capped(40, "3000 bytes")), bytes);
@@ -499,10 +501,10 @@ describe("the shell description", () => {
 
 	test("keeps Pi's limit with a cap no tighter than Pi's", async () => {
 		const pis = piDescription();
-		assert.equal(await bashDescription({ outputCap: { maxLines: 5000, maxBytes: 1_048_576 } }), pis);
+		assert.equal(await ownPart({ outputCap: { maxLines: 5000, maxBytes: 1_048_576 } }), pis);
 	});
 
 	test("keeps Pi's limit with the cap off", async () => {
-		assert.equal(await bashDescription({ outputCap: false }), piDescription());
+		assert.equal(await ownPart({ outputCap: false }), piDescription());
 	});
 });

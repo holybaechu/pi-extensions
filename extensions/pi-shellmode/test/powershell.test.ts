@@ -114,8 +114,9 @@ for (const edition of EDITIONS) {
 			const names = output
 				.trim()
 				.split(/\r?\n/)
+				.filter((line) => !/^\s/.test(line))
 				.map((line) => line.split(/\s+/, 1)[0]);
-			assert.deepEqual(names, ["probe"]);
+			assert.deepEqual(names, ["read", "probe"]);
 		});
 
 		test("the powershell description carries the Shellmode section in PowerShell syntax", async () => {
