@@ -39,7 +39,7 @@ On 40 [AutomationBench](https://github.com/zapier/AutomationBench) tasks, which 
 
 On 20 SWE-rebench and ShellBench tasks, shellmode's cost and solves differed from Pi's default tools, codemode and Freehand by no more than chance on both models. Freehand leaned cheaper there, by 14% on Opus's ShellBench tasks. [#22](https://github.com/holybaechu/pi-extensions/issues/22) tracks both gaps to Freehand.
 
-The [reports](https://github.com/holybaechu/pi-extensions/tree/764309ff5375/extensions/pi-shellmode/bench/results) give every arm's cost, tokens and solves. [How the bench works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md).
+The [reports](https://github.com/holybaechu/pi-extensions/tree/main/extensions/pi-shellmode/bench/results) give every arm's cost, tokens and solves. [How the bench works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md).
 
 ## Documentation
 

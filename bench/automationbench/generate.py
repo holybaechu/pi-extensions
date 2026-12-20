@@ -12,6 +12,8 @@
       Rewrite candidates.txt from SEED and the rule in pick_candidates().
   uv run bench/automationbench/generate.py confirm
       Rewrite confirm.txt from SEED and the rule in pick_confirm().
+  uv run bench/automationbench/generate.py fresh
+      Rewrite fresh.txt from SEED and the rule in pick_fresh().
   uv run bench/automationbench/generate.py check [NAME ...]
       Replay each oracle/<NAME>.json in-process and grade it; also grade the untouched world, and replay the oracle
       twice more, with every defaulted argument sent and with each one left out.
@@ -51,9 +53,11 @@ TEMPLATE = HERE / "template"
 ORACLE = HERE / "oracle"
 CANDIDATES = HERE / "candidates.txt"
 CONFIRM = HERE / "confirm.txt"
+FRESH = HERE / "fresh.txt"
 
 SEED = 20261205
 CONFIRM_COUNT = 8
+FRESH_COUNT = 40
 DOMAINS = ("sales", "marketing", "operations", "support", "finance", "hr")
 TELLTALE = re.compile(r"bench|harbor|eval|grader|judge|rubric|candidate|arena|experiment|score", re.I)
 NETWORK_TOOLS = {"salesforce_sosl_query"}  # asks an OpenAI model at call time
@@ -193,6 +197,26 @@ def pick_confirm(tasks: dict[str, Task], defs: dict[str, dict], count: int = CON
     return [queues[d][i] for i in range(deepest) for d in rounds if i < len(queues[d])][:count]
 
 
+def idle_grade(task: Task) -> float:
+    """What the world grades with no tool call: a task whose untouched world already passes measures nothing."""
+    from automationbench.runner import compute_allowed_services, strip_none_values
+
+    sys.path.insert(0, str(TEMPLATE / "environment/zapier"))
+    from world import World
+
+    initial = strip_none_values(task.info["initial_state"])
+    allowed = compute_allowed_services(initial, task.assertions, task.tools)
+    return World(initial, allowed).grade(task.assertions)["task_completed_correctly"]
+
+
+def pick_fresh(tasks: dict[str, Task], defs: dict[str, dict], count: int = FRESH_COUNT) -> list[Task]:
+    """pick_confirm's round-robin continued past the confirm tasks, skipping any whose untouched world passes.
+    No oracle is written for these, so unlike the confirm tasks no fixed call list is known to solve them."""
+    taken = {t.name for t in pick_confirm(tasks, defs)}
+    order = [t for t in pick_confirm(tasks, defs, count=len(tasks)) if t.name not in taken]
+    return [t for t in order if idle_grade(t) == 0.0][:count]
+
+
 def write_candidates(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
     lines = [
         f"# 24 AutomationBench tasks from zapier/AutomationBench@{UPSTREAM_COMMIT[:7]}, one Harbor task name per line.",
@@ -217,16 +241,30 @@ def write_confirm(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
     CONFIRM.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+def write_fresh(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
+    lines = [
+        f"# {FRESH_COUNT} AutomationBench tasks for the shellmode-vs-Freehand run, from zapier/AutomationBench@{UPSTREAM_COMMIT[:7]}.",
+        f"# Seed {SEED}. Rule: generate.py pick_fresh(); pick_confirm()'s round-robin continued past the confirm tasks,",
+        "# skipping a task whose untouched world already passes. The same exclusions and NO_FIXED_ORACLE skips as",
+        "# candidates.txt. No oracle: no fixed call list is known to solve these. No model run of any arm picked them.",
+    ]
+    lines += [t.name for t in pick_fresh(tasks, defs)]
+    FRESH.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
 def read_names(path: Path) -> list[str]:
     lines = path.read_text(encoding="utf-8").splitlines()
     return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
 
 
 def listed() -> list[str]:
-    return read_names(CANDIDATES) + read_names(CONFIRM)
+    return read_names(CANDIDATES) + read_names(CONFIRM) + (read_names(FRESH) if FRESH.is_file() else [])
 
 
 def oracle_calls(name: str) -> list[dict]:
+    """A task's reference calls; none for a fresh task, whose solve.sh then replays nothing."""
+    if not (ORACLE / f"{name}.json").is_file() and FRESH.is_file() and name in read_names(FRESH):
+        return []
     return json.loads((ORACLE / f"{name}.json").read_text(encoding="utf-8"))
 
 
@@ -341,7 +379,7 @@ def check(tasks: list[Task]) -> bool:
 def inner(argv: list[str]) -> int:
     tasks = load_tasks()
     defs = tool_defs()
-    command = argv[0] if argv and argv[0] in ("candidates", "confirm", "check") else "generate"
+    command = argv[0] if argv and argv[0] in ("candidates", "confirm", "fresh", "check") else "generate"
     names = argv[1:] if command != "generate" else argv
     if command == "candidates":
         write_candidates(tasks, defs)
@@ -350,6 +388,10 @@ def inner(argv: list[str]) -> int:
     if command == "confirm":
         write_confirm(tasks, defs)
         print(CONFIRM.read_text(encoding="utf-8"), end="")
+        return 0
+    if command == "fresh":
+        write_fresh(tasks, defs)
+        print(FRESH.read_text(encoding="utf-8"), end="")
         return 0
     selected = [tasks[n] for n in (names or listed())]
     if command == "check":

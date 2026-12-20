@@ -17,9 +17,9 @@ from pi_bench import extension
 from pi_bench import harbor_io
 from pi_bench import runs
 from pi_bench import suite
-from pi_bench.arms import agent_kwargs
+from pi_bench.arms import agent_import, agent_kwargs
 from pi_bench.extension import HARNESS
-from pi_bench.pi_agent import AGENT_IMPORT, ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
+from pi_bench.pi_agent import ANTHROPIC_URL, TOKEN_FILE_ENV, PiRunError, TokenError, read_token
 from pi_bench.runs import RunKey, Status, Verdict
 from pi_bench.suite import Task
 
@@ -90,7 +90,12 @@ def _family(cls: type) -> list[type]:
 # Harbor grades after an agent timeout or a failed agent run by default. Those runs are unsolved or go
 # again whatever the grade says, and on ShellBench the grade is a paid judge, so Harbor skips it.
 UNGRADED = sorted(
-    {"AgentTimeoutError", PiRunError.__name__, *(cls.__name__ for cls in _family(NonZeroAgentExitCodeError))}
+    {
+        "AgentTimeoutError",
+        PiRunError.__name__,
+        "FreehandRunError",
+        *(cls.__name__ for cls in _family(NonZeroAgentExitCodeError)),
+    }
 )
 
 
@@ -103,7 +108,7 @@ def job_config(plan: dict, run: dict, jobs_dir: Path, suite_config: dict) -> tup
         "n_concurrent_trials": 1,
         "agents": [
             {
-                "import_path": AGENT_IMPORT,
+                "import_path": agent_import(plan["arms"][run["key"]["arm"]]),
                 "model_name": f"anthropic/{plan['model']}",
                 "kwargs": agent_kwargs(plan["arms"][run["key"]["arm"]]),
                 **agent_timeouts(task, suite_config),

@@ -2,11 +2,12 @@
 
 A git ref, or `worktree`, is the extension packed from that ref. `pi:<preset>` is stock Pi with no extension and the
 preset's ~/.pi/agent/settings.json and MCP exposure. A git ref name cannot hold a colon, so the prefix tells the two
-apart.
+apart. `freehand` is Microsoft's Freehand harness at the commit bench/pyproject.toml pins (freehand_agent.py).
 """
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from typing import Literal
@@ -14,6 +15,7 @@ from typing import Literal
 CANDIDATE = "candidate"
 BASELINE = "baseline"
 STOCK = "pi:"
+FREEHAND = "freehand"
 McpExposure = Literal["codemode", "deferred", "direct", "hidden"]  # Pi 1.10's
 
 
@@ -78,12 +80,36 @@ def probe_named(entries: list[str]) -> dict[str, str]:
     return specs
 
 
+def freehand_commit() -> str:
+    """The Freehand commit installed from bench/pyproject.toml's pin."""
+    from importlib.metadata import distribution
+
+    return json.loads(distribution("freehand-ai").read_text("direct_url.json") or "{}")["vcs_info"]["commit_id"]
+
+
+def freehand_arm() -> dict:
+    import freehand
+
+    return {"freehand": freehand_commit(), "version": freehand.__version__}
+
+
+def agent_import(arm: dict) -> str:
+    """The Harbor agent that runs one plan["arms"] entry."""
+    if "freehand" in arm:
+        return "pi_bench.freehand_agent:BenchFreehand"
+    return "pi_bench.pi_agent:ExtensionPi"
+
+
 def agent_kwargs(arm: dict) -> dict:
-    """ExtensionPi's kwargs for one plan["arms"] entry. A plan made before presets had an exposure has none."""
+    """The agent's kwargs for one plan["arms"] entry. A plan made before presets had an exposure has none."""
+    if "freehand" in arm:
+        return {"commit": arm["freehand"]}
     if "pi" in arm:
         return {"pi": arm["pi"], "settings": arm["settings"], "exposure": arm.get("exposure")}
     return {"extension": arm["extension"], "ref": arm["ref"], "package": arm["package"]}
 
 
 def describe(arm: dict) -> str:
+    if "freehand" in arm:
+        return f"{FREEHAND} ({arm['freehand'][:12]})"
     return f"{STOCK}{arm['pi']}" if "pi" in arm else f"{arm['ref']} ({arm['commit'][:12]})"

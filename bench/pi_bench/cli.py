@@ -20,10 +20,21 @@ from pi_bench import harbor_io
 from pi_bench import pack
 from pi_bench import session
 from pi_bench import suite
-from pi_bench.arms import CANDIDATE, NAME, PRESETS, agent_kwargs, describe, named, preset, probe_named
+from pi_bench.arms import (
+    CANDIDATE,
+    FREEHAND,
+    NAME,
+    PRESETS,
+    agent_import,
+    agent_kwargs,
+    freehand_arm,
+    describe,
+    named,
+    preset,
+    probe_named,
+)
 from pi_bench.extension import HARNESS, REPO, Package
 from pi_bench.pi_agent import (
-    AGENT_IMPORT,
     DEFAULT_TOKEN_FILE,
     PI_VERSION,
     PRICES,
@@ -302,7 +313,7 @@ def smoke_run(pkg: Package, model: str, arm: dict, root: Path, token: Path) -> P
         "n_concurrent_trials": 1,
         "agents": [
             {
-                "import_path": AGENT_IMPORT,
+                "import_path": agent_import(arm),
                 "model_name": f"anthropic/{model}",
                 "kwargs": agent_kwargs(arm),
                 "override_timeout_sec": SMOKE_TIMEOUT_SEC,
@@ -386,7 +397,7 @@ def sha256_file(path: Path) -> str:
 def checked(specs: dict[str, str]) -> dict[str, str]:
     """The specs, once each git ref is known to name a commit, so nothing is created for a typo."""
     for spec in specs.values():
-        if preset(spec) is None:
+        if preset(spec) is None and spec != FREEHAND:
             pack.resolve(spec)
     return specs
 
@@ -409,6 +420,9 @@ def plan_arms(exp: Path, specs: dict[str, str], name: str) -> dict[str, dict]:
     for arm, spec in specs.items():
         if (stock := preset(spec)) is not None:
             out[arm] = {"pi": stock, **asdict(PRESETS[stock])}
+            continue
+        if spec == FREEHAND:
+            out[arm] = freehand_arm()
             continue
         package = pack.pack(spec, exp / "packages", name)
         out[arm] = {
@@ -904,6 +918,22 @@ def pin_cmd(args: argparse.Namespace) -> int:
     return pin_confirm(args.out or pkg.bench / "confirm.json", pkg.suite)
 
 
+def pin_names(source: str, names: Path, split: str, out: Path, config: dict) -> int:
+    """The tasks a list file names, in a split of their own, into a new frozen file with their digests."""
+    chosen = [Task(source, name) for name in suite.task_names(names)]
+    if unfetched(chosen):
+        return 1
+    tasks, unpinned = pinned([{"task": t.name, "source": source, "split": split} for t in chosen], {}, config)
+    if unpinned:
+        print("cannot pin:\n  " + "\n  ".join(unpinned))
+        return 1
+    rule = next((line[2:] for line in names.read_text(encoding="utf-8").splitlines() if "Rule:" in line), "")
+    frozen = {"created": stamp(), "rule": f"{source}: {names.name}. {rule}".strip(), "tasks": tasks}
+    out.write_text(json.dumps(frozen, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {out.name}: {len(tasks)} {source} tasks in the {split} split")
+    return 0
+
+
 def pin_source(source: str, out: Path, config: dict) -> int:
     """Every candidate of a source that takes no calibration, in its split, into frozen.json with its digests."""
     from pi_bench import report
@@ -1101,6 +1131,13 @@ def parser(pkg: Package) -> argparse.ArgumentParser:
     command.add_argument("source", nargs="?", choices=[source for source in sources if source not in calibrated])
     command.add_argument("--out", type=Path, help=f"default: {at}/confirm.json, or {at}/frozen.json for a source")
     command.set_defaults(run=pin_cmd)
+
+    command = commands.add_parser("pin-list", help="the tasks a list file names, in a split of their own, into --out")
+    command.add_argument("source", choices=sources)
+    command.add_argument("names", type=Path, help="the list file: one task name per line, # comments skipped")
+    command.add_argument("--split", required=True, choices=suite.SPLITS)
+    command.add_argument("--out", required=True, type=Path)
+    command.set_defaults(run=lambda args: pin_names(args.source, args.names, args.split, args.out, args.pkg.suite))
 
     command = commands.add_parser("ab", help="baseline arms against a candidate arm, in the background")
     command.add_argument(
