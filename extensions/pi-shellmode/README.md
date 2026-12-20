@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@holybaechu/pi-shellmode"><img alt="npm version" src="https://img.shields.io/npm/v/@holybaechu/pi-shellmode"></a>
   <a href="https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/LICENSE"><img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-blue"></a>
-  <a href="https://pi.dev"><img alt="Pi 1.7.0 or later" src="https://img.shields.io/badge/pi-1.7.0%2B-6f42c1"></a>
+  <a href="https://pi.dev"><img alt="Pi 1.10.0 or later" src="https://img.shields.io/badge/pi-1.10.0%2B-6f42c1"></a>
 </p>
 
 <picture>
@@ -22,7 +22,24 @@ pi -e npm:@holybaechu/pi-shellmode        # this session only
 pi install npm:@holybaechu/pi-shellmode   # every session
 ```
 
-You need Pi 1.7.0 or later. On Windows, Pi's `bash` is Git Bash. To use PowerShell instead, run `pi --tools +powershell,-bash`.
+You need Pi 1.10.0 or later. On Windows, Pi's `bash` is Git Bash. To use PowerShell instead, run `pi --tools +powershell,-bash`.
+
+## Benchmark
+
+Each mode ran the same tasks 3 times on Claude Sonnet 5.5 and Opus 5.5, under rules registered before the runs. R is shellmode's median cost over the other mode's, taken per task and averaged as a geometric mean. A win needs R ≤ 0.90 at p < 0.05, without shellmode solving fewer tasks.
+
+On 40 [AutomationBench](https://github.com/zapier/AutomationBench) tasks, which reach business apps through an MCP server, shellmode cost the least of five modes on both models:
+
+| Shellmode vs | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|
+| Pi's default tools | R 0.75, win | R 0.81, win |
+| Codemode | R 0.76, win | R 0.81, win |
+| MCP tools declared directly | R 0.52, win | R 0.52, win |
+| [Freehand](https://github.com/microsoft/FreeHand) | R 0.76, win | R 0.78, but it solved 49 runs to shellmode's 39 |
+
+On 20 SWE-rebench and ShellBench tasks, shellmode's cost and solves differed from Pi's default tools, codemode and Freehand by no more than chance on both models. Freehand leaned cheaper there, by 14% on Opus's ShellBench tasks. [#22](https://github.com/holybaechu/pi-extensions/issues/22) tracks both gaps to Freehand.
+
+The [reports](https://github.com/holybaechu/pi-extensions/tree/764309ff5375/extensions/pi-shellmode/bench/results) give every arm's cost, tokens and solves. [How the bench works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md).
 
 ## Documentation
 
