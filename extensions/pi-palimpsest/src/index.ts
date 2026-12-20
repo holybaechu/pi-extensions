@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import type { ContextEditEntryDraft, ContextEvent, ExtensionAPI, ExtensionContext, SessionBoundaryDraft, TurnEndEvent } from "@earendil-works/pi-coding-agent";
 import { type AnthropicPayload, anthropicPayload, markBeforeEdit } from "./cache.ts";
 import { count, diffEdit } from "./edit.ts";
-import { canonical, type Snapshot, snapshotOf } from "./lines.ts";
+import { type Snapshot, snapshotOf } from "./lines.ts";
+import { cacheTtl, planEdit, pricesOf, requestNote } from "./note.ts";
 
 export const PROMPT = `Your context is yours to manage. Before each request, Pi writes the messages you can edit to a JSON Lines file, one message per line. After each turn that runs tools, it ends the last tool result with a status line giving your context size and the file's path. When a new request arrives, Pi lists your largest earlier messages after it.
 
@@ -27,7 +28,8 @@ export default function palimpsest(pi: ExtensionAPI) {
 		event.systemPromptOptions.sections.palimpsest = PROMPT;
 		if (event.messageType !== "user") return;
 		// Pi has not added the prompt yet, so the session holds only what came before it.
-		const content = requestNote(contextFile(ctx), snapshotOf(ctx.sessionManager.buildSessionProjection().entries));
+		const plan = planEdit(ctx.sessionManager.buildSessionProjection().entries, pricesOf(ctx.model?.cost), Date.now(), cacheTtl());
+		const content = requestNote(contextFile(ctx), plan);
 		return content === undefined ? undefined : { message: { customType: "palimpsest", content, display: false } };
 	});
 
@@ -112,26 +114,6 @@ function statusLine(ctx: ExtensionContext, file: string): string {
 	const tokens = usage?.tokens == null ? "unknown" : count(usage.tokens);
 	const context = usage ? `context ${tokens} / ${count(usage.contextWindow)} tokens` : "context unknown";
 	return `[palimpsest] ${context} | file ${file}`;
-}
-
-/**
- * A note to follow a new prompt. It reaches the model as user text, which it acts on, where it reads a tool result as data.
- * It names the largest messages before the prompt, sized as an edit's report sizes them, if any reaches 1,000 tokens.
- */
-function requestNote(file: string, earlier: Snapshot): string | undefined {
-	const largest = [...earlier.lines.values()]
-		.map((line) => ({ line, tokens: Math.round(canonical(line.content).length / 4) }))
-		.filter(({ tokens }) => tokens >= 1000)
-		.sort((a, b) => b.tokens - a.tokens)
-		.slice(0, 3);
-	if (largest.length === 0) return undefined;
-	return [
-		`[palimpsest] Your context file is ${file}. These are its largest messages from before this request:`,
-		...largest.map(
-			({ line, tokens }) => `- ${line.id}: ${line.role === "toolResult" ? `${line.toolName} result` : `${line.role} message`}, about ${count(tokens)} tokens`,
-		),
-		"Before you start, remove from the file what this request does not need. Keep whatever it does need.",
-	].join("\n");
 }
 
 /**
