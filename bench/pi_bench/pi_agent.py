@@ -16,6 +16,8 @@ settings.json, the token in auth.json, task MCP servers in mcp.json. Nothing goe
 
 from __future__ import annotations
 
+import asyncio
+
 import json
 import os
 import shlex
@@ -104,6 +106,8 @@ class ExtensionOptions(PiOptions):
     exposure: McpExposure | None = Field(default=None, description="Stock arms: each task MCP server's exposure.")
     handoff: bool = Field(default=False, description="Ask for the handoff note and grade it.")
     endpoint: str | None = Field(default=None, description="Dry runs: base URL replacing Anthropic's.")
+    idle_sec: int = Field(default=0, description="Seconds to wait before every idle_every-th step that continues.")
+    idle_every: int = Field(default=0, description="With idle_sec: which later steps wait, counting from 1.")
 
     @model_validator(mode="after")
     def one_arm(self) -> Self:
@@ -126,6 +130,8 @@ class ExtensionPi(Pi):
         self._task_mcp_servers, self.mcp_servers = list(self.mcp_servers), []
         self._install_env: dict[str, str] = {}
         self._handoff_copied = False
+        self._resumed = 0  # the steps so far that continued the session
+        self.idled: list[int] = []  # the steps, counted as _resumed, that waited first
 
     @override
     async def install(self, environment: BaseEnvironment) -> None:
@@ -222,6 +228,12 @@ class ExtensionPi(Pi):
 
     @override
     async def run(self, instruction: str, environment: BaseEnvironment, context: AgentContext) -> None:
+        if self._resume:
+            self._resumed += 1
+            # A user who comes back later than the prompt cache lives: the step's first request finds it expired.
+            if self.options.idle_sec and self.options.idle_every and self._resumed % self.options.idle_every == 0:
+                self.idled.append(self._resumed)
+                await asyncio.sleep(self.options.idle_sec)
         await super().run(
             f"{HANDOFF_REQUEST}\n\n{instruction}" if self.options.handoff else instruction, environment, context
         )
@@ -298,6 +310,11 @@ class ExtensionPi(Pi):
                 # With no exposure, mcp.json as `pi mcp add <name> --url <url>` writes it: no key, so codemode.
                 "mcp_exposure": (self.options.exposure or "pi default (codemode)") if self._task_mcp_servers else None,
                 "handoff": self.options.handoff,
+                **(
+                    {"idle": {"sec": self.options.idle_sec, "every": self.options.idle_every}}
+                    if self.options.idle_sec
+                    else {}
+                ),
                 "endpoint": "stub" if self.options.endpoint else "anthropic",
             },
         }

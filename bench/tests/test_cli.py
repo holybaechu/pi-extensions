@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 import os
@@ -561,3 +562,10 @@ def test_a_ref_that_names_no_commit_is_refused_before_anything_is_made(argv, pkg
     assert run_cli(argv) == 1
     assert capsys.readouterr().out.endswith("refusing: no-such-ref: not a commit\n")
     assert not pkg.bench.exists()
+
+
+def test_idle_takes_seconds_and_a_step_count():
+    assert cli.idle_arg("360/3") == {"sec": 360, "every": 3}
+    for bad in ("360", "0/3", "360/0", "6m/3"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            cli.idle_arg(bad)

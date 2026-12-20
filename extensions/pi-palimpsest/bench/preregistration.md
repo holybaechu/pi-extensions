@@ -10,6 +10,7 @@ Copy this file, fill in every field, and commit it before `ab --yes`. `ab` store
 - **Candidate.** The working tree, packed: <commit, or tree before the first commit>; diff: <one line per changed file>
 - **Model.** <claude-sonnet-5-5 | claude-opus-5-5>, Pi 1.7.0 defaults
 - **Split and reps.** <heldout | long>, <3> reps per task and arm. Tasks from `extensions/pi-palimpsest/bench/frozen.json` (<sha256>).
+- **Idle.** <none | SEC/EVERY, as `ab --idle` takes it: the wait before every EVERY-th step that continues the session, on a source that resumes one>
 
 ## Decision
 

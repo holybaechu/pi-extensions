@@ -72,6 +72,11 @@ The tasks need no calibration. `pi-palimpsest pin errands` writes both into `fro
 1. `pi-palimpsest oracle errands`: every step's reference solution passes.
 2. `pi-palimpsest dry --baseline pi:default --tasks errands:side-projects errands:home-admin`.
 3. `pi-palimpsest pin errands`, then `pi-palimpsest ab --baseline pi:default --model claude-sonnet-5-5 --split errands --prereg <file>`.
+4. With idle gaps: `pi-palimpsest ab --baseline pi:default --model claude-opus-5-5 --split errands --idle 360/3 --prereg <file>`.
+
+Steps run back to back, about 250 seconds for all 14, so the prompt cache never expires within a run. Real sessions are not like that. In 46 local sessions on Opus 5.5, a quarter of the edits came at a request whose cache had expired while the user was away, and most of what edits cost in cache writes came from edits that started where the cache entry had expired. Neither shows in a run without gaps. `--idle 360/3` waits 6 minutes, past Anthropic's 5-minute cache, before steps 4, 7, 10 and 13, so 4 of the 13 later requests find the cache cold, near the share in those sessions, and a run takes about 24 minutes longer. Real use there was Opus 5.5, so the gap A/B runs on it.
+
+The report's `rewritten after edits` column is the cache the requests after Palimpsest's edits wrote again. Set it against the candidate's cache reads saved, the baseline's `cache_read_tokens` less the candidate's, to see whether its edits paid.
 
 The cost estimate comes from the seeded files' sizes, not from a run. A careful agent gets about 220 KB of tool output in `side-projects` and 300 KB in `home-admin`. Count 3.5 to 4 characters a token, Pi's system prompt and tools at 5,914 characters, and about 700 tokens of the agent's own work a step. Then stock Pi's last request carries 66,000 to 74,000 tokens in `side-projects` and 86,000 to 97,000 in `home-admin`. An agent that also lists folders and reads files nearby gets more: 40% more output puts the peaks near 90,000 and 120,000. At 60 to 90 requests a run, a stock run on Sonnet 5.5 costs about $0.60 to $1.40. To measure instead of estimate, run `pi-palimpsest calibrate --baseline pi:default --tasks errands:side-projects errands:home-admin --model claude-sonnet-5-5` before the A/B.
 
@@ -79,7 +84,7 @@ Two tasks cannot reach significance. This tier is supporting evidence. It shows 
 
 ## Reading a report
 
-Each run's record and the report are the harness's, described in [bench/README.md](../../../bench/README.md#reading-a-report). For Palimpsest, `edits` and `undos` are its own context edits. The three A/B reports under `results/` were written before the handoff note had its name, so their column reads `probe`.
+Each run's record and the report are the harness's, described in [bench/README.md](../../../bench/README.md#reading-a-report). For Palimpsest, `edits` and `undos` are its own context edits, and `rewritten after edits` the cache the requests after them wrote again. The three A/B reports under `results/` were written before the handoff note had its name, so their column reads `probe`.
 
 ## Rules
 

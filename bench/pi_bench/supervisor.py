@@ -125,6 +125,12 @@ def job_config(plan: dict, run: dict, jobs_dir: Path, suite_config: dict) -> tup
         config["agents"][0]["kwargs"]["handoff"] = True
     if suite.resumes(task.source, suite_config):
         config["agents"][0]["resume_trajectory"] = True
+        if idle := plan.get("idle"):
+            # The wait runs inside the step's agent phase, so each step's timeout grows by it.
+            config["agents"][0]["kwargs"] |= {"idle_sec": idle["sec"], "idle_every": idle["every"]}
+            for field in ("override_timeout_sec", "max_timeout_sec"):
+                if field in config["agents"][0]:
+                    config["agents"][0][field] += idle["sec"]
     if task.judged:
         # The judge's credential reaches only the verifier, through the variables its task.toml reads.
         env |= {

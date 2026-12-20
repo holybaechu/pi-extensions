@@ -71,7 +71,7 @@ An arm is a git ref or `pi:<preset>`, named after it (`exp-cap-tail`, `default`)
 
 ## Multi-step tasks
 
-A task whose `task.toml` lists `[[steps]]` makes one request per step. A source with `resume = true` in `suite.toml` continues one Pi session through every step, as one user's requests do. Each step has its own check, and the reward is the mean over the steps, so a run solves the task only when every step passes. The supervisor gives a run its source's time cap once per step. `dry` expects a tool call and an answer per step. The report counts each step's requests once and the session once.
+A task whose `task.toml` lists `[[steps]]` makes one request per step. A source with `resume = true` in `suite.toml` continues one Pi session through every step, as one user's requests do. Each step has its own check, and the reward is the mean over the steps, so a run solves the task only when every step passes. The supervisor gives a run its source's time cap once per step. `dry` expects a tool call and an answer per step. A user comes back to a session minutes or hours later, after the provider's prompt cache has expired, and a step that follows the one before at once never sees that: `ab --idle SEC/EVERY` makes every EVERY-th step that continues the session wait SEC seconds first, inside its agent phase, with the step's timeout raised by SEC. The wait is in the plan, and each run's `settings` records it. `dry` never waits. The report counts each step's requests once and the session once.
 
 ## Reading a report
 
@@ -79,6 +79,7 @@ Each run in `runs.jsonl` carries cost, tokens, turns and time, and, from Pi's se
 
 - `peak_prompt_tokens`: the largest input plus cache read plus cache write over the run's requests.
 - `edits` and `undos`: the context edits an extension applied, and those it undid because the next request failed. Pi's own omission of a failed attempt before a retry counts as neither.
+- `edit_rewrite_tokens`: what the request after each edit wrote to the prompt cache beyond what its prompt added, once the edit's own cut is counted back: the cache the edit made it write again instead of reading. The report's `rewritten after edits` column sums it per arm.
 - `request_errors`: each failed request's HTTP status where the message starts with one, its first line, and the edits before it.
 - `handoff`: the handoff note's grade, ok, missing or malformed, on a source with `handoff = true`. Its runs start with one more line, in every arm: a request to write a handoff note to `~/handoff.md` when done. A task that runs long can push that line out of context.
 
