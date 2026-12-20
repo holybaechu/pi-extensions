@@ -100,6 +100,7 @@ def measured(trial: Path, result: dict) -> dict:
         "turns": total(meta.get("turns") for meta in metadata),
         "peak_prompt_tokens": pi.peak_prompt_tokens,
         "edits": pi.edits,
+        "edit_rewrite_tokens": pi.edit_rewrite_tokens,
         "undos": pi.undos,
         "request_errors": [asdict(error) | {"message": scrub(error.message)} for error in pi.request_errors],
         "handoff": next((meta["handoff"] for meta in reversed(metadata) if "handoff" in meta), None),
@@ -197,11 +198,14 @@ HANDOFFS = ("ok", "missing", "malformed")
 
 
 def arm_lines(arms: list[str], recs: list[dict]) -> list[str]:
-    """Per arm, over every run that left a session: the median peak prompt, and the context edits, undos and failed
-    requests its sessions hold. The handoff column counts each handoff note's grade."""
+    """Per arm, over every run that left a session: the median peak prompt, and the context edits, the cache the
+    requests after them wrote again, the undos and failed requests its sessions hold. The handoff column counts each
+    handoff note's grade."""
     lines = [
-        "| arm | runs | median peak prompt | edits | undos | request errors | handoff " + " / ".join(HANDOFFS) + " |",
-        "|---|---|---|---|---|---|---|",
+        "| arm | runs | median peak prompt | edits | rewritten after edits | undos | request errors | handoff "
+        + " / ".join(HANDOFFS)
+        + " |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for arm in arms:
         ran = [r for r in recs if r["arm"] == arm and r.get("peak_prompt_tokens") is not None]
@@ -209,7 +213,7 @@ def arm_lines(arms: list[str], recs: list[dict]) -> list[str]:
         handoffs = Counter(r.get("handoff") for r in ran)
         lines.append(
             f"| {arm} | {len(ran)} | {tokens(peak)} | {sum(r['edits'] for r in ran)} | "
-            f"{sum(r['undos'] for r in ran)} | {sum(len(r['request_errors']) for r in ran)} | "
+            f"{tokens(sum(r.get('edit_rewrite_tokens') or 0 for r in ran))} | {sum(r['undos'] for r in ran)} | {sum(len(r['request_errors']) for r in ran)} | "
             + (" / ".join(str(handoffs[grade]) for grade in HANDOFFS) if any(map(handoffs.get, HANDOFFS)) else "-")
             + " |"
         )
