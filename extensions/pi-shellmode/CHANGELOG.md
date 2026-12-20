@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.0]
+
+- The `shellmode` command, its `--list`, `--help` and `--json` output, and its settings are stable: a change that breaks them now takes a major version. The code is 0.3.0's.
+- The README gives the benchmark that backs it. On 40 AutomationBench tasks no model run chose, shellmode cost 19-25% less than Pi's default tools and codemode and about half as much as MCP tools declared directly, on Sonnet 5.5 and Opus 5.5, while solving no fewer. On coding and shell tasks it cost the same as both.
+- The README says Pi 1.10.0 or later, as the peer dependency has since 0.2.2. It said 1.7.0.
+
 ## [0.3.0]
 
 - `shellmode tools read --path <file>` shows the model an image file, such as one pasted with ctrl+v, whose path is all the prompt holds. Shellmode hid Pi's `read` and could not run it, so the model could not see pasted images. The shell's description lists `read` for images alone, with `--path` as its only flag, and the shell still reads text. A session with no other tool for `shellmode` now gets its section, which lists `read`, rather than Pi's bash description alone.
