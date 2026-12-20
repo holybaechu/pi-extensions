@@ -47,6 +47,11 @@ On top of the harness's rules:
 
 ## Results
 
-Shellmode commits no results on main. The four Pi 1.10.0 confirm experiments stay in history, in the parent of 89b2286. `tests/fixtures/reports/` keeps three earlier reports with their `runs.jsonl`, and the tests check that the harness still renders each one as committed, besides its per-source tables.
+`results/` keeps the experiments the package README cites, with their runs, reports, preregistrations and amendments, and the earlier held-out runs and preregistrations that led to them:
+
+- `ab-fresh-{sonnet,opus}-5-5-all`: shellmode against Freehand, Pi's default tools, codemode and direct MCP tools on 40 fresh AutomationBench tasks. They replace `ab-fresh-{sonnet,opus}-5-5-freehand`, stopped partway to add arms; only those preregistrations are kept.
+- `ab-confirm-{sonnet,opus}-5-5-code-freehand`: the same arms but direct on the 20 SWE-rebench and ShellBench confirm tasks. Their amendments record the switch to the rootless Docker daemon partway through.
+
+The 0.3.0 confirm runs (`ab-confirm-*-modes-0-3-0*`), which the README does not cite, and the four Pi 1.10.0 confirm experiments stay off main: the former on the `bench/shellmode-vs-freehand` branch, the latter in the parent of 89b2286. `tests/fixtures/reports/` keeps three earlier reports with their `runs.jsonl`, and the tests check that the harness still renders each one as committed, besides its per-source tables.
 
 Before the grading fix in `bench/pi_bench/grading.py`, a stale test report could be graded with the verifier's. Opus Shellmode runs 1 and 2 of `apache__hugegraph-3037` in `confirm-opus-5-5-stock-pi-1-10` graded no test for that reason and count as unsolved.
