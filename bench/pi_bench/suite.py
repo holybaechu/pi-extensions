@@ -21,7 +21,7 @@ PLAIN_TASKS = {"automationbench": AUTOMATIONBENCH_TASKS.with_name("tasks-plain")
 TOOLS_FILE = "environment/zapier/task.json"
 # Every task source the harness knows. A package's suite.toml configures the ones it runs.
 SOURCES = ("swe-rebench", "shellbench", "automationbench", "terminal-bench", "terminal-bench-science", "errands")
-SPLITS = ("dev", "heldout", "long", "long-dev", "confirm", "errands")
+SPLITS = ("dev", "heldout", "long", "long-dev", "confirm", "errands", "fresh")
 
 
 @dataclass(frozen=True)

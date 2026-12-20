@@ -1,0 +1,44 @@
+# 40 AutomationBench tasks for the shellmode-vs-Freehand run, from zapier/AutomationBench@4a8e106.
+# Seed 20261205. Rule: generate.py pick_fresh(); pick_confirm()'s round-robin continued past the confirm tasks,
+# skipping a task whose untouched world already passes. The same exclusions and NO_FIXED_ORACLE skips as
+# candidates.txt. No oracle: no fixed call list is known to solve these. No model run of any arm picked them.
+finance-4089
+hr-5009
+operations-1374
+marketing-1207
+sales-520
+support-1472
+finance-4003
+hr-5102
+operations-1326
+marketing-1132
+support-1473
+finance-4052
+hr-5046
+operations-1202
+marketing-1077
+support-1415
+finance-4042
+hr-5114
+operations-1206
+marketing-1078
+support-1463
+finance-4021
+hr-5066
+operations-1332
+marketing-1072
+support-1478
+finance-4045
+hr-5054
+operations-1347
+marketing-1084
+support-1427
+finance-4001
+hr-5131
+operations-1208
+marketing-1120
+support-1425
+finance-4087
+hr-5063
+operations-1217
+marketing-1136

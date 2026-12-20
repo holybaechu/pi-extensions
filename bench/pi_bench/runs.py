@@ -224,6 +224,11 @@ def evidence(trial_dir: Path, killed: str | None = None) -> Evidence:
     # the run's ending; the session, which every step continues, holds them all.
     log = harbor_io.agent_dirs(trial_dir, result)[-1] / "pi.txt"
     agent_errors, agent_plain = pi_run([*harbor_io.sessions(trial_dir, result), log])
+    # Freehand's arm keeps no Pi log: its loop's error is the exception freehand_agent.py raised, and its harness dir
+    # shows the agent started.
+    started = log.exists() or (harbor_io.agent_dirs(trial_dir, result)[-1] / "harness").is_dir()
+    if exception.get("exception_type") == "FreehandRunError":
+        agent_errors = (*agent_errors, str(exception.get("exception_message") or ""))
     judge_errors, judge_plain = [], []
     for turn in sorted((trial_dir / "verifier" / "judge").glob("turn-*.jsonl")):
         errors, plain = pi_run([turn, turn.with_suffix(".stderr")])
@@ -238,7 +243,7 @@ def evidence(trial_dir: Path, killed: str | None = None) -> Evidence:
         stderr=agent_plain + tuple(judge_plain),
         judge_status=(harbor_io.read_json(trial_dir / "verifier" / "scorecard.json") or {}).get("status"),
         killed=killed,
-        agent_started=log.exists(),
+        agent_started=started,
     )
 
 

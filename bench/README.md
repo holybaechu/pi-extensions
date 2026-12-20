@@ -33,9 +33,12 @@ Run every command from the repo root as `uv run --project bench bench <package> 
 <package> ab --baseline released=main default=pi:default --model claude-sonnet-5-5 --split heldout --prereg <file>   # several baselines, each named
 <package> report --out <name>           # runs.jsonl and report.md, copied to extensions/<package>/bench/results/<name>
 <package> rejudge                       # judges 10 saved ShellBench runs again and prints the flip rate
+<package> pin-list automationbench bench/automationbench/fresh.txt --split fresh --out <file>   # a task list file, pinned with its digests
 ```
 
 A spec is a git ref, `worktree`, or a stock preset: `pi:default`, `pi:codemode` or `pi:direct`. `dry` and `calibrate` take `--baseline` with no default. `pi:default` and `pi:codemode` reach a task's MCP tools through codemode scripts, Pi's default. `pi:direct` declares each one to the model. Pi turns its `codemode` tool on only for a server reached through it, so `pi:direct` has `read`, `bash`, `edit`, `write` and the MCP tools, and no `codemode`.
+
+`freehand` is Microsoft's Freehand harness at the commit `bench/pyproject.toml` pins, run by its own Harbor adapter through `pi_bench/freehand_agent.py`. Freehand's code is unchanged. The bench sends the subscription token through a proxy in the container (`pi_bench/freehand_proxy.py`) on the terms Pi's provider uses, installs the `anthropic` SDK its Claude provider imports, registers the task's MCP servers for `freehand mcp`, and gives it the model's real prices and the Pi arms' reasoning effort. `dry` does not cover it: smoke it with a one-task `probe`.
 
 A git ref packs from the monorepo, with the package at `extensions/<name>/` or, before that move, at `packages/<name>/`, or from the package's own repo before the monorepo. The package's tree is the same object on every side of these moves, so a ref from any of them packs to the same tar. A ref that names no commit, or holds no such package, is refused before anything is created.
 

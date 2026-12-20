@@ -3,7 +3,7 @@ name = "pi-bench"
 version = "0.0.0"
 description = "Paired cost A/B of a Pi extension on Harbor"
 requires-python = "==3.12.*"
-dependencies = ["harbor==0.28.0"]
+dependencies = ["harbor==0.28.0", "freehand-ai @ git+https://github.com/microsoft/FreeHand@3a712af82a5a0f3f7097563b7dceae0489e2ed9e"]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff==0.17.7"]
