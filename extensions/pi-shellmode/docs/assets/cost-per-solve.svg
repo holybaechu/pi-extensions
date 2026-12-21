@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 362" width="900" height="362" role="img" aria-labelledby="title desc">
+<title id="title">AutomationBench: cost per solved run</title>
+<desc id="desc">Bars start at zero and use the same scale for both models. Each setup ran 120 times.</desc>
+<rect x="0.5" y="0.5" width="899" height="361" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#1f2328">
+<text x="24" y="37" font-size="21" font-weight="600">Cost per solved run</text>
+<text x="876" y="36" text-anchor="end" fill="#59636e">AutomationBench · 120 runs per setup</text>
+<path d="M24 94H876M24 305H876M511 60V305" stroke="#d1d9e0"/>
+<text x="162" y="80" font-size="18" font-weight="600">Sonnet 5.5</text>
+<text x="498" y="80" text-anchor="end" fill="#59636e">Solved</text>
+<text x="24" y="121" font-weight="600">Shellmode</text>
+<rect x="162" y="107" width="43.4" height="18" rx="3" fill="#1a7f37"/>
+<text x="215.4" y="121">$0.1668</text>
+<text x="498" y="121" text-anchor="end">32</text>
+<text x="24" y="163" font-weight="600">Pi defaults</text>
+<rect x="162" y="149" width="51.7" height="18" rx="3" fill="#0969da"/>
+<text x="223.7" y="163">$0.1988</text>
+<text x="498" y="163" text-anchor="end">37</text>
+<text x="24" y="205" font-weight="600">Codemode</text>
+<rect x="162" y="191" width="67.4" height="18" rx="3" fill="#0969da"/>
+<text x="239.4" y="205">$0.2591</text>
+<text x="498" y="205" text-anchor="end">28</text>
+<text x="24" y="247" font-weight="600">Direct MCP</text>
+<rect x="162" y="233" width="79.7" height="18" rx="3" fill="#0969da"/>
+<text x="251.7" y="247">$0.3065</text>
+<text x="498" y="247" text-anchor="end">36</text>
+<text x="24" y="289" font-weight="600">Freehand</text>
+<rect x="162" y="275" width="55.8" height="18" rx="3" fill="#0969da"/>
+<text x="227.8" y="289">$0.2145</text>
+<text x="498" y="289" text-anchor="end">33</text>
+<text x="540" y="80" font-size="18" font-weight="600">Opus 5.5</text>
+<text x="876" y="80" text-anchor="end" fill="#59636e">Solved</text>
+<rect x="540" y="107" width="106.9" height="18" rx="3" fill="#1a7f37"/>
+<text x="656.9" y="121">$0.4112</text>
+<text x="876" y="121" text-anchor="end">39</text>
+<rect x="540" y="149" width="129.5" height="18" rx="3" fill="#0969da"/>
+<text x="679.5" y="163">$0.4982</text>
+<text x="876" y="163" text-anchor="end">39</text>
+<rect x="540" y="191" width="110.3" height="18" rx="3" fill="#0969da"/>
+<text x="660.3" y="205">$0.4241</text>
+<text x="876" y="205" text-anchor="end">45</text>
+<rect x="540" y="233" width="198.5" height="18" rx="3" fill="#0969da"/>
+<text x="748.5" y="247">$0.7634</text>
+<text x="876" y="247" text-anchor="end">41</text>
+<rect x="540" y="275" width="106.1" height="18" rx="3" fill="#0969da"/>
+<text x="656.1" y="289">$0.4080</text>
+<text x="876" y="289" text-anchor="end">49</text>
+<text x="24" y="338" fill="#59636e">Cost per solve = total cost of all 120 runs divided by the number of successful runs.</text>
+</g>
+</svg>
