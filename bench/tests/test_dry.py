@@ -1,4 +1,5 @@
 import json
+import subprocess
 
 import pytest
 
@@ -268,3 +269,26 @@ def test_a_dry_run_of_several_steps_fails_when_a_step_left_no_pi_log_or_pi_ended
         "no pi.txt in ['steps/step-1/agent']",
         "the supervisor reads the run as started=True, Pi errors ['Error: 529 overloaded'], other output []",
     ]
+
+
+@pytest.mark.parametrize(
+    ("security", "expected"),
+    [
+        ("[name=seccomp,profile=builtin name=cgroupns]", "http://172.17.0.1:4000"),
+        ("[name=seccomp,profile=builtin name=rootless name=cgroupns]", "http://10.1.2.3:4000"),
+    ],
+)
+def test_the_stub_is_the_bridge_gateway_except_under_rootless_docker(monkeypatch, security, expected):
+    answers = {
+        "{{.OperatingSystem}}": "Arch Linux",
+        "{{.SecurityOptions}}": security,
+        "{{(index .IPAM.Config 0).Gateway}}": "172.17.0.1",
+    }
+
+    def run(args, **_):
+        return subprocess.CompletedProcess(args, 0, stdout=answers[args[-1]] + "\n")
+
+    monkeypatch.setattr(dry.sys, "platform", "linux")
+    monkeypatch.setattr(dry.subprocess, "run", run)
+    monkeypatch.setattr(dry, "outbound_address", lambda: "10.1.2.3")
+    assert dry.host_url(4000) == expected

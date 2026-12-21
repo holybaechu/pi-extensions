@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import socket
 import subprocess
 import sys
 import tomllib
@@ -29,15 +30,27 @@ DRY_TIMEOUT_SEC = 900
 
 def host_url(port: int) -> str:
     """The stub's URL from inside a task container. Docker Engine on Linux has no host.docker.internal, as Docker
-    Desktop has; its default bridge's gateway is the host on every network the containers join."""
+    Desktop has; its default bridge's gateway is the host on every network the containers join. Rootless Docker's
+    bridge lives in rootlesskit's own network namespace, so its gateway is not the host, and the host's loopback is cut
+    off by default: there the host's address on its default route reaches it."""
 
     def docker(*args: str) -> str:
         return subprocess.run(["docker", *args], check=True, capture_output=True, text=True).stdout.strip()
 
     host = "host.docker.internal"
     if sys.platform == "linux" and "Docker Desktop" not in docker("info", "-f", "{{.OperatingSystem}}"):
-        host = docker("network", "inspect", "bridge", "-f", "{{(index .IPAM.Config 0).Gateway}}")
+        if "rootless" in docker("info", "-f", "{{.SecurityOptions}}"):
+            host = outbound_address()
+        else:
+            host = docker("network", "inspect", "bridge", "-f", "{{(index .IPAM.Config 0).Gateway}}")
     return f"http://{host}:{port}"
+
+
+def outbound_address() -> str:
+    """The host's address on its default route. Connecting a UDP socket sends nothing; it only picks the route."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        probe.connect(("192.0.2.1", 9))  # TEST-NET-1: never routed anywhere, so no packet could matter
+        return probe.getsockname()[0]
 
 
 def fake_token() -> str:
