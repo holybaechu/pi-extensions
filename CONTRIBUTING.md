@@ -1,5 +1,7 @@
 # Contributing
 
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Run locally
 
 From the repository root, install [mise](https://mise.jdx.dev) and run:

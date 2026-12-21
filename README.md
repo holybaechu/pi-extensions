@@ -35,7 +35,7 @@ pi install npm:@holybaechu/pi-jobs
 
 ## Development
 
-[Run the extensions from source](CONTRIBUTING.md) · [Compare benchmark runs](bench/README.md) · [Report an issue](https://github.com/holybaechu/pi-extensions/issues)
+[Run the extensions from source](CONTRIBUTING.md) · [Compare benchmark runs](bench/README.md) · [Report an issue](https://github.com/holybaechu/pi-extensions/issues/new/choose) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 [pi-settings](libs/pi-settings) validates your section of `settings.json`. [pi-shell](libs/pi-shell) gives you the shell, command and environment Pi would use.
 
