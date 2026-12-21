@@ -68,12 +68,12 @@ Some providers also reject a context that starts with an assistant message. When
 After each turn that runs tools, Palimpsest appends one custom message, so the next request carries it:
 
 ```
-[palimpsest] context 48,213 / 200,000 tokens | $1.84 spent | file C:/Users/me/AppData/Local/Temp/pi-palimpsest/<id>/context.jsonl
+[palimpsest] context 48,213 / 200,000 tokens | file C:/Users/me/AppData/Local/Temp/pi-palimpsest/<id>/context.jsonl
 Applied your edit: removed 14 messages and rewrote 2, about 12,300 tokens fewer.
 Removed 3 tool results with their calls.
 ```
 
-The context size is Pi's `getContextUsage()`. The cost is the session's total, as Pi's session stats count it, and the line leaves it out while it is 0. The lines after the first report the last edit: what applied, which tool results went with their calls, which lines were ignored, and why a message stayed unchanged. The token estimate is the change in the JSON size of the edited content, divided by 4.
+The context size is Pi's `getContextUsage()`. The lines after the first report the last edit: what applied, which tool results went with their calls, which lines were ignored, and why a message stayed unchanged. The token estimate is the change in the JSON size of the edited content, divided by 4.
 
 A turn that runs no tools ends the run, and Palimpsest appends no message after it. Print mode prints the run's last message, and other tools read it as the run's answer, so that message must be the agent's. A report from such a turn, such as an undo note, goes out with the next prompt instead, through `pi.sendMessage()` with `deliverAs: "nextTurn"`.
 
