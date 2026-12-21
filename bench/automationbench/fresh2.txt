@@ -1,0 +1,44 @@
+# 40 AutomationBench tasks for the A/B of issue #22's change, from zapier/AutomationBench@4a8e106.
+# Seed 20261205. Rule: generate.py pick_fresh2(); pick_fresh()'s order continued past fresh.txt, with the same
+# skip of a task whose untouched world already passes, and the same exclusions and NO_FIXED_ORACLE skips as
+# candidates.txt. No oracle. No model run of any arm picked them.
+support-1515
+finance-4072
+hr-5032
+operations-1277
+marketing-1151
+support-1450
+finance-4014
+hr-5048
+operations-1232
+marketing-1067
+support-1432
+finance-4041
+hr-5085
+operations-1204
+marketing-1152
+support-1545
+finance-4048
+hr-5122
+marketing-1125
+support-1557
+finance-4018
+hr-5127
+marketing-1166
+support-1448
+finance-4034
+hr-5067
+marketing-1215
+support-1543
+finance-4078
+hr-5124
+marketing-1089
+support-1511
+finance-4073
+hr-5105
+marketing-1054
+support-1503
+finance-4074
+hr-5132
+marketing-1082
+support-1413

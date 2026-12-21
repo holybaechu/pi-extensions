@@ -14,6 +14,8 @@
       Rewrite confirm.txt from SEED and the rule in pick_confirm().
   uv run bench/automationbench/generate.py fresh
       Rewrite fresh.txt from SEED and the rule in pick_fresh().
+  uv run bench/automationbench/generate.py fresh2
+      Rewrite fresh2.txt from SEED and the rule in pick_fresh2().
   uv run bench/automationbench/generate.py check [NAME ...]
       Replay each oracle/<NAME>.json in-process and grade it; also grade the untouched world, and replay the oracle
       twice more, with every defaulted argument sent and with each one left out.
@@ -54,6 +56,7 @@ ORACLE = HERE / "oracle"
 CANDIDATES = HERE / "candidates.txt"
 CONFIRM = HERE / "confirm.txt"
 FRESH = HERE / "fresh.txt"
+FRESH2 = HERE / "fresh2.txt"
 
 SEED = 20261205
 CONFIRM_COUNT = 8
@@ -217,6 +220,11 @@ def pick_fresh(tasks: dict[str, Task], defs: dict[str, dict], count: int = FRESH
     return [t for t in order if idle_grade(t) == 0.0][:count]
 
 
+def pick_fresh2(tasks: dict[str, Task], defs: dict[str, dict], count: int = FRESH_COUNT) -> list[Task]:
+    """pick_fresh's order continued past the fresh tasks, with the same skip."""
+    return pick_fresh(tasks, defs, count=FRESH_COUNT + count)[FRESH_COUNT:]
+
+
 def write_candidates(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
     lines = [
         f"# 24 AutomationBench tasks from zapier/AutomationBench@{UPSTREAM_COMMIT[:7]}, one Harbor task name per line.",
@@ -252,18 +260,29 @@ def write_fresh(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
     FRESH.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+def write_fresh2(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
+    lines = [
+        f"# {FRESH_COUNT} AutomationBench tasks for the A/B of issue #22's change, from zapier/AutomationBench@{UPSTREAM_COMMIT[:7]}.",
+        f"# Seed {SEED}. Rule: generate.py pick_fresh2(); pick_fresh()'s order continued past fresh.txt, with the same",
+        "# skip of a task whose untouched world already passes, and the same exclusions and NO_FIXED_ORACLE skips as",
+        "# candidates.txt. No oracle. No model run of any arm picked them.",
+    ]
+    lines += [t.name for t in pick_fresh2(tasks, defs)]
+    FRESH2.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
 def read_names(path: Path) -> list[str]:
     lines = path.read_text(encoding="utf-8").splitlines()
     return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
 
 
 def listed() -> list[str]:
-    return read_names(CANDIDATES) + read_names(CONFIRM) + (read_names(FRESH) if FRESH.is_file() else [])
+    return read_names(CANDIDATES) + read_names(CONFIRM) + [n for f in (FRESH, FRESH2) if f.is_file() for n in read_names(f)]
 
 
 def oracle_calls(name: str) -> list[dict]:
     """A task's reference calls; none for a fresh task, whose solve.sh then replays nothing."""
-    if not (ORACLE / f"{name}.json").is_file() and FRESH.is_file() and name in read_names(FRESH):
+    if not (ORACLE / f"{name}.json").is_file() and any(f.is_file() and name in read_names(f) for f in (FRESH, FRESH2)):
         return []
     return json.loads((ORACLE / f"{name}.json").read_text(encoding="utf-8"))
 
@@ -379,7 +398,7 @@ def check(tasks: list[Task]) -> bool:
 def inner(argv: list[str]) -> int:
     tasks = load_tasks()
     defs = tool_defs()
-    command = argv[0] if argv and argv[0] in ("candidates", "confirm", "fresh", "check") else "generate"
+    command = argv[0] if argv and argv[0] in ("candidates", "confirm", "fresh", "fresh2", "check") else "generate"
     names = argv[1:] if command != "generate" else argv
     if command == "candidates":
         write_candidates(tasks, defs)
@@ -392,6 +411,10 @@ def inner(argv: list[str]) -> int:
     if command == "fresh":
         write_fresh(tasks, defs)
         print(FRESH.read_text(encoding="utf-8"), end="")
+        return 0
+    if command == "fresh2":
+        write_fresh2(tasks, defs)
+        print(FRESH2.read_text(encoding="utf-8"), end="")
         return 0
     selected = [tasks[n] for n in (names or listed())]
     if command == "check":
