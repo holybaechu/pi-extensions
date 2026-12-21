@@ -6,7 +6,7 @@ Does Palimpsest make Pi cheaper on real tasks without solving fewer of them? Eac
 |---|---|---|---|
 | 0, smoke | Does an edit apply, and do the requests after it go through, on each model? | `smoke/`: one small task | at most $0.95 Sonnet, $1.90 Opus, $3.80 Fable per run; `smoke` prints the bound |
 | 1, guard | On tasks whose context stays small, does Palimpsest cost no more and solve no fewer? | epsilon's 24 held-out tasks, copied into `frozen.json` | $13.30 and $13.60 for the two held-out A/Bs run here on Sonnet; epsilon measured $51 on Opus |
-| 2, benefit | Once context passes 100,000 tokens, does Palimpsest cost less? | Terminal-Bench-Science 0.1.0: 12 `long` and 3 `long-dev` tasks | about $450 in all, estimated from a 3-task pilot ($6.13) |
+| 2, benefit, retired | Once context passes 100,000 tokens, does Palimpsest cost less? | Terminal-Bench-Science 0.1.0: 12 `long` and 3 `long-dev` tasks. Not run: each task is one request, and the agent edits after a new request | about $450 in all, estimated from a 3-task pilot ($6.13) |
 | 3, errands | In one long session of unrelated requests, as a personal agent has, does Palimpsest cost less? | `bench/errands/`: 2 hand-written tasks of 14 requests each | $8.71 for the A/B of 3 reps run here on Sonnet |
 
 This dir holds Palimpsest's part:
@@ -48,7 +48,12 @@ A run passes with at least one edit applied, none undone, and no failed request 
 
 `frozen.json` holds epsilon's frozen guard tasks verbatim: 8 held-out each from AutomationBench, ShellBench and SWE-rebench, plus 6 AutomationBench and 4 SWE-rebench dev tasks. Its `copied_from` names epsilon's commit and the file's sha256; epsilon's two `long` Terminal-Bench tasks were left out. The tasks were chosen on calibrations of Shellmode, not stock Pi, so nothing here needs a calibration: `fetch`, `dry`, then `ab --split heldout`. `ab` refuses a task whose digest or image moved since the freeze.
 
-## Tier 2: benefit
+## Tier 2: benefit, retired
+
+This tier is not run. Each Terminal-Bench-Science task is one request, however long its session grows, and what gets the agent to edit is the note Palimpsest adds after a new request. The status line alone almost never does: in 46 local sessions on Opus 5.5, the agent edited at 103 of the 149 requests the note followed and at 6 of the 155 it did not, and in the errands sessions on Sonnet 5.5 it never edited when only the status line named the large messages. A run here would get no note, so about $450 would measure Palimpsest's prompt section and status line, which the guard tier already measures for $13.
+
+The steps below, the source in `suite.toml` and its freeze rules stay, for a change that makes the agent edit within one request. Run step 3's edit check first: it costs about $15 and says whether the rest is worth it.
+
 
 Terminal-Bench-Science 0.1.0 is pinned by digest in `suite.toml`, with each excluded task's reason. Its tasks give the agent 8 hours; the bench caps them at 60 minutes.
 
@@ -90,7 +95,7 @@ Each run's record and the report are the harness's, described in [bench/README.m
 
 On top of the harness's rules:
 
-- A win counts only on `heldout` or `long`. Dev runs are for iterating.
+- A win counts only on `heldout` or `long`. Dev runs are for iterating. With tier 2 retired, `heldout` is the guard's, so no tier can show that Palimpsest costs less: that needs many tasks of several requests each, and the errands tier has 2.
 - Commit `smoke.json` for each smoke run, beside its `report.md`.
 
 ## Results

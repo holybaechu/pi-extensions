@@ -5,7 +5,7 @@ Copy this file, fill in every field, and commit it before `ab --yes`. `ab` store
 - **Question.** <one sentence: what the change should do to cost>
 - **Tier.** <guard | long>
   - Guard: the held-out tasks in `frozen.json` copied from epsilon, short enough that context rarely grows. Palimpsest should cost no more and solve no fewer.
-  - Long: Terminal-Bench-Science's `long` split, tasks where a calibration run on `pi:default` reached a 100,000-token prompt for $8 or less. Palimpsest should cost less.
+  - Long, retired (see README.md): Terminal-Bench-Science's `long` split, tasks where a calibration run on `pi:default` reached a 100,000-token prompt for $8 or less. Palimpsest should cost less.
 - **Baseline.** `pi:default`: stock Pi 1.7.0 with no extension and no settings.json.
 - **Candidate.** The working tree, packed: <commit, or tree before the first commit>; diff: <one line per changed file>
 - **Model.** <claude-sonnet-5-5 | claude-opus-5-5>, Pi 1.7.0 defaults
