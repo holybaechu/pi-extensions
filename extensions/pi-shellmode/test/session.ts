@@ -8,10 +8,13 @@ import { type AgentSession, createMcpExtension, type ExtensionAPI, type Extensio
 import { callTool, openSession as openTestSession, systemText } from "@holybaechu/pi-test";
 import { Type } from "typebox";
 import type { Shell } from "../src/command.ts";
+import { splitFooter } from "../src/footer.ts";
 
 export interface ShellResult {
 	readonly id: string;
 	readonly output: string;
+	/** Shellmode's footer, as `[exit 0 · 0.3s · 2.1k chars]`, or undefined when the result has none. */
+	readonly footer: string | undefined;
 	readonly isError: boolean;
 	/** The tool declarations the request for this call carried, as the provider received them. */
 	readonly declared: ReadonlyMap<string, Tool>;
@@ -115,8 +118,9 @@ export async function openSession(options: SessionOptions): Promise<TestSession>
 		await t.prompt(`run ${id}`);
 		const result = session.messages.find((message) => message.role === "toolResult" && message.toolCallId === id);
 		assert.ok(result && result.role === "toolResult", `no tool result for ${id}`);
-		const output = result.content.map((part) => (part.type === "text" ? part.text : "")).join("");
-		return { id, output, isError: result.isError, declared, system, sent };
+		// Every result ends with Shellmode's footer, which the footer tests check; the others check the text before it.
+		const { text: output, footer } = splitFooter(result.content.map((part) => (part.type === "text" ? part.text : "")).join(""));
+		return { id, output, footer, isError: result.isError, declared, system, sent };
 	};
 	const run = (shell: Shell, command: string) => call(shell, { command });
 	return {
