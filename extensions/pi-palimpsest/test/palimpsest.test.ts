@@ -304,16 +304,20 @@ test("a new request after large tool results is followed by a note naming the th
 
 	assert.equal(notes().length, 1);
 	const [note] = notes();
-	assert.equal(
-		note?.content,
-		[
-			`[palimpsest] Your context file is ${file}. These are its largest messages from before this request:`,
-			`- ${named[0]}: echo result, about 3,000 tokens`,
-			`- ${named[1]}: echo result, about 2,000 tokens`,
-			`- ${named[2]}: echo result, about 1,500 tokens`,
-			"Before you start, remove from the file what this request does not need. Keep whatever it does need.",
-		].join("\n"),
+	const lines = String(note?.content).split("\n");
+	// The rewrite counts the status lines, which hold the file's path, so its size varies with the temp directory.
+	const cost = lines.splice(4, 1)[0];
+	assert.match(
+		cost ?? "",
+		/^Removing them saves about 6,500 tokens on every later request\. The edit makes the next request write about [\d,]+ tokens to the cache again, which pays off after about \d+ requests?\.$/,
 	);
+	assert.deepEqual(lines, [
+		`[palimpsest] Your context file is ${file}. These are its largest messages from before this request:`,
+		`- ${named[0]}: echo result, about 3,000 tokens`,
+		`- ${named[1]}: echo result, about 2,000 tokens`,
+		`- ${named[2]}: echo result, about 1,500 tokens`,
+		"Before you start, remove from the file what this request does not need. Keep whatever it does need.",
+	]);
 	assert.equal(note?.display, false);
 	assert.ok([...named, note?.id].every((id) => id !== undefined && ids.includes(id)));
 });
