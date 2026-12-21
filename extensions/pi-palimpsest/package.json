@@ -1,8 +1,8 @@
 {
   "name": "@holybaechu/pi-palimpsest",
   "version": "0.2.0",
-  "description": "Let the Pi agent prune and rewrite its own context, with the originals kept in the session",
-  "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "context", "context-window", "context-editing"],
+  "description": "Let the Pi agent cut its own context, so long sessions cost less. The session keeps every original.",
+  "keywords": ["pi-package", "pi", "pi-extension", "coding-agent", "context", "context-window", "context-editing", "context-management", "prompt-caching", "token-cost"],
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
