@@ -25,7 +25,16 @@ You need Pi 1.2.0 or later. There is nothing to configure.
 
 ## Results
 
-Two errand sessions, each one Pi session through 14 unrelated requests, run 3 times per arm on Opus 5.5. Before 4 of the requests the session sat idle for 6 minutes, so the prompt cache expired, as it does when you step away.
+We ran two sets of 14 errands on Opus 5.5, three times each with and without Palimpsest. Each run used one Pi session. We paused for six minutes before requests 4, 7, 10 and 13 to let the prompt cache expire.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/holybaechu/pi-extensions/5c251d98a7a5c95e16589aef8c375a3c107a565c/extensions/pi-palimpsest/docs/prompt-size-dark.svg">
+  <img src="https://raw.githubusercontent.com/holybaechu/pi-extensions/5c251d98a7a5c95e16589aef8c375a3c107a565c/extensions/pi-palimpsest/docs/prompt-size.svg" alt="Across 14 requests, stock Pi's prompt grew to 154,998 tokens. With Palimpsest it peaked at 54,737 tokens.">
+</picture>
+
+*First run of `side-projects` on Opus 5.5. Each point shows the largest prompt Pi sent while handling that user request. Shaded bands mark the pauses.*
+
+Across both tasks and all three repetitions:
 
 | | Stock Pi 1.10.0 | Palimpsest 0.2.0 |
 |---|---|---|
@@ -33,7 +42,7 @@ Two errand sessions, each one Pi session through 14 unrelated requests, run 3 ti
 | Median peak prompt | 142,496 tokens | 55,266 tokens |
 | Runs that passed every step | 6 of 6 | 6 of 6 |
 
-Palimpsest cost 43% less, on both tasks: 50% less on one and 34% less on the other. Its 38 edits made later requests write $0.86 of cache again, and saved $4.00 in cache reads. Most of the saving came after the idle gaps, when both arms had to write their whole context to the cache again and Palimpsest's was less than half the size. Two tasks are too few for statistical significance, so this supports the result rather than proving it. The [report](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-palimpsest/bench/results/ab-errands-idle-opus-5-5/report.md) and its [pre-registration](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-palimpsest/bench/results/ab-errands-idle-opus-5-5/preregistration.md) have the details, and [the bench](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-palimpsest/bench/README.md) has every run.
+Median cost fell 50% on `side-projects` and 34% on `home-admin`. The geometric mean of the two cost ratios was 0.572 (43% lower). After each pause, Pi had to cache the prompt again, so a shorter prompt also meant fewer tokens to write. Two tasks are too few to establish statistical significance. The [report](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-palimpsest/bench/results/ab-errands-idle-opus-5-5/report.md) and its [pre-registration](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-palimpsest/bench/results/ab-errands-idle-opus-5-5/preregistration.md) have the details, and [the bench](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-palimpsest/bench/README.md) has every run.
 
 ## What the agent sees
 
