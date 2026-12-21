@@ -14,8 +14,8 @@
       Rewrite confirm.txt from SEED and the rule in pick_confirm().
   uv run bench/automationbench/generate.py fresh
       Rewrite fresh.txt from SEED and the rule in pick_fresh().
-  uv run bench/automationbench/generate.py fresh2
-      Rewrite fresh2.txt from SEED and the rule in pick_fresh2().
+  uv run bench/automationbench/generate.py fresh2 | fresh3
+      Rewrite fresh2.txt or fresh3.txt from SEED and the rule in pick_fresh_set().
   uv run bench/automationbench/generate.py check [NAME ...]
       Replay each oracle/<NAME>.json in-process and grade it; also grade the untouched world, and replay the oracle
       twice more, with every defaulted argument sent and with each one left out.
@@ -56,7 +56,9 @@ ORACLE = HERE / "oracle"
 CANDIDATES = HERE / "candidates.txt"
 CONFIRM = HERE / "confirm.txt"
 FRESH = HERE / "fresh.txt"
-FRESH2 = HERE / "fresh2.txt"
+# Each later set of fresh tasks, for one A/B each, and what that A/B tests.
+FRESH_SETS = {2: "issue #22's change", 3: "issue #22's result footer"}
+FRESH_FILES = {n: HERE / f"fresh{n}.txt" for n in FRESH_SETS}
 
 SEED = 20261205
 CONFIRM_COUNT = 8
@@ -220,9 +222,9 @@ def pick_fresh(tasks: dict[str, Task], defs: dict[str, dict], count: int = FRESH
     return [t for t in order if idle_grade(t) == 0.0][:count]
 
 
-def pick_fresh2(tasks: dict[str, Task], defs: dict[str, dict], count: int = FRESH_COUNT) -> list[Task]:
-    """pick_fresh's order continued past the fresh tasks, with the same skip."""
-    return pick_fresh(tasks, defs, count=FRESH_COUNT + count)[FRESH_COUNT:]
+def pick_fresh_set(tasks: dict[str, Task], defs: dict[str, dict], n: int) -> list[Task]:
+    """Set n of FRESH_COUNT tasks: pick_fresh's order continued past the n - 1 sets before it, with the same skip."""
+    return pick_fresh(tasks, defs, count=FRESH_COUNT * n)[FRESH_COUNT * (n - 1) :]
 
 
 def write_candidates(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
@@ -260,15 +262,17 @@ def write_fresh(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
     FRESH.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
-def write_fresh2(tasks: dict[str, Task], defs: dict[str, dict]) -> None:
+def write_fresh_set(tasks: dict[str, Task], defs: dict[str, dict], n: int) -> None:
+    before = ", ".join(["fresh.txt", *(f"fresh{k}.txt" for k in range(2, n))])
+    rule = "pick_fresh2()" if n == 2 else f"pick_fresh_set(n={n})"
     lines = [
-        f"# {FRESH_COUNT} AutomationBench tasks for the A/B of issue #22's change, from zapier/AutomationBench@{UPSTREAM_COMMIT[:7]}.",
-        f"# Seed {SEED}. Rule: generate.py pick_fresh2(); pick_fresh()'s order continued past fresh.txt, with the same",
+        f"# {FRESH_COUNT} AutomationBench tasks for the A/B of {FRESH_SETS[n]}, from zapier/AutomationBench@{UPSTREAM_COMMIT[:7]}.",
+        f"# Seed {SEED}. Rule: generate.py {rule}; pick_fresh()'s order continued past {before}, with the same",
         "# skip of a task whose untouched world already passes, and the same exclusions and NO_FIXED_ORACLE skips as",
         "# candidates.txt. No oracle. No model run of any arm picked them.",
     ]
-    lines += [t.name for t in pick_fresh2(tasks, defs)]
-    FRESH2.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    lines += [t.name for t in pick_fresh_set(tasks, defs, n)]
+    FRESH_FILES[n].write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def read_names(path: Path) -> list[str]:
@@ -277,12 +281,12 @@ def read_names(path: Path) -> list[str]:
 
 
 def listed() -> list[str]:
-    return read_names(CANDIDATES) + read_names(CONFIRM) + [n for f in (FRESH, FRESH2) if f.is_file() for n in read_names(f)]
+    return read_names(CANDIDATES) + read_names(CONFIRM) + [n for f in (FRESH, *FRESH_FILES.values()) if f.is_file() for n in read_names(f)]
 
 
 def oracle_calls(name: str) -> list[dict]:
     """A task's reference calls; none for a fresh task, whose solve.sh then replays nothing."""
-    if not (ORACLE / f"{name}.json").is_file() and any(f.is_file() and name in read_names(f) for f in (FRESH, FRESH2)):
+    if not (ORACLE / f"{name}.json").is_file() and any(f.is_file() and name in read_names(f) for f in (FRESH, *FRESH_FILES.values())):
         return []
     return json.loads((ORACLE / f"{name}.json").read_text(encoding="utf-8"))
 
@@ -398,7 +402,7 @@ def check(tasks: list[Task]) -> bool:
 def inner(argv: list[str]) -> int:
     tasks = load_tasks()
     defs = tool_defs()
-    command = argv[0] if argv and argv[0] in ("candidates", "confirm", "fresh", "fresh2", "check") else "generate"
+    command = argv[0] if argv and argv[0] in ("candidates", "confirm", "fresh", *(f"fresh{n}" for n in FRESH_SETS), "check") else "generate"
     names = argv[1:] if command != "generate" else argv
     if command == "candidates":
         write_candidates(tasks, defs)
@@ -412,9 +416,10 @@ def inner(argv: list[str]) -> int:
         write_fresh(tasks, defs)
         print(FRESH.read_text(encoding="utf-8"), end="")
         return 0
-    if command == "fresh2":
-        write_fresh2(tasks, defs)
-        print(FRESH2.read_text(encoding="utf-8"), end="")
+    if command.removeprefix("fresh").isdigit():
+        n = int(command.removeprefix("fresh"))
+        write_fresh_set(tasks, defs, n)
+        print(FRESH_FILES[n].read_text(encoding="utf-8"), end="")
         return 0
     selected = [tasks[n] for n in (names or listed())]
     if command == "check":
