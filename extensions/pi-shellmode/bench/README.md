@@ -53,8 +53,19 @@ On top of the harness's rules:
 |---|---|---|
 | 40 AutomationBench tasks | [Report](results/ab-fresh-sonnet-5-5-all/report.md) | [Report](results/ab-fresh-opus-5-5-all/report.md) |
 | 20 SWE-rebench and ShellBench tasks | [Report](results/ab-confirm-sonnet-5-5-code-freehand/report.md) | [Report](results/ab-confirm-opus-5-5-code-freehand/report.md) |
+| #22's change: 40 new AutomationBench tasks | [Report](results/ab-fresh2-sonnet-5-5-issue-22/report.md) | [Report](results/ab-fresh2-opus-5-5-issue-22/report.md) |
+| #22's change: the same 20 SWE-rebench and ShellBench tasks | [Report](results/ab-confirm-sonnet-5-5-issue-22/report.md) | [Report](results/ab-confirm-opus-5-5-issue-22/report.md) |
 
-Both comparisons include Freehand, Pi defaults and Codemode. AutomationBench also includes direct MCP tools. The five-way runs replaced the incomplete `ab-fresh-*-freehand` experiments; only their preregistrations remain. The coding experiments switched to rootless Docker mid-run, as recorded in their amendments.
+Both comparisons include Freehand, Pi defaults and Codemode. AutomationBench also includes direct MCP tools. The #22 runs test two lines added to the shell description against 1.0.0 (`v1`) and Freehand. The change made no difference on any comparison, except on Opus AutomationBench: R = 1.090 against v1, p = 0.006, just under the LOSS threshold. It did not ship. `v1` and Freehand are both baselines there, so their comparison with each other is not preregistered:
+
+| `v1` against Freehand | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|
+| 40 new AutomationBench tasks | R 0.757, p < 0.0001; solved 46 vs 39 | R 0.744, p < 0.0001; solved 64 vs 73, gate p 0.039 |
+| 20 SWE-rebench and ShellBench tasks | R 1.179, p 0.003; solved 37 vs 33 | R 1.132, p 0.008; solved 52 vs 47 |
+
+The Opus coding run had three runs cut short by a host suspend; see the [report](results/ab-confirm-opus-5-5-issue-22/report.md#deviation).
+
+The five-way runs replaced the incomplete `ab-fresh-*-freehand` experiments; only their preregistrations remain. The coding experiments switched to rootless Docker mid-run, as recorded in their amendments.
 
 [All results](results/) include the earlier held-out experiments.
 
