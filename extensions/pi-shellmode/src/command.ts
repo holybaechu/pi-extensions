@@ -277,6 +277,8 @@ export function describeShell(
 		"- A call's JSON result is shown compactly wherever the output prints it whole. Pipes, files and variables hold the exact JSON.",
 		`- Errors go to stderr with a nonzero exit code. \`${command}\` works only while this ${syntax.shell} call runs.`,
 		`- Run independent calls in parallel with ${syntax.parallel}.`,
+		"- Run a few at a time, and keep their stderr: a loop that hides it hides failed calls.",
+		"- Everything a command prints stays in context for the rest of the session: check sizes first, and read large files and results in parts.",
 		"Groups:",
 		...(own === 0 ? [] : [ownLine]),
 		...tools.flatMap((tool) => [`  - ${toolLine(tool)}`, ...(declared.includes(tool.name) ? [] : items(tool.guidelines ?? [], "    "))]),

@@ -103,6 +103,8 @@ In this shell, `shellmode` runs Pi tools, so tool calls mix with pipes, loops, a
 - A call's JSON result is shown compactly wherever the output prints it whole. Pipes, files and variables hold the exact JSON.
 - Errors go to stderr with a nonzero exit code. `shellmode` works only while this bash call runs.
 - Run independent calls in parallel with `&` and `wait`.
+- Run a few at a time, and keep their stderr: a loop that hides it hides failed calls.
+- Everything a command prints stays in context for the rest of the session: check sizes first, and read large files and results in parts.
 Groups:
 - tools (1 tool):
   - get_issue --number <int> [--comments]: Get an issue from the tracker.
