@@ -102,3 +102,5 @@ On top of the harness's rules:
 ## Results
 
 `results/` holds the three A/Bs and the smoke run recorded before the move into this repo, on Pi 1.7.0. Those arms ran without `python3` and `jq` installed in every container, which the harness's arms get on Pi 1.10.0.
+
+`ab-errands-idle-opus-5-5` ran Palimpsest 0.2.0 against stock Pi 1.10.0 on Opus 5.5 with `--idle 360/3`. Its pre-registered rule SUPPORTS 0.2.0: R = 0.572 (side-projects 0.496, home-admin 0.659), all 12 runs solved every step, and its edits rewrote $0.86 of cache to save $4.00 in reads. Most of the saving is in cache writes: each cold step makes an arm write its whole context again, and Palimpsest's was about 55,000 tokens at its peak against stock Pi's 142,000.
