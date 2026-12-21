@@ -10,22 +10,27 @@
 
 ## Try it
 
+Start an interactive session:
+
 ```sh
-pi -e npm:@holybaechu/pi-jobs       # this session only
-pi install npm:@holybaechu/pi-jobs  # future sessions
+pi -e npm:@holybaechu/pi-jobs
 ```
 
-In an interactive session, ask Pi:
+In a project with an `npm test` script, ask Pi:
 
 ```text
 Run npm test in the background. When it finishes, summarize any failures.
 ```
 
-Keep working while the tests run. Pi gets the exit status and the last 20 lines of output when it's idle. For a timer instead, try “In 10 minutes, remind me to check the deploy.”
+You can keep working. When the tests finish, Pi gets the exit status and the last 20 lines of output. If Pi is busy, the notification waits until the turn ends.
 
-Type `/jobs` to see what's pending. Use `/jobs cancel j1` for a job or `/jobs cancel w1` for a timer, substituting the ID from the list. Neither command calls the model.
+For a timer, ask Pi to remind you to check the deploy in 10 minutes. To repeat a prompt until a condition holds, add [pi-loop](https://www.npmjs.com/package/@holybaechu/pi-loop).
 
-**Keep the session open.** Quitting, switching sessions or running `/reload` ends the jobs and timers. For a `/loop` command with stop conditions, add [pi-loop](https://www.npmjs.com/package/@holybaechu/pi-loop).
+## Check or cancel a job
+
+Type `/jobs` to list jobs and timers. Use the ID in the list to cancel one. For example, `/jobs cancel j1` stops a job and `/jobs cancel w1` cancels a timer. Neither command calls the model.
+
+Keep the session open. Closing the session or running `/reload` stops all jobs and timers. To load pi-jobs in future sessions, run `pi install npm:@holybaechu/pi-jobs` in your terminal.
 
 ## Tools
 
@@ -50,41 +55,39 @@ A plain prompt includes a marker so the model can distinguish it from a new requ
 check the deploy status
 ```
 
-If the prompt starts with a registered slash command, pi-jobs sends the marker separately and passes the prompt unchanged as typed input. This works for extension commands, templates and `/skill:name`. Put the timer name in `label`: text after the command becomes arguments. Unknown commands arrive as plain prompts.
+For a registered slash command, pi-jobs sends the marker separately. Pi receives the command as if you typed it. This works for extension commands, templates, and `/skill:name`. Put the timer name in `label` because Pi treats text after the command as arguments. Unknown commands arrive as plain prompts.
 
-Use `every` to repeat an extension command. The command itself doesn't start a model turn that could schedule another wake.
+Use `every` to repeat an extension command. The command doesn't start a model turn that could schedule another wake.
 
 ## Background jobs
 
-`start_job` returns at once. The command's stdout and stderr go to a log file in the system temp directory, and `list_jobs` with the job's id shows the last 20 lines.
+`start_job` returns immediately. It writes stdout and stderr to a log in the system temp directory. Pass the job ID to `list_jobs` for the log path and the last 20 lines.
 
-- **Matching output.** Each output line is tested against `notify_pattern`. Matches are collected for one second and then delivered as one wake, with the job id and the matching lines. One wake shows at most 20 lines and says how many it left out.
-- **Exit.** When the job exits, the agent gets its exit code or signal and its last 20 output lines.
-- **Kill.** `cancel_job` kills the job's whole process tree. On Linux and macOS, it sends SIGTERM to the job's process group, then SIGKILL after 3 seconds. On Windows, it runs `taskkill /T /F` on the job's shell. A job killed with `cancel_job` or `/jobs cancel` does not wake the agent when it exits.
-- **Duplicate notifications.** If `list_jobs` reports an exit, pi-jobs cancels the pending exit notification.
+`notify_pattern` matches a regular expression against each line. Pi groups matches over one second and reports up to 20 lines per notification. The notification includes the job ID and the number of omitted lines. Quiet jobs never time out. There's no limit on notifications per job.
 
-pi-jobs has no cap on wakes per job and no timeout for quiet jobs. A command that starts with `sleep` runs like any other.
+Pi reports the exit code or signal unless you stopped the job or `list_jobs` already reported the exit.
+
+On Linux and macOS, cancellation sends `SIGTERM` to the process group, then `SIGKILL` after three seconds. On Windows, `taskkill /T /F` stops the shell and its children. It can't stop a detached child after the shell exits.
 
 ## Herdr
 
-When Pi runs in a [Herdr](https://herdr.dev) pane, pi-jobs reports its running jobs and pending wakes to that pane as the `jobs` metadata token, such as `⚙ 1 job · ⏰ 2 wakes`. The token clears when none are left and when the session ends. Herdr's default Agent sidebar shows no metadata tokens, so add `$jobs` to a row to see it:
+To show job counts in the [Herdr](https://herdr.dev) Agent sidebar, add `$jobs` to a row:
 
 ```toml
 [ui.sidebar.agents]
 rows = [
-  ["state_icon", "machine", "workspace", "tab"],
-  ["agent", "$jobs"],
+	["state_icon", "machine", "workspace", "tab"],
+	["agent", "$jobs"],
 ]
 ```
 
-pi-jobs runs `herdr` from `HERDR_BIN_PATH`, which Herdr sets in its panes, or from `PATH`. Failed updates are dropped. If Pi crashes, the token expires within two minutes.
+In a Herdr pane, pi-jobs uses `HERDR_BIN_PATH` or looks up `herdr` on `PATH`. The count clears when no jobs or timers remain. If Pi crashes, the count expires within two minutes.
 
 ## Limits
 
-- **One session.** Wakes and jobs belong to the session that made them. When the session ends, pi-jobs cancels every wake, kills every job and deletes the logs. Quitting, `/new`, `/resume` and `/fork` all end the session.
-- **`/reload`.** `/reload` ends wakes and jobs too, because it replaces the extension. After the reload, pi-jobs posts a message that lists what ended, so the agent can schedule or start it again.
-- **Print and JSON mode, and child agents.** `pi -p` and `pi --mode json` exit when the run ends, and a parent agent ends its child agents the same way, so nothing could fire. In these modes, `schedule_wake` and `start_job` return an error. pi-jobs detects a child agent by `PI_SUBAGENT_CHILD=1`, which pi-subagents sets in every process that runs one.
-- **Windows.** On Windows, `taskkill /T` follows the process tree from the job's shell. A process that the shell started in the background and left behind after the shell exited is out of that tree's reach.
+Quitting Pi or running `/new`, `/resume`, `/fork`, or `/reload` cancels timers, stops jobs, and deletes logs. After `/reload`, Pi lists what stopped so you can restart it.
+
+`schedule_wake` and `start_job` require a session that stays open. They return an error in `pi -p`, `pi --mode json`, and child sessions with `PI_SUBAGENT_CHILD=1`.
 
 ## License
 

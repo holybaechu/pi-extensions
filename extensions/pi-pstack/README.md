@@ -12,6 +12,8 @@
 
 ## Install
 
+The commands below use [pi-subagents](https://www.npmjs.com/package/pi-subagents) to run agents and [pi-loop](https://www.npmjs.com/package/@holybaechu/pi-loop) to repeat tasks. [pi-jobs](https://www.npmjs.com/package/@holybaechu/pi-jobs) starts each new turn and requires Pi 1.8.0 or later. Skip pi-jobs if you already have a compatible scheduler.
+
 ```sh
 pi install npm:pi-subagents
 pi install npm:@holybaechu/pi-loop
@@ -19,7 +21,7 @@ pi install npm:@holybaechu/pi-jobs
 pi install npm:@holybaechu/pi-pstack
 ```
 
-[pi-subagents](https://www.npmjs.com/package/pi-subagents) runs the agents. Autonomous playbooks use [pi-loop](https://www.npmjs.com/package/@holybaechu/pi-loop) to repeat work and [pi-jobs](https://www.npmjs.com/package/@holybaechu/pi-jobs) to wake Pi between runs. The full setup above needs at least Pi 1.8.0 for pi-jobs. Skip pi-jobs if you already have a compatible scheduler. Pi warns at startup if pi-subagents or pi-loop is missing.
+Pi warns at startup if pi-subagents or pi-loop is missing.
 
 ## Try a walkthrough
 
@@ -29,7 +31,7 @@ Open Pi in a repository and ask about a specific code path:
 /how Trace a request from the HTTP router to the database. Where is access checked?
 ```
 
-| Command | Use it to… |
+| Command | Purpose |
 |---|---|
 | `/setup-pstack` | Choose models and reasoning budgets before running multiple agents. |
 | `/interrogate Review my staged changes` | Have reviewers challenge a change and reproduce their findings. |
@@ -43,15 +45,17 @@ Open Pi in a repository and ask about a specific code path:
 
 `/setup-pstack` writes the `pstack` key in `~/.pi/agent/settings.json`. A project's `.pi/settings.json` can override it. Pi includes these choices in the system prompt.
 
-For multiple-choice dialogs, optionally install `npm:@juicesharp/rpiv-ask-user-question` with `pi install`. Without it, questions appear as text. Don't install two providers of `ask_user_question`: Pi refuses to start with duplicate tools.
+Pi asks multiple-choice questions in plain text by default. For a dialog, run `pi install npm:@juicesharp/rpiv-ask-user-question` unless you already have an `ask_user_question` tool. Pi refuses to start with duplicate tools.
 
-## What it adds
+## How Pi runs pstack
 
-- **Skills:** All upstream pstack skills except `make-bot-ui`, plus `deslop`, `control-cli` and `control-ui` from `cursor-team-kit`. Invoke them as `/<name>` or `/skill:<name>`.
-- **Agents:** `poteto-agent` (four-hour timeout) and `comment-sicko`. Cursor's `generalPurpose` maps to `delegate`.
-- **Tool and model names:** The [Pi tool map](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-pstack/overlay/skills/poteto-mode/references/pi-tools.md) translates Cursor instructions. For example, `Task` becomes `subagent`, and `claude-opus-5-5-xhigh-fast` becomes `claude-opus-5-5:xhigh`. Known Pi model IDs stay unchanged.
-- **Review reminders:** In poteto mode, the first commit, push, PR creation, merge or publish through bash gets a reminder if no `deslop`, `no-comments` or `interrogate` review skill has loaded. The reminder appears in the result and never blocks the command.
-- **TypeScript:** The first `read`, `edit` or `write` on a `.ts` or `.tsx` file prompts the agent to load `typescript-best-practices`.
+Invoke skills as `/<name>` or `/skill:<name>`. Pi includes all upstream pstack skills except `make-bot-ui`. It also includes `deslop`, `control-cli`, and `control-ui` from `cursor-team-kit`.
+
+The [Pi tool map](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-pstack/overlay/skills/poteto-mode/references/pi-tools.md) translates Cursor instructions. For example, `Task` becomes `subagent`, and `claude-opus-5-5-xhigh-fast` becomes `claude-opus-5-5:xhigh`. Known Pi model IDs stay unchanged. Pi runs `poteto-agent` with a four-hour timeout and also includes `comment-sicko`. Cursor's `generalPurpose` maps to `delegate`.
+
+In poteto mode, Pi checks whether the agent has loaded `deslop`, `no-comments`, or `interrogate`. If not, the first commit, push, pull request, merge, or publish command in bash returns a review reminder. The reminder never blocks the command.
+
+The first `read`, `edit`, or `write` on a `.ts` or `.tsx` file prompts the agent to load `typescript-best-practices`.
 
 ## Settings for delegate
 
@@ -59,35 +63,21 @@ By default, `delegate` has a fixed tool list, no skills catalog and no global `A
 
 ```json
 {
-  "subagents": {
-    "agentOverrides": {
-      "delegate": {
-        "inheritSkills": true,
-        "inheritGlobalContext": true,
-        "tools": "inherit"
-      }
-    }
-  }
+	"subagents": {
+		"agentOverrides": {
+			"delegate": {
+				"inheritSkills": true,
+				"inheritGlobalContext": true,
+				"tools": "inherit"
+			}
+		}
+	}
 }
 ```
 
 The override applies wherever `delegate` runs, including pi-subagents' own workflows.
 
-## Staying in sync with upstream
-
-Run these commands from `extensions/pi-pstack`:
-
-```bash
-pnpm run sync                       # build from the pinned commit
-pnpm run sync --latest              # pin the newest commit that touches those directories
-pnpm run sync --commit <full sha>   # pin one commit
-```
-
-`upstream.json` pins a [cursor/plugins](https://github.com/cursor/plugins) commit. Tests, packing and `pnpm run pi` rebuild `skills/`, `agents/`, `docs/` and `vendor/` from that commit and `overlay/`. The first build fetches upstream files; later builds use `node_modules/.cache/pi-pstack/`.
-
-Edit `overlay/`, not generated files. Its worktree audit patch checks Pi sessions before marking a worktree safe to delete. Sync fails on an unmapped agent field, a skill name collision or a patch that no longer applies.
-
-Moving the pin bumps the patch version and updates the changelog. The daily [sync workflow](https://github.com/holybaechu/pi-extensions/blob/main/.github/workflows/pstack-sync.yml) opens or updates a PR and dispatches CI. Submit overlay fixes separately: sync rebuilds its branch from main.
+[Sync pi-pstack with Cursor](https://github.com/holybaechu/pi-extensions/blob/main/CONTRIBUTING.md#sync-pi-pstack-with-cursor)
 
 ## License
 

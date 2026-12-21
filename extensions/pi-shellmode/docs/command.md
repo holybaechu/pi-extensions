@@ -31,6 +31,15 @@ shellmode zapier google_drive_find_multiple_files --title cash
 
 Use the spelling from `shellmode --list`: `ci-runs` usually becomes `ci_runs`, or `mcp__ci_runs` if the short name conflicts. Servers appear while connecting. The first call waits for the server.
 
+### Filter several pages in one call
+
+With the `fetch` MCP server, the agent can search three sites for install commands. The shell filters each response before Pi sends the output to the model.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img src="assets/hero-light.svg" alt="A bash loop that calls an MCP fetch tool">
+</picture>
+
 ## Flags
 
 Both `--key value` and `--key=value` work. Quote values for your shell as usual.

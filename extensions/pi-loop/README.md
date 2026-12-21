@@ -16,13 +16,15 @@ Pi checks immediately, then every five minutes. Type `stop` to cancel early. Lea
 
 ## Try it
 
-pi-loop adds the command and skill. **It needs a way to start another turn.** If you don't have a scheduler, try it with [pi-jobs](https://www.npmjs.com/package/@holybaechu/pi-jobs) in an interactive session (Pi 1.8.0+ for the pair):
+pi-loop adds the command and skill. A scheduler starts the next turn. If you don't have a scheduler, use [pi-jobs](https://www.npmjs.com/package/@holybaechu/pi-jobs). The pair requires Pi 1.8.0 or later.
+
+Start an interactive session with both packages:
 
 ```sh
 pi -e npm:@holybaechu/pi-loop -e npm:@holybaechu/pi-jobs
 ```
 
-To keep this setup:
+To use both packages in future sessions, run:
 
 ```sh
 pi install npm:@holybaechu/pi-loop
@@ -44,13 +46,19 @@ With pi-jobs, `/jobs` lists pending checks. Closing the session or running `/rel
 | `/loop check the deploy until it finishes` | Now, then on an event or after a delay the agent chooses. |
 | `/loop 1h /skill:review src/` | Now, then hourly, if you have a `review` skill. |
 
-Use `s`, `m`, `h` or `d` at the start, or end with a phrase like `every hour`. `/loop` alone shows usage. `/skill:loop` accepts the same arguments. Other skills can also ask the agent to loop. Mentioning the command in documentation doesn't start a loop.
+Use `s`, `m`, `h`, or `d` for intervals, or end the prompt with a phrase like `every hour`. `/loop` alone shows usage. `/skill:loop` accepts the same arguments.
 
 ## Wake mechanisms
 
-The agent looks for a recurring scheduler, then a one-shot timer it can reset, then a background job that starts a turn on output or exit. In self-paced mode it can watch for an event, such as a CI run finishing, with a timer as a fallback. Without a way to wake up, it offers to run once. `pi -p` exits too soon to loop.
+The agent looks for a recurring scheduler first. If none is available, it tries a one-shot timer, then a background job that can start a turn. Without any of these, the agent offers to run the prompt once. `pi -p` exits too soon to loop.
 
-**Extension commands** such as `/jobs` require a scheduler that delivers typed input. Use pi-jobs for this. The scheduler runs the command after the current turn ends, then at each interval. A scheduler without immediate delivery must wait one interval for the first run. An extension command doesn't start a model turn, so a one-shot timer can't reschedule it.
+If you omit the interval, the agent can wait for an event such as a CI run finishing. It also sets a timer in case the event never arrives.
+
+### Repeat an extension command
+
+Use pi-jobs or another scheduler that sends commands as typed input. For example, `/loop 5m /jobs` runs `/jobs` after the current turn and every five minutes after that. A scheduler without immediate delivery waits one interval before the first run.
+
+Extension commands don't start model turns. Use a recurring scheduler because the agent won't get a turn to reset a one-shot timer.
 
 ## Tested with
 
@@ -63,11 +71,13 @@ These observations are from Pi 1.10.0 with Claude Haiku 4.5 and one scheduler at
 | [pi-schedule](https://www.npmjs.com/package/pi-schedule) 0.6.1 | Jobs persist. Minimum interval: one minute. The default `read_only` tier blocks shell commands, edits and cancellation. Use `tier=mutate` for those. Shell jobs need `wakeOn`. |
 | [pi-background](https://www.npmjs.com/package/pi-background) 0.4.18 | Up to 10 wakes per job. Also wakes after 10 quiet minutes. Rejects commands starting with `sleep N;`. |
 
-**Two `/loop` commands?** The unscoped [pi-scheduler](https://www.npmjs.com/package/pi-scheduler) 0.3.2 registers its own. Pi numbers them `/loop:1` and `/loop:2` in load order. Use `/skill:loop` to select this skill unambiguously.
+### Resolve a command conflict
+
+The unscoped [pi-scheduler](https://www.npmjs.com/package/pi-scheduler) 0.3.2 also registers `/loop`. Pi numbers the commands `/loop:1` and `/loop:2` in load order. Use `/skill:loop` to select this skill.
 
 ## Compatibility with Grok Build's /loop
 
-The [skill](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-loop/skills/loop/SKILL.md) follows Grok Build 2.0.21's argument syntax and scheduling behavior. Unlike Grok, it lets other skills invoke it and takes interval and expiry limits from the scheduler. It also understands `until`, “dynamic mode” and cadence words such as “hourly” in playbooks. If the next step needs no waiting, the agent can do it in the same turn.
+The [skill](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-loop/skills/loop/SKILL.md) follows Grok Build 2.0.21's argument syntax and scheduling behavior. Unlike Grok, it lets other skills invoke it and takes interval and expiry limits from the scheduler. It also understands `until`, "dynamic mode" and cadence words such as "hourly" in playbooks. If the next step needs no waiting, the agent can do it in the same turn.
 
 ## License
 

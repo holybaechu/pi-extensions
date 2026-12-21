@@ -50,6 +50,22 @@ The Pull request workflow checks the title and every commit with `scripts/check-
 
 Main takes changes only through pull requests. Its ruleset requires the `ci` and `pr` checks, and a merged branch is deleted.
 
+## Sync pi-pstack with Cursor
+
+Run these commands from `extensions/pi-pstack`:
+
+```bash
+pnpm run sync                       # build from the pinned commit
+pnpm run sync --latest              # pin the newest commit that touches those directories
+pnpm run sync --commit <full sha>   # pin one commit
+```
+
+`upstream.json` pins a [cursor/plugins](https://github.com/cursor/plugins) commit. Tests, packing and `pnpm run pi` rebuild `skills/`, `agents/`, `docs/` and `vendor/` from that commit and `overlay/`. The first build fetches upstream files; later builds use `node_modules/.cache/pi-pstack/`.
+
+Edit `overlay/`, not generated files. Its worktree audit patch checks Pi sessions before marking a worktree safe to delete. Sync fails on an unmapped agent field, a skill name collision or a patch that no longer applies.
+
+Moving the pin bumps the patch version and updates the changelog. The daily [sync workflow](https://github.com/holybaechu/pi-extensions/blob/main/.github/workflows/pstack-sync.yml) opens or updates a PR and dispatches CI. Submit overlay fixes separately: sync rebuilds its branch from main.
+
 ## Releases
 
 Changes to shipped files, **including package READMEs**, require a version bump and changelog entry. To defer publication, apply the `skip-release` label to the PR. Tests, benchmarks, unshipped docs and dev-only manifest fields don't trigger a release.

@@ -1,18 +1,18 @@
 # Pi extensions
 
-Five packages for the [Pi coding agent](https://pi.dev). Pick the one that fits the task.
+Choose an extension for the [Pi coding agent](https://pi.dev).
 
-| I want Pi to… | Start with | Example |
-|---|---|---|
-| Run a command and tell me when it finishes | [pi-jobs](extensions/pi-jobs) | Start the test suite in the background and report failures. |
-| Keep checking until something changes | [pi-loop](extensions/pi-loop) + [pi-jobs](extensions/pi-jobs) | `/loop 5m check CI until all checks pass` |
-| Use shell pipelines with MCP and extension tools | [pi-shellmode](extensions/pi-shellmode) | Fetch three pages and return only the install commands. |
-| Drop old output from the model's context | [pi-palimpsest](extensions/pi-palimpsest) | Keep the failing assertion, drop the log, preserve the original in history. |
-| Use Cursor's pstack workflows | [pi-pstack](extensions/pi-pstack) | `/how Where does this app check permissions?` |
+| Package | What you can do |
+|---|---|
+| [pi-jobs](extensions/pi-jobs) | Run tests in the background and get a summary when they finish. |
+| [pi-loop](extensions/pi-loop) | Repeat a prompt on a schedule or until CI passes. Use pi-jobs or another scheduler. |
+| [pi-shellmode](extensions/pi-shellmode) | Pipe output from MCP servers and Pi tools into commands like `grep` and `jq`. |
+| [pi-palimpsest](extensions/pi-palimpsest) | Trim old logs from the model's context without deleting them from session history. |
+| [pi-pstack](extensions/pi-pstack) | Use Cursor's pstack skills to trace code, compare implementations, or review a change. |
 
-## Try a loop without installing anything permanently
+## Try pi-loop and pi-jobs for one session
 
-Start an interactive session with Pi 1.8.0 or later:
+In a Git repository, start an interactive session with Pi 1.8.0 or later:
 
 ```sh
 pi -e npm:@holybaechu/pi-loop -e npm:@holybaechu/pi-jobs
@@ -24,7 +24,7 @@ Then type this in Pi:
 /loop 1m run git status --short and report any changes
 ```
 
-Pi checks now and again every minute. Type `/jobs` to see the schedule or `stop` to end the loop. **pi-loop** interprets the request; **pi-jobs** brings it back when Pi is idle. Closing the session cancels the schedule.
+Pi runs `git status --short` now and every minute. Type `/jobs` to see the schedule. Type `stop` to cancel it. Closing the session also cancels the schedule.
 
 To keep both packages for future sessions:
 
@@ -37,6 +37,6 @@ pi install npm:@holybaechu/pi-jobs
 
 [Run the extensions from source](CONTRIBUTING.md) · [Compare benchmark runs](bench/README.md) · [Report an issue](https://github.com/holybaechu/pi-extensions/issues)
 
-Writing an extension? [pi-settings](libs/pi-settings) validates your section of `settings.json`. [pi-shell](libs/pi-shell) gives you the shell, command and environment Pi would use. Both are libraries, not Pi extensions. The private `libs/pi-test` package runs real Pi sessions against a simulated model.
+[pi-settings](libs/pi-settings) validates your section of `settings.json`. [pi-shell](libs/pi-shell) gives you the shell, command and environment Pi would use.
 
 [GPL-3.0-only](LICENSE). The upstream pstack files in pi-pstack are MIT-licensed.
