@@ -1,44 +1,48 @@
 <h1 align="center">pi-jobs</h1>
 
-<p align="center">Scheduled wakes and background jobs that let the Pi agent wake itself later in the same session.</p>
+<p align="center">Run a command in the background or schedule a follow-up in the same Pi session.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@holybaechu/pi-jobs"><img alt="npm version" src="https://img.shields.io/npm/v/@holybaechu/pi-jobs"></a>
   <a href="https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-jobs/LICENSE"><img alt="License: GPL-3.0-only" src="https://img.shields.io/badge/license-GPL--3.0--only-blue"></a>
-  <a href="https://pi.dev"><img alt="Pi 1.10.0 or later" src="https://img.shields.io/badge/pi-1.10.0%2B-6f42c1"></a>
+  <a href="https://pi.dev"><img alt="Pi 1.8.0 or later" src="https://img.shields.io/badge/pi-1.8.0%2B-6f42c1"></a>
 </p>
-
-The agent can send a prompt back to its own session after a delay or on an interval. It can also run a shell command in the background and be woken when the command prints a line it is waiting for, or when the command exits. Each wake arrives only when the session is idle, so a wake never cuts into a turn. A wake can carry a slash command, and the command runs as if you typed it.
-
-pi-jobs is a wake mechanism that pi-loop's `/loop` can use, but neither package depends on the other. Any skill or prompt can use the tools.
 
 ## Try it
 
-```bash
-pi -e npm:@holybaechu/pi-jobs        # this session only
-pi install npm:@holybaechu/pi-jobs   # every session
+```sh
+pi -e npm:@holybaechu/pi-jobs       # this session only
+pi install npm:@holybaechu/pi-jobs  # future sessions
 ```
 
-You need Pi 1.10.0 or later.
+In an interactive session, ask Pi:
+
+```text
+Run npm test in the background. When it finishes, summarize any failures.
+```
+
+Keep working while the tests run. Pi gets the exit status and the last 20 lines of output when it's idle. For a timer instead, try “In 10 minutes, remind me to check the deploy.”
+
+Type `/jobs` to see what's pending. Use `/jobs cancel j1` for a job or `/jobs cancel w1` for a timer, substituting the ID from the list. Neither command calls the model.
+
+**Keep the session open.** Quitting, switching sessions or running `/reload` ends the jobs and timers. For a `/loop` command with stop conditions, add [pi-loop](https://www.npmjs.com/package/@holybaechu/pi-loop).
 
 ## Tools
 
-| Tool | What it does |
+| Agent tool | Behavior |
 |---|---|
-| `schedule_wake` | Sends `prompt` back every `every` until it is cancelled or has fired `max_fires` times, or once after `delay`. `label` names the wake. Returns a wake id such as `w1`. |
-| `start_job` | Runs `command` in the background in the bash tool's shell and logs its output to a file. Returns a job id such as `j1`. With `notify_pattern`, output lines that match the regular expression wake the agent. The job's exit always wakes the agent. |
-| `list_jobs` | Lists the session's wakes and jobs. With an `id`, it shows a wake's prompt, or a job's command, log path and last 20 output lines. |
-| `cancel_job` | Cancels a wake, or kills a job and every process the job started. |
-
-Durations look like `30s`, `5m`, `1h30m` or `1d`. There is no shortest delay. `delay: "0s"`, or `fire_now` on a recurring wake, fires as soon as the current turn ends.
-
-`/jobs` shows you the same list as `list_jobs`. `/jobs cancel <id>` cancels a wake or kills a job without a model call.
+| `schedule_wake` | Send `prompt` once after `delay` or repeat at interval `every`. Set `max_fires` to limit repeats and `label` to name the timer. |
+| `start_job` | Run `command` in Pi's bash environment. Set `notify_pattern` to wake on matching output as well as exit. |
+| `list_jobs` | List timers and jobs. Pass an `id` for the prompt or the command, log path and last 20 lines. |
+| `cancel_job` | Cancel a timer or stop a job and its process tree by `id`. |
 
 ## When a wake arrives
 
-A wake fires only while Pi is idle. A fire that comes due during a turn waits until the turn ends. A recurring wake that misses several ticks during one long turn fires once, and the wake message says how many ticks it folded in. Wakes never pile up. The first fire of a recurring wake comes one full interval after it is scheduled. To fire once at the start as well, set `fire_now`.
+A wake starts a follow-up only when Pi is idle. If three intervals pass during one turn, Pi receives one wake with a count of missed intervals.
 
-A wake with a plain prompt arrives as a message from pi-jobs:
+Use durations like `30s`, `5m`, `1h30m` or `1d`. Repeating timers start after one interval. For an immediate first run after the current turn, set `fire_now` on a repeating timer or `delay: "0s"` on a one-shot.
+
+A plain prompt includes a marker so the model can distinguish it from a new request:
 
 ```text
 [Wake w1 "deploy-check": every 5m, fire 3.] You scheduled this prompt earlier. It is not a new message from the user.
@@ -46,11 +50,9 @@ A wake with a plain prompt arrives as a message from pi-jobs:
 check the deploy status
 ```
 
-The marker tells the model that the prompt is its own scheduled work, not a new request from you.
+If the prompt starts with a registered slash command, pi-jobs sends the marker separately and passes the prompt unchanged as typed input. This works for extension commands, templates and `/skill:name`. Put the timer name in `label`: text after the command becomes arguments. Unknown commands arrive as plain prompts.
 
-A wake whose prompt starts with a slash command runs that command as if you typed it. That works for an extension command, a prompt template and `/skill:name`. Pi runs a command only when a user message starts with it, so pi-jobs sends the stored prompt unchanged, byte for byte, as a user message of its own. Before it, pi-jobs adds a marker message that names the wake. Text after the command becomes the command's arguments, so name the wake with `label`, not in the prompt. A prompt that starts with `/` but names no command in the session arrives as a plain prompt.
-
-An extension command starts no turn for the agent. A one-shot wake that runs one therefore leaves the agent no turn in which to schedule the next wake. To repeat an extension command, use `every`.
+Use `every` to repeat an extension command. The command itself doesn't start a model turn that could schedule another wake.
 
 ## Background jobs
 
@@ -59,7 +61,7 @@ An extension command starts no turn for the agent. A one-shot wake that runs one
 - **Matching output.** Each output line is tested against `notify_pattern`. Matches are collected for one second and then delivered as one wake, with the job id and the matching lines. One wake shows at most 20 lines and says how many it left out.
 - **Exit.** When the job exits, the agent gets its exit code or signal and its last 20 output lines.
 - **Kill.** `cancel_job` kills the job's whole process tree. On Linux and macOS, it sends SIGTERM to the job's process group, then SIGKILL after 3 seconds. On Windows, it runs `taskkill /T /F` on the job's shell. A job killed with `cancel_job` or `/jobs cancel` does not wake the agent when it exits.
-- **Seen exits.** When `list_jobs` shows that a job exited, the job's exit wake is cancelled, because the agent already knows.
+- **Duplicate notifications.** If `list_jobs` reports an exit, pi-jobs cancels the pending exit notification.
 
 pi-jobs has no cap on wakes per job and no timeout for quiet jobs. A command that starts with `sleep` runs like any other.
 
@@ -75,7 +77,7 @@ rows = [
 ]
 ```
 
-pi-jobs runs `herdr` from `HERDR_BIN_PATH`, which Herdr sets in its panes, or from `PATH`. A report Herdr does not take is dropped. The token expires after two minutes unless pi-jobs refreshes it, so a Pi process that dies without clearing it leaves nothing behind for long.
+pi-jobs runs `herdr` from `HERDR_BIN_PATH`, which Herdr sets in its panes, or from `PATH`. Failed updates are dropped. If Pi crashes, the token expires within two minutes.
 
 ## Limits
 

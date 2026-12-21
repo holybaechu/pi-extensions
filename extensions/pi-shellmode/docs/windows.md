@@ -1,13 +1,19 @@
 # Windows
 
-On Windows, Pi's `bash` tool runs Git Bash. Pi also has a `powershell` tool, off by default. Shellmode works in either.
+Pi uses Git Bash by default on Windows. **If Git Bash isn't installed, select PowerShell explicitly.** Pi doesn't switch automatically.
 
 ```bash
 pi --tools +powershell,-bash   # PowerShell instead of bash
 pi --tools +powershell         # both
 ```
 
-`"defaultTools": ["-bash", "+powershell"]` in `~/.pi/agent/settings.json` makes the swap permanent. Pi does not fall back to PowerShell when it finds no bash, so without Git Bash, select `powershell`. Pi runs PowerShell 7 when it finds it, and Windows PowerShell 5.1 otherwise.
+For a permanent switch, add this to `~/.pi/agent/settings.json`:
+
+```json
+{ "defaultTools": ["-bash", "+powershell"] }
+```
+
+Pi prefers PowerShell 7 and falls back to Windows PowerShell 5.1.
 
 ## Git Bash
 

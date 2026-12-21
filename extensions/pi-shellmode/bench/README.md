@@ -1,11 +1,13 @@
-# Shellmode's bench
+# Shellmode benchmarks
 
-Does a Shellmode change make Pi cheaper on real tasks without solving fewer of them? Each run pairs the working tree against a git ref, or stock Pi, on the same tasks. The harness, its prerequisites and every command it shares with other packages are in [bench/README.md](../../../bench/README.md).
+Compare the working tree with a Git ref or stock Pi on identical tasks. Start with the [results](#results) or follow the [shared setup and approval rules](../../../bench/README.md) to run a comparison.
 
-This dir holds Shellmode's part:
+Shellmode exposes `bash` to the model. The agent reaches MCP tools through `shellmode` inside bash. A dry run checks that each task's server and tools appear in the command listings.
+
+## Files
 
 - `suite.toml`: SWE-rebench, ShellBench, AutomationBench and Terminal-Bench, with each source's candidates, confirm rule and freeze quota.
-- `pi_shellmode.py`: Shellmode's arm declares only `bash` and reaches every other tool, task MCP tools included, through the `shellmode` command. `dry` checks that the arm lists each task MCP server's tools among its commands.
+- `pi_shellmode.py`: package-specific setup and dry-run checks.
 - `frozen.json`: the tasks `freeze` picked for the `dev`, `heldout` and `long` splits. `confirm.json`: the confirm tasks `pin` wrote.
 - `preregistration.md`: the template every A/B fills in first.
 - `tests/`: the tests of the above, and the committed reports the harness must still reproduce.
@@ -47,10 +49,14 @@ On top of the harness's rules:
 
 ## Results
 
-`results/` keeps the experiments the package README cites, with their runs, reports, preregistrations and amendments, and the earlier held-out runs and preregistrations that led to them:
+| Tasks | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|
+| 40 AutomationBench tasks | [Report](results/ab-fresh-sonnet-5-5-all/report.md) | [Report](results/ab-fresh-opus-5-5-all/report.md) |
+| 20 SWE-rebench and ShellBench tasks | [Report](results/ab-confirm-sonnet-5-5-code-freehand/report.md) | [Report](results/ab-confirm-opus-5-5-code-freehand/report.md) |
 
-- `ab-fresh-{sonnet,opus}-5-5-all`: shellmode against Freehand, Pi's default tools, codemode and direct MCP tools on 40 fresh AutomationBench tasks. They replace `ab-fresh-{sonnet,opus}-5-5-freehand`, stopped partway to add arms; only those preregistrations are kept.
-- `ab-confirm-{sonnet,opus}-5-5-code-freehand`: the same arms but direct on the 20 SWE-rebench and ShellBench confirm tasks. Their amendments record the switch to the rootless Docker daemon partway through.
+Both comparisons include Freehand, Pi defaults and Codemode. AutomationBench also includes direct MCP tools. The five-way runs replaced the incomplete `ab-fresh-*-freehand` experiments; only their preregistrations remain. The coding experiments switched to rootless Docker mid-run, as recorded in their amendments.
+
+[All results](results/) include the earlier held-out experiments.
 
 The 0.3.0 confirm runs (`ab-confirm-*-modes-0-3-0*`), which the README does not cite, and the four Pi 1.10.0 confirm experiments stay off main: the former on the `bench/shellmode-vs-freehand` branch, the latter in the parent of 89b2286. `tests/fixtures/reports/` keeps three earlier reports with their `runs.jsonl`, and the tests check that the harness still renders each one as committed, besides its per-source tables.
 

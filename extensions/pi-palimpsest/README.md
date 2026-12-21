@@ -23,6 +23,15 @@ pi install npm:@holybaechu/pi-palimpsest   # every session
 
 You need Pi 1.2.0 or later. There is nothing to configure.
 
+After Pi has inspected a large log, try asking:
+
+```text
+Shorten the build log in your context to the failing test name and assertion.
+Leave the log file on disk alone.
+```
+
+Pi shows a report when an edit takes effect. Use `/tree` to return to a point before the edit if the agent needs the original context again.
+
 ## Results
 
 We ran two sets of 14 errands on Opus 5.5, three times each with and without Palimpsest. Each run used one Pi session. We paused for six minutes before requests 4, 7, 10 and 13 to let the prompt cache expire.

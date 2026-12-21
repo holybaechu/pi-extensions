@@ -1,6 +1,6 @@
 <h1 align="center">pi-shellmode</h1>
 
-<p align="center">Call Pi tools from the shell. Pipe them, loop them, run them in parallel.</p>
+<p align="center">Call Pi tools from bash or PowerShell. Pipe the results into the next command.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@holybaechu/pi-shellmode"><img alt="npm version" src="https://img.shields.io/npm/v/@holybaechu/pi-shellmode"></a>
@@ -13,42 +13,44 @@
   <img src="https://raw.githubusercontent.com/holybaechu/pi-extensions/main/extensions/pi-shellmode/docs/assets/hero-light.svg" alt="A bash loop that calls an MCP fetch tool">
 </picture>
 
-The model gets one tool, its shell, and edits files with it. Your extensions' tools and MCP servers become `shellmode` commands inside it. Above, one bash call loops over three homepages, fetches each with the `fetch` server, and greps out the install lines. Each call still goes through Pi's hooks and permission checks.
+One bash call fetches three homepages through an MCP server and filters them with `grep`. The model sees the install lines instead of three full pages. Pi still checks permissions and runs hooks for each tool call.
 
 ## Try it
 
-```bash
-pi -e npm:@holybaechu/pi-shellmode        # this session only
-pi install npm:@holybaechu/pi-shellmode   # every session
+```sh
+pi -e npm:@holybaechu/pi-shellmode       # this session only
+pi install npm:@holybaechu/pi-shellmode  # future sessions
 ```
 
-You need Pi 1.10.0 or later. On Windows, Pi's `bash` is Git Bash. To use PowerShell instead, run `pi --tools +powershell,-bash`.
+Ask Pi to **run `shellmode --list` and show the available groups**. The command exists only inside Pi's shell calls, not in your terminal. Your extensions appear under `tools`; each MCP server has its own group.
+
+With an MCP server named `fetch` that provides a `fetch` tool, ask Pi to run:
+
+```sh
+shellmode fetch fetch --url https://deno.com | grep -i install
+```
+
+By default, the model uses the shell to read and edit text files. To keep Pi's `edit` and `write` tools alongside the shell, set `"shellmode": { "declare": ["edit", "write"] }` in `settings.json` and run `/reload`. On Windows, use Git Bash or start Pi with `pi --tools +powershell,-bash`.
+
+[Command reference](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/command.md) · [Configuration and SDK](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/configuration.md) · [Windows](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/windows.md) · [How it works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/how-it-works.md)
 
 ## Benchmark
 
-Each mode ran the same tasks 3 times on Claude Sonnet 5.5 and Opus 5.5, under rules registered before the runs. R is shellmode's median cost over the other mode's, taken per task and averaged as a geometric mean. A win needs R ≤ 0.90 at p < 0.05, without shellmode solving fewer tasks.
+Shellmode cost less on [AutomationBench](https://github.com/zapier/AutomationBench), where agents use business apps over MCP. On the 20 SWE-rebench and ShellBench tasks, we found no statistically significant overall cost difference against Pi's defaults, Codemode or Freehand.
 
-On 40 [AutomationBench](https://github.com/zapier/AutomationBench) tasks, which reach business apps through an MCP server, shellmode cost the least of five modes on both models:
+Each model ran 40 AutomationBench tasks three times per setup. **Cost ratio** compares Shellmode to the named setup, so 0.75 means Shellmode cost 25% less. **Solved** counts successful runs out of 120.
 
-| Shellmode vs | Sonnet 5.5 | Opus 5.5 |
-|---|---|---|
-| Pi's default tools | R 0.75, win | R 0.81, win |
-| Codemode | R 0.76, win | R 0.81, win |
-| MCP tools declared directly | R 0.52, win | R 0.52, win |
-| [Freehand](https://github.com/microsoft/FreeHand) | R 0.76, win | R 0.78, but it solved 49 runs to shellmode's 39 |
+| Setup | Sonnet 5.5: Shellmode / setup | Sonnet solved | Opus 5.5: Shellmode / setup | Opus solved |
+|---|---:|---:|---:|---:|
+| Shellmode | 1.00 | 32 | 1.00 | 39 |
+| Pi defaults | 0.75 | 37 | 0.81 | 39 |
+| Codemode | 0.76 | 28 | 0.81 | 45 |
+| Direct MCP tools | 0.52 | 36 | 0.52 | 41 |
+| [Freehand](https://github.com/microsoft/FreeHand) | 0.76 | 33 | 0.78 | 49 |
 
-On 20 SWE-rebench and ShellBench tasks, shellmode's cost and solves differed from Pi's default tools, codemode and Freehand by no more than chance on both models. Freehand leaned cheaper there, by 14% on Opus's ShellBench tasks. [#22](https://github.com/holybaechu/pi-extensions/issues/22) tracks both gaps to Freehand.
+**Freehand solved 10 more runs on Opus**, a statistically significant gap. Shellmode failed the solve check in that comparison. [Issue #22](https://github.com/holybaechu/pi-extensions/issues/22) tracks the trade-off.
 
-The [reports](https://github.com/holybaechu/pi-extensions/tree/main/extensions/pi-shellmode/bench/results) give every arm's cost, tokens and solves. [How the bench works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md).
-
-## Documentation
-
-- [The `shellmode` command](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/command.md)
-- [Configuration](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/configuration.md)
-- [How it works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/how-it-works.md)
-- [Windows](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/windows.md)
-- [Benchmark](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md)
-- [Contributing](https://github.com/holybaechu/pi-extensions/blob/main/CONTRIBUTING.md)
+The ratio is the geometric mean of per-task median cost ratios. See the [Sonnet](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/results/ab-fresh-sonnet-5-5-all/report.md) and [Opus](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/results/ab-fresh-opus-5-5-all/report.md) reports for the statistical tests, or the [benchmark guide](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md#results) for the other workloads.
 
 ## License
 

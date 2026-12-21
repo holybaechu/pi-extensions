@@ -1,14 +1,18 @@
 ## Why
 
-<!-- What problem this solves, for whom. -->
+<!-- What problem does this solve, and for whom? -->
 
 ## What changed
 
-<!-- The behavior a user or contributor sees now. -->
+<!-- Describe the user-visible behavior or contributor workflow. -->
+
+## Verification
+
+<!-- List the checks you ran and anything reviewers should try. -->
 
 ## Checklist
 
-- [ ] The title and each commit read `type(scope): summary`, with the scope a package without `pi-`, `bench`, or none.
-- [ ] Each package whose shipped files changed has a new version and a filled-in changelog section (`node scripts/bump.ts <package> patch|minor|major`), or the pull request has the `skip-release` label.
-- [ ] A change that needs a newer Pi raises the package's peer range.
+- [ ] The title and commits follow the [commit conventions](https://github.com/holybaechu/pi-extensions/blob/main/CONTRIBUTING.md#commits-and-branches).
+- [ ] Shipped changes have a version bump and changelog entry, or the PR has the `skip-release` label.
+- [ ] The Pi peer range covers any new requirements.
 - [ ] `pnpm run format` and `uv run --project bench ruff format` leave nothing to commit.

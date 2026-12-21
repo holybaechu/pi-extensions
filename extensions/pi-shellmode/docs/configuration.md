@@ -1,6 +1,8 @@
 # Configuration
 
-Set Shellmode's options under `shellmode` in Pi's settings, in `~/.pi/agent/settings.json` or in a project's `.pi/settings.json`:
+Shellmode needs no configuration. To change it for all projects, edit `~/.pi/agent/settings.json`. A trusted project's `.pi/settings.json` overrides individual keys. Run `/reload` after editing either file.
+
+This example renames the command to `myagent`, keeps two file tools available directly and limits the text the model receives:
 
 ```json
 {
@@ -12,20 +14,26 @@ Set Shellmode's options under `shellmode` in Pi's settings, in `~/.pi/agent/sett
 }
 ```
 
-The project file applies only in a project you trust, and its keys win over the global file's. Run `/reload` after you change either file. Shellmode warns at session start about a setting it cannot use, and leaves that setting out.
+Invalid settings trigger a startup warning and are ignored.
 
-| Option | Default | Effect |
+| Option | Default | What it controls |
 |---|---|---|
-| `command` | `"shellmode"` | The name of the command that runs Pi tools in the shell. One word of letters, digits, `_` and `-` that starts with a letter, and no Windows device name such as `con`. In shell calls the command hides any program of that name, so Shellmode warns at session start when it finds one on `PATH`. It does not check shell functions, aliases, builtins or cmdlets, which run instead of the command. |
-| `declare` | `[]` | Tools the model still sees next to its shell, such as `edit`. A declared tool that `shellmode` runs stays callable through it too. Pi's file tools, such as `edit` and `write`, never are, because the shell does their work. Name `tool_search` or `codemode` here to keep them. |
-| `outputCap` | 2,000 lines, 50 KiB | Longer output keeps its end, and names a file with all of it. The default is Pi's own limits, and Pi cuts the shell's output first, so a larger limit changes nothing. A limit you leave out keeps its default. `false` turns the cap off. |
+| `command` | `"shellmode"` | Name of the command inside Pi's shell calls. |
+| `declare` | `[]` | Tools to expose directly to the model alongside the shell. |
+| `outputCap` | 2,000 lines, 50 KiB | How much of the end of each result to show. Set `maxLines`, `maxBytes` or both to positive integers. |
+
+**Command names.** Start with a letter and use only ASCII letters, digits, `_` and `-`. Windows device names such as `con` are reserved. The command shadows programs on `PATH`; Shellmode warns about those collisions but can't detect aliases, functions, builtins or cmdlets that may take precedence.
+
+**Direct tools.** Add `tool_search` or `codemode` to keep them. Declaring a tool doesn't change whether `shellmode` can call it. For example, `edit` and `write` are direct-only. Unknown names have no effect.
+
+**Output limits.** Omitted limits keep their defaults. Set `outputCap` to `false` to disable Shellmode's cap. Pi still truncates first, so raising the limits won't recover output Pi already cut. The result links to the full output when available.
 
 ## Pi's SDK
 
-An agent built on Pi's SDK passes the same options to `createShellmodeExtension`. Each option it passes wins over the setting of the same name.
+Pass options to `createShellmodeExtension` to override the corresponding settings. In an existing Pi SDK project:
 
 ```bash
-npm install pi-shellmode
+npm install @holybaechu/pi-shellmode
 ```
 
 ```ts
@@ -55,4 +63,4 @@ const { session } = await createAgentSession({ resourceLoader });
 await session.bindExtensions({}); // emits session_start, which connects MCP servers
 ```
 
-Run it with a TypeScript loader such as `tsx`, because Node does not strip types under `node_modules`.
+Run the example as an ES module with top-level `await`.

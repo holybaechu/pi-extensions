@@ -1,21 +1,42 @@
-# pi-extensions
+# Pi extensions
 
-Extensions for the [Pi](https://pi.dev) coding agent. Each one is its own npm package with its own version and changelog.
+Five packages for the [Pi coding agent](https://pi.dev). Pick the one that fits the task.
 
-| Package | What it does |
-|---|---|
-| [@holybaechu/pi-shellmode](extensions/pi-shellmode) | Call Pi tools from the shell. Pipe them, loop them, run them in parallel. |
-| [@holybaechu/pi-palimpsest](extensions/pi-palimpsest) | Let the agent cut its own context, so long sessions cost less. The session keeps every original. |
-| [@holybaechu/pi-loop](extensions/pi-loop) | Repeat a prompt on an interval or at the agent's own pace, through whatever wake mechanism the session has. |
-| [@holybaechu/pi-jobs](extensions/pi-jobs) | Let the agent wake itself later with scheduled prompts and background jobs that report back. |
-| [@holybaechu/pi-pstack](extensions/pi-pstack) | pstack's skills and agents from Cursor's plugins, with pi-subagents running the subagents and pi-loop running `/loop`. A pull request moves it to each new upstream commit. |
+| I want Pi to… | Start with | Example |
+|---|---|---|
+| Run a command and tell me when it finishes | [pi-jobs](extensions/pi-jobs) | Start the test suite in the background and report failures. |
+| Keep checking until something changes | [pi-loop](extensions/pi-loop) + [pi-jobs](extensions/pi-jobs) | `/loop 5m check CI until all checks pass` |
+| Use shell pipelines with MCP and extension tools | [pi-shellmode](extensions/pi-shellmode) | Fetch three pages and return only the install commands. |
+| Drop old output from the model's context | [pi-palimpsest](extensions/pi-palimpsest) | Keep the failing assertion, drop the log, preserve the original in history. |
+| Use Cursor's pstack workflows | [pi-pstack](extensions/pi-pstack) | `/how Where does this app check permissions?` |
 
-Three packages under `libs/` are shared by the others rather than installed into Pi:
+## Try a loop without installing anything permanently
 
-- [@holybaechu/pi-settings](libs/pi-settings) reads and checks an extension's key of Pi's `settings.json`.
-- [@holybaechu/pi-shell](libs/pi-shell) tells an extension what Pi's bash tool would run, so its own commands run in the same shell, prefix and env.
-- `libs/pi-test`, which is private, opens a real Pi session on a faux model for the extensions' tests.
+Start an interactive session with Pi 1.8.0 or later:
 
-Install one with `pi install npm:@holybaechu/<package>`. See [CONTRIBUTING.md](CONTRIBUTING.md) to work on them.
+```sh
+pi -e npm:@holybaechu/pi-loop -e npm:@holybaechu/pi-jobs
+```
 
-Licensed under [GPL-3.0-only](LICENSE). pi-pstack also carries upstream pstack's MIT-licensed skills.
+Then type this in Pi:
+
+```text
+/loop 1m run git status --short and report any changes
+```
+
+Pi checks now and again every minute. Type `/jobs` to see the schedule or `stop` to end the loop. **pi-loop** interprets the request; **pi-jobs** brings it back when Pi is idle. Closing the session cancels the schedule.
+
+To keep both packages for future sessions:
+
+```sh
+pi install npm:@holybaechu/pi-loop
+pi install npm:@holybaechu/pi-jobs
+```
+
+## Development
+
+[Run the extensions from source](CONTRIBUTING.md) · [Compare benchmark runs](bench/README.md) · [Report an issue](https://github.com/holybaechu/pi-extensions/issues)
+
+Writing an extension? [pi-settings](libs/pi-settings) validates your section of `settings.json`. [pi-shell](libs/pi-shell) gives you the shell, command and environment Pi would use. Both are libraries, not Pi extensions. The private `libs/pi-test` package runs real Pi sessions against a simulated model.
+
+[GPL-3.0-only](LICENSE). The upstream pstack files in pi-pstack are MIT-licensed.

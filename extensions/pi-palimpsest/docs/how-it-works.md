@@ -13,9 +13,14 @@ sequenceDiagram
     S-->>A: the next request carries the edited context
 ```
 
-In `before_agent_start`, Palimpsest adds a `palimpsest` section to the system prompt. The section's text never changes, so Pi sends it once. In `context`, before each request, it writes the file. It never changes the request's messages. In `turn_end`, it diffs the file against what it wrote and returns the edit as `context_edit` drafts, with a status message after them when another request follows. In `session_shutdown`, it removes the file's directory.
+Palimpsest edits what the model sees on **future requests**. The session, TUI and exports retain the original messages. Use `/tree` to return to a point before an edit and put those messages back in context.
 
-A `context_edit` entry changes only what later requests carry. The entry it targets stays in the session file as it was, and the TUI, exports and `/tree` still show it. Navigating with `/tree` to a point before an edit brings the original back into the context.
+| Pi event | What Palimpsest does |
+|---|---|
+| `before_agent_start` | Adds stable editing instructions and, when useful, a [request note](#the-request-note). |
+| `context` | Writes the editable messages to disk and folds status messages into the preceding tool results for the model. |
+| `turn_end` | Compares the file with the snapshot and records changes as `context_edit` entries. |
+| `session_shutdown` | Deletes the temporary directory. |
 
 ## The context file
 
@@ -40,19 +45,18 @@ Blocks show without their provider data. A text block is `{"type":"text","text":
 
 ## What an edit can change
 
-Only a line's presence and its `content` count. Changes to other fields are ignored.
+Keep the `id` unchanged. Palimpsest uses it to find the message and reads only `content` for changes. Whitespace, JSON escapes and object key order don't matter.
 
-- To remove a message, delete its line. Content that is an empty string or an empty list also removes the message.
-- To rewrite a message, change its `content`. A string stays a string for a user or custom message, and becomes one text block for an assistant message or a tool result.
-- A block that is unchanged keeps the original block, with its signature or its image data.
-- Text can change freely. A text block with empty text is dropped.
-- A tool call can change only its `arguments`, which must be a JSON object. Shortening the arguments of a large `write` call is the main use.
-- Thinking blocks, images and tool calls can be removed but not rewritten. A message with such a change stays as it was, and the status line says why.
-- A message can hold only the blocks its role allows. User, custom and tool result messages take text and images. Assistant messages take text, thinking and tool calls.
-- A line with no `id`, or with an `id` the file did not hold, is ignored. Palimpsest cannot add messages, and it cannot bring back a removed one, because the file holds only what the next request would carry.
-- A line that is not a JSON object, or an `id` on two lines, applies nothing. The next request's file replaces the broken one.
+| To… | Edit the JSON Lines file |
+|---|---|
+| Remove a message | Delete its line or set `content` to `""` or `[]`. |
+| Shorten text | Replace `content` with a string or edit individual text blocks. Empty text blocks disappear. |
+| Shorten a tool call | Change only its `arguments`, keeping them a JSON object. |
+| Remove thinking, an image or a tool call | Delete the block. Unchanged blocks retain their signatures or image data. |
 
-Palimpsest compares content by its JSON with keys sorted, not by its text, so a tool that writes JSON with other spacing or escapes, such as Python's `json.dumps`, changes nothing by rewriting a line.
+User, custom and tool result messages accept text and images. Assistant messages accept text, thinking and tool calls. A replacement string becomes a text block for assistant messages and tool results.
+
+**Invalid edits:** Rewriting a protected block leaves that message unchanged and produces a status report. Missing or unknown IDs are ignored: the agent can't add messages or restore deleted ones by inserting lines. A duplicate ID or a line that isn't a JSON object invalidates the entire edit. The next request replaces the broken file.
 
 ## Tool calls and their results
 
@@ -91,27 +95,40 @@ Removing them saves about 28,250 tokens on every later request. The edit makes t
 Before you start, remove from the file what this request does not need. Keep whatever it does need.
 ```
 
-`before_agent_start` returns it as a custom message, so the model reads it as user text right after the request. The status line sits in a tool result, which the model reads as data: in benchmark sessions of 14 requests on Sonnet 5.5, the agent never edited when the status line named these messages, and edited at 6 to 8 of the 13 later requests when this note did. In real sessions on Opus 5.5, it edited at 103 of the 149 requests with a note and at 6 of the 155 without one.
+### When does a note appear?
 
-An edit is not free. The request after it writes the cache again from the first changed message on, and from the start of the conversation when the cache entry before that message has expired. In 46 real sessions on Opus 5.5, under the rule that named any message of 1,000 tokens or more, the 105 requests that edited after the note wrote $18.78 of cache again and saved $6.63 in reads later. Most of the loss came from edits that started where the cache entry had expired, often after the user had been away longer than the cache lives, so the request that made the edit had already written the whole context once. Of the notes in those sessions, the rule below keeps 59 of 151, and the edits after them came to $2.79 written against $2.88 saved. `bench/replay.ts` gives these numbers for any sessions.
+The first request never gets a note. On later requests, `src/note.ts` evaluates each earlier message of at least 1,000 estimated tokens as a possible starting point:
 
-So Palimpsest weighs each place an edit could start, at each earlier message of 1,000 tokens or more:
+1. **Savings:** Add up the three largest qualifying messages at or after that point, or all of them if fewer than three qualify.
+2. **Rewrite:** Subtract those savings from the tokens between that point and the end. If the preceding cache entry expired, start with the whole file instead. The estimate assumes a five-minute lifetime, or an hour with `PI_CACHE_RETENTION=long`.
+3. **Net benefit:** Compare 30 future reads of the saved tokens with the extra cost of writing the remaining tokens instead of reading them. Use the model's prices, or Anthropic's ratios if prices are unknown. For uncached models there's no rewrite premium.
 
-- The saving is the three largest such messages from there on, in tokens, sized as an edit's report sizes them. The note names them, largest first.
-- The rewrite is every token from there to the end, less the saving. When the cache entry there has expired, it is every token in the file, less the saving. An entry lives 5 minutes after the last request that wrote or read it, the requests just before and after the message, and an hour when `PI_CACHE_RETENTION` is `long`.
-- The edit pays when the saving, read from the cache on each of 30 later requests, costs more than writing the rewrite instead of reading it. Real edits had a median of 34 requests after them. The prices are the model's, and a model with no prices gets Anthropic's ratios. A model with no cache prices caches nothing, so an edit there always pays.
+Palimpsest chooses the largest positive net benefit. If none qualifies, it sends no note. The 30-request estimate comes from a median of 34 requests after an edit in observed sessions.
 
-The note goes with the start that pays the most, and there is none when no start pays. The first request of a session gets none either.
+### Why a separate note?
+
+The model receives the note as user text immediately after the request. In 14-request Sonnet 5.5 sessions, the agent never edited when suggestions appeared only in tool results. With a separate note, it edited on 6–8 of the 13 follow-up requests. In Opus 5.5 sessions, it edited on 103 of 149 requests with a note and 6 of 155 without one.
+
+More edits didn't always save money. In 46 Opus 5.5 sessions, the old rule suggested any message over the size threshold, even after the cache expired. Replaying those sessions with `bench/replay.ts` shows which historical edits the cost check would have encouraged:
+
+| Rule | Notes | Extra cache writes | Cache reads saved |
+|---|---:|---:|---:|
+| Size alone | 151 | $18.78 | $6.63 |
+| Size and estimated savings | 59 | $2.79 | $2.88 |
+
+This replay filters recorded edits. It can't predict what the agent would have done with different suggestions.
 
 ## Undo when a request fails
 
-A `context_edit` entry is permanent, so an edit that a provider rejects would fail every later request. Palimpsest keeps the drafts that undo the last applied edit until a request after the edit succeeds. When a request fails before then, Palimpsest appends the drafts at once, and the next prompt carries a note that quotes the error. It does not undo the edit when the failure's HTTP status is 408, 409, 429 or 500 and up, since a retry can get past those. It reads the status in `after_provider_response`. With no status, as when a stream breaks, it undoes the edit.
+Palimpsest keeps an inverse edit until the next successful request. If the request fails, it appends the inverse and quotes the error in the next prompt. HTTP 408, 409, 429 and 5xx responses are exceptions: Pi can retry without undoing the edit. A failure with no HTTP status triggers undo.
 
 ## Prompt caching
 
-With no edit, the requests are exactly what Pi builds, so the provider's prompt cache works as before. The status messages go at the end of the context, after the cached prefix. An edit changes the context from the first changed message on, and the provider reprocesses everything after that point once. Fewer, larger edits therefore cost less than many small ones, and the prompt section tells the agent so.
+An edit invalidates the cached prefix from the first changed message onward. Batching edits avoids repeated rewrites. Status messages append to the end and leave the earlier prefix intact.
 
-On Anthropic's API, Pi marks the system prompt, the tools and the last message as cache breakpoints. A request reads an earlier entry only from a breakpoint at most 20 blocks after it, and an edit usually lies further back than that, so the request after an edit would write everything after the system prompt again. In that request only, Palimpsest adds a breakpoint on the last block before the first changed message where an earlier request ended. The request reads the cache up to there and writes only what follows. The API allows 4 breakpoints. With a subscription token Pi already uses 4, marking Claude Code's one-line identity before the system prompt, so Palimpsest moves that marker. It adds none when it cannot find the block or no breakpoint is free. In benchmark sessions of 14 requests on Sonnet 5.5, this cut the rewrite an edit caused by about 40%, and no edit rewrote more than 15,000 tokens it could have read.
+Anthropic searches back up to 20 blocks from a cache breakpoint. On the request after an edit, Palimpsest marks the last eligible request boundary before the edit so the provider can reuse the earlier prefix. With a subscription token, Pi already uses all four breakpoints, so Palimpsest moves the marker from Claude Code's identity line. It skips the optimization if no eligible block or marker is available.
+
+In 14-request Sonnet 5.5 benchmark sessions, the extra breakpoint reduced cache rewrites after edits by about 40%.
 
 ## Compaction
 
@@ -124,4 +141,5 @@ Pi's compaction still runs when the context passes its threshold. Edits keep the
 | `src/index.ts` | The extension: the prompt section, the file, the status line and the undo |
 | `src/lines.ts` | A message as its line shows it, and an edited line back to content Pi can carry |
 | `src/edit.ts` | Parsing the file, the diff, and the pairing of tool calls and results |
-| `src/note.ts` | Whether an edit at a new request pays for its cache rewrite, and the note that says so |
+| `src/note.ts` | Estimate cache costs and select messages for the request note |
+| `src/cache.ts` | Place the Anthropic cache breakpoint |

@@ -1,15 +1,17 @@
-# Palimpsest's bench
+# Palimpsest benchmarks
 
-Does Palimpsest make Pi cheaper on real tasks without solving fewer of them? Each experiment pairs the working tree against stock Pi on the same tasks. The harness, its prerequisites and every command it shares with other packages are in [bench/README.md](../../../bench/README.md). Palimpsest's bench started as a copy of Shellmode's, called epsilon below, with the tiers in this table.
+Palimpsest trades extra cache writes after edits for fewer tokens on later requests. The [errands experiment](#tier-3-errands) measures that trade-off across multiple requests. It has only two tasks, so treat the [results](#results) as examples, not a general savings estimate.
+
+See the [shared benchmark guide](../../../bench/README.md) for prerequisites, approval rules and commands. The original Shellmode benchmark supplied the guard tasks.
 
 | tier | question | tasks | cost |
 |---|---|---|---|
 | 0, smoke | Does an edit apply, and do the requests after it go through, on each model? | `smoke/`: one small task | at most $0.95 Sonnet, $1.90 Opus, $3.80 Fable per run; `smoke` prints the bound |
-| 1, guard | On tasks whose context stays small, does Palimpsest cost no more and solve no fewer? | epsilon's 24 held-out tasks, copied into `frozen.json` | $13.30 and $13.60 for the two held-out A/Bs run here on Sonnet; epsilon measured $51 on Opus |
+| 1, guard | Does Palimpsest increase cost or reduce solves on short tasks? | Shellmode's 24 held-out tasks, copied into `frozen.json` | $13.30 and $13.60 for the two held-out A/Bs run here on Sonnet; Shellmode measured $51 on Opus |
 | 2, benefit, retired | Once context passes 100,000 tokens, does Palimpsest cost less? | Terminal-Bench-Science 0.1.0: 12 `long` and 3 `long-dev` tasks. Not run: each task is one request, and the agent edits after a new request | about $450 in all, estimated from a 3-task pilot ($6.13) |
-| 3, errands | In one long session of unrelated requests, as a personal agent has, does Palimpsest cost less? | `bench/errands/`: 2 hand-written tasks of 14 requests each | $8.71 for the A/B of 3 reps run here on Sonnet |
+| 3, errands | Does trimming old output reduce cost across unrelated requests? | `bench/errands/`: 2 hand-written tasks of 14 requests each | $8.71 for the A/B of 3 reps run here on Sonnet |
 
-This dir holds Palimpsest's part:
+## Files
 
 - `suite.toml`: SWE-rebench, ShellBench, AutomationBench, Terminal-Bench-Science and the errands, with each source's candidates and freeze rule.
 - `pi_palimpsest.py`: what `dry` checks only for Palimpsest. Its arm ends each turn's tool results with its status line, and a stock arm never does. Across the steps of an errands task, the status lines name one context file, and the edit the stub makes through that file at the second step applies after Pi restarts. It also gives the smoke verdict.
@@ -47,14 +49,13 @@ A run passes with at least one edit applied, none undone, and no failed request 
 
 ## Tier 1: guard
 
-`frozen.json` holds epsilon's frozen guard tasks verbatim: 8 held-out each from AutomationBench, ShellBench and SWE-rebench, plus 6 AutomationBench and 4 SWE-rebench dev tasks. Its `copied_from` names epsilon's commit and the file's sha256; epsilon's two `long` Terminal-Bench tasks were left out. The tasks were chosen on calibrations of Shellmode, not stock Pi, so nothing here needs a calibration: `fetch`, `dry`, then `ab --split heldout`. `ab` refuses a task whose digest or image moved since the freeze.
+`frozen.json` holds Shellmode's frozen guard tasks verbatim: 8 held-out each from AutomationBench, ShellBench and SWE-rebench, plus 6 AutomationBench and 4 SWE-rebench dev tasks. Its `copied_from` names Shellmode's commit and the file's sha256; Shellmode's two `long` Terminal-Bench tasks were left out. The tasks were chosen on calibrations of Shellmode, not stock Pi, so nothing here needs a calibration: `fetch`, `dry`, then `ab --split heldout`. `ab` refuses a task whose digest or image moved since the freeze.
 
 ## Tier 2: benefit, retired
 
 This tier is not run. Each Terminal-Bench-Science task is one request, however long its session grows, and what gets the agent to edit is the note Palimpsest adds after a new request. The status line alone almost never does: in 46 local sessions on Opus 5.5, the agent edited at 103 of the 149 requests the note followed and at 6 of the 155 it did not, and in the errands sessions on Sonnet 5.5 it never edited when only the status line named the large messages. A run here would get no note, so about $450 would measure Palimpsest's prompt section and status line, which the guard tier already measures for $13.
 
 The steps below, the source in `suite.toml` and its freeze rules stay, for a change that makes the agent edit within one request. Run step 3's edit check first: it costs about $15 and says whether the rest is worth it.
-
 
 Terminal-Bench-Science 0.1.0 is pinned by digest in `suite.toml`, with each excluded task's reason. Its tasks give the agent 8 hours; the bench caps them at 60 minutes.
 
@@ -90,7 +91,7 @@ Two tasks cannot reach significance. This tier is supporting evidence. It shows 
 
 ## Reading a report
 
-Each run's record and the report are the harness's, described in [bench/README.md](../../../bench/README.md#reading-a-report). For Palimpsest, `edits` and `undos` are its own context edits, and `rewritten after edits` the cache the requests after them wrote again. The three A/B reports under `results/` were written before the handoff note had its name, so their column reads `probe`.
+Each run's record and the report are the harness's, described in [bench/README.md](../../../bench/README.md#reading-a-report). For Palimpsest, `edits` and `undos` are its own context edits, and `rewritten after edits` the cache the requests after them wrote again. The three original A/B reports under `results/` were written before the handoff note had its name, so their column reads `probe`.
 
 ## Rules
 
@@ -101,6 +102,6 @@ On top of the harness's rules:
 
 ## Results
 
-`results/` holds the three A/Bs and the smoke run recorded before the move into this repo, on Pi 1.7.0. Those arms ran without `python3` and `jq` installed in every container, which the harness's arms get on Pi 1.10.0.
+[Results](results/) include the three A/Bs and the smoke run recorded before the move into this repo, on Pi 1.7.0. Those arms ran without `python3` and `jq` installed in every container, which the harness's arms get on Pi 1.10.0.
 
-`ab-errands-idle-opus-5-5` ran Palimpsest 0.2.0 against stock Pi 1.10.0 on Opus 5.5 with `--idle 360/3`. Its pre-registered rule SUPPORTS 0.2.0: R = 0.572 (side-projects 0.496, home-admin 0.659), all 12 runs solved every step, and its edits rewrote $0.86 of cache to save $4.00 in reads. Most of the saving is in cache writes: each cold step makes an arm write its whole context again, and Palimpsest's was about 55,000 tokens at its peak against stock Pi's 142,000.
+[The idle-gap experiment](results/ab-errands-idle-opus-5-5/report.md) ran Palimpsest 0.2.0 against stock Pi 1.10.0 on Opus 5.5 with `--idle 360/3`. Its pre-registered rule SUPPORTS 0.2.0: R = 0.572 (side-projects 0.496, home-admin 0.659), all 12 runs solved every step, and its edits rewrote $0.86 of cache to save $4.00 in reads. Most of the saving is in cache writes: each cold step makes an arm write its whole context again, and Palimpsest's was about 55,000 tokens at its peak against stock Pi's 142,000.
