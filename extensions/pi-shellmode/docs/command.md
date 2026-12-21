@@ -1,24 +1,18 @@
 # The `shellmode` command
 
-`shellmode` runs a Pi tool from inside a Shellmode shell call. The `command` option in [Configuration](configuration.md) gives it another name.
+`shellmode` only works inside a shell call made by Pi. Ask the agent to list the available groups first. The [command name](configuration.md) is configurable.
 
-Every tool is in a group, so every call has one form:
-
-```
-shellmode <group> <tool> --key value     flags from the tool's schema
-shellmode --json <group> <tool> ...      the tool's structured output, as JSON; for an MCP tool, its data
-shellmode <group> <tool> --help          the tool's flags
-shellmode <group> --list                 the group's tools, with their flags
-shellmode --list                         the groups
+```sh
+shellmode --list                         # available groups
+shellmode tools --list                   # tools and flags in one group
+shellmode tools get_issue --help         # details for an installed issue tracker
+shellmode tools get_issue --number 42    # call it
+shellmode --json tools get_issue --number 42  # request structured output
 ```
 
-The tools of no namespace, such as your extensions' tools, are in the group `tools`:
+Use `tools` for extensions without a namespace. Each MCP server has its own group. A missing or unknown group is a usage error.
 
-```
-shellmode tools get_issue --number 42
-```
-
-`shellmode <group> --list` prints each tool's line, as the shell's description does, so `shellmode tools --list | grep issue` shows the issue tools and their flags. Under each tool's line, a line for each flag gives what its schema says of it: its choices when the tool's line shows only its type, its default, and its description, each on one line and cut at 120 characters:
+`--list` shows required flags first and puts optional ones in brackets. It includes choices, defaults and descriptions where available, with descriptions truncated to 120 characters. For example:
 
 ```
 find_records [--object <str>] [--searchResults <str>] [--object_type <str>]: Find record(s) in Salesforce by field value.
@@ -26,24 +20,38 @@ find_records [--object <str>] [--searchResults <str>] [--object_type <str>]: Fin
   --searchResults (default "first"): "first" for first match, "all" for all matches (default: "first")
 ```
 
-A flag whose schema says none of these gets no line. The shell's description shows each tool's line alone. For a flag that takes JSON, `shellmode <group> <tool> --help` also shows its schema. A tool's name without its group is a usage error, as is a group that does not exist.
+Use `--help` to see the schema for a JSON flag. Both `--help` and group listings include tool usage notes.
 
 ## Servers
 
-Each MCP server, and any other tool namespace, is a group:
-
-```
-shellmode zapier google_drive_find_multiple_files --title cash
+```sh
 shellmode zapier --list
+shellmode zapier google_drive_find_multiple_files --title cash
 ```
 
-`shellmode --list` prints one line per group: `zapier: 6 tools. shellmode zapier --list lists them`. A group is named as its tools spell its server's name, so the MCP server `ci-runs` is `ci_runs`. When that name is `tools` or another group's, the group goes by Pi's namespace name instead, such as `mcp__ci_runs`. A server that has not connected yet is still listed, and the first call waits for it. `shellmode zapier --list` and `shellmode zapier <tool> --help` also show each tool's usage notes.
+Use the spelling from `shellmode --list`: `ci-runs` usually becomes `ci_runs`, or `mcp__ci_runs` if the short name conflicts. Servers appear while connecting. The first call waits for the server.
+
+### Filter several pages in one call
+
+With the `fetch` MCP server, the agent can search three sites for install commands. The shell filters each response before Pi sends the output to the model.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img src="assets/hero-light.svg" alt="A bash loop that calls an MCP fetch tool">
+</picture>
 
 ## Flags
 
-A flag's value follows it, as in `--key value` or `--key=value`. A string flag takes the raw value and a number flag a number. A boolean flag is bare, or `true` or `false`. A flag whose schema is one of these types or null, such as `{"anyOf": [{"type": "string"}, {"type": "null"}]}`, takes that type, so `--title cash` needs no JSON quotes. Objects, arrays and unions of several types take JSON.
+Both `--key value` and `--key=value` work. Quote values for your shell as usual.
 
-Where a flag's schema accepts null, the value `null` sends null, so such a string flag cannot take the string `null`. A required flag can be left out when its schema declares a `default`, and the tool gets a copy of it, or else when its schema accepts null, and the tool gets null. `--help` shows each flag's default.
+| Schema | Example |
+|---|---|
+| String or number | `--title 'May budget'`, `--number 42` |
+| Boolean | `--comments`, `--comments true`, `--comments false` |
+| Object or array | `--filter '{"open":true}'`, `--ids '[1,2]'` |
+| Multiple non-null types | Pass JSON, including quotes for a JSON string. |
+
+A nullable scalar still accepts its usual syntax. For nullable flags, `null` always means JSON null, even for a string. If you omit a required flag, Shellmode uses the schema default first, then null if allowed. Otherwise the call fails.
 
 ## Output
 
@@ -56,7 +64,11 @@ The tool's text goes to stdout and its errors to stderr.
 | 2 | Usage error. Nothing ran. |
 | 3 | `shellmode` ran outside a Shellmode shell call, or after it ended |
 
-When a call's output is a JSON object or array that reaches the shell's output whole, at the start of a line, the model reads a view of it in its place if the view is shorter:
+### JSON in a pipeline
+
+Pipes, files and shell variables get the exact output. `--json` requests structured output. For MCP tools, Shellmode uses `structuredContent` first, then a single JSON text part, then Pi's entire call result.
+
+The model may see a shorter rendering of a complete JSON object or array printed at the start of a line. For example:
 
 ```text
 success: true
@@ -68,17 +80,17 @@ message:
   files|fromjson[1]: a.txt
 ```
 
-An array of two or more objects with the same keys in the same order is a table, and nested objects with the same keys in the same order become dotted columns. A column with one value in every row is named once, in the header, but when every column has one value the first stays in the rows. Outside a table, a field's one-line string that holds a JSON object or array with something in it shows parsed, under `|fromjson`: the JSON it holds, not the string's own spacing or escapes. JSON that names a key twice, or has an integer-like key such as `"1"`, which JavaScript lists first, gets no view: a call's result shows as printed, and a field's string as a string. No value is left out.
+- Objects with matching keys in the same order form a table when there are at least two rows. Nested keys become dotted columns. Constant columns move to the header, except that at least one column remains in the rows.
+- Outside tables, `|fromjson` marks a single-line string parsed as a nonempty JSON object or array. Duplicate or integer-like keys prevent this formatting because parsing could lose or reorder keys.
+- Printing the same result again in the same shell call, even from a variable or file, can produce the same view. Partial results stay as printed.
 
-Pipes, files and captures get the exact text. In the same shell call, printing a file or variable that holds a result shows it compactly too, and so does a line of other output that equals a call's whole result. When Pi cuts the shell's output to its last 2,000 lines or 50 KB, a result it cuts shows as printed.
+The [output cap](how-it-works.md#output-cap) applies to the compact view. If only the original fits, the model gets the original. If neither fits, it gets the end of the view and a path to the original output, or the full view if saving fails.
 
-The output cap counts the view. When the view is over the cap and the shell's own text is not, the model gets the shell's text. When both are over, the model gets the end of the view, and a line that names a file that holds the shell's text, the JSON as printed. When no file can be saved, the model gets the whole view.
+### Images and built-in tools
 
-`--json` prints an MCP tool's data: its own `structuredContent`, else the JSON its one text part holds, as the server wrote it. When it has neither, as when its text is not JSON or it has several parts, `--json` prints Pi's whole call result. Any other tool prints its structured output.
+Use `shellmode tools read --path screenshot.png` for images. Pi attaches up to four images totaling at most 20 MiB per shell call. Text markers identify attached and omitted images. Images don't count toward the text cap.
 
-An image in a tool's result goes to the model with the shell call's result, after its text, and `shellmode` prints a line in its place, such as `[image 1 attached: image/png]`. A shell call attaches at most 4 images and 20 MiB of them. Past that, the line says the image was left out. The output cap counts text only.
-
-`shellmode` does not call Pi's built-in tools: `read`, `ls`, `grep`, `find`, `edit`, `write`, `bash`, `powershell` and `codemode`. The model reads and edits files with the shell itself.
+Use shell commands for text files. `shellmode` doesn't expose `ls`, `grep`, `find`, `edit`, `write`, `bash`, `powershell` or `codemode` as nested commands.
 
 ## What the model sees
 
@@ -98,4 +110,4 @@ Groups:
 - zapier (6 tools): Zapier actions
 ```
 
-The `tools` group lists each of its tools: its flags, required ones first and optional ones in brackets, then the first line of its description. A hidden tool's usage notes (`promptGuidelines`) follow its line, because Pi leaves them out of the system prompt. Every other group gets one line, so a large MCP server stays short. PowerShell gets the same section in its own syntax. With Pi's built-in tools alone, `shellmode` has nothing to call, and the description stays Pi's own, apart from the output limit.
+The description lists unnamespaced tools individually, including usage notes for hidden tools. Other groups get one line each, regardless of the number of tools on the server. PowerShell uses its own syntax.

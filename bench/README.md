@@ -1,15 +1,16 @@
-# Bench
+# Benchmarking Pi extensions
 
-The shared harness that measures whether a change to an extension makes Pi cheaper on real tasks without solving fewer of them. Each experiment pairs arms on the same tasks through [Harbor](https://harborframework.com/docs). An arm is the extension packed from a git ref, or the working tree, or stock Pi with a settings preset.
+Compare cost and task completion on the same inputs using [Harbor](https://harborframework.com/docs). Each **arm** is one setup: a package built from a Git ref or the working tree, or stock Pi with a settings preset.
 
-This dir holds the harness and the task sources. Each package with a bench keeps its own part under `extensions/<name>/bench/`:
+| Question | Where to start |
+|---|---|
+| Does calling MCP tools through the shell cost less? | [Shellmode results](../extensions/pi-shellmode/bench/README.md#results) |
+| Do context edits pay for the cache they rewrite? | [Palimpsest results](../extensions/pi-palimpsest/bench/README.md#results) |
+| What do the report columns mean? | [Reading a report](#reading-a-report) |
 
-- `suite.toml`: the task sources it runs and how it picks their tasks.
-- `<name>.py`, with `-` as `_`: its `Extension`, the checks and hooks that only it needs (`pi_bench/extension.py`).
-- `frozen.json`, `preregistration.md` and `README.md`: its pinned tasks, its pre-registration template, and its tiers and results.
-- `runs/`, `jobs/` and `results/`: its experiments, Harbor's jobs, and the committed results.
+**Get the owner's approval before any paid run.** To check the harness without a model call, run `uv run --project bench pytest` from the repository root.
 
-Each package's tiers and results are in its own README: [pi-shellmode](../extensions/pi-shellmode/bench/README.md), [pi-palimpsest](../extensions/pi-palimpsest/bench/README.md).
+The shared harness and task sources live here. Each `extensions/<name>/bench/` contains the task selection rules (`suite.toml`), package hooks (`<name>.py`, with hyphens replaced by underscores), pinned tasks (`frozen.json`) and a `preregistration.md` template. Local experiments and Harbor jobs go in `runs/` and `jobs/`; committed data goes in `results/`.
 
 ## Prerequisites
 
@@ -18,7 +19,15 @@ Each package's tiers and results are in its own README: [pi-shellmode](../extens
 
 ## Commands
 
-Run every command from the repo root as `uv run --project bench bench <package> <command>`. `<package>` is a package with a bench, and `bench <package> -h` lists its commands. Each line below is the part after `bench`:
+From the repository root, use `uv run --project bench bench <package> <command>`. For example, to see Shellmode's commands, fetch tasks and test against a local stub:
+
+```sh
+uv run --project bench bench pi-shellmode -h
+uv run --project bench bench pi-shellmode fetch
+uv run --project bench bench pi-shellmode dry --baseline pi:default
+```
+
+The reference below omits `uv run --project bench bench` from each line.
 
 ```sh
 <package> fetch                         # ShellBench and AutomationBench task dirs, for the sources the package runs
@@ -71,7 +80,9 @@ An arm is a git ref or `pi:<preset>`, named after it (`exp-cap-tail`, `default`)
 
 ## Multi-step tasks
 
-A task whose `task.toml` lists `[[steps]]` makes one request per step. A source with `resume = true` in `suite.toml` continues one Pi session through every step, as one user's requests do. Each step has its own check, and the reward is the mean over the steps, so a run solves the task only when every step passes. The supervisor gives a run its source's time cap once per step. `dry` expects a tool call and an answer per step. A user comes back to a session minutes or hours later, after the provider's prompt cache has expired, and a step that follows the one before at once never sees that: `ab --idle SEC/EVERY` makes every EVERY-th step that continues the session wait SEC seconds first, inside its agent phase, with the step's timeout raised by SEC. The wait is in the plan, and each run's `settings` records it. `dry` never waits. The report counts each step's requests once and the session once.
+Each `[[steps]]` entry in `task.toml` is one request with its own check and timeout. Set `resume = true` in `suite.toml` to reuse the Pi session across steps. The reward is the mean step score; a solve requires every step to pass. `dry` expects a tool call and an answer for each step.
+
+To simulate returning after the prompt cache expires, use `ab --idle SEC/EVERY`. For example, `--idle 360/3` waits six minutes before steps 4, 7, 10 and so on. The plan and run settings record the wait, and the affected timeouts increase by the same duration. `dry` skips the wait. The report counts each request once, even when steps share a session.
 
 ## Reading a report
 

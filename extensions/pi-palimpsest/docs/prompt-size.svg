@@ -1,22 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390" role="img" aria-labelledby="title desc">
 <title id="title">Peak prompt size per user request</title>
 <desc id="desc">Across 14 requests, stock Pi peaked at 154,998 tokens and Pi with Palimpsest at 54,737. Six-minute pauses preceded requests 4, 7, 10 and 13.</desc>
-<rect width="900" height="390" rx="14" fill="#f8fafc"/>
-<g font-family="Arial, sans-serif" font-size="16" fill="#475569">
-<text x="26" y="38" font-size="22" font-weight="bold" fill="#101828">Peak prompt per request · tokens</text>
-<rect x="685" y="22" width="16" height="18" rx="3" fill="#dce3ee"/>
-<text x="710" y="37">6 min idle</text>
-<rect x="191.0" y="62" width="18" height="272" fill="#dce3ee"/>
-<rect x="335.0" y="62" width="18" height="272" fill="#dce3ee"/>
-<rect x="479.0" y="62" width="18" height="272" fill="#dce3ee"/>
-<rect x="623.0" y="62" width="18" height="272" fill="#dce3ee"/>
-<path d="M80 334.0H704" stroke="#cbd5e1"/>
+<rect x="0.5" y="0.5" width="899" height="389" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#59636e">
+<text x="26" y="38" font-size="21" font-weight="600" fill="#1f2328">Largest prompt per request · tokens</text>
+<rect x="720" y="22" width="16" height="18" rx="3" fill="#e6edf3"/>
+<text x="745" y="37">6 min pause</text>
+<rect x="191.0" y="62" width="18" height="272" fill="#e6edf3"/>
+<rect x="335.0" y="62" width="18" height="272" fill="#e6edf3"/>
+<rect x="479.0" y="62" width="18" height="272" fill="#e6edf3"/>
+<rect x="623.0" y="62" width="18" height="272" fill="#e6edf3"/>
+<path d="M80 334.0H704" stroke="#d1d9e0"/>
 <text x="66" y="339.0" text-anchor="end">0</text>
-<path d="M80 249.0H704" stroke="#cbd5e1"/>
+<path d="M80 249.0H704" stroke="#d1d9e0"/>
 <text x="66" y="254.0" text-anchor="end">50k</text>
-<path d="M80 164.0H704" stroke="#cbd5e1"/>
+<path d="M80 164.0H704" stroke="#d1d9e0"/>
 <text x="66" y="169.0" text-anchor="end">100k</text>
-<path d="M80 79.0H704" stroke="#cbd5e1"/>
+<path d="M80 79.0H704" stroke="#d1d9e0"/>
 <text x="66" y="84.0" text-anchor="end">150k</text>
 <text x="80" y="364" text-anchor="middle">1</text>
 <text x="128" y="364" text-anchor="middle">2</text>
@@ -32,39 +32,39 @@
 <text x="608" y="364" text-anchor="middle">12</text>
 <text x="656" y="364" text-anchor="middle">13</text>
 <text x="704" y="364" text-anchor="middle">14</text>
-<polyline points="80,319.2 128,307.8 176,255.2 224,245.4 272,212.9 320,159.0 368,144.9 416,141.0 464,135.7 512,101.7 560,95.7 608,88.6 656,74.9 704,70.5" stroke="#354eb7" stroke-width="4" stroke-linejoin="round" fill="none"/>
-<circle cx="80" cy="319.2" r="4.5" fill="#354eb7"/>
-<circle cx="128" cy="307.8" r="4.5" fill="#354eb7"/>
-<circle cx="176" cy="255.2" r="4.5" fill="#354eb7"/>
-<circle cx="224" cy="245.4" r="4.5" fill="#354eb7"/>
-<circle cx="272" cy="212.9" r="4.5" fill="#354eb7"/>
-<circle cx="320" cy="159.0" r="4.5" fill="#354eb7"/>
-<circle cx="368" cy="144.9" r="4.5" fill="#354eb7"/>
-<circle cx="416" cy="141.0" r="4.5" fill="#354eb7"/>
-<circle cx="464" cy="135.7" r="4.5" fill="#354eb7"/>
-<circle cx="512" cy="101.7" r="4.5" fill="#354eb7"/>
-<circle cx="560" cy="95.7" r="4.5" fill="#354eb7"/>
-<circle cx="608" cy="88.6" r="4.5" fill="#354eb7"/>
-<circle cx="656" cy="74.9" r="4.5" fill="#354eb7"/>
-<circle cx="704" cy="70.5" r="4.5" fill="#354eb7"/>
-<text x="724" y="67.5" font-size="20" font-weight="bold" fill="#354eb7">Stock Pi</text>
+<polyline points="80,319.2 128,307.8 176,255.2 224,245.4 272,212.9 320,159.0 368,144.9 416,141.0 464,135.7 512,101.7 560,95.7 608,88.6 656,74.9 704,70.5" stroke="#0969da" stroke-width="3" stroke-linejoin="round" fill="none"/>
+<circle cx="80" cy="319.2" r="4" fill="#0969da"/>
+<circle cx="128" cy="307.8" r="4" fill="#0969da"/>
+<circle cx="176" cy="255.2" r="4" fill="#0969da"/>
+<circle cx="224" cy="245.4" r="4" fill="#0969da"/>
+<circle cx="272" cy="212.9" r="4" fill="#0969da"/>
+<circle cx="320" cy="159.0" r="4" fill="#0969da"/>
+<circle cx="368" cy="144.9" r="4" fill="#0969da"/>
+<circle cx="416" cy="141.0" r="4" fill="#0969da"/>
+<circle cx="464" cy="135.7" r="4" fill="#0969da"/>
+<circle cx="512" cy="101.7" r="4" fill="#0969da"/>
+<circle cx="560" cy="95.7" r="4" fill="#0969da"/>
+<circle cx="608" cy="88.6" r="4" fill="#0969da"/>
+<circle cx="656" cy="74.9" r="4" fill="#0969da"/>
+<circle cx="704" cy="70.5" r="4" fill="#0969da"/>
+<text x="724" y="67.5" font-size="18" font-weight="600" fill="#0969da">Stock Pi</text>
 <text x="724" y="90.5">154,998 tokens</text>
-<polyline points="80,319.4 128,307.4 176,297.0 224,296.1 272,276.2 320,293.4 368,282.1 416,276.8 464,271.5 512,240.9 560,261.9 608,254.7 656,247.7 704,241.4" stroke="#00745d" stroke-width="4" stroke-linejoin="round" fill="none"/>
-<circle cx="80" cy="319.4" r="4.5" fill="#00745d"/>
-<circle cx="128" cy="307.4" r="4.5" fill="#00745d"/>
-<circle cx="176" cy="297.0" r="4.5" fill="#00745d"/>
-<circle cx="224" cy="296.1" r="4.5" fill="#00745d"/>
-<circle cx="272" cy="276.2" r="4.5" fill="#00745d"/>
-<circle cx="320" cy="293.4" r="4.5" fill="#00745d"/>
-<circle cx="368" cy="282.1" r="4.5" fill="#00745d"/>
-<circle cx="416" cy="276.8" r="4.5" fill="#00745d"/>
-<circle cx="464" cy="271.5" r="4.5" fill="#00745d"/>
-<circle cx="512" cy="240.9" r="4.5" fill="#00745d"/>
-<circle cx="560" cy="261.9" r="4.5" fill="#00745d"/>
-<circle cx="608" cy="254.7" r="4.5" fill="#00745d"/>
-<circle cx="656" cy="247.7" r="4.5" fill="#00745d"/>
-<circle cx="704" cy="241.4" r="4.5" fill="#00745d"/>
-<text x="724" y="238.4" font-size="20" font-weight="bold" fill="#00745d">Palimpsest</text>
+<polyline points="80,319.4 128,307.4 176,297.0 224,296.1 272,276.2 320,293.4 368,282.1 416,276.8 464,271.5 512,240.9 560,261.9 608,254.7 656,247.7 704,241.4" stroke="#1a7f37" stroke-width="3" stroke-linejoin="round" fill="none"/>
+<circle cx="80" cy="319.4" r="4" fill="#1a7f37"/>
+<circle cx="128" cy="307.4" r="4" fill="#1a7f37"/>
+<circle cx="176" cy="297.0" r="4" fill="#1a7f37"/>
+<circle cx="224" cy="296.1" r="4" fill="#1a7f37"/>
+<circle cx="272" cy="276.2" r="4" fill="#1a7f37"/>
+<circle cx="320" cy="293.4" r="4" fill="#1a7f37"/>
+<circle cx="368" cy="282.1" r="4" fill="#1a7f37"/>
+<circle cx="416" cy="276.8" r="4" fill="#1a7f37"/>
+<circle cx="464" cy="271.5" r="4" fill="#1a7f37"/>
+<circle cx="512" cy="240.9" r="4" fill="#1a7f37"/>
+<circle cx="560" cy="261.9" r="4" fill="#1a7f37"/>
+<circle cx="608" cy="254.7" r="4" fill="#1a7f37"/>
+<circle cx="656" cy="247.7" r="4" fill="#1a7f37"/>
+<circle cx="704" cy="241.4" r="4" fill="#1a7f37"/>
+<text x="724" y="238.4" font-size="18" font-weight="600" fill="#1a7f37">Palimpsest</text>
 <text x="724" y="261.4">54,488 tokens</text>
 </g>
 </svg>

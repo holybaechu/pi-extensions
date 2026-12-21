@@ -1,6 +1,6 @@
 <h1 align="center">pi-shellmode</h1>
 
-<p align="center">Call Pi tools from the shell. Pipe them, loop them, run them in parallel.</p>
+<p align="center">Call Pi tools from bash or PowerShell. Pipe the results into the next command.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@holybaechu/pi-shellmode"><img alt="npm version" src="https://img.shields.io/npm/v/@holybaechu/pi-shellmode"></a>
@@ -8,47 +8,69 @@
   <a href="https://pi.dev"><img alt="Pi 1.10.0 or later" src="https://img.shields.io/badge/pi-1.10.0%2B-6f42c1"></a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/holybaechu/pi-extensions/main/extensions/pi-shellmode/docs/assets/hero-dark.svg">
-  <img src="https://raw.githubusercontent.com/holybaechu/pi-extensions/main/extensions/pi-shellmode/docs/assets/hero-light.svg" alt="A bash loop that calls an MCP fetch tool">
-</picture>
+To find install commands on a web page, the agent can pipe an MCP response into `grep` instead of sending the whole page to the model:
 
-The model gets one tool, its shell, and edits files with it. Your extensions' tools and MCP servers become `shellmode` commands inside it. Above, one bash call loops over three homepages, fetches each with the `fetch` server, and greps out the install lines. Each call still goes through Pi's hooks and permission checks.
+```sh
+shellmode fetch fetch --url https://deno.com | grep -i install
+```
+
+The first `fetch` names the MCP server. The second names its tool. Pi runs the usual hooks and permission checks. The model sees only the matching lines.
 
 ## Try it
 
-```bash
-pi -e npm:@holybaechu/pi-shellmode        # this session only
-pi install npm:@holybaechu/pi-shellmode   # every session
+Start Pi with Shellmode for one session:
+
+```sh
+pi -e npm:@holybaechu/pi-shellmode
 ```
 
-You need Pi 1.10.0 or later. On Windows, Pi's `bash` is Git Bash. To use PowerShell instead, run `pi --tools +powershell,-bash`.
+Ask Pi to run `shellmode --list`. Each MCP server appears as a group. Tools without a namespace appear under `tools`. The `shellmode` command works only inside Pi's shell calls.
+
+To use Shellmode in future sessions, run this in your terminal:
+
+```sh
+pi install npm:@holybaechu/pi-shellmode
+```
+
+By default, the agent reads and edits text files in the shell. To keep Pi's `edit` and `write` tools, add this to `~/.pi/agent/settings.json` and run `/reload`:
+
+```json
+{
+	"shellmode": {
+		"declare": ["edit", "write"]
+	}
+}
+```
+
+[Command reference](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/command.md) · [Configuration and SDK](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/configuration.md) · [Windows](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/windows.md) · [How it works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/how-it-works.md)
 
 ## Benchmark
 
-Each mode ran the same tasks 3 times on Claude Sonnet 5.5 and Opus 5.5, under rules registered before the runs. R is shellmode's median cost over the other mode's, taken per task and averaged as a geometric mean. A win needs R ≤ 0.90 at p < 0.05, without shellmode solving fewer tasks.
+On [AutomationBench](https://github.com/zapier/AutomationBench), Shellmode and Pi's default tools each solved 39 of 120 runs on Opus 5.5. Shellmode cost $0.41 per solve, compared with $0.50 for Pi's defaults. On Sonnet 5.5, Shellmode cost less per solve but solved five fewer runs.
 
-On 40 [AutomationBench](https://github.com/zapier/AutomationBench) tasks, which reach business apps through an MCP server, shellmode cost the least of five modes on both models:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/holybaechu/pi-extensions/d9f9a385f909852bf723237ab3bc55faa885df42/extensions/pi-shellmode/docs/assets/cost-per-solve-dark.svg">
+  <img src="https://raw.githubusercontent.com/holybaechu/pi-extensions/d9f9a385f909852bf723237ab3bc55faa885df42/extensions/pi-shellmode/docs/assets/cost-per-solve.svg" alt="Cost per solve and successful runs for five setups. Shellmode had the lowest cost per solve on Sonnet. On Opus, Freehand and Shellmode both cost about $0.41 per solve, but Freehand solved 10 more runs.">
+</picture>
 
-| Shellmode vs | Sonnet 5.5 | Opus 5.5 |
-|---|---|---|
-| Pi's default tools | R 0.75, win | R 0.81, win |
-| Codemode | R 0.76, win | R 0.81, win |
-| MCP tools declared directly | R 0.52, win | R 0.52, win |
-| [Freehand](https://github.com/microsoft/FreeHand) | R 0.76, win | R 0.78, but it solved 49 runs to shellmode's 39 |
+Each setup ran 40 tasks three times per model. The bars include the cost of failed attempts. On Opus, [Freehand](https://github.com/microsoft/FreeHand) solved 49 runs to Shellmode's 39. The difference was statistically significant.
 
-On 20 SWE-rebench and ShellBench tasks, shellmode's cost and solves differed from Pi's default tools, codemode and Freehand by no more than chance on both models. Freehand leaned cheaper there, by 14% on Opus's ShellBench tasks. [#22](https://github.com/holybaechu/pi-extensions/issues/22) tracks both gaps to Freehand.
+<details>
+<summary>Exact costs and solve counts</summary>
 
-The [reports](https://github.com/holybaechu/pi-extensions/tree/main/extensions/pi-shellmode/bench/results) give every arm's cost, tokens and solves. [How the bench works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md).
+| Setup | Sonnet solves | Sonnet cost per solve | Opus solves | Opus cost per solve |
+|---|---:|---:|---:|---:|
+| Shellmode | 32 | $0.1668 | 39 | $0.4112 |
+| Pi defaults | 37 | $0.1988 | 39 | $0.4982 |
+| Codemode | 28 | $0.2591 | 45 | $0.4241 |
+| Direct MCP tools | 36 | $0.3065 | 41 | $0.7634 |
+| Freehand | 33 | $0.2145 | 49 | $0.4080 |
 
-## Documentation
+</details>
 
-- [The `shellmode` command](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/command.md)
-- [Configuration](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/configuration.md)
-- [How it works](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/how-it-works.md)
-- [Windows](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/docs/windows.md)
-- [Benchmark](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md)
-- [Contributing](https://github.com/holybaechu/pi-extensions/blob/main/CONTRIBUTING.md)
+The [Sonnet report](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/results/ab-fresh-sonnet-5-5-all/report.md) and [Opus report](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/results/ab-fresh-opus-5-5-all/report.md) also compare median cost per task. By that measure, Shellmode cost 25% less than Pi's defaults on Sonnet and 19% less on Opus. The reports use the geometric mean of the per-task cost ratios.
+
+On [20 coding and shell tasks](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md#results), neither model showed a statistically significant overall cost difference between Shellmode and Pi defaults, Codemode, or Freehand. [Issue #22](https://github.com/holybaechu/pi-extensions/issues/22) tracks the Freehand comparisons.
 
 ## License
 
