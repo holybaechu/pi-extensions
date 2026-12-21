@@ -55,6 +55,8 @@ On top of the harness's rules:
 | 20 SWE-rebench and ShellBench tasks | [Report](results/ab-confirm-sonnet-5-5-code-freehand/report.md) | [Report](results/ab-confirm-opus-5-5-code-freehand/report.md) |
 | #22's change: 40 new AutomationBench tasks | [Report](results/ab-fresh2-sonnet-5-5-issue-22/report.md) | [Report](results/ab-fresh2-opus-5-5-issue-22/report.md) |
 | #22's change: the same 20 SWE-rebench and ShellBench tasks | [Report](results/ab-confirm-sonnet-5-5-issue-22/report.md) | [Report](results/ab-confirm-opus-5-5-issue-22/report.md) |
+| Result footer: 40 more new AutomationBench tasks | [Report](results/ab-fresh3-sonnet-5-5-footer/report.md) | [Report](results/ab-fresh3-opus-5-5-footer/report.md) |
+| Result footer: the same 20 SWE-rebench and ShellBench tasks | [Report](results/ab-confirm-sonnet-5-5-footer/report.md) | [Report](results/ab-confirm-opus-5-5-footer/report.md) |
 
 Both comparisons include Freehand, Pi defaults and Codemode. AutomationBench also includes direct MCP tools. The #22 runs test two lines added to the shell description against 1.0.0 (`v1`) and Freehand. The change made no difference on any comparison, except on Opus AutomationBench: R = 1.090 against v1, p = 0.006, just under the LOSS threshold. It did not ship. `v1` and Freehand are both baselines there, so their comparison with each other is not preregistered:
 
@@ -64,6 +66,13 @@ Both comparisons include Freehand, Pi defaults and Codemode. AutomationBench als
 | 20 SWE-rebench and ShellBench tasks | R 1.179, p 0.003; solved 37 vs 33 | R 1.132, p 0.008; solved 52 vs 47 |
 
 The Opus coding run had three runs cut short by a host suspend; see the [report](results/ab-confirm-opus-5-5-issue-22/report.md#deviation).
+
+The footer runs test a line `[exit 0 · 0.3s · 2.1k chars]` at the end of each shell result, against 1.0.0 (`v1`) and Freehand. It did not make the model cap its reads (52% of Opus ShellBench commands capped, against v1's 57%), and it did not ship. Against v1: no difference on AutomationBench (R 1.011 Opus, 1.015 Sonnet). On the coding tasks, Opus cost more (R 1.075, p 0.022, under the LOSS threshold), and Sonnet's solved gate failed (30 vs 39, p 0.006), with its losses spread over four SWE-rebench tasks. Two Opus candidate runs were given up after three setup errors and are excluded. `v1` against Freehand, again not preregistered:
+
+| `v1` against Freehand | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|
+| 40 more new AutomationBench tasks | R 0.701, p < 0.0001; solved 49 vs 50 | R 0.755, p < 0.0001; solved 59 vs 63, gate p 0.145 |
+| 20 SWE-rebench and ShellBench tasks | R 1.112, p 0.048; solved 39 vs 34 | R 1.108, p 0.016; solved 45 vs 47 |
 
 The five-way runs replaced the incomplete `ab-fresh-*-freehand` experiments; only their preregistrations remain. The coding experiments switched to rootless Docker mid-run, as recorded in their amendments.
 
