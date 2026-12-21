@@ -3,13 +3,14 @@
 Copy this file, fill in every field, and commit it before `ab --yes`. `ab` stores a copy and its hash with the plan.
 
 - **Question.** <one sentence: what the change should do to cost>
-- **Tier.** <guard | long>
+- **Tier.** <guard | errands | long>
   - Guard: the held-out tasks in `frozen.json` copied from epsilon, short enough that context rarely grows. Palimpsest should cost no more and solve no fewer.
+  - Errands: `side-projects` and `home-admin` in `frozen.json`, one Pi session through 14 requests each, with a check per request. Supporting evidence only: two tasks cannot reach significance, and this tier never counts as a win.
   - Long, retired (see README.md): Terminal-Bench-Science's `long` split, tasks where a calibration run on `pi:default` reached a 100,000-token prompt for $8 or less. Palimpsest should cost less.
-- **Baseline.** `pi:default`: stock Pi 1.7.0 with no extension and no settings.json.
+- **Baseline.** `pi:default`: stock Pi 1.10.0 with no extension and no settings.json.
 - **Candidate.** The working tree, packed: <commit, or tree before the first commit>; diff: <one line per changed file>
-- **Model.** <claude-sonnet-5-5 | claude-opus-5-5>, Pi 1.7.0 defaults
-- **Split and reps.** <heldout | long>, <3> reps per task and arm. Tasks from `extensions/pi-palimpsest/bench/frozen.json` (<sha256>).
+- **Model.** <claude-sonnet-5-5 | claude-opus-5-5>, Pi 1.10.0 defaults
+- **Split and reps.** <heldout | errands | long>, <3> reps per task and arm. Tasks from `extensions/pi-palimpsest/bench/frozen.json` (<sha256>).
 - **Idle.** <none | SEC/EVERY, as `ab --idle` takes it: the wait before every EVERY-th step that continues the session, on a source that resumes one>
 
 ## Decision
@@ -27,6 +28,7 @@ Copy this file, fill in every field, and commit it before `ab --yes`. `ab` store
   - A task without a graded run with a recorded cost in both arms drops out of R. Its runs still count in the gate.
   - Nothing else is rerun or dropped.
 - **Expected effect.** <expected R>
+  - Errands: R below 1. Requests that need a large file once leave it behind for Palimpsest to drop.
   - Guard: R near 1 and the gate passes. Palimpsest's prompt section and status lines add tokens to every request, and an edit costs a cache rewrite, so a small R above 1 is the likely price.
   - Long: R below 1. Dropping old tool results shrinks every later prompt.
 - **Noise floor.**
@@ -35,8 +37,9 @@ Copy this file, fill in every field, and commit it before `ab --yes`. `ab` store
     - The per-task log ratios have a standard deviation of 0.277, and single tasks ranged from 0.76 to 2.61. SWE-rebench spreads most, with 0.44 against 0.13 for AutomationBench and 0.07 for ShellBench.
     - The gate passed with 52 against 49 solved over 72 pairs, p = 0.79.
     - The same code solved fewer runs later in the run: 55 of 72 among each task's 3 earliest runs, 46 of 72 among its 3 latest. `ab` starts both arms of a rep within minutes of each other, so the gate compares only runs that ran side by side.
+  - Errands: from earlier errands A/Bs on the same model, how far each task's runs spread around their mean cost, per arm: <spread>. On Sonnet 5.5 without gaps, 6% for stock Pi and 10% to 12% for Palimpsest.
   - Long: from the calibration reps on `pi:default`. For each frozen long task with two or more reps, the log ratio of two reps' costs: <standard deviation and range>.
-- **Secondary, not in the decision.** Each arm's median peak prompt, its Palimpsest edits and undos, and its failed requests. On the long tier, the handoff note: ok, missing or malformed per run. The note's request comes once, before the task, in both arms. A candidate with more missing or malformed notes than the baseline dropped something it was told to keep. <what you expect>
+- **Secondary, not in the decision.** Each arm's median peak prompt, its Palimpsest edits and undos, `rewritten after edits` against the cache reads saved, and its failed requests. On the long tier, the handoff note: ok, missing or malformed per run. The note's request comes once, before the task, in both arms. A candidate with more missing or malformed notes than the baseline dropped something it was told to keep. <what you expect>
 - **Stop rule.** Run every planned run once to a final outcome or give-up. No peeking, no early stop, no added reps.
 - **Several baselines.** The rule and the gate apply to the candidate against each baseline separately.
 

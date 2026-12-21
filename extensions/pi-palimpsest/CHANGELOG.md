@@ -2,12 +2,12 @@
 
 ## [0.2.0]
 
-- The request note comes only when removing the messages it names would pay for the cache the edit makes the next request write again. It counts that write from the named message on while the cache entry there lives, and from the start once it has expired, at the model's prices over 30 later requests. Before, any earlier message of 1,000 tokens brought the note, and in real sessions on Opus 5.5 the edits it prompted wrote $18.78 of cache again to save $6.63 in reads.
-- The note says how many tokens the edit saves on each later request, how many it writes again, and after how many requests it pays off.
+- The request note comes only when an edit would pay for itself: what removing the named messages saves over the next 30 requests must outweigh the cache the edit makes the next request write again, at the model's prices. That write starts at the edited message while the cache entry there lives, and at the start of the conversation once it has expired. Before, any earlier message of 1,000 tokens or more brought the note, and in real sessions on Opus 5.5 the edits it prompted wrote $18.78 of cache again to save $6.63 in reads.
+- The note says how many tokens the edit saves on each later request, how many the next request writes to the cache again, and after how many requests the edit pays off.
 
 ## [0.1.1]
 
-- Its peer dependency on Pi is `>=1.2.0`, the oldest Pi its tests pass on, rather than any version. npm warns when you install it into an older Pi.
+- The peer dependency on Pi is `>=1.2.0`, the oldest Pi the tests pass on, instead of any version. npm warns when you install it into an older Pi.
 
 ## [0.1.0]
 

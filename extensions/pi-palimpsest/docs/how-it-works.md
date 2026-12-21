@@ -91,15 +91,18 @@ Removing them saves about 28,250 tokens on every later request. The edit makes t
 Before you start, remove from the file what this request does not need. Keep whatever it does need.
 ```
 
-`before_agent_start` returns it as a custom message, so the model reads it as user text right after the request. The status line sits in a tool result, which the model reads as data: in benchmark sessions of 14 requests on Sonnet 5.5, the agent never edited when the status line named these messages, and edited at 6 to 8 of the 13 later requests when this note did. In real sessions on Opus 5.5, it edited at 103 of the 149 requests with a note and at 6 of the 155 without one.
+`before_agent_start` returns it as a custom message, so the model reads it as user text right after the request. The status line sits in a tool result, which the model reads as data, and on its own it seldom leads to an edit:
 
-An edit is not free. The request after it writes the cache again from the first changed message on, and from the start of the conversation when the cache entry before that message has expired. In 46 real sessions on Opus 5.5, under the rule that named any message of 1,000 tokens or more, the 105 requests that edited after the note wrote $18.78 of cache again and saved $6.63 in reads later. Most of the loss came from edits that started where the cache entry had expired, often after the user had been away longer than the cache lives, so the request that made the edit had already written the whole context once. Of the notes in those sessions, the rule below keeps 59 of 151, and the edits after them came to $2.79 written against $2.88 saved. `bench/replay.ts` gives these numbers for any sessions.
+- In benchmark sessions of 14 requests on Sonnet 5.5, the agent never edited when the status line named these messages, and edited at 6 to 8 of the 13 later requests when this note did.
+- In real sessions on Opus 5.5, it edited at 103 of the 149 requests with a note and at 6 of the 155 without one.
 
-So Palimpsest weighs each place an edit could start, at each earlier message of 1,000 tokens or more:
+An edit is not free. The request after it writes the cache again from the first changed message on, and from the start of the conversation when the cache entry before that message has expired. Before 0.2.0, the note named any earlier message of 1,000 tokens or more. In 46 real sessions on Opus 5.5, the 105 requests that edited after it wrote $18.78 of cache again and saved $6.63 in reads. Most of the loss came from edits where the cache entry had expired, often because the user had been away longer than the cache lives. The request that made such an edit had already written the whole context once, and the edit made the next one write it again. The rule below keeps 59 of those 151 notes, and the edits after them wrote $2.79 against $2.88 saved. `bench/replay.ts` gives these numbers for any sessions.
+
+So Palimpsest weighs each place an edit could start, which is each earlier message of 1,000 tokens or more:
 
 - The saving is the three largest such messages from there on, in tokens, sized as an edit's report sizes them. The note names them, largest first.
-- The rewrite is every token from there to the end, less the saving. When the cache entry there has expired, it is every token in the file, less the saving. An entry lives 5 minutes after the last request that wrote or read it, the requests just before and after the message, and an hour when `PI_CACHE_RETENTION` is `long`.
-- The edit pays when the saving, read from the cache on each of 30 later requests, costs more than writing the rewrite instead of reading it. Real edits had a median of 34 requests after them. The prices are the model's, and a model with no prices gets Anthropic's ratios. A model with no cache prices caches nothing, so an edit there always pays.
+- The rewrite is every token from there to the end, less the saving. When the cache entry there has expired, it is every token in the file, less the saving. The request that ended just before the message wrote that entry, and the request just after it read it and kept it alive. Palimpsest counts the entry as expired 5 minutes after that later request, or an hour after it when `PI_CACHE_RETENTION` is `long`.
+- The edit pays when reading the saving from the cache on each of 30 later requests costs more than writing the rewrite instead of reading it once. Real edits had a median of 34 requests after them. The prices are the model's, and a model with no prices gets Anthropic's ratios. A model with no cache prices caches nothing, so an edit there always pays.
 
 The note goes with the start that pays the most, and there is none when no start pays. The first request of a session gets none either.
 
