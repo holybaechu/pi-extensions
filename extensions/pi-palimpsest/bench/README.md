@@ -14,6 +14,7 @@ This dir holds Palimpsest's part:
 - `suite.toml`: SWE-rebench, ShellBench, AutomationBench, Terminal-Bench-Science and the errands, with each source's candidates and freeze rule.
 - `pi_palimpsest.py`: what `dry` checks only for Palimpsest. Its arm ends each turn's tool results with its status line, and a stock arm never does. Across the steps of an errands task, the status lines name one context file, and the edit the stub makes through that file at the second step applies after Pi restarts. It also gives the smoke verdict.
 - `smoke/`: tier 0's task. `frozen.json`: the pinned tasks of tiers 1 and 3. `preregistration.md`: the template every A/B fills in first.
+- `replay.ts`: replays real Pi sessions that ran Palimpsest, with no model calls. At each new request it says whether the note came and whether `src/note.ts` would send it now, and prices the edits after it: what the smaller context saved in cache reads until the session ended, against the cache the request after the edit wrote again. Prices are the ones each session was billed. `node extensions/pi-palimpsest/bench/replay.ts [files or dirs]` reads `~/.pi/agent/sessions` by default. It replays the notes that came, not how the agent would answer a different one, so it bounds what a change to the note avoids rather than measuring it.
 - `results/`: the committed results.
 - `tests/`: the tests of the above.
 
