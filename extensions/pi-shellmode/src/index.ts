@@ -33,7 +33,6 @@ import {
 	type ToolGroup,
 	WINDOWS_POWERSHELL_SYNTAX,
 } from "./command.ts";
-import { withFooter } from "./footer.ts";
 import { attachments } from "./images.ts";
 import { capOutput, describeCap } from "./output-cap.ts";
 import { ENV } from "./protocol.mjs";
@@ -259,7 +258,6 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 					const dir = (shimDir ??= writeShims(command));
 					const images = attachments();
 					const printed: string[] = [];
-					const started = performance.now();
 					const bridge = await openBridge(({ argv }, bridgeSignal) => {
 						const nestedSignal = signal ? AbortSignal.any([signal, bridgeSignal]) : bridgeSignal;
 						const infos = new Map(pi.getAllTools().map((info) => [info.name, info]));
@@ -282,19 +280,13 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 						// The images end with the shell, before the cap writes its file.
 						const run = () => execute(toolCallId, params, signal, onUpdate, ctx).finally(images.close);
 						const result = await capOutput(run, outputCap, shell, (text) => showViews(text, printed));
-						const ms = performance.now() - started;
-						const texts = result.content.filter((part) => part.type === "text");
-						const text = withFooter(texts.map((part) => part.text).join("\n"), ms);
-						const rest = result.content.filter((part) => part.type !== "text");
-						return { ...result, content: [{ type: "text", text }, ...rest, ...images.close()] };
+						return { ...result, content: [...result.content, ...images.close()] };
 					} catch (error) {
 						// A shell that exits with an error still returns the images it attached, after its text, as Pi
-						// returns a thrown error's message. An aborted call gets no footer, as the turn ends with it.
+						// returns a thrown error's message.
 						const attached = images.close();
-						if (!(error instanceof Error) || signal?.aborted) throw error;
-						const text = withFooter(error.message, performance.now() - started);
-						if (attached.length === 0) throw new Error(text);
-						return { content: [{ type: "text", text }, ...attached], details: undefined, isError: true };
+						if (attached.length === 0 || !(error instanceof Error)) throw error;
+						return { content: [{ type: "text", text: error.message }, ...attached], details: undefined, isError: true };
 					} finally {
 						await bridge.close();
 					}

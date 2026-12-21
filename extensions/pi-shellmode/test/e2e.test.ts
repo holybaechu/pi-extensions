@@ -66,15 +66,6 @@ test("bash's description names the session's directory and forbids a cd to it", 
 	assert.equal((await testSession.bash("ls -d away")).output, "away\n");
 });
 
-test("a result ends with the exit code, the time and the size of the text before it", async () => {
-	const ok = await testSession.bash("ls -d away");
-	assert.match(ok.footer ?? "", /^\[exit 0 · \d+\.\ds · 5 chars\]$/);
-	const failed = await testSession.bash("echo oops; exit 3");
-	assert.equal(failed.isError, true);
-	assert.match(failed.output, /^oops\n\n\s*Command exited with code 3$/);
-	assert.match(failed.footer ?? "", new RegExp(`^\\[exit 3 · \\d+\\.\\ds · ${failed.output.length} chars\\]$`));
-});
-
 test("the rules forbid a bash command that begins with a cd to the session's directory", async () => {
 	const { system } = await testSession.bash("true");
 	assert.ok(system.includes("- Never begin a bash command with a `cd` to the current working directory: every call already starts there."), system);

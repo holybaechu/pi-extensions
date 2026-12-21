@@ -111,5 +111,3 @@ Groups:
 ```
 
 The description lists unnamespaced tools individually, including usage notes for hidden tools. Other groups get one line each, regardless of the number of tools on the server. PowerShell uses its own syntax.
-
-Each shell result ends with a line that gives the exit code, how long the command ran and how many characters of output the model got, such as `[exit 0 · 0.3s · 2.1k chars]`. Seeing what each read cost, the model can cap the next one.
