@@ -1,13 +1,11 @@
 Execute a PowerShell command in `<cwd>`, so never begin a command with a `cd` to it. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.
 
-In this shell, `shellmode` runs Pi tools, so tool calls mix with pipelines, loops, and other commands.
-- `shellmode <group> <tool> --key value`, with the flags each tool lists below. `<json>` flags take JSON.
-- `shellmode <group> <tool> --help` describes a tool. `shellmode --json <group> <tool> ...` prints its structured output as JSON.
-- A call's JSON result is shown compactly wherever the output prints it whole. Pipes, files and variables hold the exact JSON.
+In this shell, `shellmode <group> <tool> --key value` runs a Pi tool, and mixes with pipelines, loops, and other commands.
+- `shellmode <group> --list` lists a group's tools and flags, and `shellmode <group> <tool> --help` describes a tool. `*` marks a required flag, `=` gives a default, and a flag with no type takes a string.
+- A JSON result shows compactly where the output prints it whole. Pipes, files and variables hold the exact JSON. `shellmode --json <group> <tool> ...` prints structured output as JSON.
 - Errors go to stderr with a nonzero exit code. `shellmode` works only while this powershell call runs.
 - Run independent calls in parallel with `ForEach-Object -Parallel`.
 Groups:
-- tools (2 tools):
-  - read --path <str>: Show an image file (jpg, png, gif or webp) to the model, such as a pasted image's path.
-    - Use it for images only. Read text files with the shell.
-  - probe --n <int> [--s <str>] [--x <num>]: Echo the arguments as JSON.
+- tools:
+  - read --path*: Shows you an image file (jpg, png, gif or webp), such as a pasted one. Read text files with the shell.
+  - probe --n* <int> --s --x <num>: Echo the arguments as JSON.

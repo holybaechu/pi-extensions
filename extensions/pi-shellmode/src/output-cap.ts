@@ -120,10 +120,10 @@ async function capText(text: string, cap: OutputCap | false, shell: Shell, view:
  */
 function notice(lines: FileLines | undefined, file: string, shell: Shell): string {
 	const path = file.replaceAll("\\", "/");
-	if (!lines) return `[Showing the end of the output, with its JSON as a view. Full output, with the JSON as printed: ${path}]`;
+	if (!lines) return `[Showing the end, with JSON compacted. Full output: ${path}]`;
 	const shows = `${lines.partial ? "the end of " : ""}${range(lines.from, lines.total)} of ${lines.total}`;
 	const last = lines.partial ? lines.from : lines.from - 1;
-	return `[Showing ${shows}. ${last === 1 ? "Line 1 is" : `Lines 1-${last} are`} in ${path}: ${PRINT_FIRST[shell](path, last)}]`;
+	return `[Showing ${shows}. ${last === 1 ? "Line 1" : `Lines 1-${last}`}: ${PRINT_FIRST[shell](path, last)}]`;
 }
 
 const range = (from: number, to: number): string => (from === to ? `line ${from}` : `lines ${from}-${to}`);

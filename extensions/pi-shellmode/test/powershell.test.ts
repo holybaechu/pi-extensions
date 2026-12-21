@@ -115,17 +115,17 @@ for (const edition of EDITIONS) {
 				.trim()
 				.split(/\r?\n/)
 				.filter((line) => !/^\s/.test(line))
-				.map((line) => line.split(/\s+/, 1)[0]);
+				.map((line) => line.split(/[\s:]+/, 1)[0]);
 			assert.deepEqual(names, ["read", "probe"]);
 		});
 
 		test("the powershell description carries the Shellmode section in PowerShell syntax", async () => {
 			const description = (await testSession.declarations()).get("powershell")?.description ?? "";
 			assert.match(description, /^Execute a PowerShell command/);
-			assert.match(description, /\n\nIn this shell, `shellmode` runs Pi tools/);
+			assert.match(description, /\n\nIn this shell, `shellmode <group> <tool> --key value` runs a Pi tool/);
 			assert.match(description, /`shellmode` works only while this powershell call runs\./);
 			assert.ok(description.includes(`- Run independent calls in parallel with ${edition.parallel.cmdlet}.\n`), description);
-			assert.match(description, /\n {2}- probe --n <int> \[--s <str>\] \[--x <num>\]: Echo the arguments as JSON\.$/);
+			assert.match(description, /\n {2}- probe --n\* <int> --s --x <num>: Echo the arguments as JSON\.$/);
 			assert.doesNotMatch(description, /this bash call|`&` and `wait`/);
 		});
 
@@ -286,12 +286,7 @@ for (const edition of EDITIONS) {
 			assert.equal(quoted.isError, false, quoted.output);
 			assert.equal(quoted.output.trim(), "É 한글 \\ 'Q'");
 			const list = await testSession.run("powershell", 'shellmode demo --list; shellmode demo nosuch 2> $null; "usage=$LASTEXITCODE"');
-			assert.deepEqual(list.output.trim().split(/\r?\n/), [
-				"echo [--text <str>]: Echo text back",
-				"  --text: Text to echo",
-				"upper --text <str>: Upper-case text",
-				"usage=2",
-			]);
+			assert.deepEqual(list.output.trim().split(/\r?\n/), ["echo: Echo text back", "  --text: Text to echo", "upper --text*: Upper-case text", "usage=2"]);
 		});
 	});
 }

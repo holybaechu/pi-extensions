@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.0]
+
+Shellmode's own text takes fewer tokens. What other commands print is unchanged. The benchmark in the README measured 1.0.0, not this version.
+
+- **Breaking:** `shellmode <group> --list` and `shellmode <group> <tool> --help` state each flag once. `*` marks a required flag, `=` gives a default, and a flag with no type takes a string. A flag with a description has its own line, and the others follow the tool's name. On the MCP servers of 40 AutomationBench tasks, `--list` takes 34% fewer tokens and `--help` 32% fewer.
+- **Breaking:** `shellmode --list` prints each group as `zapier (8 tools): <summary>`.
+- An MCP server that connects after the first request no longer makes Pi send the whole shell description again. Its line is there from the first request on and stays the same, without a tool count.
+- Requests leave out Pi's `mcp_servers` and `codemode` prompt sections once the shell's description lists every server they name.
+- The Shellmode section is shorter, and is a single line when Pi's `read` is the only tool `shellmode` can run, as in a session with no MCP servers or extension tools.
+- The compact view of a call's JSON indents by one space, not two.
+- The line after cut output names the saved file once: `[Showing lines 1001-3000 of 3000. Lines 1-1000: sed -n 1,1000p <file>]`.
+
 ## [1.0.0]
 
 - The `shellmode` command, its `--list`, `--help` and `--json` output, and its settings are stable: a change that breaks them now takes a major version. The code is 0.3.0's.
