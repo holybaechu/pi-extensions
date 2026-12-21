@@ -33,16 +33,16 @@ To use Palimpsest in future sessions, run `pi install npm:@holybaechu/pi-palimps
 
 ## Results
 
-We ran two sets of 14 errands on Opus 5.5, three times each with and without Palimpsest. Each run used one Pi session. We paused for six minutes before requests 4, 7, 10 and 13 to let the prompt cache expire.
+In the first `side-projects` session, the largest prompt reached 154,998 tokens with stock Pi and 54,737 with Palimpsest. Both completed all 14 requests.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/holybaechu/pi-extensions/5c251d98a7a5c95e16589aef8c375a3c107a565c/extensions/pi-palimpsest/docs/prompt-size-dark.svg">
-  <img src="https://raw.githubusercontent.com/holybaechu/pi-extensions/5c251d98a7a5c95e16589aef8c375a3c107a565c/extensions/pi-palimpsest/docs/prompt-size.svg" alt="Across 14 requests, stock Pi's prompt grew to 154,998 tokens. With Palimpsest it peaked at 54,737 tokens.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/holybaechu/pi-extensions/d9f9a385f909852bf723237ab3bc55faa885df42/extensions/pi-palimpsest/docs/prompt-size-dark.svg">
+  <img src="https://raw.githubusercontent.com/holybaechu/pi-extensions/d9f9a385f909852bf723237ab3bc55faa885df42/extensions/pi-palimpsest/docs/prompt-size.svg" alt="Across 14 requests, stock Pi's prompt grew to 154,998 tokens. With Palimpsest it peaked at 54,737 tokens.">
 </picture>
 
-*First run of `side-projects` on Opus 5.5. Each point shows the largest prompt Pi sent while handling that user request. Shaded bands mark the pauses.*
+*Each point shows the largest prompt Pi sent to Opus 5.5 for that request. Shaded bands mark six-minute pauses that let the prompt cache expire.*
 
-The table combines all six runs for each setup.
+We ran `side-projects` and `home-admin` three times each with both setups. Each session had 14 requests, with pauses before requests 4, 7, 10, and 13.
 
 | Measure | Stock Pi 1.10.0 | Palimpsest 0.2.0 |
 |---|---:|---:|
