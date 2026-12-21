@@ -122,3 +122,22 @@ def test_a_failed_request_s_status_is_the_three_digits_it_opens_with(tmp_path, t
 
 def test_a_run_with_no_session_has_no_peak_and_nothing_counted():
     assert session.read([]) == Session(None, 0, 0, ())
+
+
+def test_the_request_after_an_edit_counts_the_cache_it_writes_again():
+    big = "x" * 40_000  # 10,000 tokens and a few for the JSON around it
+    entries = [
+        message("u1", "user"),
+        message("a1", "assistant", "toolUse", (2, 10, 5_000, 2_000)),
+        {"type": "message", "id": "r1", "message": {"role": "toolResult", "content": [{"type": "text", "text": big}]}},
+        message("a2", "assistant", "toolUse", (2, 10, 7_000, 10_000)),
+        message("r2", "toolResult"),
+        edit("e1", "r1"),
+        # The prompt went from 17,002 to 7,025 tokens: 10,006 cut and 29 added, so 1,991 of the 2,020 written it could
+        # have read.
+        message("a3", "assistant", "toolUse", (5, 10, 5_000, 2_020)),
+        message("r3", "toolResult"),
+        # A request with no edit before it writes only what it appends, and counts nothing.
+        message("a4", "assistant", "stop", (5, 10, 7_025, 500)),
+    ]
+    assert session.read_entries(entries).edit_rewrite_tokens == 1_991

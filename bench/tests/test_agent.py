@@ -9,7 +9,7 @@ from harbor.agents.installed.pi import Pi
 from harbor.models.agent.context import AgentContext
 from harbor.models.task.config import MCPServerConfig
 
-from pi_bench import cli
+from pi_bench import cli, pi_agent
 from pi_bench.arms import agent_kwargs
 from pi_bench.pi_agent import HANDOFF, HANDOFF_REQUEST, PRICES, TOKEN_FILE_ENV, PiRunError, ExtensionPi, grade_handoff
 from pi_bench.telltale import hits
@@ -422,3 +422,28 @@ def test_the_prices_are_pi_s_catalog_prices():
     for model, prices in PRICES.items():
         cost = models[f"chat:{model}"]["cost"]
         assert prices == (cost["input"], cost["output"], cost["cacheRead"], cost["cacheWrite"]), model
+
+
+def test_an_idle_arm_waits_before_every_nth_step_that_continues_the_session(tmp_path, monkeypatch):
+    container = Container(tmp_path / "container")
+    waits = []
+
+    async def pi_exits_cleanly(self, instruction, environment, context):
+        log = container.path((self.environment_logs_dir / self._OUTPUT_FILENAME).as_posix())
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text("")
+
+    async def sleep(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr(Pi, "run", pi_exits_cleanly)
+    monkeypatch.setattr(pi_agent.asyncio, "sleep", sleep)
+    agent = ExtensionPi(
+        logs_dir=tmp_path / "host", model_name="anthropic/claude-sonnet-5-5", **ARM, idle_sec=360, idle_every=2
+    )
+    for step in range(6):
+        agent._resume = step > 0
+        asyncio.run(agent.run("do it", container, AgentContext()))
+    # The first step starts the session; of the five that continue it, the second and fourth wait.
+    assert agent.idled == [2, 4]
+    assert waits == [360, 360]

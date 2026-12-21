@@ -763,10 +763,11 @@ def test_a_record_counts_each_step_s_requests_once_and_the_continued_session_onc
     }
 
 
-def arm_rec(arm, peak, edits=0, undos=0, errors=0, handoff=None):
+def arm_rec(arm, peak, edits=0, undos=0, errors=0, handoff=None, rewrite=0):
     return run("t", arm, 1) | {
         "peak_prompt_tokens": peak,
         "edits": edits,
+        "edit_rewrite_tokens": rewrite,
         "undos": undos,
         "request_errors": [{"status": 500}] * errors,
         "handoff": handoff,
@@ -777,23 +778,24 @@ def test_the_report_shows_each_arm_s_median_peak_prompt_its_totals_and_its_hando
     recs = [
         arm_rec("baseline", 100_000, handoff="ok"),
         arm_rec("baseline", 300_000, errors=1, handoff="missing"),
-        arm_rec("candidate", 90_000, edits=3, handoff="ok"),
-        arm_rec("candidate", 110_000, edits=1, undos=1, errors=2, handoff="ok"),
+        arm_rec("candidate", 90_000, edits=3, handoff="ok", rewrite=12_000),
+        arm_rec("candidate", 110_000, edits=1, undos=1, errors=2, handoff="ok", rewrite=500),
         arm_rec("candidate", 200_000, handoff="malformed"),
         run("t", "candidate", 2, status="errored"),
     ]
     text = report_md(PLAN, recs)
     assert (
-        "| arm | runs | median peak prompt | edits | undos | request errors | handoff ok / missing / malformed |\n"
-        "|---|---|---|---|---|---|---|\n"
-        "| baseline | 2 | 200,000 | 0 | 0 | 1 | 1 / 1 / 0 |\n"
-        "| candidate | 3 | 110,000 | 4 | 1 | 2 | 2 / 0 / 1 |\n"
+        "| arm | runs | median peak prompt | edits | rewritten after edits | undos | request errors "
+        "| handoff ok / missing / malformed |\n"
+        "|---|---|---|---|---|---|---|---|\n"
+        "| baseline | 2 | 200,000 | 0 | 0 | 0 | 1 | 1 / 1 / 0 |\n"
+        "| candidate | 3 | 110,000 | 4 | 12,500 | 1 | 2 | 2 / 0 / 1 |\n"
     ) in text
 
 
 def test_an_arm_with_no_handoff_note_asked_shows_a_dash_for_the_handoff():
     text = report_md(PLAN, [arm_rec("baseline", 1_000), arm_rec("candidate", 2_000)])
-    assert "| baseline | 1 | 1,000 | 0 | 0 | 0 | - |\n" in text
+    assert "| baseline | 1 | 1,000 | 0 | 0 | 0 | 0 | - |\n" in text
 
 
 def test_a_report_of_records_without_a_peak_prompt_shows_none_of_the_session_columns():

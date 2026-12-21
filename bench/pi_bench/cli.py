@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -642,9 +643,19 @@ def ab(args: argparse.Namespace) -> int:
     }
     if args.endpoint:
         plan["endpoint"] = args.endpoint
+    if args.idle:
+        plan["idle"] = args.idle
     for arm, info in plan["arms"].items():
         print(arm_line(arm, info))
     return start(exp, plan)
+
+
+def idle_arg(value: str) -> dict[str, int]:
+    """`ab --idle SEC/EVERY`: the wait before every EVERY-th step that continues the session, after the first."""
+    match = re.fullmatch(r"(\d+)/(\d+)", value)
+    if not match or int(match.group(1)) == 0 or int(match.group(2)) == 0:
+        raise argparse.ArgumentTypeError(f"{value}: give SEC/EVERY, two positive integers, such as 360/3")
+    return {"sec": int(match.group(1)), "every": int(match.group(2))}
 
 
 def probe_cmd(args: argparse.Namespace) -> int:
@@ -1148,6 +1159,13 @@ def parser(pkg: Package) -> argparse.ArgumentParser:
     command.add_argument("--sources", nargs="*", choices=sources, help="only these sources' tasks; default all")
     command.add_argument("--reps", type=int, default=3)
     command.add_argument("--prereg", required=True, help="the filled-in pre-registration")
+    command.add_argument(
+        "--idle",
+        type=idle_arg,
+        metavar="SEC/EVERY",
+        help="a source that resumes one session: wait SEC seconds before every EVERY-th later step, as a user away "
+        "longer than the prompt cache lives; such as 360/3",
+    )
     tool_schemas_arg(command)
     command.add_argument("--frozen", type=Path, default=pkg.frozen, help=f"the pinned tasks; default {at}/frozen.json")
     experiment_args(command)

@@ -468,3 +468,20 @@ def test_only_a_source_that_asks_for_the_handoff_note_passes_it_to_its_runs(tmp_
     config["sources"]["terminal-bench"]["handoff"] = True
     assert config_for("terminal-bench", "cad-model", tmp_path, config)["agents"][0]["kwargs"]["handoff"] is True
     assert "handoff" not in config_for("shellbench", local_tasks("t1", None), tmp_path, config)["agents"][0]["kwargs"]
+
+
+def test_an_idle_plan_makes_a_resuming_source_wait_and_lengthens_each_step_s_timeout_by_the_wait(tmp_path, local_tasks):
+    stepped = local_tasks("stepped", None)
+    (tmp_path / "tasks" / stepped / "task.toml").write_text('[[steps]]\nname = "one"\n\n[[steps]]\nname = "two"\n')
+    config = copy.deepcopy(CONFIG)
+    config["sources"]["shellbench"]["resume"] = True
+    run = {"key": {"task": f"shellbench:{stepped}", "arm": "baseline", "rep": 1, "model": "m"}, "source": "shellbench"}
+    plain = supervisor.job_config(PLAN, run | {"name": stepped}, tmp_path, config)[0]["agents"][0]
+    idle = supervisor.job_config(PLAN | {"idle": {"sec": 360, "every": 3}}, run | {"name": stepped}, tmp_path, config)
+    agent = idle[0]["agents"][0]
+    assert agent["kwargs"]["idle_sec"] == 360 and agent["kwargs"]["idle_every"] == 3
+    assert agent["max_timeout_sec"] == plain["max_timeout_sec"] + 360
+    assert "idle_sec" not in plain["kwargs"]
+    # A source that does not resume has no later steps to wait before.
+    single = supervisor.job_config(PLAN | {"idle": {"sec": 360, "every": 3}}, run | {"name": stepped}, tmp_path, CONFIG)
+    assert "idle_sec" not in single[0]["agents"][0]["kwargs"]
