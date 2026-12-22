@@ -14,8 +14,8 @@
       Rewrite confirm.txt from SEED and the rule in pick_confirm().
   uv run bench/automationbench/generate.py fresh
       Rewrite fresh.txt from SEED and the rule in pick_fresh().
-  uv run bench/automationbench/generate.py fresh2 | fresh3
-      Rewrite fresh2.txt or fresh3.txt from SEED and the rule in pick_fresh_set().
+  uv run bench/automationbench/generate.py fresh2 | fresh3 | fresh4
+      Rewrite fresh2.txt, fresh3.txt or fresh4.txt from SEED and the rule in pick_fresh_set().
   uv run bench/automationbench/generate.py check [NAME ...]
       Replay each oracle/<NAME>.json in-process and grade it; also grade the untouched world, and replay the oracle
       twice more, with every defaulted argument sent and with each one left out.
@@ -57,7 +57,7 @@ CANDIDATES = HERE / "candidates.txt"
 CONFIRM = HERE / "confirm.txt"
 FRESH = HERE / "fresh.txt"
 # Each later set of fresh tasks, for one A/B each, and what that A/B tests.
-FRESH_SETS = {2: "issue #22's change", 3: "issue #22's result footer"}
+FRESH_SETS = {2: "issue #22's change", 3: "issue #22's result footer", 4: "Shellmode 2.0.0"}
 FRESH_FILES = {n: HERE / f"fresh{n}.txt" for n in FRESH_SETS}
 
 SEED = 20261205
