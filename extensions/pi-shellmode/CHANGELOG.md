@@ -2,7 +2,7 @@
 
 ## [2.0.0]
 
-Shellmode's own text takes fewer tokens. What other commands print is unchanged. The benchmark in the README measured 1.0.0, not this version.
+Shellmode's own text takes fewer tokens. What other commands print is unchanged. On 40 new AutomationBench tasks it cost 5% less than 1.0.0 on Opus 5.5 and 7% less on Sonnet 5.5, with no significant difference in solves. On 20 coding and shell tasks the cost did not differ significantly.
 
 - **Breaking:** `shellmode <group> --list` and `shellmode <group> <tool> --help` state each flag once. `*` marks a required flag, `=` gives a default, and a flag with no type takes a string. A flag with a description has its own line, and the others follow the tool's name. On the MCP servers of 40 AutomationBench tasks, `--list` takes 34% fewer tokens and `--help` 32% fewer.
 - **Breaking:** `shellmode --list` prints each group as `zapier (8 tools): <summary>`.

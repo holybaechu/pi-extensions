@@ -57,6 +57,8 @@ On top of the harness's rules:
 | #22's change: the same 20 SWE-rebench and ShellBench tasks | [Report](results/ab-confirm-sonnet-5-5-issue-22/report.md) | [Report](results/ab-confirm-opus-5-5-issue-22/report.md) |
 | Result footer: 40 more new AutomationBench tasks | [Report](results/ab-fresh3-sonnet-5-5-footer/report.md) | [Report](results/ab-fresh3-opus-5-5-footer/report.md) |
 | Result footer: the same 20 SWE-rebench and ShellBench tasks | [Report](results/ab-confirm-sonnet-5-5-footer/report.md) | [Report](results/ab-confirm-opus-5-5-footer/report.md) |
+| 2.0.0: 40 more new AutomationBench tasks | [Report](results/ab-fresh4-sonnet-5-5-v2/report.md) | [Report](results/ab-fresh4-opus-5-5-v2/report.md) |
+| 2.0.0: the same 20 SWE-rebench and ShellBench tasks | [Report](results/ab-confirm-sonnet-5-5-v2/report.md) | [Report](results/ab-confirm-opus-5-5-v2/report.md) |
 
 Both comparisons include Freehand, Pi defaults and Codemode. AutomationBench also includes direct MCP tools. The #22 runs test two lines added to the shell description against 1.0.0 (`v1`) and Freehand. The change made no difference on any comparison, except on Opus AutomationBench: R = 1.090 against v1, p = 0.006, just under the LOSS threshold. It did not ship. `v1` and Freehand are both baselines there, so their comparison with each other is not preregistered:
 
@@ -73,6 +75,19 @@ The footer runs test a line `[exit 0 · 0.3s · 2.1k chars]` at the end of each 
 |---|---|---|
 | 40 more new AutomationBench tasks | R 0.701, p < 0.0001; solved 49 vs 50 | R 0.755, p < 0.0001; solved 59 vs 63, gate p 0.145 |
 | 20 SWE-rebench and ShellBench tasks | R 1.112, p 0.048; solved 39 vs 34 | R 1.108, p 0.016; solved 45 vs 47 |
+
+The 2.0.0 runs test the shorter text of Shellmode's own output, with 5 reps on AutomationBench and 3 on the coding tasks:
+
+| 2.0.0 against | Tasks | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|---|
+| 1.0.0 | 40 new AutomationBench tasks | R 0.932, p 0.0008; solved 96 vs 92 | R 0.949, p 0.020; solved 108 vs 112 |
+| 1.0.0 | 20 SWE-rebench and ShellBench tasks | R 0.977, p 0.38; solved 36 vs 37 | R 0.965, p 0.21; solved 45 vs 46 |
+| Freehand | 40 new AutomationBench tasks | R 0.670, p < 0.0001; solved 96 vs 92 | R 0.723, p < 0.0001; solved 108 vs 110 |
+| Freehand | 20 SWE-rebench and ShellBench tasks | R 1.106, p 0.034; solved 36 vs 31 | R 1.0996, p 0.0035; solved 45 vs 50 |
+
+Every solved gate passes. By the preregistered rule, 2.0.0 against 1.0.0 is "cheaper, below the WIN threshold" on AutomationBench and no difference on the coding tasks. Against Freehand it is a WIN on AutomationBench on both models; on the coding tasks it is a LOSS on Sonnet and, on Opus, just under the LOSS threshold (1.0996 against 1.10).
+
+The coding tasks were used in earlier experiments, so they are weaker evidence than new ones. The runs were stopped by request on 2026-12-22 from 12:18 to 22:16 KST; the 12 attempts then in progress started over. Three Opus AutomationBench runs were given up after three agent setup timeouts and are excluded: `marketing-1128` candidate rep 5, and `support-1518` candidate and v1 rep 5.
 
 The five-way runs replaced the incomplete `ab-fresh-*-freehand` experiments; only their preregistrations remain. The coding experiments switched to rootless Docker mid-run, as recorded in their amendments.
 
