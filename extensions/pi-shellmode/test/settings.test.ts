@@ -141,7 +141,7 @@ describe("a session with the shellmode setting", () => {
 
 	test("command names the command the model sees and runs", async () => {
 		const { output, declared } = await testSession.bash('myagent tools probe --n 1; shellmode tools probe --n 1; echo "exit=$?"');
-		assert.match(declared.get("bash")?.description ?? "", /In this shell, `myagent` runs Pi tools/);
+		assert.match(declared.get("bash")?.description ?? "", /In this shell, `myagent <group> <tool> --key value` runs a Pi tool/);
 		assert.match(output, /^n: 1\n[^]*exit=127\n$/);
 	});
 

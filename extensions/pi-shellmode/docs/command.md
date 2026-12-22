@@ -12,15 +12,15 @@ shellmode --json tools get_issue --number 42  # request structured output
 
 Use `tools` for extensions without a namespace. Each MCP server has its own group. A missing or unknown group is a usage error.
 
-`--list` shows required flags first and puts optional ones in brackets. It includes choices, defaults and descriptions where available, with descriptions truncated to 120 characters. For example:
+`--list` states each flag once. `*` marks a required flag, `=` gives a default, and a flag with no type takes a string. Flags with a description get their own line; the others follow the tool's name. Descriptions are truncated to 120 characters. For example:
 
 ```
-find_records [--object <str>] [--searchResults <str>] [--object_type <str>]: Find record(s) in Salesforce by field value.
+find_records --object_type: Find record(s) in Salesforce by field value.
   --object: Salesforce object type. Valid types: Contact, Account, Lead, Opportunity, Campaign, Case, Event, Task, Note,…
-  --searchResults (default "first"): "first" for first match, "all" for all matches (default: "first")
+  --searchResults="first": "first" for first match, "all" for all matches
 ```
 
-Use `--help` to see the schema for a JSON flag. Both `--help` and group listings include tool usage notes.
+Use `--help` for one tool, with full descriptions and the schema of each JSON flag. Both `--help` and group listings include tool usage notes.
 
 ## Servers
 
@@ -73,11 +73,11 @@ The model may see a shorter rendering of a complete JSON object or array printed
 ```text
 success: true
 rows[2]{id,cells.Name} (every row also has sheet=ws_1, bold=false):
-  r1,Ada
-  r2,"Lin, Jo"
+ r1,Ada
+ r2,"Lin, Jo"
 message:
-  subject: Re: Budget
-  files|fromjson[1]: a.txt
+ subject: Re: Budget
+ files|fromjson[1]: a.txt
 ```
 
 - Objects with matching keys in the same order form a table when there are at least two rows. Nested keys become dotted columns. Constant columns move to the header, except that at least one column remains in the rows.
@@ -97,17 +97,17 @@ Use shell commands for text files. `shellmode` doesn't expose `ls`, `grep`, `fin
 Shellmode adds a section to each shell's description. With one extension tool, `get_issue`, and the MCP server `zapier`, the `bash` description ends with this:
 
 ```text
-In this shell, `shellmode` runs Pi tools, so tool calls mix with pipes, loops, and other CLIs.
-- `shellmode <group> <tool> --key value`, with the flags each tool lists, below or in `shellmode <group> --list`. `<json>` flags take JSON.
-- `shellmode <group> <tool> --help` describes a tool. `shellmode --json <group> <tool> ...` prints its structured output as JSON.
-- A call's JSON result is shown compactly wherever the output prints it whole. Pipes, files and variables hold the exact JSON.
+In this shell, `shellmode <group> <tool> --key value` runs a Pi tool, and mixes with pipes, loops, and other CLIs.
+- `shellmode <group> --list` lists a group's tools and flags, and `shellmode <group> <tool> --help` describes a tool. `*` marks a required flag, `=` gives a default, and a flag with no type takes a string.
+- A JSON result shows compactly where the output prints it whole. Pipes, files and variables hold the exact JSON. `shellmode --json <group> <tool> ...` prints structured output as JSON.
 - Errors go to stderr with a nonzero exit code. `shellmode` works only while this bash call runs.
 - Run independent calls in parallel with `&` and `wait`.
 Groups:
-- tools (1 tool):
-  - get_issue --number <int> [--comments]: Get an issue from the tracker.
+- tools:
+  - read --path*: Shows you an image file (jpg, png, gif or webp), such as a pasted one. Read text files with the shell.
+  - get_issue --number* <int> --comments <bool>: Get an issue from the tracker.
     - Pass the issue number without a leading #.
-- zapier (6 tools): Zapier actions
+- zapier: Zapier actions
 ```
 
-The description lists unnamespaced tools individually, including usage notes for hidden tools. Other groups get one line each, regardless of the number of tools on the server. PowerShell uses its own syntax.
+The description lists unnamespaced tools individually, including usage notes for hidden tools. Other groups get one line each, from the first request on, even while their server connects. With no tools but Pi's `read`, the section is a single line about images. PowerShell uses its own syntax.

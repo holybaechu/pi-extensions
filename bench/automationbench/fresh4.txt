@@ -1,0 +1,44 @@
+# 40 AutomationBench tasks for the A/B of Shellmode 2.0.0, from zapier/AutomationBench@4a8e106.
+# Seed 20261205. Rule: generate.py pick_fresh_set(n=4); pick_fresh()'s order continued past fresh.txt, fresh2.txt, fresh3.txt, with the same
+# skip of a task whose untouched world already passes, and the same exclusions and NO_FIXED_ORACLE skips as
+# candidates.txt. No oracle. No model run of any arm picked them.
+finance-4075
+hr-5135
+marketing-1030
+support-1468
+finance-4055
+hr-5101
+marketing-1040
+support-1404
+finance-4011
+hr-5108
+marketing-1190
+support-1594
+finance-4002
+hr-5083
+marketing-1080
+support-1409
+finance-4083
+hr-5129
+marketing-1204
+support-1514
+finance-4009
+hr-5021
+marketing-1138
+support-1597
+finance-4085
+hr-5057
+marketing-1055
+support-1530
+finance-4038
+hr-5109
+marketing-1087
+support-1549
+finance-4008
+hr-5125
+marketing-1024
+support-1419
+finance-4006
+hr-5042
+marketing-1128
+support-1518

@@ -72,6 +72,10 @@ The [Sonnet report](https://github.com/holybaechu/pi-extensions/blob/main/extens
 
 On [20 coding and shell tasks](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md#results), neither model showed a statistically significant overall cost difference between Shellmode and Pi defaults, Codemode, or Freehand. [Issue #22](https://github.com/holybaechu/pi-extensions/issues/22) tracks the Freehand comparisons.
 
+Two [later runs](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md#results) of Shellmode 1.0.0 against Freehand, each on 40 new AutomationBench tasks, repeated the AutomationBench result. Shellmode cost 24-30% less per task. On Opus, Freehand solved more runs, 73 to 64 and 63 to 59; only the first gap was statistically significant. On Sonnet, Shellmode solved 46 runs to 39, then 49 to 50. On the same 20 coding and shell tasks, Shellmode cost 11-18% more per task than Freehand in both runs on both models. Those runs were preregistered to test changes to Shellmode, not to compare 1.0.0 with Freehand.
+
+The results above are for Shellmode 1.0.0. Version 2.0.0 shortens Shellmode's own text. On [40 more new AutomationBench tasks](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/bench/README.md#results), run five times each, it cost 5% less than 1.0.0 on Opus 5.5 and 7% less on Sonnet 5.5, with no significant difference in solves. That is below the 10% we set in advance for calling it a win. It cost 28-33% less than Freehand there. On the 20 coding and shell tasks, it cost about the same as 1.0.0 and about 10% more than Freehand.
+
 ## License
 
 [GPL-3.0-only](https://github.com/holybaechu/pi-extensions/blob/main/extensions/pi-shellmode/LICENSE)

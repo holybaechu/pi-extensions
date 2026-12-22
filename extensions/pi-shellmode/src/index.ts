@@ -25,6 +25,7 @@ import {
 	rewriteCodemodeSection,
 	rewriteServersSection,
 	runCommand,
+	type SectionGroups,
 	sectionServers,
 	type Shell,
 	shellmodeTools,
@@ -115,6 +116,11 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 			for (const { namespace } of fresh) groups.set(namespace, named.get(namespace));
 			return new Map([...groups].filter((entry): entry is [string, string] => entry[1] !== undefined));
 		};
+		/**
+		 * The summary each namespace's line in the shells' descriptions shows, from the first request that lists it to the
+		 * session's end. A server that connects with other words would otherwise send the whole description again.
+		 */
+		const summaries = new Map<string, string | undefined>();
 		/** The directory that holds the command's shims, from the session's first shell call to its end. */
 		let shimDir: string | undefined;
 		/** The session's directory, which the shells' descriptions name. */
@@ -131,14 +137,14 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 				message.role === "system" && typeof message.sections?.mcp_servers === "string" ? [message.sections.mcp_servers] : [],
 			);
 			const named = nameGroups(pi.getAllTools(), sections.flatMap(sectionServers));
-			const nameOf = (namespace: string) => named.get(namespace);
+			const sectionGroups: SectionGroups = { nameOf: (namespace) => named.get(namespace), isListed: (namespace) => summaries.has(namespace) };
 			return {
 				messages: event.messages.map((message) => {
 					const prompt = message.role === "system" ? message.sections : undefined;
 					if (!prompt) return message;
 					const rewritten = Object.entries(REWRITES).flatMap(([name, rewrite]) => {
 						const section = prompt[name];
-						return typeof section === "string" ? [[name, rewrite(section, command, nameOf)]] : [];
+						return typeof section === "string" ? [[name, rewrite(section, command, sectionGroups)]] : [];
 					});
 					return rewritten.length === 0 ? message : { ...message, sections: { ...prompt, ...Object.fromEntries(rewritten) } };
 				}),
@@ -170,6 +176,7 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 			const dir = shimDir;
 			shimDir = undefined;
 			groups.clear();
+			summaries.clear();
 			if (dir) await rm(dir, { recursive: true, force: true, maxRetries: 5 });
 		});
 
@@ -200,6 +207,7 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 						(name) => loadout.getNamespace(name)?.name,
 						nameGroups(registered),
 						(name) => loadout.getPromptGuidelines(name),
+						(name) => loadout.getNamespace(name)?.description,
 					);
 					// `tools` lists its tools, and a namespace's tools get one line together, so a large MCP server stays short.
 					const own = scope.groups.find(({ namespace }) => namespace === undefined)?.tools ?? [];
@@ -207,7 +215,6 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 					// listed, so a tool registered deferred to stay out of the prompt, such as pi-subagents' subagent_launch,
 					// does, and `shellmode tools --list` still finds it.
 					const listed = own.filter(({ name }) => loadout.getExposure(name) !== "deferred" || names.includes(name));
-					const namespaced = scope.groups.filter(({ namespace }) => namespace !== undefined);
 					// Like codemode's "only": hide the tools that the command runs, the direct tools whose work the shell
 					// does, and the ones the command replaces once it runs every tool they reach. A tool of a namespace
 					// without a group, and other model-only tools, the shells among them, stay declared.
@@ -220,9 +227,15 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 							(assigned.has(name) || (replaced && REPLACED.has(name)) || (loadout.getExposure(name) === "direct" && !reached.has(name))),
 					);
 					const declared = names.filter((name) => !hidden.includes(name));
-					const groups = namespaced.flatMap(({ name, tools }): ToolGroup[] =>
-						tools[0] ? [{ name, description: loadout.getNamespace(tools[0].piName ?? tools[0].name)?.description, count: tools.length }] : [],
-					);
+					// A pending namespace, such as a server that is connecting, has its line from the first request on.
+					const pending = new Map((pi.getPendingNamespaces?.() ?? []).map(({ namespace }) => [namespace.name, namespace.description]));
+					const lines = scope.groups.flatMap(({ name, namespace, description, tools }): ToolGroup[] => {
+						if (namespace === undefined || (tools.length === 0 && !pending.has(namespace))) return [];
+						const summary = summaries.has(namespace) ? summaries.get(namespace) : (description ?? pending.get(namespace));
+						// Before the first prompt, which sets `cwd`, no request has carried the line.
+						if (cwd !== undefined) summaries.set(namespace, summary);
+						return [{ name, description: summary }];
+					});
 					const capped = outputCap ? describeCap(base.description, outputCap) : base.description;
 					return {
 						descriptions: {
@@ -232,7 +245,7 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 								cwd === undefined ? capped : describeCwd(capped, cwd),
 								listed,
 								declared,
-								groups,
+								lines,
 								own.length - listed.length,
 							),
 						},
@@ -268,6 +281,7 @@ export function createShellmodeExtension(options: ShellmodeOptions = {}): Extens
 							(name) => infos.get(name)?.namespace?.name,
 							nameGroups([...infos.values()]),
 							(name) => infos.get(name)?.promptGuidelines ?? [],
+							(name) => infos.get(name)?.namespace?.description,
 						);
 						const call = (name: string, args: Record<string, unknown>) => ctx.executeTool(name, args, { signal: nestedSignal });
 						return runCommand(parseCommand(argv, scope), call, images.attach, (text) => {

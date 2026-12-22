@@ -152,16 +152,15 @@ test("a background job that outlives its bash call gets exit 3", async () => {
 });
 
 test("shellmode --list lists the tools group, and shellmode tools --list its tool and Pi's read, for images, but no other built-in one", async () => {
-	assert.equal((await testSession.bash("shellmode --list")).output, "tools: 2 tools. shellmode tools --list lists them\n");
+	assert.equal((await testSession.bash("shellmode --list")).output, "tools (2 tools)\n");
 	const { output, isError } = await testSession.bash("shellmode tools --list");
 	assert.equal(isError, false, output);
 	assert.equal(
 		output,
 		[
-			"read --path <str>: Show an image file (jpg, png, gif or webp) to the model, such as a pasted image's path.",
-			"  --path: Path to the file to read (relative or absolute)",
-			"  - Use it for images only. Read text files with the shell.",
-			"probe --n <int> [--s <str>] [--x <num>]: Echo the arguments as JSON.\n",
+			"read: Shows you an image file (jpg, png, gif or webp), such as a pasted one. Read text files with the shell.",
+			"  --path*: Path to the file to read (relative or absolute)",
+			"probe --n* <int> --s --x <num>: Echo the arguments as JSON.\n",
 		].join("\n"),
 	);
 });
@@ -175,10 +174,10 @@ test("the model sees the Shellmode section in the bash description", async () =>
 	const bashDescription = (await testSession.declarations()).get("bash")?.description;
 	assert.ok(bashDescription, "the faux model saw no bash declaration");
 	assert.match(bashDescription, /^Execute a bash command/);
-	assert.match(bashDescription, /In this shell, `shellmode` runs Pi tools/);
+	assert.match(bashDescription, /In this shell, `shellmode <group> <tool> --key value` runs a Pi tool/);
 	assert.match(
 		bashDescription,
-		/\nGroups:\n- tools \(2 tools\):\n {2}- read --path <str>: Show an image file .*\n {4}- Use it for images only\. Read text files with the shell\.\n {2}- probe --n <int> \[--s <str>\] \[--x <num>\]: Echo the arguments as JSON\.$/,
+		/\nGroups:\n- tools:\n {2}- read --path\*: Shows you an image file .*\n {2}- probe --n\* <int> --s --x <num>: Echo the arguments as JSON\.$/,
 	);
 	// Nothing about Pi's file tools: no edit guidance and no search/replace markers.
 	assert.doesNotMatch(bashDescription, /\b(edit|write)\b|<{7}|>{7}/);
@@ -316,14 +315,14 @@ describe("a JSON result", () => {
 	const printed = (count: number) => `${JSON.stringify({ success: true, rows: rows(count) })}\n`;
 	const table = (count: number) =>
 		`rows[${count}]{id} (every row also has note=null, status=archived, tags=[]):\n${rows(count)
-			.map(({ id }) => `  ${id}\n`)
+			.map(({ id }) => ` ${id}\n`)
 			.join("")}`;
 	const view = (count: number) => `success: true\n${table(count)}`;
 	/** The same with `--bare`, whose rows hold an id and an index alone: one short line printed, and a view of one line per row. */
 	const bare = (count: number) => `${JSON.stringify({ success: true, rows: rows(count).map(({ id }, n) => ({ id, n })) })}\n`;
 	const bareView = (count: number) =>
 		`success: true\nrows[${count}]{id,n}:\n${rows(count)
-			.map(({ id }, n) => `  ${id},${n}\n`)
+			.map(({ id }, n) => ` ${id},${n}\n`)
 			.join("")}`;
 
 	before(async () => {
@@ -405,7 +404,7 @@ describe("a JSON result", () => {
 		const { output, isError } = await records.bash("shellmode tools records --count 1000 --bare");
 		assert.equal(isError, false, output);
 		const lines = bareView(1000).trimEnd().split("\n");
-		const notice = /\n\n\[Showing the end of the output, with its JSON as a view\. Full output, with the JSON as printed: (.+)\]$/.exec(output);
+		const notice = /\n\n\[Showing the end, with JSON compacted\. Full output: (.+)\]$/.exec(output);
 		assert.ok(notice, output);
 		assert.equal(output, `${lines.slice(746).join("\n")}${notice[0]}`);
 		assert.equal(await readFile(notice[1]!, "utf8"), bare(1000));
@@ -425,7 +424,7 @@ describe("a JSON result", () => {
 			`shellmode tools echo --text '{"rows": [{"x": {"a":1,"b":2}}, {"x": {"c":3}}]}'; shellmode tools echo --text '  {"a":1,"b":2}'`,
 		);
 		assert.equal(isError, false, output);
-		assert.equal(output, 'rows[2]{x}:\n  {"a":1,"b":2}\n  {"c":3}\na: 1\nb: 2\n');
+		assert.equal(output, 'rows[2]{x}:\n {"a":1,"b":2}\n {"c":3}\na: 1\nb: 2\n');
 	});
 
 	test("shows a long value a flag sent in full, as the shell passed it", async () => {
@@ -451,7 +450,7 @@ describe("a command named myagent", () => {
 
 	test("runs the tools, and says its name in the section, its usage and its errors", async () => {
 		const { output, declared } = await myagent.bash('myagent tools probe --n 1\nmyagent --help\nmyagent zappier; echo "exit=$?"');
-		assert.match(declared.get("bash")?.description ?? "", /In this shell, `myagent` runs Pi tools/);
+		assert.match(declared.get("bash")?.description ?? "", /In this shell, `myagent <group> <tool> --key value` runs a Pi tool/);
 		assert.match(output, /^n: 1\nUsage:\n {2}myagent \[--json\] <group> <tool> /);
 		assert.match(output, /unknown group "zappier"\nGroups: tools\nexit=2\n$/);
 		assert.doesNotMatch(output, /\bshellmode\b/);

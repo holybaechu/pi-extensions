@@ -27,6 +27,8 @@ export interface Group {
 	readonly name: string;
 	/** Pi's name for the namespace, such as `mcp__zapier`. {@link TOOLS_GROUP} has none. */
 	readonly namespace?: string;
+	/** The namespace's summary, which `<command> --list` shows. */
+	readonly description?: string;
 	/** Each tool of a namespace under its name without the namespace's prefix, or its full name when another tool's is the same. */
 	readonly tools: readonly CommandTool[];
 }
@@ -88,8 +90,7 @@ const EXCLUDED = new Set(["ls", "grep", "find", "edit", "write", "bash", "powers
  * file, such as one pasted from the clipboard, whose path the prompt holds. Its result's image comes back attached.
  */
 const IMAGE_READ = {
-	description: "Show an image file (jpg, png, gif or webp) to the model, such as a pasted image's path.",
-	guidelines: ["Use it for images only. Read text files with the shell."],
+	description: "Shows you an image file (jpg, png, gif or webp), such as a pasted one. Read text files with the shell.",
 };
 
 export function shellmodeTools<T extends { readonly name: string }>(tools: readonly T[]): T[] {
@@ -137,7 +138,8 @@ function pathOnly(parameters: object): object {
 /**
  * The command's scope: {@link TOOLS_GROUP} with the tools of no namespace, then the group of each namespace `names`
  * names, with its tools. The tools of a namespace without a name are in no group. `guidelinesOf` gives a tool's
- * `promptGuidelines` by Pi's name, for the description section, `--list` and `--help`.
+ * `promptGuidelines` by Pi's name, for the description section, `--list` and `--help`, and `summaryOf` the description
+ * of the namespace of a tool, by Pi's name for the tool.
  */
 export function splitTools(
 	command: string,
@@ -145,6 +147,7 @@ export function splitTools(
 	namespaceOf: (name: string) => string | undefined,
 	names: ReadonlyMap<string, string>,
 	guidelinesOf: (name: string) => readonly string[] = () => [],
+	summaryOf: (name: string) => string | undefined = () => undefined,
 ): CommandScope {
 	const own: CommandTool[] = [];
 	const namespaced = new Map([...names].map(([namespace, name]) => [namespace, { name, tools: [] as ToolSpec[] }]));
@@ -154,10 +157,12 @@ export function splitTools(
 		else if (tool.name === "read") own.push({ ...tool, ...IMAGE_READ, parameters: pathOnly(tool.parameters) });
 		else own.push({ ...tool, guidelines: guidelinesOf(tool.name) });
 	}
-	const groups = [...namespaced].map(
-		([namespace, { name, tools }]): Group => ({
+	const groups = [...namespaced].map(([namespace, { name, tools }]): Group => {
+		const description = tools[0] && summaryOf(tools[0].name);
+		return {
 			name,
 			namespace,
+			...(description && { description }),
 			tools: leaves(tools, namespace).map(({ leaf, tool }) => ({
 				...tool,
 				name: leaf,
@@ -165,8 +170,8 @@ export function splitTools(
 				guidelines: guidelinesOf(tool.name),
 				mcp: namespace.startsWith("mcp__"),
 			})),
-		}),
-	);
+		};
+	});
 	return { command, groups: [{ name: TOOLS_GROUP, tools: own }, ...groups] };
 }
 
@@ -196,7 +201,6 @@ function leafName(name: string, namespace: string): string {
 export interface ToolGroup {
 	readonly name: string;
 	readonly description?: string;
-	readonly count: number;
 }
 
 /** The shell tools Shellmode overrides. */
@@ -249,7 +253,9 @@ function usageOf(scope: CommandScope | GroupScope): string {
  * `tools` are those of {@link TOOLS_GROUP}, which the section lists. `declared` names the tools whose declarations the
  * model also sees, so the section does not repeat their guidelines. The system prompt leaves the guidelines of
  * undeclared tools out, so the section shows those under the tool's line. Each of `groups`, a namespace's group, gets
- * one line. `unlisted` counts the other tools of {@link TOOLS_GROUP}, which only `<command> tools --list` shows.
+ * one line, without a count of its tools, which would change the description, and so send it again, once a server
+ * connects. `unlisted` counts the other tools of {@link TOOLS_GROUP}, which only `<command> tools --list` shows.
+ * When Pi's `read` is all there is, the section is one line.
  */
 export function describeShell(
 	syntax: ShellSyntax,
@@ -260,27 +266,22 @@ export function describeShell(
 	groups: readonly ToolGroup[] = [],
 	unlisted = 0,
 ): string {
-	const own = tools.length + unlisted;
-	if (own === 0 && groups.length === 0) return base;
+	if (tools.length + unlisted === 0 && groups.length === 0) return base;
+	const [only, ...others] = tools;
+	if (only?.description === IMAGE_READ.description && others.length + unlisted + groups.length === 0) {
+		return `${base}\n\n\`${command} ${TOOLS_GROUP} read --path <file>\` shows you an image file, such as a pasted one. Read text files with the shell.`;
+	}
 	const call = `${command} <group> <tool>`;
-	const flags =
-		tools.length === 0
-			? `\`${command} <group> --list\` lists`
-			: groups.length === 0 && unlisted === 0
-				? "each tool lists below"
-				: `each tool lists, below or in \`${command} <group> --list\``;
-	const ownLine = `- ${TOOLS_GROUP} (${count(own)}${unlisted > 0 && tools.length > 0 ? `, ${unlisted} unlisted` : ""})${tools.length > 0 ? ":" : ""}`;
 	const lines = [
-		`In this shell, \`${command}\` runs Pi tools, so tool calls mix with ${syntax.mixes}.`,
-		`- \`${call} --key value\`, with the flags ${flags}. \`<json>\` flags take JSON.`,
-		`- \`${call} --help\` describes a tool. \`${command} --json <group> <tool> ...\` prints its structured output as JSON.`,
-		"- A call's JSON result is shown compactly wherever the output prints it whole. Pipes, files and variables hold the exact JSON.",
+		`In this shell, \`${call} --key value\` runs a Pi tool, and mixes with ${syntax.mixes}.`,
+		`- \`${command} <group> --list\` lists a group's tools and flags, and \`${call} --help\` describes a tool. \`*\` marks a required flag, \`=\` gives a default, and a flag with no type takes a string.`,
+		`- A JSON result shows compactly where the output prints it whole. Pipes, files and variables hold the exact JSON. \`${command} --json <group> <tool> ...\` prints structured output as JSON.`,
 		`- Errors go to stderr with a nonzero exit code. \`${command}\` works only while this ${syntax.shell} call runs.`,
 		`- Run independent calls in parallel with ${syntax.parallel}.`,
 		"Groups:",
-		...(own === 0 ? [] : [ownLine]),
+		...(tools.length + unlisted === 0 ? [] : [`- ${TOOLS_GROUP}${unlisted > 0 ? ` (${unlisted} unlisted)` : ""}${tools.length > 0 ? ":" : ""}`]),
 		...tools.flatMap((tool) => [`  - ${toolLine(tool)}`, ...(declared.includes(tool.name) ? [] : items(tool.guidelines ?? [], "    "))]),
-		...groups.map(({ name, description, count: tools }) => `- ${name} (${count(tools)})${description ? `: ${firstLine(description)}` : ""}`),
+		...groups.map(({ name, description }) => `- ${name}${description ? `: ${firstLine(description)}` : ""}`),
 	];
 	return `${base}\n\n${lines.join("\n")}`;
 }
@@ -301,23 +302,28 @@ export function sectionServers(section: string): NamespaceName[] {
 	return [...section.matchAll(SERVER_LINE)].map(([, namespace = ""]) => ({ namespace }));
 }
 
-/**
- * Pi's `mcp_servers` section, with each server reached through `command`: each server line names the server's group,
- * and once every server has one, what it says of `codemode` and `tool_search` points at `command` instead. `nameOf`
- * gives a namespace's group name. Text it does not know stays as it is. The result names no shell, so it stays the
- * same whichever Shellmode shell is active.
- */
-export function rewriteServersSection(section: string, command: string, nameOf: (namespace: string) => string | undefined): string {
-	const lines = section.replace(SERVER_LINE, (line, namespace: string) => (nameOf(namespace) ? `- ${nameOf(namespace)}` : line));
-	if (!sectionServers(section).every(({ namespace }) => nameOf(namespace))) return lines;
-	return lines
-		.replace(PI_REACH, ` Each server below is a group of the \`${command}\` shell command: ${groupUsage(command, "server")}`)
-		.replace(/^(- … \d+ more servers?; find their tools with) (?:api|searchTools)\(\)$/m, `$1 \`${command} --list\``);
+/** The groups of the namespaces a system prompt section lists. */
+export interface SectionGroups {
+	/** A namespace's group name, if it has a group. */
+	readonly nameOf: (namespace: string) => string | undefined;
+	/** Whether a shell's description lists the namespace's group. */
+	readonly isListed: (namespace: string) => boolean;
 }
 
-/** How `command` lists, runs and describes the tools of the group the model writes as `<placeholder>`. */
-function groupUsage(command: string, placeholder: string): string {
-	return `\`${command} <${placeholder}> --list\` lists its tools with their flags, \`${command} <${placeholder}> <tool> --key value\` runs one, and \`${command} <${placeholder}> <tool> --help\` describes it.`;
+/**
+ * Pi's `mcp_servers` section, with each server reached through `command`, or `null` when the shell's description lists
+ * every server, so that the model reads each once. Otherwise each server line names the server's group, and once every
+ * server has one, what the section says of `codemode` and `tool_search` points at `command` instead. Text it does not
+ * know stays as it is. The result names no shell, so it stays the same whichever Shellmode shell is active.
+ */
+export function rewriteServersSection(section: string, command: string, { nameOf, isListed }: SectionGroups): string | null {
+	const servers = sectionServers(section);
+	if (servers.length > 0 && servers.every(({ namespace }) => isListed(namespace))) return null;
+	const lines = section.replace(SERVER_LINE, (line, namespace: string) => (nameOf(namespace) ? `- ${nameOf(namespace)}` : line));
+	if (!servers.every(({ namespace }) => nameOf(namespace))) return lines;
+	return lines
+		.replace(PI_REACH, ` Each server below is a group of the \`${command}\` shell command.`)
+		.replace(/^(- … \d+ more servers?; find their tools with) (?:api|searchTools)\(\)$/m, `$1 \`${command} --list\``);
 }
 
 /** The line of Pi's `codemode` section (Pi 1.9 and later) that heads its namespaces and says `api()` shows their tools. */
@@ -344,10 +350,10 @@ const CODEMODE_SECTION = /^<codemode>\n([^]*)\n<\/codemode>$/;
  * namespace, each followed by its declarations. Once every namespace has a group, codemode is hidden and `command`
  * reaches each tool, so the result keeps only the namespace lines: each names its group, without Pi's note that it is
  * connecting, as the first call waits for it, under a line that says how `command` runs one. The shell's description
- * lists the tools of no namespace. `nameOf` gives a namespace's group name. While a namespace has no group, codemode
- * stays declared, and so does Pi's text, as it does when its lines are not Pi's.
+ * lists the tools of no namespace, and once it lists every namespace's group too, nothing is left. While a namespace has
+ * no group, codemode stays declared, and so does Pi's text, as it does when its lines are not Pi's.
  */
-export function rewriteCodemodeSection(section: string, command: string, nameOf: (namespace: string) => string | undefined): string | null {
+export function rewriteCodemodeSection(section: string, command: string, { nameOf, isListed }: SectionGroups): string | null {
 	const pi = CODEMODE_SECTION.exec(section)?.[1];
 	if (pi === undefined) return section;
 	const [heading, ...lines] = pi
@@ -355,78 +361,97 @@ export function rewriteCodemodeSection(section: string, command: string, nameOf:
 		.split("\n")
 		.filter((line) => line !== "" && !line.startsWith(CODEMODE_UNLISTED));
 	if (heading === undefined) return null;
-	const grouped = lines.map((line) => {
+	const namespaces = lines.map((line) => {
 		const [, namespace = "", summary = ""] = NAMESPACE_LINE.exec(line) ?? [];
-		const group = nameOf(namespace);
-		return group && `- ${group}${summary}`;
+		return { namespace, group: nameOf(namespace), summary };
 	});
-	if (heading !== CODEMODE_NAMESPACES || !grouped.every(Boolean)) return section;
-	const intro = `Namespaces whose tools are not declared to you. Each namespace below is a group of the \`${command}\` shell command: ${groupUsage(command, "group")}`;
+	if (heading !== CODEMODE_NAMESPACES || !namespaces.every(({ group }) => group)) return section;
+	if (namespaces.every(({ namespace }) => isListed(namespace))) return null;
+	const intro = `Namespaces whose tools are not declared to you. Each namespace below is a group of the \`${command}\` shell command.`;
+	const grouped = namespaces.map(({ group, summary }) => `- ${group}${summary}`);
 	return `<codemode>\n${[intro, ...grouped].join("\n")}\n</codemode>`;
 }
 
-/** A tool as the section and `--list` show it: its flags, then the first line of its description. */
+/** A tool as the section shows it: its flags, required first, then the first line of its description. */
 function toolLine(tool: ToolSpec): string {
-	return `${synopsis(tool)}: ${firstLine(tool.description)}`;
+	return [tool.name, ...requiredFirst(tool).map((flag) => flagName(flag, shortChoices(flag)))].join(" ") + about(tool);
 }
 
-/** In the section and `--list`, choices longer than this show as their type, such as `<str>`. `--help` shows them all. */
+/**
+ * A tool as `--list` shows it, which states each flag once: the flags whose schemas describe them get a line each under
+ * the tool's, and the others stand on the tool's line.
+ */
+function listedTool(tool: CommandTool): string[] {
+	const flags = requiredFirst(tool).map((flag) => {
+		const choices = shortChoices(flag) ?? (flag.choices.length > 0 ? cut(allChoices(flag)) : undefined);
+		const fallback = shownDefault(flag);
+		const text = `${flagName(flag, choices, fallback !== undefined)}${fallback === undefined ? "" : `=${cut(fallback)}`}`;
+		const described = describeFlag(flag);
+		return described === undefined ? { text } : { text, line: `  ${text}: ${cut(described)}` };
+	});
+	return [
+		[tool.name, ...flags.flatMap(({ text, line }) => (line === undefined ? [text] : []))].join(" ") + about(tool),
+		...flags.flatMap(({ line }) => line ?? []),
+		...items(tool.guidelines ?? [], "  "),
+	];
+}
+
+function about(tool: ToolSpec): string {
+	const line = firstLine(tool.description);
+	return line === "" ? "" : `: ${line}`;
+}
+
+function requiredFirst(tool: ToolSpec): Flag[] {
+	const flags = flagsOf(tool.parameters as ObjectSchema);
+	return [...flags.filter(({ required }) => required), ...flags.filter(({ required }) => !required)];
+}
+
+/**
+ * `--key*` for a required flag or `--key`, then ` <type>` or ` <a|b>`. A string goes without its type, as the section
+ * says, and so does a flag whose default, shown after it, tells its type.
+ */
+function flagName({ key, kind, required }: Flag, choices: string | undefined, defaulted = false): string {
+	const type = choices ?? (kind === "string" || (defaulted && (kind === "boolean" || kind === "integer")) ? undefined : PLACEHOLDERS[kind]);
+	return `--${key}${required ? "*" : ""}${type === undefined ? "" : ` <${type}>`}`;
+}
+
+/** In the section, choices longer than this do not show. `--list` cuts them to {@link HINT_LIMIT}, and `--help` shows them all. */
 const CHOICES_LIMIT = 40;
 
-/** `name --required <type> [--optional <type>] [--switch]`, from the tool's parameter schema. */
-function synopsis(tool: ToolSpec): string {
-	const flags = flagsOf(tool.parameters as ObjectSchema);
-	return [
-		tool.name,
-		...flags.filter(({ required }) => required).map(flagSynopsis),
-		...flags.filter(({ required }) => !required).map((flag) => `[${flagSynopsis(flag)}]`),
-	].join(" ");
-}
-
-function flagSynopsis({ key, kind, choices }: Flag): string {
-	if (kind === "boolean") return `--${key}`;
-	return `--${key} <${shortChoices(choices) ?? PLACEHOLDERS[kind]}>`;
-}
-
-/** The choices as the synopsis shows them, `a|b|c`, or undefined when they would not read plainly or pass {@link CHOICES_LIMIT}. */
-function shortChoices(choices: readonly unknown[]): string | undefined {
+/** The choices, `a|b|c`, or undefined when there are none, they would not read plainly, or they pass {@link CHOICES_LIMIT}. */
+function shortChoices({ choices }: Flag): string | undefined {
 	const listed = choiceList(choices);
 	return listed !== undefined && listed.length <= CHOICES_LIMIT ? listed : undefined;
 }
 
+function allChoices({ choices }: Flag): string {
+	return choiceList(choices) ?? JSON.stringify(choices);
+}
+
+/** The flag's default as JSON, or undefined when it has none or it is null, which says no more than that the flag is optional. */
+function shownDefault({ schema }: Flag): string | undefined {
+	return Object.hasOwn(schema, "default") && schema.default !== null ? JSON.stringify(schema.default) : undefined;
+}
+
+/** A default that ends a flag's description, such as `(default: "first")` or `(default True)`. */
+const STATED_DEFAULT = /\s*\(default:?\s+([^()]*)\)\.?$/i;
+
+/** What the flag's schema says of it, without the default when it ends by stating the one its schema declares. */
+function describeFlag({ schema }: Flag): string | undefined {
+	if (typeof schema.description !== "string") return undefined;
+	const text = schema.description.trim();
+	const plain = (value: string) => value.replace(/^["'`]|["'`]$/g, "").toLowerCase();
+	const stated = STATED_DEFAULT.exec(text);
+	const repeats = stated !== null && Object.hasOwn(schema, "default") && plain(stated[1] ?? "") === String(schema.default).toLowerCase();
+	return (repeats ? text.slice(0, stated.index) : text) || undefined;
+}
+
 /**
- * `--list` cuts each part of a flag's hint to this many characters. In AutomationBench's Zapier tools, 299 of the 303
- * flag descriptions fit whole, and the 4 longer ones are lists of values. Pi's codemode listing cuts each argument's
- * description to 117 characters and `…`.
+ * `--list` cuts a flag's description, its default and its choices to this many characters each. In AutomationBench's
+ * Zapier tools, 299 of the 303 flag descriptions fit whole, and the 4 longer ones are lists of values. Pi's codemode
+ * listing cuts each argument's description to 117 characters and `…`.
  */
 const HINT_LIMIT = 120;
-
-/** What `--list` says of a flag beyond its synopsis, each part on one line and cut to {@link HINT_LIMIT}. */
-interface FlagHint {
-	readonly key: string;
-	/** Its choices, when the synopsis shows its type instead. */
-	readonly choices?: string;
-	/** Its default, as JSON. */
-	readonly default?: string;
-	/** Its description. */
-	readonly about?: string;
-}
-
-function flagHint({ key, choices, schema }: Flag): FlagHint {
-	return {
-		key,
-		choices: choices.length === 0 || shortChoices(choices) !== undefined ? undefined : cut(choiceList(choices) ?? JSON.stringify(choices)),
-		default: Object.hasOwn(schema, "default") ? cut(JSON.stringify(schema.default) ?? "") : undefined,
-		about: typeof schema.description === "string" && schema.description.trim() !== "" ? cut(schema.description) : undefined,
-	};
-}
-
-/** `--key (one of a|b; default "a"): about`, or undefined when the hint has nothing to say. */
-function hintLine({ key, choices, default: fallback, about }: FlagHint): string | undefined {
-	const notes = [...(choices === undefined ? [] : [`one of ${choices}`]), ...(fallback === undefined ? [] : [`default ${fallback}`])];
-	if (notes.length === 0 && about === undefined) return undefined;
-	return `--${key}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}${about === undefined ? "" : `: ${about}`}`;
-}
 
 /** `text` on one line, cut at a space to at most {@link HINT_LIMIT} characters, ending with `…`, when it is longer. */
 function cut(text: string): string {
@@ -443,7 +468,7 @@ function choiceList(choices: readonly unknown[]): string | undefined {
 	return words.length > 0 && words.every((word) => /^[^\s|<>](?:[^|<>\p{Cc}]*[^\s|<>])?$/u.test(word)) ? words.join("|") : undefined;
 }
 
-const PLACEHOLDERS: Record<Exclude<FlagKind, "boolean">, string> = { string: "str", integer: "int", number: "num", json: "json" };
+const PLACEHOLDERS: Record<FlagKind, string> = { string: "str", integer: "int", number: "num", boolean: "bool", json: "json" };
 
 /**
  * Parses the command's argv, `[--json] <group> [--json] <tool> ...`, against its groups. Pure: no call happens here.
@@ -510,7 +535,7 @@ export async function runCommand(command: ParsedCommand, callTool: CallTool, att
 		case "list":
 			return { exitCode: EXIT.ok, stdout: withNewline(formatList(command.scope)), stderr: "" };
 		case "help":
-			return { exitCode: EXIT.ok, stdout: withNewline(command.tool ? formatHelp(command.tool, command.scope.command) : usageOf(command.scope)), stderr: "" };
+			return { exitCode: EXIT.ok, stdout: withNewline(command.tool ? formatHelp(command.tool) : usageOf(command.scope)), stderr: "" };
 		case "call": {
 			const outcome = await callTool(command.tool.piName ?? command.tool.name, command.args);
 			const { content, structuredContent } = outcome.result;
@@ -735,45 +760,32 @@ function parseValue(kind: FlagKind, raw: string): { value: unknown } | { error: 
 	}
 }
 
-/** Each group that has tools, or the group's tools, each with its flags' hints and its guidelines. */
+/** Each group that has tools, or the group's tools, each with its flags, what their schemas say of them, and its guidelines. */
 function formatList(scope: CommandScope | GroupScope): string {
 	const lines =
 		"groups" in scope
-			? scope.groups.flatMap(({ name, tools: { length } }) =>
-					length === 0 ? [] : [`${name}: ${count(length)}. ${scope.command} ${name} --list lists ${length === 1 ? "it" : "them"}`],
+			? scope.groups.flatMap(({ name, description, tools: { length } }) =>
+					length === 0 ? [] : [`${name} (${count(length)})${description ? `: ${firstLine(description)}` : ""}`],
 				)
-			: scope.tools.flatMap((tool) => [
-					toolLine(tool),
-					...flagsOf(tool.parameters as ObjectSchema)
-						.flatMap((flag) => hintLine(flagHint(flag)) ?? [])
-						.map((line) => `  ${line}`),
-					...items(tool.guidelines ?? [], "  "),
-				]);
+			: scope.tools.flatMap(listedTool);
 	return lines.join("\n");
 }
 
-function formatHelp(tool: CommandTool, command: string): string {
-	const flags = flagsOf(tool.parameters as ObjectSchema).flatMap(({ key, schema: property, kind, choices, required }) => {
-		const type =
-			kind === "json"
-				? `${typeof property.type === "string" ? property.type : "value"} as JSON`
-				: choices.length === 0
-					? kind
-					: (choiceList(choices) ?? `${kind}, one of ${JSON.stringify(choices)}`);
-		const note = required ? " (required)" : Object.hasOwn(property, "default") ? ` (default ${JSON.stringify(property.default)})` : "";
+/** The tool's whole description, its guidelines, and each flag, written as `--list` does but uncut. */
+function formatHelp(tool: CommandTool): string {
+	const flags = requiredFirst(tool).flatMap((flag) => {
+		const { schema: property, kind, choices } = flag;
+		const fallback = shownDefault(flag);
+		const json = kind === "json" && typeof property.type === "string" ? `json ${property.type}` : undefined;
+		const name = flagName(flag, choices.length > 0 ? allChoices(flag) : json, fallback !== undefined);
+		const described = describeFlag(flag);
 		// A JSON flag's own schema is the only place a hidden tool's nested arguments show. Its label names a string `type`.
-		const { description, default: _default, ...shown } = property as Record<string, unknown>;
+		const { description: _description, default: _default, ...shown } = property as Record<string, unknown>;
 		const nested =
-			kind === "json" && Object.keys(shown).some((key) => key !== "type" || typeof shown.type !== "string") ? [`      ${JSON.stringify(shown)}`] : [];
-		return [`  --${key} <${type}>${note}${description ? `  ${description}` : ""}`, ...nested];
+			kind === "json" && Object.keys(shown).some((key) => key !== "type" || typeof shown.type !== "string") ? [`    ${JSON.stringify(shown)}`] : [];
+		return [`  ${name}${fallback === undefined ? "" : `=${fallback}`}${described === undefined ? "" : `: ${described}`}`, ...nested];
 	});
-	return [
-		tool.description.trim(),
-		...items(tool.guidelines ?? []),
-		"",
-		`Usage: ${command} [--json] ${tool.name}${flags.length > 0 ? " [flags]" : ""}`,
-		...(flags.length > 0 ? ["Flags:", ...flags] : []),
-	].join("\n");
+	return [tool.description.trim(), ...items(tool.guidelines ?? []), ...flags].filter((line) => line !== "").join("\n");
 }
 
 /** `guidelines` as list items after `indent`, leaving out the blank ones. */

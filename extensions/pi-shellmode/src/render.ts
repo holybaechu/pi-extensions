@@ -25,7 +25,9 @@ interface JsonObject {
 	[key: string]: Json;
 }
 
-const STEP = "  ";
+const STEP = " ";
+/** What `- ` takes, which an item's other lines line up after. */
+const DASH = "  ";
 
 /** A string never bare: empty, blank at an end, with a control character, a line separator or a lone surrogate, or one that reads as a number, a literal, quoted or bracketed text, or a list item. */
 const NEVER_BARE = /^$|^\s|\s$|[\p{Cc}\p{Cs}\u2028\u2029]|^["[{-]|^(?:true|false|null)$|^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/u;
@@ -161,7 +163,7 @@ function array(name: string, items: Json[], indent: string, lines: string[]): vo
 /** `- ` and the item, whose other lines line up after the dash. */
 function listItem(item: Json, indent: string, lines: string[]): void {
 	const start = lines.length;
-	const inner = indent + STEP;
+	const inner = indent + DASH;
 	if (isObject(item) && Object.keys(item).length > 0) members(item, inner, lines);
 	else field("", item, inner, lines);
 	lines[start] = `${indent}- ${lines[start]!.slice(inner.length)}`;

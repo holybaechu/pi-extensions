@@ -1,0 +1,326 @@
+{
+  "created": "20261221-213251",
+  "rule": "automationbench: fresh3.txt. Seed 20261205. Rule: generate.py pick_fresh_set(n=3); pick_fresh()'s order continued past fresh.txt, fresh2.txt, with the same",
+  "tasks": [
+    {
+      "task": "finance-4013",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:6b511c9e740feb3bf508c56d06e2986f8d70f979cc1cb434ef6db8ebd04fbf8f",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5116",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:0a4eaffa29e074c0b338a35221aaeee689fb919e583a93af8a74203d18ccfb07",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1099",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:a2bfcf7b46a321ad73d2ab21e93f0af39466ff5b1b8243fe4fb8e962448ee0db",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1529",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:86647095da99f243356805fef8e2f9a5006592958ee39e3d5c133fbb843959cb",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "finance-4023",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:a61b9832047e5ea211f1f680439ab0b37ec68e4022d4b43caffa5e55b9034f1b",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5074",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:92b7b188223e8d762a9cda6723daad838fa7bdffb571ca60f669492f592a6ffa",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1202",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:2b165b9627df575cd7591694fbd7d5943ffbecc4c2088de422831ddd4fec5c99",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1527",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:0cd39afb7e5c10ae34d20e59de8973ccd85ea8bb6f3f0ae61c734d3a53688820",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "finance-4097",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:7509eb6499e2f617a4ee0b9ec7b0c55fe0bdb6bbf988c10d149a18064d26438a",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5130",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:9abcf41ea8b5149bdef2e4b12e6c993a0116861e7b94243af82e33fc6e91e256",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1609",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:cb47cf830cdb24c00323e5d57f728b17f302b8a94ce0f2f6650f6aa9541d7e88",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1414",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:38d8e894bd5142601bf163ff98b5d5fb49912eaabd0b58a1cfb5be344cf46ace",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "finance-4010",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:1325d2939b3ef8d7a38a15972f31854a3a3273d306a6e61435b39021aa0f6901",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5099",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:273f35a45cf3b00f118d2ae83932b260e0c1dff5d9b5d55088a905d52945127b",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1003",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:1b101f464d6e46506ef547acff966c30de73c30349d16c711f3e911c8721621e",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1587",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:ea8ba2f22dbe7f0db5f425bfb97c44cbfe2be41d0a15132f7f1ffccc0c0c907e",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "finance-4070",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:867d4dd49b0d1c0194ae5b15609918ee5aa2486cefbfdc579d27a388311c1b2f",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5070",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:47abe4c3f6415a7abc5895132af74768f5d5f1681122be6a78605b81d5f19ca1",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1090",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:e3bb100b76c4c1fc5fbed7cfad382a942a33acb7c55189453f128e1cf77d11d6",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1489",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:698680634f3f3d0f6fe1676dabd30a315cc9fbb30a0c2057e231d3505c11602f",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "finance-4096",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:4e2b5c2bcaa767860a3bdc7d496d902e2b686865e8896118ef34b854986f2d4a",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5104",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:f8cadd4044d76d3f6ce3b2900d27cd57f4535d4608706d14e59053cef7a0c463",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1194",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:829cfb897700a4f2ff6906c430814827b2812fb5e9671593aca2179ba3786b3e",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1571",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:5b7d5464024e990579ce689b58d35054d73ad56fd8defddeba8311188a052afb",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "finance-4056",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:f2f86a161679bf7689cdd6e3e78da89aebc217d514049d2e485323ca7e0fe258",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5039",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:8d46e75d10f5a21fdc5fcdfcb1496ffdf61e01c217b31a500dbf10de93ea7aef",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1196",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:b95670b9a1ac37113b7145585aebda0aea9d038e583b9420b5104f315c3952e4",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1458",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:f7994d59333e9458642c867f96bb6223f877dca344ad496156301fd57c706e13",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "finance-4053",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:a4d40de8a3b91b8556d09e85c90c84abfa8a0b6ee9b883fdd27ea5af4d5ba5ba",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5110",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:b2f2d0e3e4487dca48cf6d884f39b3f44677db87816044f0fdbed7528faaf0c3",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1041",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:7128458d759653d597f7b470ed2df9281e278dc94ff9740e2e0d800fbb26c083",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1495",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:4fb7af76f3e95220643399f344507265aa822304c5ab6a253e56c19c027fcd0b",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "finance-4057",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:c43f7fea7b265199e7a57f271c5d0a9107b1802208fda954723c84ac4eb52324",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5079",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:793cd17c130c29ed80a69d60d7e92661d38a3aeccac31b0b8eae2e8beb31d914",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1006",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:e8b65c4f9309e8036ea82eecd293a5fac9b0dd2fe571abb5f0239db26beb84d6",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1509",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:03810bff1d3e09e57032706fbc37e3750d1592be0580be2c830a8b532e5f3a97",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "finance-4054",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:546c1cddd400951816f592fb6d38224023105136d48cae151420e4f74de36856",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "hr-5096",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:4dcc00c3436a34295c8aec62abfa322e20a8441d0f1356251295b2e2a68139a2",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "marketing-1063",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:274621c505ad07b7631e1fd7df90e42f265f44c3fa0e6a341fe73e05ca8d1983",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    },
+    {
+      "task": "support-1579",
+      "source": "automationbench",
+      "split": "fresh",
+      "task_digest": "sha256:e2478626b1213741b9e8767ac4a2ed4537767deb6e67899a937f0fc4201beda5",
+      "image": "debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+      "image_digest": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+    }
+  ]
+}

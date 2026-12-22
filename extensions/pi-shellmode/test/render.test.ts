@@ -11,7 +11,7 @@ describe("renderView", () => {
 			{ id: "r1", name: "Ada", score: 3 },
 			{ id: "r2", name: "Lin", score: 4.5 },
 		];
-		assert.equal(view({ success: true, rows, has_more: false }), "success: true\nrows[2]{id,name,score}:\n  r1,Ada,3\n  r2,Lin,4.5\nhas_more: false\n");
+		assert.equal(view({ success: true, rows, has_more: false }), "success: true\nrows[2]{id,name,score}:\n r1,Ada,3\n r2,Lin,4.5\nhas_more: false\n");
 	});
 
 	test("flattens nested objects with the same keys into dotted columns, quoting keys that are not one word", () => {
@@ -19,7 +19,7 @@ describe("renderView", () => {
 			{ id: 1, cells: { "Request ID": "A-1", "a.b": "x" }, tags: ["vip"] },
 			{ id: 2, cells: { "Request ID": "A-2", "a.b": "y" }, tags: [] },
 		];
-		assert.equal(view({ rows }), 'rows[2]{id,cells."Request ID",cells."a.b",tags}:\n  1,A-1,x,["vip"]\n  2,A-2,y,[]\n');
+		assert.equal(view({ rows }), 'rows[2]{id,cells."Request ID",cells."a.b",tags}:\n 1,A-1,x,["vip"]\n 2,A-2,y,[]\n');
 	});
 
 	test("names a column with one value in every row once, empty or not, and drops nothing", () => {
@@ -27,7 +27,7 @@ describe("renderView", () => {
 			{ id: "u1", phone: null, tags: [], notes: "", verified: false, role: "end-user" },
 			{ id: "u2", phone: null, tags: [], notes: "", verified: false, role: "end-user" },
 		];
-		assert.equal(view({ users }), 'users[2]{id} (every row also has phone=null, tags=[], notes="", verified=false, role=end-user):\n  u1\n  u2\n');
+		assert.equal(view({ users }), 'users[2]{id} (every row also has phone=null, tags=[], notes="", verified=false, role=end-user):\n u1\n u2\n');
 	});
 
 	test("keeps the first column in the rows when every column has one value", () => {
@@ -35,7 +35,7 @@ describe("renderView", () => {
 			{ id: "r1", status: "open" },
 			{ id: "r1", status: "open" },
 		];
-		assert.equal(view({ rows }), "rows[2]{id} (every row also has status=open):\n  r1\n  r1\n");
+		assert.equal(view({ rows }), "rows[2]{id} (every row also has status=open):\n r1\n r1\n");
 	});
 
 	test("quotes a value every row has that holds a parenthesis, a comma or a quote", () => {
@@ -43,11 +43,11 @@ describe("renderView", () => {
 			{ id: 1, a: "(draft", b: "x)", c: "p, q", d: 'say "hi"' },
 			{ id: 2, a: "(draft", b: "x)", c: "p, q", d: 'say "hi"' },
 		];
-		assert.equal(view({ rows }), 'rows[2]{id} (every row also has a="(draft", b="x)", c="p, q", d="say \\"hi\\""):\n  1\n  2\n');
+		assert.equal(view({ rows }), 'rows[2]{id} (every row also has a="(draft", b="x)", c="p, q", d="say \\"hi\\""):\n 1\n 2\n');
 	});
 
 	test("lists items of an array whose objects differ, each under a dash", () => {
-		assert.equal(view({ items: [{ a: 1 }, { b: { c: "d" } }, "e", []] }), "items[4]:\n  - a: 1\n  - b:\n      c: d\n  - e\n  - []\n");
+		assert.equal(view({ items: [{ a: 1 }, { b: { c: "d" } }, "e", []] }), "items[4]:\n - a: 1\n - b:\n    c: d\n - e\n - []\n");
 	});
 
 	test("lists items of an array whose objects have the same keys in another order, and names no column once for them", () => {
@@ -58,13 +58,13 @@ describe("renderView", () => {
 					{ b: 3, a: 4 },
 				],
 			}),
-			"rows[2]:\n  - a: 1\n    b: 2\n  - b: 3\n    a: 4\n",
+			"rows[2]:\n - a: 1\n   b: 2\n - b: 3\n   a: 4\n",
 		);
 		const rows = [
 			{ id: 1, cell: { x: "a", y: "b" } },
 			{ id: 2, cell: { y: "b", x: "a" } },
 		];
-		assert.equal(view({ rows }), 'rows[2]{id,cell}:\n  1,{"x":"a","y":"b"}\n  2,{"y":"b","x":"a"}\n');
+		assert.equal(view({ rows }), 'rows[2]{id,cell}:\n 1,{"x":"a","y":"b"}\n 2,{"y":"b","x":"a"}\n');
 	});
 
 	test("shows a string that holds JSON parsed, marked for fromjson", () => {
@@ -72,7 +72,7 @@ describe("renderView", () => {
 			{ id: "f1", title: "Plan" },
 			{ id: "f2", title: "Budget" },
 		]);
-		assert.equal(view({ results: [{ count: "2", files }] }), 'results[1]:\n  - count: "2"\n    files|fromjson[2]{id,title}:\n      f1,Plan\n      f2,Budget\n');
+		assert.equal(view({ results: [{ count: "2", files }] }), 'results[1]:\n - count: "2"\n   files|fromjson[2]{id,title}:\n    f1,Plan\n    f2,Budget\n');
 	});
 
 	test("shows a string that holds JSON with a line break as a string, with its escapes", () => {
@@ -85,7 +85,7 @@ describe("renderView", () => {
 			{ note: "a, b", code: "3", flag: "true", text: 'say "hi"' },
 			{ note: "line\nbreak", code: "007", flag: "null", text: " padded" },
 		];
-		assert.equal(view({ rows }), 'rows[2]{note,code,flag,text}:\n  "a, b","3","true","say \\"hi\\""\n  "line\\nbreak","007","null"," padded"\n');
+		assert.equal(view({ rows }), 'rows[2]{note,code,flag,text}:\n "a, b","3","true","say \\"hi\\""\n "line\\nbreak","007","null"," padded"\n');
 		assert.equal(
 			view({ note: "a, b", quote: 'say "hi"', list: "- item", tag: "<b>", empty: "" }),
 			'note: a, b\nquote: say "hi"\nlist: "- item"\ntag: <b>\nempty: ""\n',
@@ -96,7 +96,7 @@ describe("renderView", () => {
 	});
 
 	test("shows a list item's string that holds JSON as a string", () => {
-		assert.equal(view({ items: [{ a: 1 }, JSON.stringify({ b: 2, c: 3 })] }), 'items[2]:\n  - a: 1\n  - "{\\"b\\":2,\\"c\\":3}"\n');
+		assert.equal(view({ items: [{ a: 1 }, JSON.stringify({ b: 2, c: 3 })] }), 'items[2]:\n - a: 1\n - "{\\"b\\":2,\\"c\\":3}"\n');
 	});
 
 	test("prints each number as the JSON spells it", () => {
@@ -111,7 +111,7 @@ describe("renderView", () => {
 	test("gives no view that is not shorter than what the call printed", () => {
 		assert.equal(renderView('{"a":"b"}\n'), "a: b\n");
 		assert.equal(renderView("[]\n"), undefined);
-		// [2]:\n  - [1]: 1\n  - [1]: 2\n
+		// [2]:\n - [1]: 1\n - [1]: 2\n
 		assert.equal(renderView("[[1],[2]]\n"), undefined);
 	});
 
@@ -122,8 +122,8 @@ describe("renderView", () => {
 	});
 
 	test("quotes a list item that could read as a member", () => {
-		assert.equal(view({ log: ["Note: retry later", { code: 429 }] }), 'log[2]:\n  - "Note: retry later"\n  - code: 429\n');
-		assert.equal(view({ log: ["x[2]: a,b", "rows:", "a:b", { y: 1 }] }), 'log[4]:\n  - "x[2]: a,b"\n  - "rows:"\n  - a:b\n  - y: 1\n');
+		assert.equal(view({ log: ["Note: retry later", { code: 429 }] }), 'log[2]:\n - "Note: retry later"\n - code: 429\n');
+		assert.equal(view({ log: ["x[2]: a,b", "rows:", "a:b", { y: 1 }] }), 'log[4]:\n - "x[2]: a,b"\n - "rows:"\n - a:b\n - y: 1\n');
 	});
 
 	test("quotes a key that a jq path cannot spell bare", () => {
@@ -131,7 +131,7 @@ describe("renderView", () => {
 			{ "content-type": "a", n: 1 },
 			{ "content-type": "b", n: 2 },
 		];
-		assert.equal(view({ "foo-bar": 1, _x1: 2, rows }), '"foo-bar": 1\n_x1: 2\nrows[2]{"content-type",n}:\n  a,1\n  b,2\n');
+		assert.equal(view({ "foo-bar": 1, _x1: 2, rows }), '"foo-bar": 1\n_x1: 2\nrows[2]{"content-type",n}:\n a,1\n b,2\n');
 	});
 
 	test("gives no view of an object with an integer-like key, which JavaScript lists first, and leaves a string that holds one as it is", () => {
@@ -191,14 +191,14 @@ describe("showViews", () => {
 	test("replaces the longest text a call printed where several start, and none inside it", () => {
 		const inner = '{"b": 2}\n';
 		const outer = `{"a": [\n${inner}]}\n`;
-		assert.equal(showViews(outer + inner, [inner, outer]), "a[1]:\n  - b: 2\nb: 2\n");
+		assert.equal(showViews(outer + inner, [inner, outer]), "a[1]:\n - b: 2\nb: 2\n");
 		assert.equal(showViews(`${inner} \n`, [inner, `${inner} \n`]), "b: 2\n");
 	});
 
 	test("leaves a view as it is where another call printed the text of one of its rows", () => {
 		const table = '{"rows": [{"x": {"a":1,"b":2}}, {"x": {"c":3}}]}\n';
 		const row = '  {"a":1,"b":2}\n';
-		assert.equal(showViews(table + row, [table, row]), 'rows[2]{x}:\n  {"a":1,"b":2}\n  {"c":3}\na: 1\nb: 2\n');
+		assert.equal(showViews(table + row, [table, row]), 'rows[2]{x}:\n {"a":1,"b":2}\n {"c":3}\na: 1\nb: 2\n');
 	});
 
 	test("leaves the longest text a call printed as it is when it has no view, with what another call printed inside it", () => {
