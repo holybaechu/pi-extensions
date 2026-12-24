@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, test } from "node:test";
 import { type Context, fauxAssistantMessage } from "@earendil-works/pi-ai";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { type ExtensionAPI, SessionManager } from "@earendil-works/pi-coding-agent";
 import { callTool, openSession as openTestSession, systemText, textOf } from "@holybaechu/pi-test";
 import { Type } from "typebox";
 import pstack from "../src/index.ts";
@@ -35,12 +36,14 @@ async function openSession({
 	sheet,
 	child,
 	subagentCalls,
+	sessionManager,
 }: {
 	settings?: unknown;
 	piSettings?: Record<string, unknown>;
 	sheet?: string;
 	child?: boolean;
 	subagentCalls?: Record<string, unknown>[];
+	sessionManager?: SessionManager;
 } = {}) {
 	if (child) process.env.PI_SUBAGENT_CHILD = "1";
 	else delete process.env.PI_SUBAGENT_CHILD;
@@ -48,6 +51,7 @@ async function openSession({
 		extensions: [pstack, ...(subagentCalls ? [fakeSubagents(subagentCalls)] : [])],
 		skillPaths: [join(import.meta.dirname, "..", "skills")],
 		settings: { ...piSettings, ...(settings === undefined ? {} : { pstack: settings }) },
+		sessionManager,
 		models: [{ id: "faux-1" }, { id: "claude-opus-5-5" }],
 		async prepare({ agentDir }) {
 			if (sheet !== undefined) await writeFile(join(agentDir, "pstack-models.md"), sheet);
@@ -135,12 +139,12 @@ test("poteto-mode is off until the user turns it on with /poteto-mode or /skill:
 	}
 });
 
-test("the mode section says to follow poteto-mode, run its review steps, and reread it after compaction", async () => {
+test("the mode section says to follow poteto-mode, run its review steps, and read it when it is not in context", async () => {
 	const session = await openSession();
 	try {
 		const text = modeSection((await session.run("/poteto-mode go", [reply]))[0]!) ?? "";
 		assert.match(text, /deslop before each commit and the no-comments review/);
-		assert.match(text, /read it in full again/);
+		assert.match(text, /not in your context, because you have not read it yet or compaction removed it, read that file in full/);
 	} finally {
 		await session.dispose();
 	}
@@ -161,21 +165,78 @@ test("poteto-mode stays on through compaction and /reload, and /poteto-mode off 
 	}
 });
 
-test("a subagent's session never turns poteto-mode on", async () => {
-	const session = await openSession({ child: true });
+test("pstack.potetoMode starts a session with poteto-mode on and tells the agent to read the skill it has not loaded", async () => {
+	for (const [settings, on] of [
+		[{ potetoMode: true }, true],
+		[{ potetoMode: false }, false],
+		[{ potetoMode: "true" }, false],
+	] as const) {
+		const session = await openSession({ settings });
+		try {
+			const context = (await session.run("hello", [reply]))[0]!;
+			assert.equal(modeOn(context), on, JSON.stringify(settings));
+			if (on) assert.match(modeSection(context)!, /you have not read it yet .* read that file in full before you go on/);
+			assert.doesNotMatch(system(context), /<pstack-models>/);
+		} finally {
+			await session.dispose();
+		}
+	}
+});
+
+test("/poteto-mode and /poteto-mode off override pstack.potetoMode through /reload and resume, whatever the setting is by then", async () => {
+	const dir = await mkdtemp(join(tmpdir(), "pstack-sessions-"));
 	try {
-		assert.ok(!modeOn((await session.run("/skill:poteto-mode go", [reply]))[0]!));
+		for (const setting of [true, false])
+			for (const [command, on] of [
+				["/poteto-mode off", false],
+				["/poteto-mode", true],
+			] as const) {
+				const label = `${command} with potetoMode ${setting}`;
+				const manager = SessionManager.create(dir, dir);
+				const session = await openSession({ settings: { potetoMode: setting }, sessionManager: manager });
+				try {
+					await session.run(command, on ? [reply] : []);
+					assert.equal(modeOn((await session.run("next task", [reply]))[0]!), on, label);
+					await session.reload();
+					assert.equal(modeOn((await session.run("after reload", [reply]))[0]!), on, `${label}, reloaded`);
+				} finally {
+					await session.dispose();
+				}
+				for (const later of [true, false]) {
+					const resumed = await openSession({ settings: { potetoMode: later }, sessionManager: SessionManager.open(manager.getSessionFile()!, dir) });
+					try {
+						assert.equal(modeOn((await resumed.run("after resume", [reply]))[0]!), on, `${label}, resumed with ${later}`);
+					} finally {
+						await resumed.dispose();
+					}
+				}
+			}
 	} finally {
-		await session.dispose();
+		await rm(dir, { recursive: true, force: true, maxRetries: 5 });
+	}
+});
+
+test("a subagent's session never has poteto-mode on, by command or by setting", async () => {
+	for (const [settings, prompt] of [
+		[undefined, "/skill:poteto-mode go"],
+		[{ potetoMode: true }, "hello"],
+		[{ potetoMode: true }, "/skill:poteto-mode go"],
+	] as const) {
+		const session = await openSession({ child: true, settings });
+		try {
+			assert.ok(!modeOn((await session.run(prompt, [reply]))[0]!), prompt);
+		} finally {
+			await session.dispose();
+		}
 	}
 });
 
 test("a malformed setting and the old sheet file each get a warning", async () => {
-	const session = await openSession({ settings: { routing: false, models: { "bug-fix": 3 } }, sheet: "bug-fix: opus\n" });
+	const session = await openSession({ settings: { routing: false, potetoMode: "on", models: { "bug-fix": 3 } }, sheet: "bug-fix: opus\n" });
 	try {
 		assert.equal(
-			session.notes.filter((note) => note.includes("pstack.routing") || note.includes("pstack.models") || note.includes("pstack-models.md")).length,
-			3,
+			session.notes.filter((note) => ["pstack.routing", "pstack.potetoMode", "pstack.models", "pstack-models.md"].some((name) => note.includes(name))).length,
+			4,
 		);
 	} finally {
 		await session.dispose();

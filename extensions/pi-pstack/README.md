@@ -39,11 +39,23 @@ Open Pi in a repository and ask about a specific code path:
 | `/poteto-mode Fix the flaky login test` | Start a task and keep playbook selection on for future requests. |
 | `/poteto-mode off` | Return to explicit skill commands. |
 
-**Poteto mode is opt-in.** It survives `/reload`, compaction and session resume. Subagents don't inherit it. `/skill:poteto-mode` also turns it on.
+**Poteto mode is opt-in.** It survives `/reload`, compaction and session resume. Subagents don't inherit it. `/skill:poteto-mode` also turns it on. To start sessions with it on, set [`pstack.potetoMode`](#settings).
 
 ## Settings
 
 `/setup-pstack` writes the `pstack` key in `~/.pi/agent/settings.json`. A project's `.pi/settings.json` can override it. Pi includes these choices in the system prompt.
+
+To start sessions with poteto mode on, add `potetoMode` to that key. It is `false` by default.
+
+```json
+{
+	"pstack": {
+		"potetoMode": true
+	}
+}
+```
+
+`/poteto-mode` and `/poteto-mode off` override the setting for one session, including after `/reload` and resume. Subagents never start in poteto mode.
 
 Pi asks multiple-choice questions in plain text by default. For a dialog, run `pi install npm:@juicesharp/rpiv-ask-user-question` unless you already have an `ask_user_question` tool. Pi refuses to start with duplicate tools.
 

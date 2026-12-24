@@ -14,7 +14,7 @@ const TOOLS_NOTE = `pstack skills are written for Cursor. When one names a Curso
 
 const POTETO_MODE = join(SKILLS, "poteto-mode", "SKILL.md");
 const MODE_ENTRY = "pstack-mode";
-const MODE = `poteto-mode is on for this session: the user turned it on with /poteto-mode. Follow ${POTETO_MODE} and the playbook it routes each task to, including deslop before each commit and the no-comments review before review or ship. If the skill's text is no longer in your context, as after compaction, read it in full again before you go on. The user turns the mode off with /poteto-mode off.`;
+const MODE = `poteto-mode is on for this session: the user turned it on with /poteto-mode or the pstack.potetoMode setting. Follow ${POTETO_MODE} and the playbook it routes each task to, including deslop before each commit and the no-comments review before review or ship. If the skill's text is not in your context, because you have not read it yet or compaction removed it, read that file in full before you go on. The user turns the mode off with /poteto-mode off.`;
 
 const REVIEW_SKILLS = ["deslop", "no-comments", "interrogate"];
 const SHIP_COMMAND = /\b(?:git(?:\s+-[Cc]\s+\S+|\s+--\S+)*\s+(?:commit|push)|gh\s+pr\s+(?:create|merge)|p?npm\s+publish)(?![\w-])/;
@@ -45,10 +45,14 @@ export default function pstack(pi: ExtensionAPI): void {
 	const readSettings = () => parseSettings((pi.getSettings() as { pstack?: unknown }).pstack);
 
 	// The latest mode entry on the branch decides, so /reload, resume and /tree each see the mode the branch last set.
-	const modeOn = (ctx: ExtensionContext) => {
-		if (process.env.PI_SUBAGENT_CHILD === "1") return false;
+	const chosenMode = (ctx: ExtensionContext) => {
 		const entry = ctx.sessionManager.getBranch().findLast((e) => e.type === "custom" && e.customType === MODE_ENTRY);
-		return entry?.type === "custom" && entry.data === true;
+		return entry?.type === "custom" ? entry.data === true : undefined;
+	};
+	const modeOn = (ctx: ExtensionContext) => process.env.PI_SUBAGENT_CHILD !== "1" && (chosenMode(ctx) ?? readSettings().config.potetoMode ?? false);
+	// Records a choice that matches the setting too, so it still holds if the setting changes before a resume.
+	const chooseMode = (ctx: ExtensionContext, on: boolean) => {
+		if (chosenMode(ctx) !== on) pi.appendEntry(MODE_ENTRY, on);
 	};
 
 	// Cursor offers each pstack skill as /<name>; Pi offers /skill:<name>.
@@ -58,7 +62,7 @@ export default function pstack(pi: ExtensionAPI): void {
 				skill.name === "poteto-mode" ? `${skill.description} Turns poteto-mode on for the session; /poteto-mode off turns it off.` : skill.description,
 			handler: async (args, ctx) => {
 				if (skill.name === "poteto-mode" && args.trim() === "off") {
-					if (modeOn(ctx)) pi.appendEntry(MODE_ENTRY, false);
+					chooseMode(ctx, false);
 					ctx.ui.notify("poteto-mode is off for this session.", "info");
 					return;
 				}
@@ -100,7 +104,7 @@ export default function pstack(pi: ExtensionAPI): void {
 		const name = SKILL_COMMAND.exec(event.text)?.[1];
 		if (!name || !names.has(name)) return;
 		loaded.add(name);
-		if (name === "poteto-mode" && !modeOn(ctx)) pi.appendEntry(MODE_ENTRY, true);
+		if (name === "poteto-mode") chooseMode(ctx, true);
 	});
 	pi.on("tool_result", (event) => {
 		for (const arg of Object.values(event.input))

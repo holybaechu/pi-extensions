@@ -41,7 +41,7 @@ Use pi-subagents' `subagent` tool. If the session has only `subagents_enable`, c
 }
 ```
 
-`models` has one entry per role line, a list for a panel role. `routing: false` turns off the instruction that sends larger tasks through `poteto-mode`, which pi-pstack adds to every session but a subagent's. Keep entries `setup-pstack` does not own, or ask the user. To list the models this machine can use, call `subagent({ action: "models" })`; Cursor slugs for them work as values, as do Pi ids such as `claude-opus-5-5:high`. Settings apply to sessions started after the edit, or after `/reload`.
+`models` has one entry per role line, a list for a panel role. `potetoMode: true` starts every session but a subagent's with poteto-mode on; `/poteto-mode` and `/poteto-mode off` override it for one session. `setup-pstack` does not own that entry. Keep entries `setup-pstack` does not own, or ask the user. To list the models this machine can use, call `subagent({ action: "models" })`; Cursor slugs for them work as values, as do Pi ids such as `claude-opus-5-5:high`. Settings apply to sessions started after the edit, or after `/reload`.
 
 ## Cursor features
 
