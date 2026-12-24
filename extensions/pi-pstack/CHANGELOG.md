@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.0]
+
+- Adds the `pstack.potetoMode` setting. `true` starts every session but a subagent's with poteto-mode on; the default is `false`. `/poteto-mode` and `/poteto-mode off` override it for one session, including after `/reload` and resume.
+- While poteto-mode is on, the system prompt tells the agent to read the skill if it has not read it yet, as well as after compaction.
+- `pi-tools.md` describes `potetoMode` in place of the `routing` setting that 0.4.0 removed.
+
 ## [0.4.0]
 
 - `/poteto-mode` turns poteto-mode on for the session, and `/poteto-mode off` turns it off. While it is on, the system prompt points to the skill on every request, so its rules outlast compaction. `/skill:poteto-mode` turns it on too.

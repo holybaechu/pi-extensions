@@ -1,6 +1,6 @@
 {
   "name": "@holybaechu/pi-pstack",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "pstack's skills and agents from Cursor's plugins, for Pi, with pi-subagents running the subagents and pi-loop running /loop",
   "keywords": ["pi-package", "pi", "pi-extension", "pi-skill", "coding-agent", "pstack", "poteto-mode", "subagents"],
   "license": "GPL-3.0-only",
