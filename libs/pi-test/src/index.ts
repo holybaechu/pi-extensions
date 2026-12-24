@@ -49,6 +49,8 @@ export interface SessionOptions {
 	readonly models?: FauxModelDefinition[];
 	/** The session's model: the first faux model when left out. */
 	readonly model?: (faux: Faux, runtime: ModelRuntime) => Model<Api> | undefined;
+	/** The session to start or resume. A new one in memory when left out. */
+	readonly sessionManager?: SessionManager;
 	/** The mode extensions see. Pi's default when left out. */
 	readonly mode?: "print" | "json" | "rpc";
 	/** Runs before Pi starts, such as to write files Pi reads into `agentDir`. */
@@ -144,7 +146,7 @@ export async function openSession(options: SessionOptions = {}): Promise<TestSes
 		modelRuntime,
 		model,
 		settingsManager,
-		sessionManager: SessionManager.inMemory(),
+		sessionManager: options.sessionManager ?? SessionManager.inMemory(),
 		resourceLoader,
 		tools: options.tools && [...options.tools],
 	});

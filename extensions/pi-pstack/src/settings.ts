@@ -4,11 +4,13 @@ import { isRecord, type Read, readSettings, type Settings } from "@holybaechu/pi
 /**
  * `models` maps each role, by the label poteto-mode uses, to a model or, for a panel, a list of models.
  * `defaults` and `budget` record what `/setup-pstack` last wrote, as the rule's `# defaults` and `# budget` lines do.
+ * `potetoMode` is whether poteto-mode is on in a session that has not chosen with `/poteto-mode` or `/poteto-mode off`.
  */
 export interface PstackSettings {
 	readonly defaults?: number;
 	readonly budget?: string;
 	readonly models?: Readonly<Record<string, string | readonly string[]>>;
+	readonly potetoMode?: boolean;
 }
 
 const isModels = (value: unknown): value is string | readonly string[] =>
@@ -21,6 +23,7 @@ const SETTINGS: Settings<PstackSettings> = {
 		rule: "an object that maps each role to a model or a list of models",
 		parse: (value) => (isRecord(value) && Object.values(value).every(isModels) ? (value as NonNullable<PstackSettings["models"]>) : undefined),
 	},
+	potetoMode: { rule: "true or false", parse: (value) => (typeof value === "boolean" ? value : undefined) },
 };
 
 /** The settings in `raw`, the `pstack` key of Pi's settings. A setting that is not what it must be counts as left out, and gets one line in `problems`. */
